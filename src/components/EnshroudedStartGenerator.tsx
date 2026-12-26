@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
+import FirewallPortLink from './FirewallPortLink';
 import {
   ENSHROUDED_START_LIMITS,
   buildEnshroudedStartToolUrl,
@@ -440,6 +441,7 @@ export default function EnshroudedStartGenerator({
                   </p>
                 </div>
               </div>
+              <FirewallPortLink lang={lang} gameSlug="enshrouded" />
             </div>
           </section>
 

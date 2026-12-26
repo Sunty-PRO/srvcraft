@@ -129,7 +129,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Open ports on both firewalls',
-      text: 'A local `ufw allow` does not help if your hosting provider firewall or cloud security group blocks the ports. Open TCP/UDP `26900` and UDP `26901–26903` there as well, and never expose Telnet or the Web Dashboard to the public internet without a strong password and IP allowlist.',
+      text: 'A local `ufw allow` does not help if your hosting provider firewall or cloud security group blocks the ports. Open TCP/UDP `26900` and UDP `26901–26903` there as well, and never expose Telnet or the Web Dashboard to the public internet without a strong password and IP allowlist. Build the exact TCP/UDP rules and router forwarding rows in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=7-days-to-die).',
     },
     {
       type: 'heading',
@@ -252,7 +252,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Откройте порты в обоих файрволах',
-      text: 'Локальный `ufw allow` не поможет, если файрвол или security group хостинг-провайдера блокирует порты. Откройте TCP/UDP `26900` и UDP `26901–26903` и там, и не выставляйте Telnet или веб-панель в интернет без надёжного пароля и списка разрешённых IP.',
+      text: 'Локальный `ufw allow` не поможет, если файрвол или security group хостинг-провайдера блокирует порты. Откройте TCP/UDP `26900` и UDP `26901–26903` и там, и не выставляйте Telnet или веб-панель в интернет без надёжного пароля и списка разрешённых IP. Соберите точные правила TCP/UDP и строки проброса на роутере в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=7-days-to-die).',
     },
     {
       type: 'heading',

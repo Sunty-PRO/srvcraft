@@ -381,6 +381,19 @@ export default function FirewallPortGenerator({ lang }: FirewallPortGeneratorPro
     };
   }, []);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const requestedGame = new URLSearchParams(window.location.search).get('game');
+    if (!requestedGame || requestedGame === 'custom') return;
+    const preset = FIREWALL_PORT_PRESETS.find(
+      (item) => item.id === requestedGame && item.id !== 'custom',
+    );
+    if (!preset) return;
+    setSelectedGame(preset.id);
+    setRules(buildEditableRules(preset.id, t));
+    setCopyStatus(null);
+  }, [t]);
+
   const flashCopyStatus = useCallback((next: Exclude<CopyStatus, null>) => {
     setCopyStatus(next);
     if (copyTimer.current !== null) clearTimeout(copyTimer.current);

@@ -19,7 +19,7 @@ const t = getTranslations(lang);
   title={t.startGenerator.meta.title}
   description={t.startGenerator.meta.description}
 >
-  <MinecraftStartGenerator client:load translations={t.startGenerator} />
+  <MinecraftStartGenerator client:load lang={lang} translations={t.startGenerator} />
   <div class="mt-8">
     <InfraRecommendation gameSlug="minecraft" lang={lang} placement="tool_footer" />
   </div>

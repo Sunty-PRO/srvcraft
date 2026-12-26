@@ -723,7 +723,7 @@ export const GUIDES: GuideMeta[] = [
       'память',
       'перезапуск',
     ],
-    relatedTools: ['server-settings'],
+    relatedTools: ['server-settings', 'ram-calculator'],
     officialLinks: [
       {
         label: 'Palworld — Deploy Dedicated Server',

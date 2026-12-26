@@ -220,7 +220,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Also open UDP 16261–16262 in your VPS provider’s firewall or security group. If you change `DefaultPort`, keep `UDPPort` one above it and open the matching range.',
+      text: 'Also open UDP 16261–16262 in your VPS provider’s firewall or security group. If you change `DefaultPort`, keep `UDPPort` one above it and open the matching range. Build the matching UFW, firewalld, iptables, Windows or router rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=project-zomboid).',
     },
     {
       type: 'heading',
@@ -430,7 +430,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Также откройте UDP 16261–16262 в файрволе или security group вашего VPS-провайдера. Если меняете `DefaultPort`, оставляйте `UDPPort` на единицу больше и открывайте соответствующий диапазон.',
+      text: 'Также откройте UDP 16261–16262 в файрволе или security group вашего VPS-провайдера. Если меняете `DefaultPort`, оставляйте `UDPPort` на единицу больше и открывайте соответствующий диапазон. Соберите подходящие правила для UFW, firewalld, iptables, Windows или роутера в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=project-zomboid).',
     },
     {
       type: 'heading',

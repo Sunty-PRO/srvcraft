@@ -13,6 +13,8 @@ import {
   type StartOs,
 } from '../utils/minecraftStartGen';
 import { trackGoal } from '../utils/analytics';
+import type { Lang } from '../i18n';
+import FirewallPortLink from './FirewallPortLink';
 import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 
 export interface MinecraftStartGeneratorTranslations {
@@ -67,6 +69,7 @@ export interface MinecraftStartGeneratorTranslations {
 }
 
 export interface MinecraftStartGeneratorProps {
+  lang: Lang;
   translations: MinecraftStartGeneratorTranslations;
 }
 
@@ -291,7 +294,7 @@ function PortInput({
   );
 }
 
-export default function MinecraftStartGenerator({ translations }: MinecraftStartGeneratorProps) {
+export default function MinecraftStartGenerator({ lang, translations }: MinecraftStartGeneratorProps) {
   const t = translations;
   const ui = t.ui;
   const toolUrl = useCanonicalToolUrl();
@@ -652,6 +655,7 @@ export default function MinecraftStartGenerator({ translations }: MinecraftStart
                 </div>
               </div>
             )}
+            <FirewallPortLink lang={lang} gameSlug="minecraft" />
           </section>
         </div>
 

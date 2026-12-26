@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
+import FirewallPortLink from './FirewallPortLink';
 import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 import {
   RUST_MAP_LEVELS,
@@ -689,6 +690,8 @@ export default function RustStartGenerator({ lang, translations }: RustStartGene
                   <FieldHint id="rust-start-app-port-hint">{t.fields.appPortHint}</FieldHint>
                 </div>
               </div>
+
+              <FirewallPortLink lang={lang} gameSlug="rust" className="text-xs leading-relaxed text-gray-400" />
 
               <ToggleCard
                 id="rust-start-rcon-web"

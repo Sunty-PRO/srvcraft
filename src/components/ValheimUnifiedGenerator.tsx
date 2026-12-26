@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
+import FirewallPortLink from './FirewallPortLink';
 import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 import {
   VALHEIM_CONFIG_DEFAULTS,
@@ -868,6 +869,7 @@ export default function ValheimUnifiedGenerator({
                 >
                   {portHint}
                 </p>
+                <FirewallPortLink lang={lang} gameSlug="valheim" />
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">

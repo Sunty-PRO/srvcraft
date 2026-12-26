@@ -267,7 +267,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Players connect to UDP `8211` by default, and UDP `27015` is the Steam query port used for server listings and player counts. Allow SSH first so you do not lock yourself out, then open both UDP ports. Open the same ports in your VPS provider’s firewall or security group as well.',
+      text: 'Players connect to UDP `8211` by default, and UDP `27015` is the Steam query port used for server listings and player counts. Allow SSH first so you do not lock yourself out, then open both UDP ports. Open the same ports in your VPS provider’s firewall or security group as well. Generate matching UFW, firewalld, iptables, Windows or router rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=palworld).',
     },
     {
       type: 'code',
@@ -491,7 +491,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Игроки по умолчанию подключаются по UDP `8211`, а UDP `27015` — это Steam query-порт для списка серверов и числа игроков. Сначала разрешите SSH, чтобы не потерять доступ, затем откройте оба UDP-порта. Откройте те же порты в файрволе или security group вашего VPS-провайдера.',
+      text: 'Игроки по умолчанию подключаются по UDP `8211`, а UDP `27015` — это Steam query-порт для списка серверов и числа игроков. Сначала разрешите SSH, чтобы не потерять доступ, затем откройте оба UDP-порта. Откройте те же порты в файрволе или security group вашего VPS-провайдера. Сгенерируйте правила для UFW, firewalld, iptables, Windows или роутера в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=palworld).',
     },
     {
       type: 'code',

@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getTranslations, type Lang } from '../../i18n';
 import { GAMES, getToolCountLabel } from '../../data/games';
-import { getGuidesByGame } from '../../data/guides';
+import { getPublishedGuidesByGame } from '../../data/guides';
 
 export function getStaticPaths() {
   return [{ params: { lang: 'en' } }, { params: { lang: 'ru' } }];
@@ -24,11 +24,27 @@ const portalGames = GAMES.map((game) => ({
   categoryLabel: t.hub.filters[game.category],
 }));
 
+function formatPublishedGuideCount(lang: Lang, count: number): string {
+  if (lang === 'ru') {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (mod10 === 1 && mod100 !== 11) {
+      return t.guides.countPublishedOne.replace('{count}', String(count));
+    }
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+      return t.guides.countPublishedFew.replace('{count}', String(count));
+    }
+    return t.guides.countPublishedMany.replace('{count}', String(count));
+  }
+  const template = count === 1 ? t.guides.countPublishedOne : t.guides.countPublishedMany;
+  return template.replace('{count}', String(count));
+}
+
 const guideHubs = GAMES.map((game) => {
-  const count = getGuidesByGame(game.slug).length;
+  const count = getPublishedGuidesByGame(game.slug).length;
   return {
     game,
-    countLabel: t.guides.count.replace('{count}', String(count)),
+    countLabel: formatPublishedGuideCount(lang, count),
   };
 });
 ---
@@ -278,11 +294,6 @@ const guideHubs = GAMES.map((game) => {
         </h2>
         <p class="mt-1.5 text-sm leading-relaxed text-gray-400">{t.guides.homeSubtitle}</p>
       </div>
-      <span
-        class="rounded-full border border-white/[0.10] bg-white/[0.03] px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-gray-400"
-      >
-        {t.guides.soon}
-      </span>
     </div>
 
     <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -310,8 +321,22 @@ const guideHubs = GAMES.map((game) => {
               </span>
               <span class="mt-0.5 block truncate text-xs text-gray-500">{countLabel}</span>
             </span>
-            <span class="shrink-0 rounded-full border border-white/[0.10] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] font-medium text-gray-400">
-              {t.guides.badge}
+            <span class="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-gray-400 transition-colors group-hover:text-gray-100">
+              {t.guides.open}
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14"></path>
+                <path d="m13 6 6 6-6 6"></path>
+              </svg>
             </span>
           </a>
         ))

@@ -14,6 +14,7 @@ import {
   type PalworldDockerPreset,
 } from '../utils/palworldDockerGenerator';
 import InfraRecommendationCard from './InfraRecommendationCard';
+import FirewallPortLink from './FirewallPortLink';
 import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 
 export interface PalworldDockerGeneratorProps {
@@ -664,6 +665,8 @@ export default function PalworldDockerGenerator({
                   </p>
                 </div>
               </div>
+
+              <FirewallPortLink lang={lang} gameSlug="palworld" className="mt-3 text-xs leading-relaxed text-gray-400" />
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <ToggleCard

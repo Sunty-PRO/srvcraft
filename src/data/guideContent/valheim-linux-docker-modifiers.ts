@@ -140,7 +140,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Also open UDP 2456–2457 in your hosting provider’s firewall or security group. A local `ufw allow` does nothing if the cloud firewall drops the packets before they reach the VPS.',
+      text: 'Also open UDP 2456–2457 in your hosting provider’s firewall or security group. A local `ufw allow` does nothing if the cloud firewall drops the packets before they reach the VPS. Generate the exact UFW, firewalld, iptables, Windows or router rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=valheim).',
     },
     {
       type: 'callout',
@@ -324,7 +324,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Также откройте UDP 2456–2457 в файрволе или security group вашего хостинг-провайдера. Локальный `ufw allow` ничего не даст, если облачный файрвол отбрасывает пакеты ещё до VPS.',
+      text: 'Также откройте UDP 2456–2457 в файрволе или security group вашего хостинг-провайдера. Локальный `ufw allow` ничего не даст, если облачный файрвол отбрасывает пакеты ещё до VPS. Сгенерируйте точные правила для UFW, firewalld, iptables, Windows или роутера в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=valheim).',
     },
     {
       type: 'callout',

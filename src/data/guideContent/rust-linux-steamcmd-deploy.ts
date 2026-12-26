@@ -217,7 +217,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Rust uses UDP `28015` for game traffic, TCP `28016` for WebRCON and TCP `28082` for Rust+. Open the game port to players, restrict WebRCON to your admin IP (or do not open it and use a local tunnel), and open Rust+ only if players use the companion app. Apply the same rules in the VPS provider firewall.',
+      text: 'Rust uses UDP `28015` for game traffic, TCP `28016` for WebRCON and TCP `28082` for Rust+. Open the game port to players, restrict WebRCON to your admin IP (or do not open it and use a local tunnel), and open Rust+ only if players use the companion app. Apply the same rules in the VPS provider firewall. Build targeted UFW, firewalld, iptables, Windows or router rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=rust).',
     },
     {
       type: 'code',
@@ -399,7 +399,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Rust использует UDP `28015` для игрового трафика, TCP `28016` для WebRCON и TCP `28082` для Rust+. Открывайте игровой порт игрокам, ограничивайте WebRCON своим админским IP (или не открывайте и используйте локальный туннель), а Rust+ открывайте только если игроки пользуются приложением. Продублируйте правила в файрволе VPS-провайдера.',
+      text: 'Rust использует UDP `28015` для игрового трафика, TCP `28016` для WebRCON и TCP `28082` для Rust+. Открывайте игровой порт игрокам, ограничивайте WebRCON своим админским IP (или не открывайте и используйте локальный туннель), а Rust+ открывайте только если игроки пользуются приложением. Продублируйте правила в файрволе VPS-провайдера. Соберите точечные правила для UFW, firewalld, iptables, Windows или роутера в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=rust).',
     },
     {
       type: 'code',

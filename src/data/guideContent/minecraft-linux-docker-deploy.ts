@@ -243,7 +243,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Minecraft Java uses TCP 25565 for game traffic. Allow SSH first so you do not lock yourself out, then allow 25565/tcp. If your VPS provider has an external firewall or security group, open the same TCP port there as well.',
+      text: 'Minecraft Java uses TCP 25565 for game traffic. Allow SSH first so you do not lock yourself out, then allow 25565/tcp. If your VPS provider has an external firewall or security group, open the same TCP port there as well. Plan matching ufw, firewalld, iptables, Windows PowerShell or router rules with the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=minecraft).',
     },
     {
       type: 'code',
@@ -441,7 +441,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Minecraft Java использует TCP 25565 для игрового трафика. Сначала разрешите SSH, чтобы не потерять доступ, затем откройте 25565/tcp. Если у вашего VPS есть внешний файрвол или security group, откройте тот же TCP-порт и там.',
+      text: 'Minecraft Java использует TCP 25565 для игрового трафика. Сначала разрешите SSH, чтобы не потерять доступ, затем откройте 25565/tcp. Если у вашего VPS есть внешний файрвол или security group, откройте тот же TCP-порт и там. Соберите подходящие правила для ufw, firewalld, iptables, Windows PowerShell или роутера в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=minecraft).',
     },
     {
       type: 'code',

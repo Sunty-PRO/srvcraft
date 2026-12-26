@@ -110,6 +110,10 @@ const content: GuideContent = {
       toolSlug: 'server-settings',
     },
     {
+      type: 'toolCard',
+      toolSlug: 'ram-calculator',
+    },
+    {
       type: 'heading',
       id: 'ports',
       text: 'Ports: 8211/udp for players, 27015/udp for queries',
@@ -171,7 +175,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The Palworld dedicated server has a known pattern of gradual memory growth over long uptimes, commonly reported as a memory leak by server owners. Even after patches, long-running worlds with many bases can creep upward until the OS kills the process. Track RSS and restart on a schedule during a low-population window.',
+      text: 'The Palworld dedicated server has a known pattern of gradual memory growth over long uptimes, commonly reported as a memory leak by server owners. Even after patches, long-running worlds with many bases can creep upward until the OS kills the process. Track RSS and restart on a schedule during a low-population window. Estimate your player count, base load and host RAM headroom with the [Palworld RAM & CPU Calculator](/en/palworld/ram-calculator/).',
     },
     {
       type: 'code',
@@ -288,6 +292,10 @@ const content: GuideContent = {
       toolSlug: 'server-settings',
     },
     {
+      type: 'toolCard',
+      toolSlug: 'ram-calculator',
+    },
+    {
       type: 'heading',
       id: 'ports',
       text: 'Порты: 8211/udp для игроков, 27015/udp для запросов',
@@ -349,7 +357,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'У выделенного сервера Palworld есть известная проблема постепенного роста памяти при долгом аптайме, которую владельцы серверов обычно называют утечкой памяти. Даже после патчей долгоживущие миры с большим числом баз могут постепенно съедать память, пока ОС не убьёт процесс. Следите за RSS и перезапускайте сервер по расписанию в часы низкого онлайна.',
+      text: 'У выделенного сервера Palworld есть известная проблема постепенного роста памяти при долгом аптайме, которую владельцы серверов обычно называют утечкой памяти. Даже после патчей долгоживущие миры с большим числом баз могут постепенно съедать память, пока ОС не убьёт процесс. Следите за RSS и перезапускайте сервер по расписанию в часы низкого онлайна. Оцените число игроков, нагрузку баз и запас RAM хоста в [калькуляторе RAM и CPU Palworld](/ru/palworld/ram-calculator/).',
     },
     {
       type: 'code',

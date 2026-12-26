@@ -153,7 +153,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Open ports on both firewalls',
-      text: 'A local `ufw allow` does not help if your hosting provider firewall or cloud security group blocks UDP 15636–15637. Open both UDP ports there as well, and do not forward TCP.',
+      text: 'A local `ufw allow` does not help if your hosting provider firewall or cloud security group blocks UDP 15636–15637. Open both UDP ports there as well, and do not forward TCP. Generate both UDP rules and router forwarding rows in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=enshrouded).',
     },
     {
       type: 'heading',
@@ -291,7 +291,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Откройте порты в обоих файрволах',
-      text: 'Локальный `ufw allow` не поможет, если файрвол или security group хостинг-провайдера блокирует UDP 15636–15637. Откройте оба UDP-порта и там и не пробрасывайте TCP.',
+      text: 'Локальный `ufw allow` не поможет, если файрвол или security group хостинг-провайдера блокирует UDP 15636–15637. Откройте оба UDP-порта и там и не пробрасывайте TCP. Сгенерируйте оба UDP-правила и строки проброса на роутере в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=enshrouded).',
     },
     {
       type: 'heading',

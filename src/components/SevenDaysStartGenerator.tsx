@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
+import FirewallPortLink from './FirewallPortLink';
 import {
   SEVEN_DAYS_START_LIMITS,
   buildSevenDaysStartToolUrl,
@@ -477,6 +478,7 @@ export default function SevenDaysStartGenerator({
                   {t.fields.telnetPort.hint}
                 </p>
               </div>
+              <FirewallPortLink lang={lang} gameSlug="7-days-to-die" />
             </div>
           </section>
 

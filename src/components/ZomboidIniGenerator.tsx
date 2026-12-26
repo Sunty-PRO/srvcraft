@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ClipboardEvent } from 'react';
 import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
+import FirewallPortLink from './FirewallPortLink';
 import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 import {
   ZOMBOID_CONFIG_DEFAULTS,
@@ -721,6 +722,8 @@ export default function ZomboidIniGenerator({ lang, translations }: ZomboidIniGe
                     onChange={(value) => updateField('RCONPassword', value)}
                   />
                 </div>
+
+                <FirewallPortLink lang={lang} gameSlug="project-zomboid" className="mt-3 text-xs leading-relaxed text-gray-400" />
 
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                   <ToggleCard

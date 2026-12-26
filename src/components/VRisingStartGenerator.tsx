@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
+import FirewallPortLink from './FirewallPortLink';
 import {
   VRISING_START_LIMITS,
   buildVRisingStartToolUrl,
@@ -445,6 +446,8 @@ export default function VRisingStartGenerator({
                   </p>
                 </div>
               </div>
+
+              <FirewallPortLink lang={lang} gameSlug="v-rising" />
 
               <div>
                 <div className="flex items-center justify-between gap-2">

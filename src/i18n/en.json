@@ -1884,6 +1884,10 @@
     "metaTitle": "{game} Guides — SrvCraft",
     "metaDescription": "Server-admin guides for {game}: launch, config and customization walkthroughs with copyable commands and configs.",
     "viewAll": "All guides",
+    "countPublishedOne": "{count} guide",
+    "countPublishedFew": "{count} guides",
+    "countPublishedMany": "{count} guides",
+    "open": "Open",
     "backToTools": "Back to {game} tools",
     "empty": "Guides for this game are on the way.",
     "count": "{count} guides in roadmap",
@@ -3882,6 +3886,10 @@
         "lanIp": "Internal LAN IP"
       },
       "tip": "Tip: give {ip} a static IP or DHCP reservation on your router so port forwarding keeps working after a reboot."
+    },
+    "contextLink": {
+      "prefix": "Need to open these ports?",
+      "label": "Open Firewall & Port Forwarding Generator →"
     },
     "hosting": {
       "note": "If your ISP uses CGNAT (no public IPv4), router port forwarding won't work — a game VPS includes a public IP with ports ready out of the box.",
