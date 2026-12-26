@@ -36,6 +36,7 @@ const ALL_GAMES: GameSlug[] = [
   'palworld',
   'rust',
   'enshrouded',
+  'v-rising',
 ];
 
 export const HOSTING_PARTNERS: HostingPartner[] = [
@@ -108,6 +109,7 @@ const DEFAULT_SPEC_LABELS: Record<GameSlug, string> = {
   palworld: '16 GB+ RAM · NVMe · 4+ vCPU',
   rust: '10–16 GB RAM · NVMe · 4+ vCPU',
   enshrouded: '8–16 GB RAM · NVMe · 4+ vCPU',
+  'v-rising': '8–16 GB RAM · NVMe · 4+ vCPU',
 };
 
 function buildSpecLabel(gameSlug: GameSlug, ramGb?: number): string {

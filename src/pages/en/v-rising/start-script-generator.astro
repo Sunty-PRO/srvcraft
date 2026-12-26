@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import VRisingStartGenerator from '../../../components/VRisingStartGenerator';
+import FaqSection from '../../../components/FaqSection.astro';
+import InfraRecommendation from '../../../components/InfraRecommendation.astro';
+import { getTranslations, type Lang } from '../../../i18n';
+
+const lang: Lang = 'en';
+const t = getTranslations(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  isTool={true}
+  title={t.vRisingStartGenerator.meta.title}
+  description={t.vRisingStartGenerator.meta.description}
+>
+  <VRisingStartGenerator client:load lang={lang} translations={t.vRisingStartGenerator} />
+  <div class="mt-8">
+    <InfraRecommendation gameSlug="v-rising" lang={lang} placement="tool_footer" />
+  </div>
+  <FaqSection title={t.faq.title} items={t.vRisingStartGenerator.faq} />
+</BaseLayout>

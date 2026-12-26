@@ -32,7 +32,8 @@
     "rust": "Rust",
     "valheim": "Valheim",
     "zomboid": "Project Zomboid",
-    "enshrouded": "Enshrouded"
+    "enshrouded": "Enshrouded",
+    "vRising": "V Rising"
   },
   "lang": {
     "label": "Язык",
@@ -232,6 +233,24 @@
         "title": "Генератор скрипта запуска и Docker",
         "output": "start_server.bat / docker",
         "description": "Сгенерируйте .bat для Windows или docker-compose.yml с автообновлением SteamCMD, перезапуском при сбое, портом и лимитом памяти."
+      }
+    },
+    "vRising": {
+      "title": "Инструменты для сервера V Rising",
+      "tag": "DEDICATED / ВЫЖИВАНИЕ",
+      "description": "Настройте ServerHostSettings.json и ServerGameSettings.json и сгенерируйте скрипты запуска для Windows или Docker с обновлением через SteamCMD для выделенного сервера V Rising.",
+      "open": "Открыть",
+      "configGenerator": {
+        "badge": "Генератор конфигов",
+        "title": "Генератор ServerHostSettings.json и ServerGameSettings.json",
+        "output": "ServerHostSettings.json / ServerGameSettings.json",
+        "description": "Соберите строгий JSON для настроек хоста, правил PvP и PvE, сложности, кланов и игровых множителей."
+      },
+      "startScriptGenerator": {
+        "badge": "Генератор запуска",
+        "title": "Генератор скрипта запуска и Docker",
+        "output": "start_server.bat / docker",
+        "description": "Сгенерируйте .bat для Windows или docker-compose.yml с автообновлением SteamCMD, перезапуском при сбое, портами и лимитом памяти."
       }
     }
   },
@@ -1754,6 +1773,15 @@
         "metaDescription": "Инструменты для сервера Enshrouded: генератор enshrouded_server.json, скрипты запуска Windows и Docker, сложность, группы пользователей и рекомендации по RAM.",
         "toolsMetaDescription": "Инструменты для сервера Enshrouded: генератор enshrouded_server.json и скриптов запуска для Windows и Docker с предпросмотром, копированием и скачиванием.",
         "guidesMetaDescription": "Гайды по серверу Enshrouded: установка на Windows и Docker, настройка enshrouded_server.json и сложности, группы пользователей, RAM и бэкапы."
+      },
+      "v-rising": {
+        "title": "Инструменты для выделенного сервера V Rising",
+        "short": "Генераторы ServerHostSettings.json и ServerGameSettings.json, а также скрипты запуска для Windows и Docker для сервера V Rising.",
+        "description": "Настройте выделенный сервер V Rising: строгий JSON для хоста и геймплея, правила PvP или PvE, размер клана, рейды на замки и готовые скрипты запуска.",
+        "metaTitle": "Инструменты для выделенного сервера V Rising — SrvCraft",
+        "metaDescription": "Инструменты и гайды для выделенного сервера V Rising: генераторы ServerHostSettings.json и ServerGameSettings.json, скрипты запуска Windows и Docker.",
+        "toolsMetaDescription": "Инструменты для сервера V Rising: генератор ServerHostSettings.json и ServerGameSettings.json, а также скрипты запуска для Windows и Docker.",
+        "guidesMetaDescription": "Гайды по серверу V Rising: установка на Windows и Docker, настройка ServerGameSettings.json и ServerHostSettings.json, требования к RAM и бэкапы."
       }
     }
   },
@@ -2944,6 +2972,276 @@
       {
         "q": "Как работает автообновление SteamCMD в сгенерированных файлах?",
         "a": "В start_server.bat переключатель добавляет перед запуском команду steamcmd +force_install_dir ... +login anonymous +app_update 2278520 validate +quit, поэтому steamcmd должен быть в PATH. В docker-compose.yml он добавляет pull_policy: always, чтобы docker compose pull или up загружал свежий образ."
+      }
+    ]
+  },
+  "vRisingConfigGenerator": {
+    "meta": {
+      "title": "Генератор конфигов сервера V Rising — SrvCraft",
+      "description": "Создайте строгий JSON для выделенного сервера V Rising: ServerHostSettings.json и ServerGameSettings.json с PvP, PvE, сложностью Brutal и множителями."
+    },
+    "title": "Генератор конфигов сервера V Rising",
+    "description": "Настройте ServerHostSettings.json и ServerGameSettings.json с живым выводом строгого JSON — скопируйте или скачайте оба файла для выделенного сервера V Rising.",
+    "sections": {
+      "hostCore": "Настройки хоста сервера",
+      "listing": "Видимость сервера и автосохранение",
+      "rcon": "RCON",
+      "gameplay": "Геймплей и правила замков",
+      "multipliers": "Игровые множители"
+    },
+    "fields": {
+      "Name": {
+        "label": "Название сервера",
+        "placeholder": "SrvCraft V Rising",
+        "description": "Отображается в списке серверов и игрокам при подключении."
+      },
+      "Description": {
+        "label": "Описание",
+        "placeholder": "Добро пожаловать на сервер SrvCraft V Rising!",
+        "description": "Короткое сообщение сервера в деталях и подсказке браузера."
+      },
+      "Password": {
+        "label": "Пароль сервера",
+        "placeholder": "Оставьте пустым для публичного сервера",
+        "description": "Пароль для входа игроков. Оставьте пустым, чтобы разрешить публичные подключения."
+      },
+      "SaveName": {
+        "label": "Имя сохранения",
+        "placeholder": "world1",
+        "description": "Имя папки сохранения мира. Его смена запускает новый мир при следующем старте."
+      },
+      "Port": {
+        "label": "Игровой порт",
+        "description": "UDP-порт игрового трафика. По умолчанию 9876; откройте 9876/udp и 9877/udp."
+      },
+      "QueryPort": {
+        "label": "Query-порт",
+        "description": "UDP-порт запросов к списку серверов. По умолчанию 9877."
+      },
+      "MaxConnectedUsers": {
+        "label": "Максимум игроков",
+        "description": "Максимальное число одновременно подключённых игроков. По умолчанию 40."
+      },
+      "MaxConnectedAdmins": {
+        "label": "Максимум админов",
+        "description": "Резерв слотов для администраторов сверх общего лимита игроков. По умолчанию 4."
+      },
+      "ListOnSteam": {
+        "label": "Показывать в Steam",
+        "description": "Публиковать сервер в браузере серверов Steam."
+      },
+      "ListOnEOS": {
+        "label": "Показывать в Epic Online Services",
+        "description": "Публиковать сервер через Epic Online Services для кроссплей-поиска."
+      },
+      "AutoSaveCount": {
+        "label": "Количество автосохранений",
+        "description": "Сколько резервных автосохранений хранить на диске. По умолчанию 20."
+      },
+      "AutoSaveInterval": {
+        "label": "Интервал автосохранения (секунды)",
+        "description": "Секунды между автоматическими сохранениями мира. По умолчанию 120."
+      },
+      "RconEnabled": {
+        "label": "Включить RCON",
+        "description": "Включить удалённую консоль для админ-команд и внешних инструментов."
+      },
+      "RconPort": {
+        "label": "Порт RCON",
+        "description": "TCP-порт для подключений RCON. По умолчанию 25575; ограничьте доступ доверенными IP."
+      },
+      "RconPassword": {
+        "label": "Пароль RCON",
+        "placeholder": "Уникальный надёжный пароль",
+        "description": "Пароль авторизации RCON. Обязателен при включённом RCON."
+      },
+      "GameDifficulty": {
+        "label": "Сложность игры",
+        "description": "Пресет сложности: Easy, Normal или Brutal. На Brutal враги опаснее, а выживание суровее.",
+        "options": {
+          "Easy": "Easy",
+          "Normal": "Normal",
+          "Brutal": "Brutal"
+        }
+      },
+      "GameModeType": {
+        "label": "Режим игры",
+        "description": "PvP включает конфликты между игроками и осады замков; PvE отключает прямой урон игрокам.",
+        "options": {
+          "PvP": "PvP",
+          "PvE": "PvE"
+        }
+      },
+      "CastleDamageMode": {
+        "label": "Урон замкам",
+        "description": "Когда вражеские замки получают урон: Never, Always или TimeRestricted по окнам рейдов.",
+        "options": {
+          "Never": "Never",
+          "Always": "Always",
+          "TimeRestricted": "TimeRestricted"
+        }
+      },
+      "ClanSize": {
+        "label": "Размер клана",
+        "description": "Максимум участников в одном клане, от 1 до 10. По умолчанию 4."
+      },
+      "TeleportBoundItems": {
+        "label": "Привязанные предметы при телепорте",
+        "description": "Если true, привязанные к игроку предметы нельзя проносить через врата и телепорты."
+      },
+      "BatBoundItems": {
+        "label": "Привязанные предметы в форме летучей мыши",
+        "description": "Если true, ограничение привязанных предметов действует и при полёте летучей мышью."
+      },
+      "InventoryStacksModifier": {
+        "label": "Множитель стаков инвентаря",
+        "description": "Масштабирует максимальный размер стаков. 1 — по умолчанию; 2 удваивает стаки."
+      },
+      "DropTableModifier_General": {
+        "label": "Общий множитель дропа",
+        "description": "Масштабирует обычный лут. 1 — по умолчанию; 2 удваивает дроп."
+      },
+      "DropTableModifier_Missions": {
+        "label": "Множитель дропа миссий",
+        "description": "Масштабирует награды миссий и торговцев. 1 — по умолчанию."
+      },
+      "MaterialYieldModifier_Global": {
+        "label": "Множитель добычи ресурсов",
+        "description": "Масштабирует собранные ресурсы. 2 удваивает количество материалов."
+      },
+      "CraftRateModifier": {
+        "label": "Множитель скорости крафта",
+        "description": "Масштабирует скорость крафта. 2 — крафт в два раза быстрее."
+      },
+      "RefinementRateModifier": {
+        "label": "Множитель переработки",
+        "description": "Масштабирует скорость переработки в плавильнях и других станциях."
+      },
+      "BloodDrainModifier": {
+        "label": "Множитель расхода крови",
+        "description": "Масштабирует скорость падения качества крови. Меньше 1 — кровь расходуется медленнее."
+      },
+      "DayDurationInSeconds": {
+        "label": "Длительность дня (секунды)",
+        "description": "Длина полного цикла дня и ночи в секундах. По умолчанию 1080."
+      }
+    },
+    "output": {
+      "title": "Предпросмотр",
+      "tabs": {
+        "host": "ServerHostSettings.json",
+        "game": "ServerGameSettings.json"
+      },
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать",
+      "reset": "Сбросить"
+    },
+    "faq": [
+      {
+        "q": "Куда положить ServerHostSettings.json и ServerGameSettings.json?",
+        "a": "Положите оба файла в VRisingServer_Data/StreamingAssets/Settings/ в папке выделенного сервера V Rising. Остановите сервер перед заменой, сохраните резервные копии старых версий и держите файлы строгим JSON без комментариев."
+      },
+      {
+        "q": "Чем отличаются PvP и PvE и как работает CastleDamageMode?",
+        "a": "GameModeType PvP разрешает бой между игроками и осады замков, а PvE отключает прямой урон игрокам. CastleDamageMode определяет, когда вражеские замки получают урон: Never — без урона, Always — открытые рейды, TimeRestricted — рейды только в заданные окна."
+      },
+      {
+        "q": "Что меняют TeleportBoundItems и BatBoundItems?",
+        "a": "TeleportBoundItems при значении true не даёт проносить привязанные к крови предметы через врата и телепорты; установите false, если игроки должны телепортироваться с лутом. BatBoundItems включает то же ограничение при полёте летучей мышью."
+      },
+      {
+        "q": "Как размер клана, сложность и множители влияют на баланс?",
+        "a": "ClanSize ограничивает число участников клана от 1 до 10. GameDifficulty выбирает Easy, Normal или Brutal. Множители InventoryStacksModifier, MaterialYieldModifier_Global, CraftRateModifier и BloodDrainModifier масштабируют отдельные системы; 1 сохраняет стандартный баланс."
+      },
+      {
+        "q": "Почему сервер V Rising не принимает JSON-конфиг?",
+        "a": "JSON не допускает комментариев, висячих запятых и одинарных кавычек. Проверьте файл командой jq . ServerHostSettings.json или python -m json.tool ServerGameSettings.json и используйте этот генератор — он всегда выдаёт строгий валидный JSON с двойными кавычками и числами."
+      }
+    ]
+  },
+  "vRisingStartGenerator": {
+    "meta": {
+      "title": "Генератор скрипта запуска и Docker для V Rising — SrvCraft",
+      "description": "Сгенерируйте .bat для Windows или docker-compose.yml для выделенного сервера V Rising с SteamCMD app 1829350, перезапуском при сбое, портами и лимитом памяти."
+    },
+    "title": "Генератор скрипта запуска и Docker для V Rising",
+    "description": "Укажите название сервера, имя сохранения, порты и параметры запуска, затем скопируйте или скачайте start_server.bat для Windows или docker-compose.yml.",
+    "sections": {
+      "server": "Сервер и порты",
+      "runtime": "Запуск и среда",
+      "docker": "Ресурсы Docker"
+    },
+    "fields": {
+      "serverName": {
+        "label": "Название сервера",
+        "placeholder": "SrvCraft V Rising",
+        "hint": "Отображается в списке серверов и передаётся в скрипт запуска или окружение контейнера."
+      },
+      "saveName": {
+        "label": "Имя сохранения",
+        "placeholder": "world1",
+        "hint": "Имя папки сохранения мира. Должно совпадать с SaveName в ServerHostSettings.json."
+      },
+      "gamePort": {
+        "label": "Игровой порт",
+        "hint": "UDP 9876 по умолчанию. Откройте порт в файрволе хоста и синхронизируйте с Port в ServerHostSettings.json."
+      },
+      "queryPort": {
+        "label": "Query-порт",
+        "hint": "UDP 9877 по умолчанию для запросов сервера; синхронизируйте с QueryPort в ServerHostSettings.json."
+      },
+      "maxUsers": {
+        "label": "Максимум игроков",
+        "hint": "Максимум подключённых игроков от 1 до 100. Синхронизируйте с MaxConnectedUsers в ServerHostSettings.json."
+      },
+      "autoUpdate": {
+        "label": "Автообновление SteamCMD",
+        "hint": "Запускает +app_update 1829350 validate перед стартом в Windows или добавляет pull_policy: always для Docker."
+      },
+      "restartOnCrash": {
+        "label": "Перезапуск при сбое (Windows)",
+        "hint": "Зацикливает .bat, чтобы VRisingServer.exe запускался снова после выхода."
+      },
+      "memoryLimit": {
+        "label": "Лимит памяти (Docker)",
+        "placeholder": "8g",
+        "hint": "Лимит памяти контейнера, например 4g, 8g или 16g. Оставьте запас для серверов на 40 слотов и крупных баз."
+      },
+      "timezone": {
+        "label": "Часовой пояс (Docker)",
+        "placeholder": "UTC",
+        "hint": "Значение TZ для логов контейнера и задач по расписанию, например UTC или Europe/Moscow."
+      }
+    },
+    "output": {
+      "title": "Сгенерированные файлы",
+      "tabs": {
+        "windows": "start_server.bat",
+        "docker": "docker-compose.yml"
+      },
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать"
+    },
+    "faq": [
+      {
+        "q": "Как запустить выделенный сервер V Rising на Windows?",
+        "a": "Установите сервер через SteamCMD app 1829350 в отдельную папку, положите ServerHostSettings.json и ServerGameSettings.json в VRisingServer_Data/StreamingAssets/Settings/ и запустите сгенерированный start_server.bat. Скрипт может обновиться через SteamCMD, запускает VRisingServer.exe с -persistentDataPath и перезапускает его после сбоя."
+      },
+      {
+        "q": "Какие порты нужно открыть для сервера V Rising?",
+        "a": "Откройте UDP 9876 для игрового трафика и UDP 9877 для запросов к серверу по умолчанию. Если вы меняете Port или QueryPort в ServerHostSettings.json, а также в скрипте или docker-compose.yml, откройте эти UDP-порты. Пробросьте их в файрволе хоста и роутера или security group облака."
+      },
+      {
+        "q": "Как запустить сервер V Rising через Docker Compose?",
+        "a": "Сохраните сгенерированный docker-compose.yml, создайте рядом папку ./save-data и выполните docker compose up -d. Стек использует trueosiris/vrising, публикует оба UDP-порта, задаёт название сервера, имя сохранения, максимум игроков и TZ, монтирует save-data и применяет лимит памяти. Обновление: docker compose pull && docker compose up -d."
+      },
+      {
+        "q": "Как работает автообновление SteamCMD в сгенерированных файлах?",
+        "a": "В start_server.bat переключатель добавляет вызов steamcmd +force_install_dir ... +login anonymous +app_update 1829350 validate +quit перед запуском, поэтому steamcmd должен быть в PATH. В docker-compose.yml добавляется pull_policy: always, чтобы docker compose pull или up получал свежий образ."
       }
     ]
   }

@@ -1,9 +1,9 @@
 import type { Translations } from '../i18n';
 
-export type GameSlug = 'minecraft' | 'valheim' | 'project-zomboid' | 'palworld' | 'rust' | 'enshrouded';
+export type GameSlug = 'minecraft' | 'valheim' | 'project-zomboid' | 'palworld' | 'rust' | 'enshrouded' | 'v-rising';
 export type GameCategory = 'sandbox' | 'survival';
-export type GameAccent = 'emerald' | 'amber' | 'rose' | 'sky' | 'orange';
-export type GameToolsKey = 'minecraft' | 'valheim' | 'zomboid' | 'palworld' | 'rust' | 'enshrouded';
+export type GameAccent = 'emerald' | 'amber' | 'rose' | 'sky' | 'orange' | 'red';
+export type GameToolsKey = 'minecraft' | 'valheim' | 'zomboid' | 'palworld' | 'rust' | 'enshrouded' | 'vRising';
 
 export interface GameTool {
   slug: string;
@@ -726,6 +726,83 @@ export const GAMES: Game[] = [
           'докер',
           'автообновление',
           'перезапуск',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'v-rising',
+    name: 'V Rising',
+    banner: '/games/v-rising.webp',
+    category: 'survival',
+    accent: 'red',
+    hex: '#ef4444',
+    tag: 'DEDICATED',
+    ports: 'UDP 9876-9877',
+    i18nKey: 'vRising',
+    dot: 'bg-red-500',
+    text: 'text-red-400',
+    badge: 'border-red-500/30 bg-red-500/10 text-red-400',
+    hoverBorder: 'hover:border-red-500/40',
+    hoverText: 'hover:text-red-400',
+    topLine: 'bg-red-500/60',
+    iconHover: 'group-hover:text-red-400',
+    iconBorderHover: 'group-hover:border-red-500/30',
+    tools: [
+      {
+        slug: 'config-generator',
+        path: 'config-generator',
+        badge: 'ServerHostSettings.json / ServerGameSettings.json',
+        i18nKey: 'configGenerator',
+        keywords: [
+          'v rising',
+          'v-rising',
+          'vrising',
+          'ServerHostSettings.json',
+          'ServerGameSettings.json',
+          'json',
+          'config',
+          'pvp',
+          'pve',
+          'brutal',
+          'castle damage',
+          'clan size',
+          'rcon',
+          'конфиг',
+          'настройки',
+          'сервер',
+          'сложность',
+          'рейды',
+          'замок',
+          'клан',
+        ],
+      },
+      {
+        slug: 'start-script-generator',
+        path: 'start-script-generator',
+        badge: 'start_server.bat / docker',
+        i18nKey: 'startScriptGenerator',
+        keywords: [
+          'v rising',
+          'v-rising',
+          'vrising',
+          'start',
+          'script',
+          'bat',
+          'docker',
+          'docker-compose',
+          'steamcmd',
+          '1829350',
+          'auto update',
+          'restart',
+          '9876',
+          '9877',
+          'запуск',
+          'скрипт',
+          'докер',
+          'автообновление',
+          'перезапуск',
+          'порты',
         ],
       },
     ],
