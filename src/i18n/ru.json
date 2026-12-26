@@ -631,7 +631,12 @@
       "steamcmdPathLinux": "Путь к SteamCMD (Linux)",
       "steamcmdPathWindows": "Путь к SteamCMD (Windows)",
       "exportLdLibraryPath": "Экспорт LD_LIBRARY_PATH (Linux)",
-      "exportLdLibraryPathHint": "Добавляет каталог плагинов RustDedicated_Data для совместимости с Linux-плагинами."
+      "exportLdLibraryPathHint": "Добавляет каталог плагинов RustDedicated_Data для совместимости с Linux-плагинами.",
+      "memoryLimit": {
+        "label": "Лимит памяти Docker",
+        "placeholder": "8g",
+        "hint": "Лимит памяти контейнера, например 4g, 8g или 16g. Используется в сгенерированном docker-compose.yml."
+      }
     },
     "levels": {
       "procedural": "Procedural Map",
@@ -644,7 +649,8 @@
       "tabs": {
         "linux": "start.sh (Linux)",
         "windows": "start.bat (Windows)",
-        "systemd": "rust.service (systemd)"
+        "systemd": "rust.service (systemd)",
+        "docker": "Docker (docker-compose.yml)"
       },
       "copy": "Копировать",
       "copied": "Скопировано!",
@@ -1337,6 +1343,11 @@
         "windows": "start_server.bat",
         "docker": "docker-compose.yml"
       },
+      "platformTabs": {
+        "windows": "Windows (.bat)",
+        "linux": "Linux (.sh)",
+        "docker": "Docker (docker-compose.yml)"
+      },
       "copy": "Копировать",
       "copied": "Скопировано!",
       "copyFailed": "Ошибка копирования",
@@ -1358,6 +1369,13 @@
     ]
   },
   "zomboidGenerator": {
+    "switcher": {
+      "label": "Переключатель конфигов Project Zomboid",
+      "serverIni": "servertest.ini",
+      "serverIniHint": "Сервер, сеть, PvP, убежища и моды Workshop",
+      "sandboxVars": "SandboxVars.lua",
+      "sandboxVarsHint": "Зомби, лут, длина дня, лор и правила мира"
+    },
     "meta": {
       "title": "Генератор servertest.ini для Project Zomboid — SrvCraft",
       "description": "Создайте чистый servertest.ini для выделенного сервера Project Zomboid (Build 41 / 42) со слотами игроков, PvP, правилами убежищ и умным менеджером Steam Workshop / Mod ID. Скопируйте или скачайте файл."
@@ -2189,9 +2207,24 @@
         "hint": "URL вебхука Discord записывается как DISCORD_WEBHOOK_URL, когда вебхук включён."
       }
     },
+    "windows": {
+      "section": "Windows-скрипт запуска",
+      "autoUpdate": {
+        "label": "Автообновление SteamCMD (App ID 2394010)",
+        "hint": "Запускает SteamCMD +app_update 2394010 validate перед каждым запуском сервера."
+      },
+      "restartLoopHint": "Сгенерированный start_palworld.bat автоматически перезапускает PalServer после сбоя или выхода."
+    },
     "output": {
       "title": "Сгенерированный docker-compose.yml",
+      "windowsTitle": "Сгенерированный start_palworld.bat",
       "filename": "docker-compose.yml",
+      "windowsFilename": "start_palworld.bat",
+      "tabsLabel": "Формат вывода",
+      "platformTabs": {
+        "docker": "Docker (docker-compose.yml)",
+        "windows": "Windows (.bat)"
+      },
       "copy": "Копировать",
       "copied": "Скопировано!",
       "copyFailed": "Ошибка копирования",

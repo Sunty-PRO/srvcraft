@@ -3,6 +3,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ZomboidSandboxGenerator from '../../../components/ZomboidSandboxGenerator';
 import FaqSection from '../../../components/FaqSection.astro';
 import InfraRecommendation from '../../../components/InfraRecommendation.astro';
+import ZomboidConfigSwitcher from '../../../components/ZomboidConfigSwitcher.astro';
 import { getTranslations, type Lang } from '../../../i18n';
 
 const lang: Lang = 'en';
@@ -16,6 +17,7 @@ const t = getTranslations(lang);
   title={t.sandboxVarsGenerator.meta.title}
   description={t.sandboxVarsGenerator.meta.description}
 >
+  <ZomboidConfigSwitcher lang={lang} active="sandbox-vars" />
   <ZomboidSandboxGenerator client:load lang={lang} translations={t.sandboxVarsGenerator} />
   <div class="mt-8">
     <InfraRecommendation gameSlug="project-zomboid" lang={lang} placement="tool_footer" />

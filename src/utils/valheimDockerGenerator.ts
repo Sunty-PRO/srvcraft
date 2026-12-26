@@ -6,6 +6,7 @@ export interface ValheimDockerConfig {
   serverName: string;
   worldName: string;
   serverPass: string;
+  port?: number;
   serverPublic: boolean;
   serverArgs: string;
   bepinex: boolean;
@@ -37,6 +38,7 @@ export function getValheimDockerDefaults(lang: ValheimDockerLang): ValheimDocker
     serverName: 'SrvCraft Valheim',
     worldName: 'Midgard',
     serverPass: 'viking123',
+    port: 2456,
     serverPublic: true,
     serverArgs: '',
     bepinex: false,
@@ -148,6 +150,7 @@ export function generateValheimDockerCompose(
   config: ValheimDockerConfig,
   toolUrl?: string,
 ): string {
+  const port = clampInt(config.port ?? 2456, 1, 65535, 2456);
   const backupsMaxAge = clampInt(
     config.backupsMaxAge,
     VALHEIM_DOCKER_LIMITS.backupsMaxAge.min,
@@ -193,7 +196,7 @@ export function generateValheimDockerCompose(
     '    image: lloesche/valheim-server:latest',
     '    container_name: valheim',
     '    ports:',
-    '      - "2456-2457:2456-2457/udp"',
+    `      - "${port}-${port + 1}:${port}-${port + 1}/udp"`,
     '    environment:',
     ...environment.map(([key, value]) => `      ${key}: ${quoteYaml(value)}`),
     '    volumes:',

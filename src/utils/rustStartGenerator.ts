@@ -45,6 +45,7 @@ export interface RustStartConfig {
   steamcmdPathLinux: string;
   steamcmdPathWindows: string;
   exportLdLibraryPath: boolean;
+  memoryLimit?: string;
 }
 
 export const RUST_START_DEFAULTS: RustStartConfig = {
@@ -70,6 +71,7 @@ export const RUST_START_DEFAULTS: RustStartConfig = {
   steamcmdPathLinux: '/usr/games/steamcmd',
   steamcmdPathWindows: 'C:\\steamcmd\\steamcmd.exe',
   exportLdLibraryPath: false,
+  memoryLimit: '8g',
 };
 
 export type RustStartPresetId =
@@ -457,4 +459,59 @@ export function generateSystemdUnit(
 export function generateUfwHint(rawConfig: RustStartConfig): string {
   const cfg = normalizeConfig(rawConfig);
   return `ufw allow ${cfg.port}/udp && ufw allow ${cfg.queryport}/udp && ufw allow ${cfg.rconPort}/tcp && ufw allow ${cfg.appPort}/tcp`;
+}
+
+function sanitizeMemoryLimit(value: string | undefined): string {
+  const trimmed = cleanLine(value ?? '').toLowerCase();
+  if (trimmed === '') return '8g';
+  return /^\d+(?:\.\d+)?[kmg]?$/.test(trimmed) ? trimmed : '8g';
+}
+
+function quoteYaml(value: string): string {
+  return `"${cleanLine(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+}
+
+export function generateDockerCompose(
+  rawConfig: RustStartConfig,
+  toolUrl?: string,
+): string {
+  const cfg = normalizeConfig(rawConfig);
+  const memoryLimit = sanitizeMemoryLimit(rawConfig.memoryLimit);
+
+  const lines: string[] = [
+    'services:',
+    '  rust:',
+    '    image: didstopia/rust-server:latest',
+    '    container_name: rust-server',
+    '    restart: unless-stopped',
+    '    ports:',
+    `      - "${cfg.port}:${cfg.port}/udp"`,
+    `      - "${cfg.queryport}:${cfg.queryport}/udp"`,
+    `      - "${cfg.rconPort}:${cfg.rconPort}/tcp"`,
+    `      - "${cfg.appPort}:${cfg.appPort}/tcp"`,
+    '    environment:',
+    '      STEAMCMD_APP_ID: "258550"',
+    `      SERVER_HOSTNAME: ${quoteYaml(cfg.hostname)}`,
+    `      SERVER_IDENTITY: ${quoteYaml(cfg.identity)}`,
+    `      SERVER_LEVEL: ${quoteYaml(cfg.level)}`,
+    `      SERVER_WORLDSIZE: "${cfg.worldsize}"`,
+    `      SERVER_SEED: "${cfg.seed}"`,
+    `      SERVER_MAXPLAYERS: "${cfg.maxplayers}"`,
+    `      SERVER_PORT: "${cfg.port}"`,
+    `      SERVER_QUERYPORT: "${cfg.queryport}"`,
+    `      RCON_ENABLED: "${cfg.rconWeb ? 'true' : 'false'}"`,
+    `      RCON_PORT: "${cfg.rconPort}"`,
+    `      RCON_PASSWORD: ${quoteYaml(cfg.rconPassword)}`,
+    `      APP_PORT: "${cfg.appPort}"`,
+    `      AUTO_UPDATE: "${cfg.autoUpdate ? 'true' : 'false'}"`,
+    '    volumes:',
+    '      - ./rust:/steamcmd/rust',
+    '    deploy:',
+    '      resources:',
+    '        limits:',
+    `          memory: "${memoryLimit}"`,
+    '',
+  ];
+
+  return addHashAttribution(lines.join('\n'), toolUrl);
 }

@@ -1,4 +1,4 @@
-import { addHashAttribution } from './attribution';
+import { addBatchAttribution, addHashAttribution } from './attribution';
 
 export type PalworldDockerLang = 'en' | 'ru';
 
@@ -269,6 +269,58 @@ export function generatePalworldDockerCompose(
   ];
 
   return addHashAttribution(`${lines.join('\n')}\n`, toolUrl);
+}
+
+export function generatePalworldWindowsScript(
+  config: PalworldDockerConfig,
+  toolUrl?: string,
+): string {
+  const players = clampInt(
+    config.players,
+    PALWORLD_DOCKER_LIMITS.players.min,
+    PALWORLD_DOCKER_LIMITS.players.max,
+    16,
+  );
+  const port = clampInt(
+    config.port,
+    PALWORLD_DOCKER_LIMITS.port.min,
+    PALWORLD_DOCKER_LIMITS.port.max,
+    8211,
+  );
+  const queryPort = clampInt(config.queryPort, 1024, 65535, 27015);
+
+  const lines: string[] = [
+    '@echo off',
+    'setlocal',
+    'title Palworld Dedicated Server',
+    'set "STEAMCMD=steamcmd.exe"',
+    'set "INSTALL_DIR=%~dp0PalServer"',
+    `set "PORT=${port}"`,
+    `set "QUERY_PORT=${queryPort}"`,
+    `set "PLAYERS=${players}"`,
+    '',
+  ];
+
+  if (config.autoUpdateEnabled) {
+    lines.push(
+      'echo Updating Palworld dedicated server via SteamCMD App ID 2394010...',
+      '"%STEAMCMD%" +force_install_dir "%INSTALL_DIR%" +login anonymous +app_update 2394010 validate +quit',
+      'if errorlevel 1 echo SteamCMD update failed. Continuing with the existing server files.',
+      '',
+    );
+  }
+
+  lines.push(
+    ':restart',
+    `"%INSTALL_DIR%\\PalServer.exe" -port=${port} -queryport=${queryPort} -players=${players} -publiclobby -useperfthreads -NoAsyncLoadingThread`,
+    'echo Palworld server exited with code %ERRORLEVEL%. Restarting in 5 seconds...',
+    'timeout /t 5 /nobreak >nul',
+    'goto restart',
+    'endlocal',
+    '',
+  );
+
+  return addBatchAttribution(lines.join('\n'), toolUrl);
 }
 
 export function generatePalworldAdminPassword(length = 20): string {

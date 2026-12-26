@@ -631,7 +631,12 @@
       "steamcmdPathLinux": "Linux SteamCMD path",
       "steamcmdPathWindows": "Windows SteamCMD path",
       "exportLdLibraryPath": "Export LD_LIBRARY_PATH (Linux)",
-      "exportLdLibraryPathHint": "Adds the RustDedicated_Data plugin directory for Linux plugin compatibility."
+      "exportLdLibraryPathHint": "Adds the RustDedicated_Data plugin directory for Linux plugin compatibility.",
+      "memoryLimit": {
+        "label": "Docker memory limit",
+        "placeholder": "8g",
+        "hint": "Container memory limit such as 4g, 8g or 16g. Used by the generated docker-compose.yml."
+      }
     },
     "levels": {
       "procedural": "Procedural Map",
@@ -644,7 +649,8 @@
       "tabs": {
         "linux": "start.sh (Linux)",
         "windows": "start.bat (Windows)",
-        "systemd": "rust.service (systemd)"
+        "systemd": "rust.service (systemd)",
+        "docker": "Docker (docker-compose.yml)"
       },
       "copy": "Copy",
       "copied": "Copied!",
@@ -1337,6 +1343,11 @@
         "windows": "start_server.bat",
         "docker": "docker-compose.yml"
       },
+      "platformTabs": {
+        "windows": "Windows (.bat)",
+        "linux": "Linux (.sh)",
+        "docker": "Docker (docker-compose.yml)"
+      },
       "copy": "Copy",
       "copied": "Copied!",
       "copyFailed": "Copy failed",
@@ -1358,6 +1369,13 @@
     ]
   },
   "zomboidGenerator": {
+    "switcher": {
+      "label": "Project Zomboid config switcher",
+      "serverIni": "servertest.ini",
+      "serverIniHint": "Server, network, PvP, safehouses & Workshop mods",
+      "sandboxVars": "SandboxVars.lua",
+      "sandboxVarsHint": "Zombies, loot, day length, lore & world rules"
+    },
     "meta": {
       "title": "Project Zomboid servertest.ini Generator — SrvCraft",
       "description": "Build a clean Project Zomboid dedicated server servertest.ini for Build 41 / 42 with player slots, PvP, safehouse rules and a smart Steam Workshop / Mods ID manager. Copy or download the file."
@@ -2189,9 +2207,24 @@
         "hint": "Discord webhook URL written as DISCORD_WEBHOOK_URL when the webhook is enabled."
       }
     },
+    "windows": {
+      "section": "Windows Startup Script",
+      "autoUpdate": {
+        "label": "SteamCMD auto-update (App ID 2394010)",
+        "hint": "Runs SteamCMD +app_update 2394010 validate before each server start."
+      },
+      "restartLoopHint": "The generated start_palworld.bat restarts PalServer automatically after a crash or exit."
+    },
     "output": {
       "title": "Generated docker-compose.yml",
+      "windowsTitle": "Generated start_palworld.bat",
       "filename": "docker-compose.yml",
+      "windowsFilename": "start_palworld.bat",
+      "tabsLabel": "Output format",
+      "platformTabs": {
+        "docker": "Docker (docker-compose.yml)",
+        "windows": "Windows (.bat)"
+      },
       "copy": "Copy",
       "copied": "Copied!",
       "copyFailed": "Copy failed",

@@ -7,6 +7,7 @@ import {
   findActivePalworldDockerPreset,
   generatePalworldAdminPassword,
   generatePalworldDockerCompose,
+  generatePalworldWindowsScript,
   getPalworldDockerDefaults,
   getRecommendedPalworldRamGb,
   type PalworldDockerConfig,
@@ -21,6 +22,9 @@ export interface PalworldDockerGeneratorProps {
 }
 
 type CopyStatus = 'copied' | 'error' | null;
+type OutputPlatform = 'docker' | 'windows';
+
+const PLATFORM_TABS: readonly OutputPlatform[] = ['docker', 'windows'];
 
 const STATUS_DURATION_MS = 2000;
 
@@ -251,8 +255,9 @@ export default function PalworldDockerGenerator({
   translations,
 }: PalworldDockerGeneratorProps) {
   const t = translations;
-  const toolUrl = useCanonicalToolUrl();
+  const toolUrl = useCanonicalToolUrl(`https://srvcraft.pro/${lang}/palworld/docker-compose/`);
   const [config, setConfig] = useState<PalworldDockerConfig>(() => getPalworldDockerDefaults(lang));
+  const [platform, setPlatform] = useState<OutputPlatform>('docker');
   const [copyStatus, setCopyStatus] = useState<CopyStatus>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -275,10 +280,20 @@ export default function PalworldDockerGenerator({
 
   const activePresetId = findActivePalworldDockerPreset(config);
   const recommendedRamGb = getRecommendedPalworldRamGb(config.players);
-  const output = useMemo(
-    () => generatePalworldDockerCompose(config, toolUrl),
+
+  const outputs = useMemo(
+    () => ({
+      docker: generatePalworldDockerCompose(config, toolUrl),
+      windows: generatePalworldWindowsScript(config, toolUrl),
+    }),
     [config, toolUrl],
   );
+
+  const output = outputs[platform];
+  const outputFilename =
+    platform === 'docker' ? t.output.filename : t.output.windowsFilename;
+  const outputHeading =
+    platform === 'docker' ? t.output.title : t.output.windowsTitle;
 
   const ramLabel = t.ram.label.replace('{ram}', String(recommendedRamGb));
   const ramHint = t.ram.hint.replace('{players}', String(config.players));
@@ -303,7 +318,7 @@ export default function PalworldDockerGenerator({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = t.output.filename;
+    link.download = outputFilename;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -669,6 +684,33 @@ export default function PalworldDockerGenerator({
             </div>
           </section>
 
+          {platform === 'windows' && (
+            <section
+              aria-labelledby="palworld-windows-heading"
+              className={sectionCardClassName}
+            >
+              <div className="flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-palworld" aria-hidden="true" />
+                <h2 id="palworld-windows-heading" className={sectionHeadingClassName}>
+                  {t.windows.section}
+                </h2>
+              </div>
+
+              <div className="mt-5 space-y-4">
+                <ToggleCard
+                  id="palworld-windows-auto-update"
+                  label={t.windows.autoUpdate.label}
+                  hint={t.windows.autoUpdate.hint}
+                  checked={config.autoUpdateEnabled}
+                  onToggle={() => updateConfig('autoUpdateEnabled', !config.autoUpdateEnabled)}
+                />
+                <p className="text-xs leading-relaxed text-gray-400">
+                  {t.windows.restartLoopHint}
+                </p>
+              </div>
+            </section>
+          )}
+
           <section
             aria-labelledby="palworld-docker-maintenance-heading"
             className={sectionCardClassName}
@@ -883,72 +925,101 @@ export default function PalworldDockerGenerator({
           </section>
         </div>
 
-        <aside
-          aria-labelledby="palworld-docker-output-heading"
-          className="lg:sticky lg:top-20 lg:self-start"
-        >
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2
-              id="palworld-docker-output-heading"
-              className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-400"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-palworld" aria-hidden="true" />
-              {t.output.title}
-            </h2>
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-palworld/30 bg-palworld/10 px-2.5 py-1 font-mono text-[11px] font-medium tabular-nums text-palworld">
-              {ramLabel}
-            </span>
-          </div>
-
-          <div className="overflow-hidden rounded-xl border border-white/[0.10] bg-[#111317] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#1a1d24] px-3 py-2">
-              <code className="rounded-md border border-white/[0.10] bg-[#111317] px-2.5 py-1 font-mono text-[11px] font-medium text-gray-300">
-                {t.output.filename}
-              </code>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  aria-label={copyLabel}
-                  className={`${actionButtonClassName} ${
-                    copyStatus === 'copied'
-                      ? 'border-palworld/50 bg-palworld/10 text-palworld'
-                      : ''
-                  }`}
-                >
-                  {copyStatus === 'copied' ? <CheckIcon /> : <CopyIcon />}
-                  <span>{copyLabel}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDownload}
-                  aria-label={t.output.download}
-                  className={actionButtonClassName}
-                >
-                  <DownloadIcon />
-                  <span>{t.output.download}</span>
-                </button>
-              </div>
+          <aside
+            aria-labelledby="palworld-docker-output-heading"
+            className="lg:sticky lg:top-20 lg:self-start"
+          >
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2
+                id="palworld-docker-output-heading"
+                className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-400"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-palworld" aria-hidden="true" />
+                {outputHeading}
+              </h2>
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-palworld/30 bg-palworld/10 px-2.5 py-1 font-mono text-[11px] font-medium tabular-nums text-palworld">
+                {ramLabel}
+              </span>
             </div>
 
-            <pre className="max-h-[28rem] overflow-auto p-4 font-mono text-xs leading-relaxed text-gray-200 sm:text-[13px]">
-              <code>{output}</code>
-            </pre>
+            <div className="overflow-hidden rounded-xl border border-white/[0.10] bg-[#111317] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#1a1d24] px-3 py-2">
+                <div
+                  role="tablist"
+                  aria-label={t.output.tabsLabel}
+                  className="flex flex-wrap gap-1"
+                >
+                  {PLATFORM_TABS.map((option) => {
+                    const active = platform === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setPlatform(option)}
+                        className={[
+                          'rounded-md border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-palworld/60 motion-reduce:transition-none',
+                          active
+                            ? 'border-palworld/50 bg-palworld/10 text-palworld'
+                            : 'border-transparent text-gray-400 hover:border-white/[0.10] hover:bg-[#272b34]/60 hover:text-gray-100',
+                        ].join(' ')}
+                      >
+                        {t.output.platformTabs[option]}
+                      </button>
+                    );
+                  })}
+                </div>
 
-            <p
-              role="status"
-              aria-live="polite"
-              className={
-                statusText
-                  ? 'border-t border-white/[0.08] bg-[#1a1d24] px-4 py-2 font-mono text-[11px] tabular-nums text-gray-400'
-                  : 'sr-only'
-              }
-            >
-              {statusText}
-            </p>
-          </div>
-        </aside>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    aria-label={copyLabel}
+                    className={`${actionButtonClassName} ${
+                      copyStatus === 'copied'
+                        ? 'border-palworld/50 bg-palworld/10 text-palworld'
+                        : ''
+                    }`}
+                  >
+                    {copyStatus === 'copied' ? <CheckIcon /> : <CopyIcon />}
+                    <span>{copyLabel}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownload}
+                    aria-label={t.output.download}
+                    className={actionButtonClassName}
+                  >
+                    <DownloadIcon />
+                    <span>{t.output.download}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] bg-[#111317] px-3 py-1.5">
+                <code className="rounded-md border border-white/[0.10] bg-recessed px-2.5 py-1 font-mono text-[11px] font-medium text-gray-300">
+                  {outputFilename}
+                </code>
+              </div>
+
+              <pre className="max-h-[28rem] overflow-auto p-4 font-mono text-xs leading-relaxed text-gray-200 sm:text-[13px]">
+                <code>{output}</code>
+              </pre>
+
+              <p
+                role="status"
+                aria-live="polite"
+                className={
+                  statusText
+                    ? 'border-t border-white/[0.08] bg-[#1a1d24] px-4 py-2 font-mono text-[11px] tabular-nums text-gray-400'
+                    : 'sr-only'
+                }
+              >
+                {statusText}
+              </p>
+            </div>
+          </aside>
       </div>
 
       <div className="mt-8">

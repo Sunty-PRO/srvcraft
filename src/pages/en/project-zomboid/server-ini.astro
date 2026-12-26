@@ -3,6 +3,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ZomboidIniGenerator from '../../../components/ZomboidIniGenerator';
 import FaqSection from '../../../components/FaqSection.astro';
 import InfraRecommendation from '../../../components/InfraRecommendation.astro';
+import ZomboidConfigSwitcher from '../../../components/ZomboidConfigSwitcher.astro';
 import { getTranslations, type Lang } from '../../../i18n';
 
 const lang: Lang = 'en';
@@ -15,6 +16,7 @@ const t = getTranslations(lang);
   title={t.zomboidGenerator.meta.title}
   description={t.zomboidGenerator.meta.description}
 >
+  <ZomboidConfigSwitcher lang={lang} active="server-ini" />
   <ZomboidIniGenerator client:load lang={lang} translations={t.zomboidGenerator} />
   <div class="mt-8">
     <InfraRecommendation gameSlug="project-zomboid" lang={lang} placement="tool_footer" />

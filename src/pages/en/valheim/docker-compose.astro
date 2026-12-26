@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import ValheimDockerGenerator from '../../../components/ValheimDockerGenerator';
+import ValheimUnifiedGenerator from '../../../components/ValheimUnifiedGenerator';
 import FaqSection from '../../../components/FaqSection.astro';
 import InfraRecommendation from '../../../components/InfraRecommendation.astro';
 import { getTranslations, type Lang } from '../../../i18n';
@@ -16,7 +16,13 @@ const t = getTranslations(lang);
   title={t.valheimDockerGenerator.meta.title}
   description={t.valheimDockerGenerator.meta.description}
 >
-  <ValheimDockerGenerator client:load lang={lang} translations={t.valheimDockerGenerator} />
+  <ValheimUnifiedGenerator
+    client:load
+    lang={lang}
+    translations={t.valheimGenerator}
+    dockerTranslations={t.valheimDockerGenerator}
+    defaultPlatform="docker"
+  />
   <div class="mt-8">
     <InfraRecommendation gameSlug="valheim" lang={lang} placement="tool_footer" />
   </div>

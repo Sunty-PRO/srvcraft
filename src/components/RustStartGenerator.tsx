@@ -7,6 +7,7 @@ import {
   RUST_START_DEFAULTS,
   RUST_START_LIMITS,
   RUST_START_PRESETS,
+  generateDockerCompose,
   generateLinuxStartScript,
   generateRandomSeed,
   generateStrongPassword,
@@ -24,15 +25,16 @@ export interface RustStartGeneratorProps {
   translations: Translations['rustStartGenerator'];
 }
 
-type OutputFormat = 'linux' | 'windows' | 'systemd';
+type OutputFormat = 'linux' | 'windows' | 'systemd' | 'docker';
 type CopyStatus = 'copied' | 'error' | null;
 
-const OUTPUT_FORMATS: readonly OutputFormat[] = ['linux', 'windows', 'systemd'];
+const OUTPUT_FORMATS: readonly OutputFormat[] = ['linux', 'windows', 'systemd', 'docker'];
 
 const OUTPUT_FILENAMES: Record<OutputFormat, string> = {
   linux: 'start.sh',
   windows: 'start.bat',
   systemd: 'rust.service',
+  docker: 'docker-compose.yml',
 };
 
 const LEVEL_LABEL_KEYS: Record<RustMapLevel, 'procedural' | 'barren' | 'hapis' | 'savas'> = {
@@ -275,7 +277,7 @@ function ToggleCard({
 
 export default function RustStartGenerator({ lang, translations }: RustStartGeneratorProps) {
   const t = translations;
-  const toolUrl = useCanonicalToolUrl();
+  const toolUrl = useCanonicalToolUrl(`https://srvcraft.pro/${lang}/rust/start-generator/`);
   const [config, setConfig] = useState<RustStartConfig>(() => ({ ...RUST_START_DEFAULTS }));
   const [format, setFormat] = useState<OutputFormat>('linux');
   const [copyStatus, setCopyStatus] = useState<CopyStatus>(null);
@@ -302,6 +304,7 @@ export default function RustStartGenerator({ lang, translations }: RustStartGene
       linux: generateLinuxStartScript(config, toolUrl),
       windows: generateWindowsStartScript(config, toolUrl),
       systemd: generateSystemdUnit(config, toolUrl),
+      docker: generateDockerCompose(config, toolUrl),
     }),
     [config, toolUrl],
   );
@@ -766,6 +769,28 @@ export default function RustStartGenerator({ lang, translations }: RustStartGene
               />
 
               <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="rust-start-memory-limit"
+                    className="block text-sm font-medium text-gray-300"
+                  >
+                    {t.fields.memoryLimit.label}
+                  </label>
+                  <input
+                    id="rust-start-memory-limit"
+                    type="text"
+                    value={config.memoryLimit ?? ''}
+                    placeholder={t.fields.memoryLimit.placeholder}
+                    autoComplete="off"
+                    spellCheck={false}
+                    aria-describedby="rust-start-memory-limit-hint"
+                    onChange={(event) => updateConfig('memoryLimit', event.target.value)}
+                    className={`mt-2 ${fieldControlClassName} font-mono`}
+                  />
+                  <FieldHint id="rust-start-memory-limit-hint">
+                    {t.fields.memoryLimit.hint}
+                  </FieldHint>
+                </div>
                 <div>
                   <label
                     htmlFor="rust-start-install-linux"
