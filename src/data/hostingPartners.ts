@@ -35,6 +35,7 @@ const ALL_GAMES: GameSlug[] = [
   'project-zomboid',
   'palworld',
   'rust',
+  'enshrouded',
 ];
 
 export const HOSTING_PARTNERS: HostingPartner[] = [
@@ -106,6 +107,7 @@ const DEFAULT_SPEC_LABELS: Record<GameSlug, string> = {
   'project-zomboid': '6–8 GB RAM · NVMe · 2+ vCPU',
   palworld: '16 GB+ RAM · NVMe · 4+ vCPU',
   rust: '10–16 GB RAM · NVMe · 4+ vCPU',
+  enshrouded: '8–16 GB RAM · NVMe · 4+ vCPU',
 };
 
 function buildSpecLabel(gameSlug: GameSlug, ramGb?: number): string {

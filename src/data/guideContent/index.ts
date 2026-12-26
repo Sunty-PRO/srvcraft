@@ -14,6 +14,9 @@ import palworldRconRestApiAdmin from './palworld-rcon-rest-api-admin';
 import rustLinuxSteamcmdDeploy from './rust-linux-steamcmd-deploy';
 import rustServerCfgRconWipes from './rust-server-cfg-rcon-wipes';
 import rustOxideUmodCarbonPlugins from './rust-oxide-umod-carbon-plugins';
+import enshroudedDedicatedServerSetup from './enshrouded-dedicated-server-setup';
+import enshroudedServerJsonDifficultySettings from './enshrouded-server-json-difficulty-settings';
+import enshroudedRamRequirementsBackupGuide from './enshrouded-ram-requirements-backup-guide';
 
 export const GUIDE_CONTENTS: Record<string, GuideContent> = {
   'minecraft-linux-docker-deploy': minecraftLinuxDockerDeploy,
@@ -31,6 +34,9 @@ export const GUIDE_CONTENTS: Record<string, GuideContent> = {
   'rust-linux-steamcmd-deploy': rustLinuxSteamcmdDeploy,
   'rust-server-cfg-rcon-wipes': rustServerCfgRconWipes,
   'rust-oxide-umod-carbon-plugins': rustOxideUmodCarbonPlugins,
+  'enshrouded-dedicated-server-setup': enshroudedDedicatedServerSetup,
+  'enshrouded-server-json-difficulty-settings': enshroudedServerJsonDifficultySettings,
+  'enshrouded-ram-requirements-backup-guide': enshroudedRamRequirementsBackupGuide,
 };
 
 export function getGuideContent(slug: string): GuideContent | undefined {

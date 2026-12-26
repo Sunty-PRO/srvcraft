@@ -31,7 +31,8 @@
     "palworld": "Palworld",
     "rust": "Rust",
     "valheim": "Valheim",
-    "zomboid": "Project Zomboid"
+    "zomboid": "Project Zomboid",
+    "enshrouded": "Enshrouded"
   },
   "lang": {
     "label": "Язык",
@@ -213,6 +214,24 @@
         "title": "Калькулятор RAM и ProjectZomboid64.json",
         "output": "ProjectZomboid64.json",
         "description": "Расчёт памяти JVM (-Xms/-Xmx) и ОЗУ сервера Project Zomboid по числу игроков, тяжести модпака и популяции зомби с готовым ProjectZomboid64.json."
+      }
+    },
+    "enshrouded": {
+      "title": "Инструменты для сервера Enshrouded",
+      "tag": "DEDICATED / ВЫЖИВАНИЕ",
+      "description": "Настройте выделенный сервер Enshrouded: чистый enshrouded_server.json и скрипты запуска для Windows или Docker с обновлением через SteamCMD.",
+      "open": "Открыть",
+      "configGenerator": {
+        "badge": "Генератор конфигов",
+        "title": "Генератор enshrouded_server.json",
+        "output": "enshrouded_server.json",
+        "description": "Соберите строгий JSON-конфиг сервера: слоты, голосовой чат, пресеты сложности, кастомные множители и группы пользователей."
+      },
+      "startScriptGenerator": {
+        "badge": "Генератор запуска",
+        "title": "Генератор скрипта запуска и Docker",
+        "output": "start_server.bat / docker",
+        "description": "Сгенерируйте .bat для Windows или docker-compose.yml с автообновлением SteamCMD, перезапуском при сбое, портом и лимитом памяти."
       }
     }
   },
@@ -1726,6 +1745,15 @@
         "metaDescription": "Создайте чистый server.cfg для выделенного сервера Rust с размером мира, сидом, RCON и рейтами: живой предпросмотр, копирование, скачивание и ссылка.",
         "toolsMetaDescription": "Инструменты для сервера Rust: генератор server.cfg, скрипт запуска, калькулятор RAM, размера мира и сущностей для Oxide и vanilla.",
         "guidesMetaDescription": "Гайды по серверу Rust: запуск через SteamCMD и systemd, server.cfg и WebRCON, вайпы, плагины Oxide и Carbon, права доступа."
+      },
+      "enshrouded": {
+        "title": "Инструменты для выделенного сервера Enshrouded",
+        "short": "Генератор enshrouded_server.json, скрипты запуска для Windows и Docker, настройка сложности и рекомендации по RAM.",
+        "description": "Настройте выделенный сервер Enshrouded: валидный enshrouded_server.json, кастомные множители сложности, группы пользователей и готовые скрипты запуска для Windows или Docker.",
+        "metaTitle": "Инструменты для сервера Enshrouded — SrvCraft",
+        "metaDescription": "Инструменты для сервера Enshrouded: генератор enshrouded_server.json, скрипты запуска Windows и Docker, сложность, группы пользователей и рекомендации по RAM.",
+        "toolsMetaDescription": "Инструменты для сервера Enshrouded: генератор enshrouded_server.json и скриптов запуска для Windows и Docker с предпросмотром, копированием и скачиванием.",
+        "guidesMetaDescription": "Гайды по серверу Enshrouded: установка на Windows и Docker, настройка enshrouded_server.json и сложности, группы пользователей, RAM и бэкапы."
       }
     }
   },
@@ -2652,6 +2680,270 @@
       {
         "q": "Зачем добавлять 8 ГБ swap в Linux, чтобы не ловить OOM?",
         "a": "Когда память заканчивается во время рейда, большой стройки или сохранения, Linux OOM killer мгновенно убивает процесс Palworld, что может повредить или откатить последнее сохранение. Файл swap на 8 ГБ даёт ядру время аккуратно сохранить мир и завершить сервер. Swap медленный для живой игры, поэтому используйте его как аварийную подушку: выбирайте рекомендуемый объём RAM и перезапускайте сервер по расписанию до того, как swap начнёт активно использоваться."
+      }
+    ]
+  },
+  "enshroudedConfigGenerator": {
+    "meta": {
+      "title": "Генератор enshrouded_server.json для Enshrouded — SrvCraft",
+      "description": "Создайте валидный enshrouded_server.json для выделенного сервера Enshrouded: слоты, голосовой чат, пресеты сложности, кастомные множители, tombstoneMode и группы пользователей."
+    },
+    "title": "Генератор enshrouded_server.json для Enshrouded",
+    "description": "Настройте основные параметры сервера, связь, сложность, кастомные множители и группы пользователей. Строгий JSON обновляется на лету — скопируйте его или скачайте enshrouded_server.json.",
+    "sections": {
+      "core": "Основные настройки сервера",
+      "communication": "Связь",
+      "gameplay": "Сложность и геймплей",
+      "custom": "Кастомные множители геймплея",
+      "userGroups": "Группы пользователей"
+    },
+    "customLabels": {
+      "active": "Custom включён",
+      "autoSwitch": "Правки включают Custom"
+    },
+    "customHint": "Изменение любого множителя или режима надгробий автоматически переключает gameSettingsPreset на Custom.",
+    "userGroupsHint": "У каждой группы свой пароль, права и зарезервированные слоты. Пароли хранятся в enshrouded_server.json в открытом виде — используйте уникальные значения.",
+    "fields": {
+      "name": {
+        "label": "Название сервера",
+        "placeholder": "SrvCraft Enshrouded",
+        "description": "Отображается в списке серверов и игрокам при подключении."
+      },
+      "saveDirectory": {
+        "label": "Папка сохранений",
+        "placeholder": "./savegame",
+        "description": "Папка сохранений мира относительно корня сервера."
+      },
+      "logDirectory": {
+        "label": "Папка логов",
+        "placeholder": "./logs",
+        "description": "Папка, куда сервер пишет логи, относительно корня сервера."
+      },
+      "ip": {
+        "label": "IP-адрес привязки",
+        "placeholder": "0.0.0.0",
+        "description": "IP-адрес, на котором слушает сервер. 0.0.0.0 — все интерфейсы."
+      },
+      "queryPort": {
+        "label": "Query-порт",
+        "description": "UDP-порт запросов списка серверов. По умолчанию 15637; игровой трафик идёт на UDP 15636."
+      },
+      "slotCount": {
+        "label": "Количество слотов",
+        "description": "Максимум игроков на сервере, от 1 до 16."
+      },
+      "voiceChatMode": {
+        "label": "Режим голосового чата",
+        "description": "Proximity слышит только ближайших игроков; Global слышат все.",
+        "options": {
+          "Proximity": "Proximity (рядом)",
+          "Global": "Global (все)"
+        }
+      },
+      "enableVoiceChat": {
+        "label": "Включить голосовой чат",
+        "description": "Разрешить игровой голосовой чат на сервере."
+      },
+      "enableTextChat": {
+        "label": "Включить текстовый чат",
+        "description": "Разрешить общий текстовый чат в игре."
+      },
+      "gameSettingsPreset": {
+        "label": "Пресет сложности",
+        "description": "Быстрая основа геймплея. Выберите Custom, чтобы использовать свои множители в gameSettings.",
+        "options": {
+          "Default": "Default (стандарт)",
+          "Relaxed": "Relaxed (спокойный)",
+          "Hard": "Hard (сложный)",
+          "Survival": "Survival (выживание)",
+          "Custom": "Custom (свой)"
+        }
+      },
+      "playerHealthFactor": {
+        "label": "Множитель здоровья игрока",
+        "description": "Множитель здоровья игрока. 1 — норма, больше — игроки живучее."
+      },
+      "playerManaFactor": {
+        "label": "Множитель маны игрока",
+        "description": "Множитель маны игрока. 1 — норма, больше — больше маны."
+      },
+      "playerStaminaFactor": {
+        "label": "Множитель выносливости игрока",
+        "description": "Множитель выносливости игрока. 1 — норма, больше — меньше усталости."
+      },
+      "enemyDamageFactor": {
+        "label": "Множитель урона врагов",
+        "description": "Множитель урона врагов. Ниже 1 — враги бьют слабее."
+      },
+      "enemyHealthFactor": {
+        "label": "Множитель здоровья врагов",
+        "description": "Множитель здоровья врагов. Ниже 1 — врагов проще убивать."
+      },
+      "resourceDropFactor": {
+        "label": "Множитель добычи ресурсов",
+        "description": "Множитель добычи ресурсов. 2 удваивает количество дропа."
+      },
+      "miningDamageFactor": {
+        "label": "Множитель урона по руде",
+        "description": "Множитель скорости и урона добычи ресурсов."
+      },
+      "dayTimeDuration": {
+        "label": "Длительность дня (секунды)",
+        "description": "Длина дня в секундах. По умолчанию 1800."
+      },
+      "nightTimeDuration": {
+        "label": "Длительность ночи (секунды)",
+        "description": "Длина ночи в секундах. По умолчанию 600."
+      },
+      "tombstoneMode": {
+        "label": "Режим надгробий",
+        "description": "Определяет, что возвращается или выпадает при смерти игрока.",
+        "options": {
+          "AddBackpackMaterials": "AddBackpackMaterials",
+          "Everything": "Everything",
+          "NoTombstone": "NoTombstone"
+        }
+      },
+      "userGroupPassword": {
+        "label": "Пароль группы",
+        "placeholder": "Пусто или уникальный пароль"
+      },
+      "reservedSlots": {
+        "label": "Резерв слотов",
+        "description": "Слоты, закреплённые за этой группой (0–16)."
+      }
+    },
+    "groups": {
+      "admin": {
+        "label": "Admin",
+        "description": "Владельцы и модераторы сервера с полными правами управления."
+      },
+      "friend": {
+        "label": "Friend",
+        "description": "Доверенные игроки: доступ к инвентарям и редактированию баз."
+      },
+      "guest": {
+        "label": "Guest",
+        "description": "Приглашённые игроки с ограниченным доступом к базам и инвентарям."
+      },
+      "default": {
+        "label": "Default",
+        "description": "Права по умолчанию для игроков, не попавших в другие группы."
+      }
+    },
+    "permissions": {
+      "canKickBan": {
+        "hint": "Кикать и банить игроков на сервере."
+      },
+      "canAccessInventories": {
+        "hint": "Открывать сундуки и забирать предметы из инвентарей."
+      },
+      "canEditBase": {
+        "hint": "Строить, менять и удалять блоки внутри баз."
+      },
+      "canExtendBase": {
+        "hint": "Расширять радиус территории алтарей пламени."
+      }
+    },
+    "output": {
+      "title": "Живой предпросмотр",
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать",
+      "reset": "Сбросить"
+    },
+    "faq": [
+      {
+        "q": "Куда положить enshrouded_server.json на сервере?",
+        "a": "Положите enshrouded_server.json в корень выделенного сервера Enshrouded, рядом с enshrouded_server.exe. Перед заменой остановите сервер, сохраните резервную копию старого файла и держите файл строгим JSON без комментариев."
+      },
+      {
+        "q": "Что меняют пресеты сложности и кастомные множители Enshrouded?",
+        "a": "gameSettingsPreset задаёт быструю основу: Default, Relaxed, Hard или Survival. Режим Custom включает числа из gameSettings: playerHealthFactor, playerManaFactor, playerStaminaFactor, enemyDamageFactor, enemyHealthFactor, resourceDropFactor, miningDamageFactor, dayTimeDuration, nightTimeDuration и tombstoneMode. Значение 1 сохраняет обычный баланс, больше или меньше — масштабирует параметр."
+      },
+      {
+        "q": "Как работают userGroups, пароли и reservedSlots?",
+        "a": "userGroups — список ролей вроде Admin, Friend, Guest и Default. У каждой записи есть пароль, переключатели прав (canKickBan, canAccessInventories, canEditBase, canExtendBase) и reservedSlots, который держит слоты свободными для этой группы. Используйте уникальные пароли: они хранятся в enshrouded_server.json в открытом виде."
+      },
+      {
+        "q": "Почему сервер Enshrouded не принимает мой JSON-файл?",
+        "a": "JSON не допускает комментариев, висячих запятых и одинарных кавычек. Проверьте файл командой jq . enshrouded_server.json или python -m json.tool enshrouded_server.json и используйте вывод этого генератора — он всегда создаёт строгий валидный JSON с двойными кавычками и числами."
+      }
+    ]
+  },
+  "enshroudedStartGenerator": {
+    "meta": {
+      "title": "Генератор скрипта запуска и Docker для Enshrouded — SrvCraft",
+      "description": "Создайте .bat для Windows или docker-compose.yml для выделенного сервера Enshrouded: автообновление SteamCMD, query-порт, слоты, перезапуск при сбое и лимит памяти."
+    },
+    "title": "Генератор скрипта запуска и Docker для Enshrouded",
+    "description": "Задайте название сервера, query-порт, максимум слотов и параметры запуска, затем скопируйте или скачайте start_server.bat для Windows или docker-compose.yml.",
+    "sections": {
+      "server": "Сервер и порты",
+      "runtime": "Запуск и обновление",
+      "docker": "Ресурсы Docker"
+    },
+    "fields": {
+      "serverName": {
+        "label": "Название сервера",
+        "placeholder": "SrvCraft Enshrouded",
+        "hint": "Отображается в списке серверов и передаётся в скрипт запуска и окружение контейнера."
+      },
+      "queryPort": {
+        "label": "Query-порт",
+        "hint": "По умолчанию UDP 15637. Игровой трафик идёт на UDP 15636, открыть нужно оба порта."
+      },
+      "maxSlots": {
+        "label": "Максимум слотов",
+        "hint": "От 1 до 16 игроков. Должно совпадать с slotCount в enshrouded_server.json."
+      },
+      "autoUpdate": {
+        "label": "Автообновление SteamCMD",
+        "hint": "Запускает +app_update 2278520 validate перед стартом в Windows или задаёт pull_policy: always для Docker."
+      },
+      "restartOnCrash": {
+        "label": "Перезапуск при сбое (Windows)",
+        "hint": "Зацикливает .bat, чтобы enshrouded_server.exe запускался снова после выхода."
+      },
+      "memoryLimit": {
+        "label": "Лимит памяти (Docker)",
+        "placeholder": "8g",
+        "hint": "Лимит памяти контейнера, например 4g, 8g или 12g. Enshrouded нужен запас по мере роста баз."
+      },
+      "timezone": {
+        "label": "Часовой пояс (Docker)",
+        "placeholder": "UTC",
+        "hint": "Значение TZ для логов и задач контейнера, например UTC или Europe/Moscow."
+      }
+    },
+    "output": {
+      "title": "Сгенерированные файлы",
+      "tabs": {
+        "windows": "start_server.bat",
+        "docker": "docker-compose.yml"
+      },
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать"
+    },
+    "faq": [
+      {
+        "q": "Как запустить выделенный сервер Enshrouded на Windows?",
+        "a": "Установите сервер через SteamCMD app 2278520 в отдельную папку, положите туда enshrouded_server.json и start_server.bat и запустите start_server.bat. Скрипт при необходимости обновляет файлы через SteamCMD, запускает enshrouded_server.exe и может автоматически перезапускать его после сбоя."
+      },
+      {
+        "q": "Какие порты нужно открыть для сервера Enshrouded?",
+        "a": "Откройте UDP 15636 для игрового трафика и UDP 15637 для query-порта по умолчанию. Если меняете queryPort в enshrouded_server.json и в сгенерированном скрипте или docker-compose.yml, откройте этот UDP-порт вместо 15637. Пробросьте оба порта в файрволе хоста и роутера или security group облака."
+      },
+      {
+        "q": "Как запустить сервер Enshrouded в Docker Compose?",
+        "a": "Сохраните сгенерированный docker-compose.yml, создайте рядом папки ./savegame и ./logs и выполните docker compose up -d. Стек публикует UDP 15636 и ваш query-порт, подставляет TZ, монтирует savegame и logs и задаёт лимит памяти контейнера. Обновление — docker compose pull && docker compose up -d."
+      },
+      {
+        "q": "Как работает автообновление SteamCMD в сгенерированных файлах?",
+        "a": "В start_server.bat переключатель добавляет перед запуском команду steamcmd +force_install_dir ... +login anonymous +app_update 2278520 validate +quit, поэтому steamcmd должен быть в PATH. В docker-compose.yml он добавляет pull_policy: always, чтобы docker compose pull или up загружал свежий образ."
       }
     ]
   }

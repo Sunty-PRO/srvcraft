@@ -31,7 +31,8 @@
     "palworld": "Palworld",
     "rust": "Rust",
     "valheim": "Valheim",
-    "zomboid": "Project Zomboid"
+    "zomboid": "Project Zomboid",
+    "enshrouded": "Enshrouded"
   },
   "lang": {
     "label": "Language",
@@ -213,6 +214,24 @@
         "title": "RAM Calculator & ProjectZomboid64.json",
         "output": "ProjectZomboid64.json",
         "description": "Calculate exact JVM heap (-Xms/-Xmx) and server RAM for Project Zomboid by players, modpack size, and zombie population, with ready ProjectZomboid64.json output."
+      }
+    },
+    "enshrouded": {
+      "title": "Enshrouded Server Tools",
+      "tag": "DEDICATED / SURVIVAL",
+      "description": "Configure your Enshrouded dedicated server with a clean enshrouded_server.json and generate Windows or Docker startup scripts with SteamCMD updates.",
+      "open": "Open tool",
+      "configGenerator": {
+        "badge": "Config Generator",
+        "title": "enshrouded_server.json Generator",
+        "output": "enshrouded_server.json",
+        "description": "Build a strict JSON server config with slots, voice chat, difficulty presets, custom multipliers and user groups."
+      },
+      "startScriptGenerator": {
+        "badge": "Startup Generator",
+        "title": "Start Script & Docker Generator",
+        "output": "start_server.bat / docker",
+        "description": "Generate a Windows .bat launcher or docker-compose.yml with SteamCMD auto-update, crash restart, port and memory settings."
       }
     }
   },
@@ -1726,6 +1745,15 @@
         "metaDescription": "Generate a clean Rust dedicated server server.cfg with world size, seed, RCON and rates, with live preview, copy, download and share links.",
         "toolsMetaDescription": "Rust server tools: server.cfg generator, start script builder, and a RAM, world size and entity calculator for Oxide or vanilla.",
         "guidesMetaDescription": "Rust server guides: Linux SteamCMD and systemd setup, server.cfg and WebRCON, wipe schedules, plus Oxide vs Carbon plugins and permissions."
+      },
+      "enshrouded": {
+        "title": "Enshrouded Dedicated Server Tools",
+        "short": "enshrouded_server.json generator, Windows and Docker startup scripts, difficulty settings and RAM guidance.",
+        "description": "Configure an Enshrouded dedicated server with a valid enshrouded_server.json, custom difficulty multipliers, user groups and ready-to-run Windows or Docker startup scripts.",
+        "metaTitle": "Enshrouded Dedicated Server Tools & Configs — SrvCraft",
+        "metaDescription": "Enshrouded server tools: enshrouded_server.json generator, Windows and Docker startup scripts, difficulty settings and dedicated server RAM guidance.",
+        "toolsMetaDescription": "Enshrouded dedicated server tools: enshrouded_server.json generator and Windows or Docker start script builder with live preview, copy and download.",
+        "guidesMetaDescription": "Enshrouded server guides: dedicated server setup on Windows and Docker, enshrouded_server.json difficulty settings, user groups, RAM and backups."
       }
     }
   },
@@ -2652,6 +2680,270 @@
       {
         "q": "Why add an 8 GB Linux swap file to prevent OOM kills?",
         "a": "When memory runs out during a raid, big base build or save, the Linux OOM killer terminates Palworld immediately, which can corrupt or roll back the latest save. An 8 GB swap file gives the kernel breathing room to finish saving and shut down cleanly. Swap is slow for live gameplay, so use it as an emergency cushion: size RAM to the recommended tier and restart on schedule before swap is heavily used."
+      }
+    ]
+  },
+  "enshroudedConfigGenerator": {
+    "meta": {
+      "title": "Enshrouded enshrouded_server.json Generator — SrvCraft",
+      "description": "Build a valid enshrouded_server.json for your Enshrouded dedicated server with slots, voice chat, difficulty presets, custom multipliers, tombstone mode and user groups."
+    },
+    "title": "Enshrouded enshrouded_server.json Generator",
+    "description": "Tune core server settings, communication, difficulty presets, custom multipliers and user groups. The strict JSON output updates live — copy it or download enshrouded_server.json.",
+    "sections": {
+      "core": "Core Server Settings",
+      "communication": "Communication",
+      "gameplay": "Difficulty & Gameplay",
+      "custom": "Custom Gameplay Multipliers",
+      "userGroups": "User Groups"
+    },
+    "customLabels": {
+      "active": "Custom active",
+      "autoSwitch": "Edits switch to Custom"
+    },
+    "customHint": "Editing any multiplier or tombstone mode automatically switches gameSettingsPreset to Custom.",
+    "userGroupsHint": "Each group has its own password, permissions and reserved slots. Passwords are stored in plain text in enshrouded_server.json — use unique values.",
+    "fields": {
+      "name": {
+        "label": "Server name",
+        "placeholder": "SrvCraft Enshrouded",
+        "description": "Displayed in the server browser and to players joining the server."
+      },
+      "saveDirectory": {
+        "label": "Save directory",
+        "placeholder": "./savegame",
+        "description": "Folder for world saves, relative to the server root."
+      },
+      "logDirectory": {
+        "label": "Log directory",
+        "placeholder": "./logs",
+        "description": "Folder where the server writes log files, relative to the server root."
+      },
+      "ip": {
+        "label": "Bind IP address",
+        "placeholder": "0.0.0.0",
+        "description": "IP address the server listens on. 0.0.0.0 listens on all interfaces."
+      },
+      "queryPort": {
+        "label": "Query port",
+        "description": "UDP port for server-browser queries. Default 15637; game traffic uses UDP 15636."
+      },
+      "slotCount": {
+        "label": "Slot count",
+        "description": "Maximum number of players allowed on the server, from 1 to 16."
+      },
+      "voiceChatMode": {
+        "label": "Voice chat mode",
+        "description": "Proximity limits voice to nearby players; Global lets everyone hear each other.",
+        "options": {
+          "Proximity": "Proximity",
+          "Global": "Global"
+        }
+      },
+      "enableVoiceChat": {
+        "label": "Enable voice chat",
+        "description": "Allow in-game voice chat for players on the server."
+      },
+      "enableTextChat": {
+        "label": "Enable text chat",
+        "description": "Allow the in-game text chat channel."
+      },
+      "gameSettingsPreset": {
+        "label": "Difficulty preset",
+        "description": "Quick gameplay baseline. Choose Custom to use your own multipliers in gameSettings.",
+        "options": {
+          "Default": "Default",
+          "Relaxed": "Relaxed",
+          "Hard": "Hard",
+          "Survival": "Survival",
+          "Custom": "Custom"
+        }
+      },
+      "playerHealthFactor": {
+        "label": "Player health factor",
+        "description": "Multiplier for player health. 1 is normal; higher values make players tougher."
+      },
+      "playerManaFactor": {
+        "label": "Player mana factor",
+        "description": "Multiplier for player mana. 1 is normal; higher values give more mana."
+      },
+      "playerStaminaFactor": {
+        "label": "Player stamina factor",
+        "description": "Multiplier for player stamina. 1 is normal; higher values reduce fatigue."
+      },
+      "enemyDamageFactor": {
+        "label": "Enemy damage factor",
+        "description": "Multiplier for enemy damage. Below 1 makes enemies hit softer."
+      },
+      "enemyHealthFactor": {
+        "label": "Enemy health factor",
+        "description": "Multiplier for enemy health. Below 1 makes enemies easier to defeat."
+      },
+      "resourceDropFactor": {
+        "label": "Resource drop factor",
+        "description": "Multiplier for gathered resource drops. 2 doubles the yield."
+      },
+      "miningDamageFactor": {
+        "label": "Mining damage factor",
+        "description": "Multiplier for mining speed and damage to resource nodes."
+      },
+      "dayTimeDuration": {
+        "label": "Day duration (seconds)",
+        "description": "Length of daytime in seconds. Default 1800."
+      },
+      "nightTimeDuration": {
+        "label": "Night duration (seconds)",
+        "description": "Length of nighttime in seconds. Default 600."
+      },
+      "tombstoneMode": {
+        "label": "Tombstone mode",
+        "description": "Controls what is returned or dropped when a player dies.",
+        "options": {
+          "AddBackpackMaterials": "AddBackpackMaterials",
+          "Everything": "Everything",
+          "NoTombstone": "NoTombstone"
+        }
+      },
+      "userGroupPassword": {
+        "label": "Group password",
+        "placeholder": "Leave empty or set a unique password"
+      },
+      "reservedSlots": {
+        "label": "Reserved slots",
+        "description": "Slots kept free for this group (0–16)."
+      }
+    },
+    "groups": {
+      "admin": {
+        "label": "Admin",
+        "description": "Server owners and moderators with full management permissions."
+      },
+      "friend": {
+        "label": "Friend",
+        "description": "Trusted co-op players who can use inventories and edit bases."
+      },
+      "guest": {
+        "label": "Guest",
+        "description": "Invited players with limited access to bases and inventories."
+      },
+      "default": {
+        "label": "Default",
+        "description": "Fallback permissions for players who do not match another group."
+      }
+    },
+    "permissions": {
+      "canKickBan": {
+        "hint": "Kick or ban players from the server."
+      },
+      "canAccessInventories": {
+        "hint": "Open and take items from chests and inventories."
+      },
+      "canEditBase": {
+        "hint": "Build, modify and remove blocks inside bases."
+      },
+      "canExtendBase": {
+        "hint": "Expand the territory radius of flame altars."
+      }
+    },
+    "output": {
+      "title": "Live Preview",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download",
+      "reset": "Reset"
+    },
+    "faq": [
+      {
+        "q": "Where does enshrouded_server.json go on the server?",
+        "a": "Place enshrouded_server.json in the root folder of your Enshrouded dedicated server, next to enshrouded_server.exe. Stop the server before replacing the file, keep a backup of the previous version, and keep it as strict JSON with no comments."
+      },
+      {
+        "q": "What do the Enshrouded difficulty presets and custom multipliers change?",
+        "a": "gameSettingsPreset sets a quick baseline: Default, Relaxed, Hard or Survival. Choosing Custom activates the numbers in gameSettings, including playerHealthFactor, playerManaFactor, playerStaminaFactor, enemyDamageFactor, enemyHealthFactor, resourceDropFactor, miningDamageFactor, dayTimeDuration, nightTimeDuration and tombstoneMode. A value of 1 keeps normal balance; higher or lower values scale that stat."
+      },
+      {
+        "q": "How do userGroups, passwords and reservedSlots work?",
+        "a": "userGroups is a list of roles such as Admin, Friend, Guest and Default. Each entry has a password, permission toggles (canKickBan, canAccessInventories, canEditBase, canExtendBase) and reservedSlots, which keeps slots free for that group. Use unique passwords because they are stored in plain text inside enshrouded_server.json."
+      },
+      {
+        "q": "Why does the Enshrouded server reject my JSON file?",
+        "a": "JSON does not allow comments, trailing commas or single quotes. Check the file with jq . enshrouded_server.json or python -m json.tool enshrouded_server.json, and prefer the generator output here, which always produces strict valid JSON with double quotes and numeric values."
+      }
+    ]
+  },
+  "enshroudedStartGenerator": {
+    "meta": {
+      "title": "Enshrouded Start Script & Docker Compose Generator — SrvCraft",
+      "description": "Generate a Windows .bat startup script or docker-compose.yml for your Enshrouded dedicated server with SteamCMD auto-update, query port, slots, crash restart and memory limits."
+    },
+    "title": "Enshrouded Start Script & Docker Generator",
+    "description": "Configure the server name, query port, max slots and runtime options, then copy or download a Windows start_server.bat or Docker docker-compose.yml.",
+    "sections": {
+      "server": "Server & Ports",
+      "runtime": "Startup & Runtime",
+      "docker": "Docker Resources"
+    },
+    "fields": {
+      "serverName": {
+        "label": "Server name",
+        "placeholder": "SrvCraft Enshrouded",
+        "hint": "Shown in the server browser and passed to the startup script and container environment."
+      },
+      "queryPort": {
+        "label": "Query port",
+        "hint": "UDP 15637 by default. Game traffic uses UDP 15636 and both ports must be open."
+      },
+      "maxSlots": {
+        "label": "Max slots",
+        "hint": "Maximum players from 1 to 16. Match slotCount in enshrouded_server.json."
+      },
+      "autoUpdate": {
+        "label": "SteamCMD auto-update",
+        "hint": "Runs +app_update 2278520 validate before launch on Windows, or sets pull_policy: always for Docker."
+      },
+      "restartOnCrash": {
+        "label": "Restart on crash (Windows)",
+        "hint": "Loops the .bat launcher so enshrouded_server.exe starts again after it exits."
+      },
+      "memoryLimit": {
+        "label": "Memory limit (Docker)",
+        "placeholder": "8g",
+        "hint": "Container memory limit such as 4g, 8g or 12g. Enshrouded needs headroom as bases grow."
+      },
+      "timezone": {
+        "label": "Timezone (Docker)",
+        "placeholder": "UTC",
+        "hint": "TZ value for container logs and scheduled tasks, for example UTC or Europe/Moscow."
+      }
+    },
+    "output": {
+      "title": "Generated Files",
+      "tabs": {
+        "windows": "start_server.bat",
+        "docker": "docker-compose.yml"
+      },
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download"
+    },
+    "faq": [
+      {
+        "q": "How do I launch an Enshrouded dedicated server on Windows?",
+        "a": "Install the server with SteamCMD app 2278520 into a folder, place the enshrouded_server.json and start_server.bat in that folder, then run start_server.bat. The script optionally updates through SteamCMD, starts enshrouded_server.exe and can restart it automatically after a crash."
+      },
+      {
+        "q": "Which ports must be open for an Enshrouded server?",
+        "a": "Open UDP 15636 for game traffic and UDP 15637 for the query port by default. If you change queryPort in enshrouded_server.json and in the generated script or docker-compose.yml, open that UDP port instead of 15637 as well. Forward both ports on the host firewall and router or cloud security group."
+      },
+      {
+        "q": "How do I run an Enshrouded server with Docker Compose?",
+        "a": "Save the generated docker-compose.yml, create ./savegame and ./logs folders next to it, then run docker compose up -d. The stack publishes UDP 15636 and your query port, applies the TZ value, mounts savegame and logs, and sets the container memory limit. Update with docker compose pull && docker compose up -d."
+      },
+      {
+        "q": "How does SteamCMD auto-update work in the generated files?",
+        "a": "In start_server.bat the update toggle adds a steamcmd +force_install_dir ... +login anonymous +app_update 2278520 validate +quit call before launch, so SteamCMD must be in PATH. In docker-compose.yml it adds pull_policy: always so docker compose pull or up fetches the latest image."
       }
     ]
   }

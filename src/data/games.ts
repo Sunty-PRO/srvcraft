@@ -1,9 +1,9 @@
 import type { Translations } from '../i18n';
 
-export type GameSlug = 'minecraft' | 'valheim' | 'project-zomboid' | 'palworld' | 'rust';
+export type GameSlug = 'minecraft' | 'valheim' | 'project-zomboid' | 'palworld' | 'rust' | 'enshrouded';
 export type GameCategory = 'sandbox' | 'survival';
 export type GameAccent = 'emerald' | 'amber' | 'rose' | 'sky' | 'orange';
-export type GameToolsKey = 'minecraft' | 'valheim' | 'zomboid' | 'palworld' | 'rust';
+export type GameToolsKey = 'minecraft' | 'valheim' | 'zomboid' | 'palworld' | 'rust' | 'enshrouded';
 
 export interface GameTool {
   slug: string;
@@ -659,6 +659,73 @@ export const GAMES: Game[] = [
           'лаги',
           'rust',
           'раст',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'enshrouded',
+    name: 'Enshrouded',
+    banner: '/games/enshrouded.webp',
+    category: 'survival',
+    accent: 'amber',
+    hex: '#fbbf24',
+    tag: 'DEDICATED',
+    ports: 'UDP 15636-15637',
+    i18nKey: 'enshrouded',
+    dot: 'bg-amber-400',
+    text: 'text-amber-300',
+    badge: 'border-amber-300/30 bg-amber-300/10 text-amber-300',
+    hoverBorder: 'hover:border-amber-300/40',
+    hoverText: 'hover:text-amber-300',
+    topLine: 'bg-amber-300/60',
+    iconHover: 'group-hover:text-amber-300',
+    iconBorderHover: 'group-hover:border-amber-300/30',
+    tools: [
+      {
+        slug: 'config-generator',
+        path: 'config-generator',
+        badge: 'enshrouded_server.json',
+        i18nKey: 'configGenerator',
+        keywords: [
+          'enshrouded',
+          'enshrouded_server.json',
+          'json',
+          'config',
+          'difficulty',
+          'gameSettingsPreset',
+          'userGroups',
+          'slots',
+          'queryPort',
+          'tombstone',
+          'конфиг',
+          'настройки',
+          'сложность',
+          'группы',
+          'слоты',
+        ],
+      },
+      {
+        slug: 'start-script-generator',
+        path: 'start-script-generator',
+        badge: 'start_server.bat / docker',
+        i18nKey: 'startScriptGenerator',
+        keywords: [
+          'enshrouded',
+          'start',
+          'script',
+          'bat',
+          'docker',
+          'docker-compose',
+          'steamcmd',
+          '2278520',
+          'auto update',
+          'restart',
+          'запуск',
+          'скрипт',
+          'докер',
+          'автообновление',
+          'перезапуск',
         ],
       },
     ],
