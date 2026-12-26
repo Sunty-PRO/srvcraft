@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import MinecraftStatusChecker from '../../../components/MinecraftStatusChecker';
+import FaqSection from '../../../components/FaqSection.astro';
+import InfraRecommendation from '../../../components/InfraRecommendation.astro';
+import { getTranslations, type Lang } from '../../../i18n';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'en' } }, { params: { lang: 'ru' } }];
+}
+
+const lang = Astro.params.lang as Lang;
+const t = getTranslations(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  isTool={true}
+  gameSlug="minecraft"
+  title={t.statusChecker.meta.title}
+  description={t.statusChecker.meta.description}
+>
+  <MinecraftStatusChecker client:load translations={t.statusChecker} />
+  <div class="mt-8">
+    <InfraRecommendation gameSlug="minecraft" lang={lang} placement="tool_footer" />
+  </div>
+  <FaqSection title={t.faq.title} items={t.statusChecker.faq} />
+</BaseLayout>

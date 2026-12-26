@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import EnshroudedStartGenerator from '../../../components/EnshroudedStartGenerator';
+import FaqSection from '../../../components/FaqSection.astro';
+import InfraRecommendation from '../../../components/InfraRecommendation.astro';
+import { getTranslations, type Lang } from '../../../i18n';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'en' } }, { params: { lang: 'ru' } }];
+}
+
+const lang = Astro.params.lang as Lang;
+const t = getTranslations(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  isTool={true}
+  title={t.enshroudedStartGenerator.meta.title}
+  description={t.enshroudedStartGenerator.meta.description}
+>
+  <EnshroudedStartGenerator client:load lang={lang} translations={t.enshroudedStartGenerator} />
+  <div class="mt-8">
+    <InfraRecommendation gameSlug="enshrouded" lang={lang} placement="tool_footer" />
+  </div>
+  <FaqSection title={t.faq.title} items={t.enshroudedStartGenerator.faq} />
+</BaseLayout>
