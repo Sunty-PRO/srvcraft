@@ -1,10 +1,10 @@
 {
   "site": {
-    "title": "SrvCraft — инструменты и генераторы конфигов для игровых серверов",
+    "title": "SrvCraft — Инструменты и генераторы конфигов для игровых серверов",
     "description": "Быстрые и лёгкие инструменты и генераторы конфигураций для владельцев игровых серверов: Minecraft Java, расчёт железа и другое."
   },
   "rootPage": {
-    "title": "SrvCraft — переход к инструментам для игровых серверов",
+    "title": "SrvCraft — Переход к инструментам для игровых серверов",
     "description": "Инструменты и генераторы конфигов для игровых серверов SrvCraft. Переход на английскую версию /en/.",
     "heading": "SrvCraft",
     "body": "Инструменты и генераторы конфигов для игровых серверов. Переход на английскую версию…",
@@ -1688,7 +1688,8 @@
         "description": "Рассчитайте железо, создайте server.properties и скрипты запуска, оформите MOTD и оптимизируйте Paper — все инструменты для Minecraft Java в одном месте.",
         "metaTitle": "Инструменты и генераторы конфигов для сервера Minecraft — SrvCraft",
         "metaDescription": "Бесплатные инструменты для сервера Minecraft Java: калькулятор RAM и CPU, генератор server.properties, JVM-флаги, MOTD, вайтлист, коды цветов, tellraw и оптимизатор Paper.",
-        "toolsMetaDescription": "Все инструменты для сервера Minecraft Java: калькулятор RAM и CPU, server.properties, скрипты запуска, проверка статуса, MOTD, коды цветов, whitelist, tellraw и оптимизатор Paper."
+        "toolsMetaDescription": "Инструменты Minecraft Java: калькулятор RAM и CPU, server.properties, скрипты запуска, статус, MOTD, коды цветов, whitelist, tellraw и оптимизатор Paper.",
+        "guidesMetaDescription": "Гайды по серверу Minecraft: запуск на Linux через systemd и Docker, оптимизация Paper 1.21, MOTD-градиенты, whitelist.json и /tellraw."
       },
       "valheim": {
         "title": "Инструменты для выделенного сервера Valheim",
@@ -1696,7 +1697,8 @@
         "description": "Создайте start_server.sh, start_server.bat или docker-compose.yml для выделенного сервера Valheim с модификаторами мира, пресетами, кроссплеем и бэкапами.",
         "metaTitle": "Генератор скрипта запуска сервера Valheim — SrvCraft",
         "metaDescription": "Создайте скрипт запуска или docker-compose.yml для выделенного сервера Valheim с модификаторами мира, кроссплеем, бэкапами и настройками по умолчанию.",
-        "toolsMetaDescription": "Инструменты для выделенного сервера Valheim: генераторы скрипта запуска и Docker Compose, модификаторы мира и калькулятор RAM и канала."
+        "toolsMetaDescription": "Инструменты для выделенного сервера Valheim: генераторы скрипта запуска и Docker Compose, модификаторы мира и калькулятор RAM и канала.",
+        "guidesMetaDescription": "Гайды по серверу Valheim: запуск на Linux и в Docker, модификаторы мира, списки админов, автобэкапы, кроссплей и моды BepInEx."
       },
       "project-zomboid": {
         "title": "Инструменты для сервера Project Zomboid",
@@ -1704,7 +1706,8 @@
         "description": "Настройте выделенный сервер Project Zomboid: слоты игроков, PvP, правила убежищ, респавн лута и умный менеджер Steam Workshop / Mod ID.",
         "metaTitle": "Инструменты для сервера Project Zomboid — SrvCraft",
         "metaDescription": "Создайте servertest.ini для выделенного сервера Project Zomboid Build 41 / 42: слоты игроков, PvP, убежища, респавн лута и Workshop / Mod ID.",
-        "toolsMetaDescription": "Инструменты для сервера Project Zomboid: генераторы servertest.ini и SandboxVars.lua, а также калькулятор RAM, слотов игроков и хостинга."
+        "toolsMetaDescription": "Инструменты для сервера Project Zomboid: генераторы servertest.ini и SandboxVars.lua, а также калькулятор RAM, слотов игроков и хостинга.",
+        "guidesMetaDescription": "Гайды по серверу Project Zomboid: установка через SteamCMD, servertest.ini и моды Workshop, SandboxVars.lua, админ-команды и RCON."
       },
       "palworld": {
         "title": "Инструменты для выделенного сервера Palworld",
@@ -1712,7 +1715,8 @@
         "description": "Настройте рейты, правила, название сервера и RCON в PalWorldSettings.ini, а также соберите production docker-compose.yml с расчётом RAM, бэкапами по расписанию и авторестартами против утечек памяти.",
         "metaTitle": "Инструменты для сервера Palworld — SrvCraft",
         "metaDescription": "Создайте чистый PalWorldSettings.ini для выделенного сервера Palworld с корректными значениями по умолчанию, живым предпросмотром, копированием и ссылкой.",
-        "toolsMetaDescription": "Инструменты для сервера Palworld: генератор PalWorldSettings.ini, Docker Compose с бэкапами, конструктор RCON/REST и калькулятор RAM."
+        "toolsMetaDescription": "Инструменты для сервера Palworld: генератор PalWorldSettings.ini, Docker Compose с бэкапами, конструктор RCON/REST и калькулятор RAM.",
+        "guidesMetaDescription": "Гайды по серверу Palworld: запуск через SteamCMD и Docker, рейты и лимиты PalWorldSettings.ini, RCON, REST API и автоперезапуски."
       },
       "rust": {
         "title": "Инструменты для сервера Rust",
@@ -1720,7 +1724,8 @@
         "description": "Задайте размер мира, сид, RCON и рейты для выделенного сервера Rust и скопируйте чистый server.cfg для Oxide или vanilla.",
         "metaTitle": "Инструменты для сервера Rust — SrvCraft",
         "metaDescription": "Создайте чистый server.cfg для выделенного сервера Rust с размером мира, сидом, RCON и рейтами: живой предпросмотр, копирование, скачивание и ссылка.",
-        "toolsMetaDescription": "Инструменты для сервера Rust: генератор server.cfg, скрипт запуска и калькулятор RAM, размера мира и сущностей."
+        "toolsMetaDescription": "Инструменты для сервера Rust: генератор server.cfg, скрипт запуска, калькулятор RAM, размера мира и сущностей для Oxide и vanilla.",
+        "guidesMetaDescription": "Гайды по серверу Rust: запуск через SteamCMD и systemd, server.cfg и WebRCON, вайпы, плагины Oxide и Carbon, права доступа."
       }
     }
   },

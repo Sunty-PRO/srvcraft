@@ -1688,7 +1688,8 @@
         "description": "Size your hardware, generate server.properties and startup scripts, style your MOTD and tune Paper — every Minecraft Java server tool in one place.",
         "metaTitle": "Minecraft Server Tools & Config Generators — SrvCraft",
         "metaDescription": "Free tools for Minecraft Java servers: RAM & CPU calculator, server.properties generator, JVM flags, MOTD, whitelist, color codes, tellraw and Paper optimizer.",
-        "toolsMetaDescription": "All Minecraft Java server tools: RAM & CPU calculator, server.properties, startup scripts, status checker, MOTD, color codes, whitelist, tellraw and Paper optimizer."
+        "toolsMetaDescription": "Minecraft Java server tools: RAM & CPU calculator, server.properties, start scripts, status checker, MOTD, color codes, whitelist, tellraw and Paper optimizer.",
+        "guidesMetaDescription": "Minecraft server guides: Linux systemd and Docker launch, Paper 1.21 optimization, MOTD gradients, whitelist.json and /tellraw."
       },
       "valheim": {
         "title": "Valheim Dedicated Server Tools",
@@ -1696,7 +1697,8 @@
         "description": "Generate start_server.sh, start_server.bat or docker-compose.yml for your Valheim dedicated server with world modifiers, presets, crossplay and backup settings.",
         "metaTitle": "Valheim Dedicated Server Start Script Generator — SrvCraft",
         "metaDescription": "Generate a Valheim dedicated server start script or docker-compose.yml with world modifiers, crossplay, backups and tuned defaults.",
-        "toolsMetaDescription": "Valheim dedicated server tools: start script and Docker Compose generators, world modifiers, and a RAM and bandwidth calculator."
+        "toolsMetaDescription": "Valheim dedicated server tools: start script and Docker Compose generators, world modifiers, and a RAM and bandwidth calculator.",
+        "guidesMetaDescription": "Valheim server guides: Linux and Docker setup, world modifiers, admin lists, automated backups, crossplay and BepInEx mod syncing."
       },
       "project-zomboid": {
         "title": "Project Zomboid Server Tools",
@@ -1704,7 +1706,8 @@
         "description": "Configure your Project Zomboid dedicated server with player slots, PvP, safehouse rules, loot respawn and a smart Steam Workshop / Mod ID manager.",
         "metaTitle": "Project Zomboid Server Tools & Configs — SrvCraft",
         "metaDescription": "Build a Project Zomboid Build 41 / 42 dedicated server servertest.ini with player slots, PvP, safehouses, loot respawn and Workshop mod IDs.",
-        "toolsMetaDescription": "Project Zomboid server tools: servertest.ini and SandboxVars.lua generators plus a RAM, player-slot and host sizing calculator."
+        "toolsMetaDescription": "Project Zomboid server tools: servertest.ini and SandboxVars.lua generators plus a RAM, player-slot and host sizing calculator.",
+        "guidesMetaDescription": "Project Zomboid server guides: Linux SteamCMD install, servertest.ini and Workshop mods, SandboxVars.lua tuning, admin commands and RCON."
       },
       "palworld": {
         "title": "Palworld Dedicated Server Tools",
@@ -1712,7 +1715,8 @@
         "description": "Tune rates, rules, server name and RCON settings for your Palworld dedicated server, and generate a production docker-compose.yml with RAM sizing, scheduled backups and anti-leak auto-restarts.",
         "metaTitle": "Palworld Server Tools & Configs — SrvCraft",
         "metaDescription": "Generate a clean Palworld dedicated server PalWorldSettings.ini with accurate defaults, live preview, copy, download and share links.",
-        "toolsMetaDescription": "Palworld server tools: PalWorldSettings.ini generator, Docker Compose with backups, RCON and REST API builder, and RAM calculator."
+        "toolsMetaDescription": "Palworld server tools: PalWorldSettings.ini generator, Docker Compose with backups, RCON and REST API builder, and RAM calculator.",
+        "guidesMetaDescription": "Palworld server guides: Linux SteamCMD and Docker deployment, PalWorldSettings.ini rates and base limits, RCON, REST API and restarts."
       },
       "rust": {
         "title": "Rust Server Tools",
@@ -1720,7 +1724,8 @@
         "description": "Set world size, seed, RCON and rates for your Rust dedicated server and copy a clean server.cfg for Oxide or vanilla.",
         "metaTitle": "Rust Server Tools & Configs — SrvCraft",
         "metaDescription": "Generate a clean Rust dedicated server server.cfg with world size, seed, RCON and rates, with live preview, copy, download and share links.",
-        "toolsMetaDescription": "Rust server tools: server.cfg generator, start script builder, and a RAM, world size and entity calculator."
+        "toolsMetaDescription": "Rust server tools: server.cfg generator, start script builder, and a RAM, world size and entity calculator for Oxide or vanilla.",
+        "guidesMetaDescription": "Rust server guides: Linux SteamCMD and systemd setup, server.cfg and WebRCON, wipe schedules, plus Oxide vs Carbon plugins and permissions."
       }
     }
   },

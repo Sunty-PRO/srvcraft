@@ -23,12 +23,13 @@ interface Props {
 
 const { lang, game } = Astro.props;
 const t = getTranslations(lang);
+const hub = t.hub.games[game.slug];
 const gameGuides = getGuidesByGame(game.slug);
 const searchPlaceholder = t.search.guidesPlaceholder.replace('{game}', game.name);
 const guidesTitle = t.guides.title;
 const pageTitle = t.guides.pageTitle.replace('{game}', game.name);
 const metaTitle = t.guides.metaTitle.replace('{game}', game.name);
-const metaDescription = t.guides.metaDescription.replace('{game}', game.name);
+const metaDescription = hub.guidesMetaDescription;
 const subtitle = t.guides.subtitle.replace('{game}', game.name);
 const backLabel = t.guides.backToTools.replace('{game}', game.name);
 const countLabel = t.guides.count.replace('{count}', String(gameGuides.length));
