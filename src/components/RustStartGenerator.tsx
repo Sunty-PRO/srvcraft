@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
+import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 import {
   RUST_MAP_LEVELS,
   RUST_START_DEFAULTS,
@@ -274,6 +275,7 @@ function ToggleCard({
 
 export default function RustStartGenerator({ lang, translations }: RustStartGeneratorProps) {
   const t = translations;
+  const toolUrl = useCanonicalToolUrl();
   const [config, setConfig] = useState<RustStartConfig>(() => ({ ...RUST_START_DEFAULTS }));
   const [format, setFormat] = useState<OutputFormat>('linux');
   const [copyStatus, setCopyStatus] = useState<CopyStatus>(null);
@@ -297,11 +299,11 @@ export default function RustStartGenerator({ lang, translations }: RustStartGene
 
   const outputs = useMemo(
     () => ({
-      linux: generateLinuxStartScript(config),
-      windows: generateWindowsStartScript(config),
-      systemd: generateSystemdUnit(config),
+      linux: generateLinuxStartScript(config, toolUrl),
+      windows: generateWindowsStartScript(config, toolUrl),
+      systemd: generateSystemdUnit(config, toolUrl),
     }),
-    [config],
+    [config, toolUrl],
   );
 
   const output = outputs[format];

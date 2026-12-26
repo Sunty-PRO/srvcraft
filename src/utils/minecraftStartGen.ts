@@ -1,3 +1,9 @@
+import {
+  addBatchAttribution,
+  addHashAttribution,
+  addShellAttribution,
+} from './attribution';
+
 export type StartMode = 'jvm' | 'docker';
 export type StartOs = 'linux' | 'windows';
 export type DockerServerType = 'VANILLA' | 'PAPER' | 'FABRIC' | 'FORGE';
@@ -91,7 +97,7 @@ function getAikarFlags(ramGb: number): string[] {
   ];
 }
 
-export function generateJvmScript(config: StartConfig): string {
+export function generateJvmScript(config: StartConfig, toolUrl?: string): string {
   const normalized = normalizeStartConfig(config);
   const args = [
     `-Xms${normalized.ramGb}G`,
@@ -111,13 +117,13 @@ export function generateJvmScript(config: StartConfig): string {
   const command = `java ${args.join(' ')}`;
 
   if (normalized.os === 'windows') {
-    return `@echo off\n${command}\npause\n`;
+    return addBatchAttribution(`@echo off\n${command}\npause\n`, toolUrl);
   }
 
-  return `#!/usr/bin/env bash\n${command}\n`;
+  return addShellAttribution(`#!/usr/bin/env bash\n${command}\n`, toolUrl);
 }
 
-export function generateDockerCompose(config: StartConfig): string {
+export function generateDockerCompose(config: StartConfig, toolUrl?: string): string {
   const normalized = normalizeStartConfig(config);
   const environment: Array<[string, string]> = [
     ['EULA', 'TRUE'],
@@ -143,7 +149,7 @@ export function generateDockerCompose(config: StartConfig): string {
     '    restart: unless-stopped',
   ];
 
-  return `${lines.join('\n')}\n`;
+  return addHashAttribution(`${lines.join('\n')}\n`, toolUrl);
 }
 
 export function encodeStartConfigToQuery(config: StartConfig): string {

@@ -2,7 +2,7 @@
   "id": "minecraft-server-properties",
   "filename": "server.properties",
   "format": "properties",
-  "headerComment": "Minecraft Java Edition server.properties — generated with SrvCraft (srvcraft.pro)",
+  "headerComment": "Minecraft Java Edition server.properties",
   "categories": [
     {
       "id": "general",

@@ -1,3 +1,5 @@
+import { buildAttributionLine } from './attribution';
+
 export type RustModdingTier = 'vanilla' | 'light' | 'heavy';
 export type RustWipeStage = 'fresh' | 'mid' | 'late';
 export type RustRamPresetId =
@@ -117,8 +119,10 @@ export function generateRustStartupFlags(
   input: RustRamInput,
   recommendedRamGb: number,
   gcBufferMb: number,
+  toolUrl?: string,
 ): string {
   return [
+    buildAttributionLine('#', toolUrl),
     `# SrvCraft Rust startup flags (recommended host RAM: ${recommendedRamGb} GB)`,
     './RustDedicated -batchmode \\',
     '  +server.identity "my-rust" \\',
@@ -136,8 +140,9 @@ export function generateRustStartupFlags(
   ].join('\n');
 }
 
-export function generateRustPerfCfg(gcBufferMb: number): string {
+export function generateRustPerfCfg(gcBufferMb: number, toolUrl?: string): string {
   return [
+    buildAttributionLine('#', toolUrl),
     '# SrvCraft Rust GC & performance tuning',
     `gc.buffer ${gcBufferMb}`,
     'gc.incremental_milliseconds 3',
@@ -146,7 +151,7 @@ export function generateRustPerfCfg(gcBufferMb: number): string {
   ].join('\n');
 }
 
-export function calculateRustRam(input: RustRamInput): RustRamSpecs {
+export function calculateRustRam(input: RustRamInput, toolUrl?: string): RustRamSpecs {
   const worldsize = clampWorldsize(input.worldsize);
   const maxPlayers = clampPlayers(input.maxPlayers);
   const normalized: RustRamInput = {
@@ -179,7 +184,7 @@ export function calculateRustRam(input: RustRamInput): RustRamSpecs {
     recommendedRamGb,
     peakEntities,
     gcBufferMb,
-    startupFlags: generateRustStartupFlags(normalized, recommendedRamGb, gcBufferMb),
-    perfCfg: generateRustPerfCfg(gcBufferMb),
+    startupFlags: generateRustStartupFlags(normalized, recommendedRamGb, gcBufferMb, toolUrl),
+    perfCfg: generateRustPerfCfg(gcBufferMb, toolUrl),
   };
 }

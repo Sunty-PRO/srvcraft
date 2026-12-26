@@ -1,3 +1,5 @@
+import { buildAttributionLine } from './attribution';
+
 export interface ZomboidSandboxConfig {
   // Time & World
   DayLength: number;
@@ -199,8 +201,9 @@ function luaBoolean(value: boolean): string {
   return value ? 'true' : 'false';
 }
 
-export function generateSandboxVars(config: ZomboidSandboxConfig): string {
+export function generateSandboxVars(config: ZomboidSandboxConfig, toolUrl?: string): string {
   return [
+    buildAttributionLine('--', toolUrl),
     '-- servertest_SandboxVars.lua',
     '-- Project Zomboid dedicated server sandbox settings (Build 41 / 42 compatible)',
     '-- Rename the servertest_ prefix to match your server name (-servername).',

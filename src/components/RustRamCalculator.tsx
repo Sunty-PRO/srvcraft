@@ -11,6 +11,7 @@ import {
   type RustWipeStage,
 } from '../utils/rustRamCalc';
 import InfraRecommendationCard from './InfraRecommendationCard';
+import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 
 export interface RustRamCalculatorProps {
   lang: 'en' | 'ru';
@@ -117,6 +118,7 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
 
 export default function RustRamCalculator({ lang, translations }: RustRamCalculatorProps) {
   const t = translations;
+  const toolUrl = useCanonicalToolUrl();
   const [input, setInput] = useState<RustRamInput>(() => ({ ...RUST_RAM_DEFAULTS }));
   const [tab, setTab] = useState<OutputTab>('startup');
   const [copyStatus, setCopyStatus] = useState<CopyStatus>(null);
@@ -128,7 +130,7 @@ export default function RustRamCalculator({ lang, translations }: RustRamCalcula
     };
   }, []);
 
-  const specs = useMemo(() => calculateRustRam(input), [input]);
+  const specs = useMemo(() => calculateRustRam(input, toolUrl), [input, toolUrl]);
   const activePreset = RUST_RAM_PRESETS.find((preset) => isRustRamPresetActive(input, preset));
 
   const output = tab === 'startup' ? specs.startupFlags : specs.perfCfg;

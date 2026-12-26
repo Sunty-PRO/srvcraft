@@ -13,6 +13,7 @@ import {
   type StartOs,
 } from '../utils/minecraftStartGen';
 import { trackGoal } from '../utils/analytics';
+import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 
 export interface MinecraftStartGeneratorTranslations {
   title: string;
@@ -293,6 +294,7 @@ function PortInput({
 export default function MinecraftStartGenerator({ translations }: MinecraftStartGeneratorProps) {
   const t = translations;
   const ui = t.ui;
+  const toolUrl = useCanonicalToolUrl();
 
   const [config, setConfig] = useState<StartConfig>(() => ({ ...START_CONFIG_DEFAULTS }));
   const [status, setStatus] = useState<ActionStatus>(null);
@@ -334,8 +336,11 @@ export default function MinecraftStartGenerator({ translations }: MinecraftStart
   const highMemoryProfile = config.ramGb >= AIKAR_TUNING_THRESHOLD_GB;
 
   const output = useMemo(
-    () => (isDocker ? generateDockerCompose(config) : generateJvmScript(config)),
-    [config, isDocker],
+    () =>
+      isDocker
+        ? generateDockerCompose(config, toolUrl)
+        : generateJvmScript(config, toolUrl),
+    [config, isDocker, toolUrl],
   );
 
   const outputFilename = isDocker

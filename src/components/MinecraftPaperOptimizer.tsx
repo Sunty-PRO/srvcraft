@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { trackGoal } from '../utils/analytics';
+import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 import {
   PRESETS,
   PRESET_IDS,
@@ -341,6 +342,7 @@ export default function MinecraftPaperOptimizer({
   const [isPanelOpen, setIsPanelOpen] = useState(true);
   const [copyState, setCopyState] = useState<CopyState>('idle');
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toolUrl = useCanonicalToolUrl();
 
   useEffect(() => {
     return () => {
@@ -383,13 +385,13 @@ export default function MinecraftPaperOptimizer({
   const output = useMemo(() => {
     switch (activeFile) {
       case 'bukkit':
-        return generateBukkitYml(settings);
+        return generateBukkitYml(settings, toolUrl);
       case 'spigot':
-        return generateSpigotYml(settings);
+        return generateSpigotYml(settings, toolUrl);
       default:
-        return generatePaperWorldDefaultsYml(settings);
+        return generatePaperWorldDefaultsYml(settings, toolUrl);
     }
-  }, [activeFile, settings]);
+  }, [activeFile, settings, toolUrl]);
 
   const activeFilename = OUTPUT_FILENAMES[activeFile];
 

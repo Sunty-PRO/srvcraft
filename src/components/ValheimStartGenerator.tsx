@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
+import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 import {
   VALHEIM_CONFIG_DEFAULTS,
   VALHEIM_QUICK_PRESETS,
@@ -345,6 +346,7 @@ export default function ValheimStartGenerator({
   translations,
 }: ValheimStartGeneratorProps) {
   const t = translations;
+  const toolUrl = useCanonicalToolUrl();
 
   const [config, setConfig] = useState<ValheimConfig>(() => ({ ...VALHEIM_CONFIG_DEFAULTS }));
   const [format, setFormat] = useState<OutputFormat>('linux');
@@ -384,10 +386,10 @@ export default function ValheimStartGenerator({
   const warnings = useMemo(() => validateValheimConfig(config), [config]);
 
   const output = useMemo(() => {
-    if (format === 'windows') return generateWindowsScript(config);
-    if (format === 'docker') return generateDockerCompose(config);
-    return generateLinuxScript(config);
-  }, [config, format]);
+    if (format === 'windows') return generateWindowsScript(config, toolUrl);
+    if (format === 'docker') return generateDockerCompose(config, toolUrl);
+    return generateLinuxScript(config, toolUrl);
+  }, [config, format, toolUrl]);
 
   const flashCopyStatus = useCallback((next: Exclude<CopyStatus, null>) => {
     setCopyStatus(next);

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
+import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 import {
   ZOMBOID_SANDBOX_DEFAULTS,
   ZOMBOID_SANDBOX_PRESETS,
@@ -354,6 +355,7 @@ export default function ZomboidSandboxGenerator({
   translations,
 }: ZomboidSandboxGeneratorProps) {
   const t = translations;
+  const toolUrl = useCanonicalToolUrl();
 
   const [config, setConfig] = useState<ZomboidSandboxConfig>(() => ({
     ...ZOMBOID_SANDBOX_DEFAULTS,
@@ -383,7 +385,7 @@ export default function ZomboidSandboxGenerator({
     setActivePreset(presetId);
   };
 
-  const output = useMemo(() => generateSandboxVars(config), [config]);
+  const output = useMemo(() => generateSandboxVars(config, toolUrl), [config, toolUrl]);
 
   const flashCopyStatus = useCallback((next: Exclude<CopyStatus, null>) => {
     setCopyStatus(next);

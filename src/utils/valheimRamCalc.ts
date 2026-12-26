@@ -1,3 +1,5 @@
+import { addHashAttribution, addShellAttribution } from './attribution';
+
 export type ValheimModdingTier = 'vanilla' | 'light' | 'heavy';
 export type ValheimWorldDensity = 'fresh' | 'mid' | 'late';
 export type ValheimRamPresetId =
@@ -116,10 +118,11 @@ export function generateValheimStartScript(
   recommendedRamGb: number,
   uploadBandwidthMbps: number,
   vcpu: number,
+  toolUrl?: string,
 ): string {
   const crossplayLine = input.crossplay ? ' \\\n  -crossplay' : '';
 
-  return [
+  const script = [
     '#!/usr/bin/env bash',
     'set -euo pipefail',
     '',
@@ -136,6 +139,8 @@ export function generateValheimStartScript(
     '  -password "CHANGE_ME_LONG_PASSWORD" \\',
     `  -public 1${crossplayLine}`,
   ].join('\n');
+
+  return addShellAttribution(script, toolUrl);
 }
 
 export function generateValheimDockerConfig(
@@ -143,30 +148,37 @@ export function generateValheimDockerConfig(
   recommendedRamGb: number,
   uploadBandwidthMbps: number,
   vcpu: number,
+  toolUrl?: string,
 ): string {
   const serverArgs = input.crossplay ? '-public 1 -crossplay' : '-public 1';
 
-  return [
-    '# lloesche/valheim-server sizing from SrvCraft',
-    `# Recommended: ${recommendedRamGb} GB RAM | ${uploadBandwidthMbps} Mbps upload | ${vcpu} vCPU`,
-    'services:',
-    '  valheim:',
-    '    image: lloesche/valheim-server:latest',
-    '    container_name: valheim',
-    `    mem_limit: ${recommendedRamGb}g`,
-    '    ports:',
-    '      - "2456-2457:2456-2457/udp"',
-    '    environment:',
-    '      SERVER_NAME: "SrvCraft Valheim"',
-    '      WORLD_NAME: "Dedicated"',
-    '      SERVER_PASS: "CHANGE_ME_LONG_PASSWORD"',
-    '      SERVER_PUBLIC: "true"',
-    `      SERVER_ARGS: "${serverArgs}"`,
-    '    restart: unless-stopped',
-  ].join('\n');
+  return addHashAttribution(
+    [
+      '# lloesche/valheim-server sizing from SrvCraft',
+      `# Recommended: ${recommendedRamGb} GB RAM | ${uploadBandwidthMbps} Mbps upload | ${vcpu} vCPU`,
+      'services:',
+      '  valheim:',
+      '    image: lloesche/valheim-server:latest',
+      '    container_name: valheim',
+      `    mem_limit: ${recommendedRamGb}g`,
+      '    ports:',
+      '      - "2456-2457:2456-2457/udp"',
+      '    environment:',
+      '      SERVER_NAME: "SrvCraft Valheim"',
+      '      WORLD_NAME: "Dedicated"',
+      '      SERVER_PASS: "CHANGE_ME_LONG_PASSWORD"',
+      '      SERVER_PUBLIC: "true"',
+      `      SERVER_ARGS: "${serverArgs}"`,
+      '    restart: unless-stopped',
+    ].join('\n'),
+    toolUrl,
+  );
 }
 
-export function calculateValheimRam(input: ValheimRamInput): ValheimRamSpecs {
+export function calculateValheimRam(
+  input: ValheimRamInput,
+  toolUrl?: string,
+): ValheimRamSpecs {
   const players = clampPlayers(input.players);
   const worldMultiplier = WORLD_MULTIPLIER[input.world];
   const rawRamGb =
@@ -201,12 +213,14 @@ export function calculateValheimRam(input: ValheimRamInput): ValheimRamSpecs {
       recommendedRamGb,
       uploadBandwidthMbps,
       vcpu,
+      toolUrl,
     ),
     dockerConfig: generateValheimDockerConfig(
       normalized,
       recommendedRamGb,
       uploadBandwidthMbps,
       vcpu,
+      toolUrl,
     ),
   };
 }

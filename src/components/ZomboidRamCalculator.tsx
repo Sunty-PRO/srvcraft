@@ -11,6 +11,7 @@ import {
   type ZomboidZombiePreset,
 } from '../utils/zomboidRamCalc';
 import InfraRecommendationCard from './InfraRecommendationCard';
+import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 
 export interface ZomboidRamCalculatorProps {
   lang: 'en' | 'ru';
@@ -155,6 +156,7 @@ export default function ZomboidRamCalculator({
   translations,
 }: ZomboidRamCalculatorProps) {
   const t = translations;
+  const toolUrl = useCanonicalToolUrl();
   const [input, setInput] = useState<ZomboidRamInput>(() => ({ ...ZOMBOID_RAM_DEFAULTS }));
   const [tab, setTab] = useState<OutputTab>('json');
   const [copyStatus, setCopyStatus] = useState<CopyStatus>(null);
@@ -166,7 +168,7 @@ export default function ZomboidRamCalculator({
     };
   }, []);
 
-  const specs = useMemo(() => calculateZomboidRam(input), [input]);
+  const specs = useMemo(() => calculateZomboidRam(input, toolUrl), [input, toolUrl]);
   const activePreset = ZOMBOID_RAM_PRESETS.find((preset) =>
     isZomboidRamPresetActive(input, preset),
   );

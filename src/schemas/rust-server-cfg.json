@@ -2,7 +2,7 @@
   "id": "rust-server-cfg",
   "filename": "server.cfg",
   "format": "rust-cfg",
-  "headerComment": "Rust Dedicated Server server.cfg — generated with SrvCraft (srvcraft.pro)",
+  "headerComment": "Rust Dedicated Server server.cfg",
   "categories": [
     {
       "id": "general",

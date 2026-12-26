@@ -1,4 +1,5 @@
 import type { ConfigField, ConfigSchema, ConfigValue } from '../types/configSchema';
+import { addHashAttribution, buildAttributionLine } from './attribution';
 
 type ConfigValues = Record<string, ConfigValue>;
 
@@ -122,9 +123,13 @@ function formatRustValue(field: ConfigField, value: ConfigValue): string {
   return String(value);
 }
 
-export function serializeConfig(schema: ConfigSchema, values: ConfigValues): string {
+export function serializeConfig(
+  schema: ConfigSchema,
+  values: ConfigValues,
+  toolUrl?: string,
+): string {
   if (schema.format === 'rust-cfg') {
-    const lines: string[] = [];
+    const lines: string[] = [buildAttributionLine('#', toolUrl)];
 
     if (schema.headerComment) {
       lines.push(...formatHeaderComment(schema.headerComment));
@@ -146,10 +151,13 @@ export function serializeConfig(schema: ConfigSchema, values: ConfigValues): str
       })
       .join(',');
 
-    return `[/Script/Pal.PalGameWorldSettings]\nOptionSettings=(${settings})\n`;
+    return addHashAttribution(
+      `[/Script/Pal.PalGameWorldSettings]\nOptionSettings=(${settings})\n`,
+      toolUrl,
+    );
   }
 
-  const lines: string[] = [];
+  const lines: string[] = [buildAttributionLine('#', toolUrl)];
 
   if (schema.headerComment) {
     lines.push(...formatHeaderComment(schema.headerComment));

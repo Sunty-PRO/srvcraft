@@ -1,3 +1,5 @@
+import { addShellAttribution, buildAttributionLine } from './attribution';
+
 export type PalworldRestartCadence = '6h' | '12h' | '24h';
 export type PalworldPalsPerBase = 15 | 20 | 25;
 export type PalworldRamPresetId =
@@ -112,11 +114,13 @@ export function isPalworldRamPresetActive(
 export function generatePalworldDockerEnv(
   cadence: PalworldRestartCadence,
   recommendedRamGb: number,
+  toolUrl?: string,
 ): string {
   const cron = CRON_EXPRESSION[cadence];
   const hours = RESTART_HOURS[cadence];
 
   return [
+    buildAttributionLine('#', toolUrl),
     '# thijsvanloef/palworld-server-docker anti-leak auto-restart',
     `# Recommended host: ${recommendedRamGb} GB RAM | restart every ${hours} hours | add 8 GB swap`,
     'AUTO_REBOOT_ENABLED=true',
@@ -126,11 +130,14 @@ export function generatePalworldDockerEnv(
   ].join('\n');
 }
 
-export function generatePalworldRestartScript(cadence: PalworldRestartCadence): string {
+export function generatePalworldRestartScript(
+  cadence: PalworldRestartCadence,
+  toolUrl?: string,
+): string {
   const cron = CRON_EXPRESSION[cadence];
   const hours = RESTART_HOURS[cadence];
 
-  return [
+  const script = [
     '#!/usr/bin/env bash',
     'set -euo pipefail',
     '',
@@ -156,9 +163,14 @@ export function generatePalworldRestartScript(cadence: PalworldRestartCadence): 
     `# Add to crontab -e (every ${hours} hours, server local time):`,
     `# ${cron} /home/palworld/restart.sh >> /home/palworld/palworld-restart.log 2>&1`,
   ].join('\n');
+
+  return addShellAttribution(script, toolUrl);
 }
 
-export function calculatePalworldRam(input: PalworldRamInput): PalworldRamSpecs {
+export function calculatePalworldRam(
+  input: PalworldRamInput,
+  toolUrl?: string,
+): PalworldRamSpecs {
   const players = clampInt(input.players, MIN_PLAYERS, MAX_PLAYERS, PALWORLD_RAM_DEFAULTS.players);
   const bases = clampInt(input.bases, MIN_BASES, MAX_BASES, PALWORLD_RAM_DEFAULTS.bases);
   const palsPerBase = input.palsPerBase;
@@ -184,7 +196,7 @@ export function calculatePalworldRam(input: PalworldRamInput): PalworldRamSpecs 
     restartHours: RESTART_HOURS[cadence],
     recommendedRamGb,
     vcpuTier,
-    dockerEnv: generatePalworldDockerEnv(cadence, recommendedRamGb),
-    restartScript: generatePalworldRestartScript(cadence),
+    dockerEnv: generatePalworldDockerEnv(cadence, recommendedRamGb, toolUrl),
+    restartScript: generatePalworldRestartScript(cadence, toolUrl),
   };
 }

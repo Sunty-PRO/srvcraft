@@ -1,3 +1,5 @@
+import { addShellAttribution } from './attribution';
+
 export type ZomboidModpackWeight = 'light' | 'medium' | 'heavy';
 export type ZomboidZombiePreset = 'normal' | 'high' | 'insane';
 export type ZomboidRamPresetId =
@@ -119,13 +121,14 @@ export function generatePzStartServerScript(
   heapGb: number,
   osBufferGb: number,
   recommendedHostRamGb: number,
+  toolUrl?: string,
 ): string {
   const budgetLine =
     osBufferGb > 0
       ? `# Host budget: ${heapGb} GB heap + ${osBufferGb} GB OS/system buffer = ${recommendedHostRamGb} GB RAM`
       : `# Host budget: ${heapGb} GB heap (OS/system buffer not included)`;
 
-  return [
+  const script = [
     '#!/usr/bin/env bash',
     'set -euo pipefail',
     '',
@@ -135,9 +138,14 @@ export function generatePzStartServerScript(
     'cd /home/pzserver/pz-server',
     'exec ./start-server.sh -servername servertest',
   ].join('\n');
+
+  return addShellAttribution(script, toolUrl);
 }
 
-export function calculateZomboidRam(input: ZomboidRamInput): ZomboidRamSpecs {
+export function calculateZomboidRam(
+  input: ZomboidRamInput,
+  toolUrl?: string,
+): ZomboidRamSpecs {
   const players = clampPlayers(input.players);
   const rawHeapGb =
     BASE_HEAP_GB[input.modpack] +
@@ -153,6 +161,11 @@ export function calculateZomboidRam(input: ZomboidRamInput): ZomboidRamSpecs {
     recommendedHostRamGb,
     vcpu,
     projectZomboidJson: generateProjectZomboidJson(heapGb),
-    startServerScript: generatePzStartServerScript(heapGb, osBufferGb, recommendedHostRamGb),
+    startServerScript: generatePzStartServerScript(
+      heapGb,
+      osBufferGb,
+      recommendedHostRamGb,
+      toolUrl,
+    ),
   };
 }

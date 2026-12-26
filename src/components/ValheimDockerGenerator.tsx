@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
+import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 import {
   VALHEIM_DOCKER_LIMITS,
   VALHEIM_DOCKER_PRESETS,
@@ -275,6 +276,7 @@ export default function ValheimDockerGenerator({
   translations,
 }: ValheimDockerGeneratorProps) {
   const t = translations;
+  const toolUrl = useCanonicalToolUrl();
   const [config, setConfig] = useState<ValheimDockerConfig>(() => getValheimDockerDefaults(lang));
   const [tab, setTab] = useState<OutputTab>('compose');
   const [copyStatus, setCopyStatus] = useState<CopyStatus>(null);
@@ -302,11 +304,11 @@ export default function ValheimDockerGenerator({
 
   const outputs = useMemo(
     () => ({
-      compose: generateValheimDockerCompose(config),
-      adminlist: generateValheimListFile(config.adminIds, t.output.emptyList),
-      permittedlist: generateValheimListFile(config.permittedIds, t.output.emptyList),
+      compose: generateValheimDockerCompose(config, toolUrl),
+      adminlist: generateValheimListFile(config.adminIds, t.output.emptyList, toolUrl),
+      permittedlist: generateValheimListFile(config.permittedIds, t.output.emptyList, toolUrl),
     }),
-    [config, t.output.emptyList],
+    [config, t.output.emptyList, toolUrl],
   );
 
   const output = outputs[tab];

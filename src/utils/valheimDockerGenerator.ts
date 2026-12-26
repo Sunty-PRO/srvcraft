@@ -1,3 +1,5 @@
+import { addHashAttribution } from './attribution';
+
 export type ValheimDockerLang = 'en' | 'ru';
 
 export interface ValheimDockerConfig {
@@ -142,7 +144,10 @@ function quoteYaml(value: string): string {
   return JSON.stringify(value);
 }
 
-export function generateValheimDockerCompose(config: ValheimDockerConfig): string {
+export function generateValheimDockerCompose(
+  config: ValheimDockerConfig,
+  toolUrl?: string,
+): string {
   const backupsMaxAge = clampInt(
     config.backupsMaxAge,
     VALHEIM_DOCKER_LIMITS.backupsMaxAge.min,
@@ -198,7 +203,7 @@ export function generateValheimDockerCompose(config: ValheimDockerConfig): strin
     '    stop_grace_period: 2m',
   ];
 
-  return `${lines.join('\n')}\n`;
+  return addHashAttribution(`${lines.join('\n')}\n`, toolUrl);
 }
 
 export function normalizeValheimIdList(input: string): string[] {
@@ -215,8 +220,12 @@ export function normalizeValheimIdList(input: string): string[] {
   return ids;
 }
 
-export function generateValheimListFile(input: string, emptyComment: string): string {
+export function generateValheimListFile(
+  input: string,
+  emptyComment: string,
+  toolUrl?: string,
+): string {
   const ids = normalizeValheimIdList(input);
-  if (ids.length === 0) return `${emptyComment}\n`;
-  return `${ids.join('\n')}\n`;
+  const body = ids.length === 0 ? `${emptyComment}\n` : `${ids.join('\n')}\n`;
+  return addHashAttribution(body, toolUrl);
 }

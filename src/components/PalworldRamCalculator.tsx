@@ -11,6 +11,7 @@ import {
   type PalworldRestartCadence,
 } from '../utils/palworldRamCalc';
 import InfraRecommendationCard from './InfraRecommendationCard';
+import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 
 export interface PalworldRamCalculatorProps {
   lang: 'en' | 'ru';
@@ -129,6 +130,7 @@ export default function PalworldRamCalculator({
   translations,
 }: PalworldRamCalculatorProps) {
   const t = translations;
+  const toolUrl = useCanonicalToolUrl();
   const [input, setInput] = useState<PalworldRamInput>(() => ({ ...PALWORLD_RAM_DEFAULTS }));
   const [tab, setTab] = useState<OutputTab>('docker');
   const [copyStatus, setCopyStatus] = useState<CopyStatus>(null);
@@ -140,7 +142,7 @@ export default function PalworldRamCalculator({
     };
   }, []);
 
-  const specs = useMemo(() => calculatePalworldRam(input), [input]);
+  const specs = useMemo(() => calculatePalworldRam(input, toolUrl), [input, toolUrl]);
   const activePreset = PALWORLD_RAM_PRESETS.find((preset) =>
     isPalworldRamPresetActive(input, preset),
   );

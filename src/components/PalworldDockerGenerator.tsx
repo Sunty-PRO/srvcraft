@@ -13,6 +13,7 @@ import {
   type PalworldDockerPreset,
 } from '../utils/palworldDockerGenerator';
 import InfraRecommendationCard from './InfraRecommendationCard';
+import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 
 export interface PalworldDockerGeneratorProps {
   lang: 'en' | 'ru';
@@ -250,6 +251,7 @@ export default function PalworldDockerGenerator({
   translations,
 }: PalworldDockerGeneratorProps) {
   const t = translations;
+  const toolUrl = useCanonicalToolUrl();
   const [config, setConfig] = useState<PalworldDockerConfig>(() => getPalworldDockerDefaults(lang));
   const [copyStatus, setCopyStatus] = useState<CopyStatus>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -273,7 +275,10 @@ export default function PalworldDockerGenerator({
 
   const activePresetId = findActivePalworldDockerPreset(config);
   const recommendedRamGb = getRecommendedPalworldRamGb(config.players);
-  const output = useMemo(() => generatePalworldDockerCompose(config), [config]);
+  const output = useMemo(
+    () => generatePalworldDockerCompose(config, toolUrl),
+    [config, toolUrl],
+  );
 
   const ramLabel = t.ram.label.replace('{ram}', String(recommendedRamGb));
   const ramHint = t.ram.hint.replace('{players}', String(config.players));

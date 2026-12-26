@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ClipboardEvent } from 'react';
 import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
+import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 import {
   ZOMBOID_CONFIG_DEFAULTS,
   ZOMBOID_PRESETS,
@@ -360,6 +361,7 @@ function NumberField({
 
 export default function ZomboidIniGenerator({ lang, translations }: ZomboidIniGeneratorProps) {
   const t = translations;
+  const toolUrl = useCanonicalToolUrl();
 
   const [config, setConfig] = useState<ZomboidIniConfig>(() => ({
     ...ZOMBOID_CONFIG_DEFAULTS,
@@ -530,7 +532,7 @@ export default function ZomboidIniGenerator({ lang, translations }: ZomboidIniGe
     return ids.size;
   }, [config.mods]);
 
-  const output = useMemo(() => generateServerTestIni(config), [config]);
+  const output = useMemo(() => generateServerTestIni(config, toolUrl), [config, toolUrl]);
 
   const flashCopyStatus = useCallback((next: Exclude<CopyStatus, null>) => {
     setCopyStatus(next);

@@ -7,6 +7,7 @@ import {
   getDefaultValues,
   serializeConfig,
 } from '../utils/configGenerator';
+import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 
 export interface UniversalConfigGeneratorTranslations {
   title: string;
@@ -277,6 +278,7 @@ export default function UniversalConfigGenerator({
   const ui = t.ui;
   const accentStyles = ACCENT_STYLES[accent];
   const baseId = `config-generator-${schema.id}`;
+  const toolUrl = useCanonicalToolUrl();
 
   const [values, setValues] = useState<Record<string, ConfigValue>>(() =>
     getDefaultValues(schema),
@@ -315,7 +317,10 @@ export default function UniversalConfigGenerator({
     }, STATUS_DURATION_MS);
   }, []);
 
-  const configText = useMemo(() => serializeConfig(schema, values), [schema, values]);
+  const configText = useMemo(
+    () => serializeConfig(schema, values, toolUrl),
+    [schema, values, toolUrl],
+  );
 
   const previewLines = useMemo(() => configText.replace(/\n$/, '').split('\n'), [configText]);
 
@@ -342,7 +347,7 @@ export default function UniversalConfigGenerator({
   };
 
   const handleCopy = async () => {
-    const succeeded = await copyTextToClipboard(serializeConfig(schema, values));
+    const succeeded = await copyTextToClipboard(configText);
     flashStatus(succeeded ? 'copied' : 'copyError');
     if (succeeded) {
       trackGoal('config_copy');
@@ -351,7 +356,7 @@ export default function UniversalConfigGenerator({
   };
 
   const handleDownload = () => {
-    const blob = new Blob([serializeConfig(schema, values)], {
+    const blob = new Blob([configText], {
       type: 'text/plain;charset=utf-8',
     });
     const url = URL.createObjectURL(blob);

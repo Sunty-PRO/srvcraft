@@ -1,3 +1,5 @@
+import { addHashAttribution } from './attribution';
+
 export type PalworldDockerLang = 'en' | 'ru';
 
 export interface PalworldDockerConfig {
@@ -159,7 +161,10 @@ function quoteYaml(value: string): string {
   return JSON.stringify(value);
 }
 
-export function generatePalworldDockerCompose(config: PalworldDockerConfig): string {
+export function generatePalworldDockerCompose(
+  config: PalworldDockerConfig,
+  toolUrl?: string,
+): string {
   const players = clampInt(
     config.players,
     PALWORLD_DOCKER_LIMITS.players.min,
@@ -263,7 +268,7 @@ export function generatePalworldDockerCompose(config: PalworldDockerConfig): str
     '      - ./palworld:/palworld/',
   ];
 
-  return `${lines.join('\n')}\n`;
+  return addHashAttribution(`${lines.join('\n')}\n`, toolUrl);
 }
 
 export function generatePalworldAdminPassword(length = 20): string {

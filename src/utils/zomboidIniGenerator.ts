@@ -1,3 +1,5 @@
+import { buildAttributionLine } from './attribution';
+
 export interface ZomboidModEntry {
   id: string;
   workshopId: string;
@@ -210,7 +212,7 @@ function formatBool(value: boolean, fallback: boolean): string {
   return resolved ? 'true' : 'false';
 }
 
-export function generateServerTestIni(cfg: ZomboidIniConfig): string {
+export function generateServerTestIni(cfg: ZomboidIniConfig, toolUrl?: string): string {
   const d = ZOMBOID_CONFIG_DEFAULTS;
   const mods = Array.isArray(cfg.mods) ? cfg.mods : [];
   const customMaps = Array.isArray(cfg.customMaps) ? cfg.customMaps : [];
@@ -256,6 +258,7 @@ export function generateServerTestIni(cfg: ZomboidIniConfig): string {
   maps.push(BASE_MAP);
 
   const lines: string[] = [
+    buildAttributionLine('#', toolUrl),
     '# Core & Network',
     `PublicName=${sanitizeLine(cfg.PublicName ?? d.PublicName)}`,
     `PublicDescription=${sanitizeLine(cfg.PublicDescription ?? d.PublicDescription)}`,

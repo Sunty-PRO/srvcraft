@@ -11,6 +11,7 @@ import {
   type ValheimWorldDensity,
 } from '../utils/valheimRamCalc';
 import InfraRecommendationCard from './InfraRecommendationCard';
+import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 
 export interface ValheimRamCalculatorProps {
   lang: 'en' | 'ru';
@@ -156,6 +157,7 @@ export default function ValheimRamCalculator({
   translations,
 }: ValheimRamCalculatorProps) {
   const t = translations;
+  const toolUrl = useCanonicalToolUrl();
   const [input, setInput] = useState<ValheimRamInput>(() => ({ ...VALHEIM_RAM_DEFAULTS }));
   const [tab, setTab] = useState<OutputTab>('headless');
   const [copyStatus, setCopyStatus] = useState<CopyStatus>(null);
@@ -167,7 +169,7 @@ export default function ValheimRamCalculator({
     };
   }, []);
 
-  const specs = useMemo(() => calculateValheimRam(input), [input]);
+  const specs = useMemo(() => calculateValheimRam(input, toolUrl), [input, toolUrl]);
   const activePreset = VALHEIM_RAM_PRESETS.find((preset) =>
     isValheimRamPresetActive(input, preset),
   );
