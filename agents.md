@@ -36,4 +36,5 @@
 - **VPS:** `<SSH_USER>@<VPS_IP>` (SSH key: `<SSH_KEY_PATH>` in the project root, gitignored).
 - **Path:** `<DEPLOY_DIR>`, configured with a read-only GitHub Deploy Key via the `github-srvcraft` SSH host alias.
 - **Deploy:** `cd <DEPLOY_DIR> && git pull --ff-only && docker compose up -d --build`
+- **IndexNow (optional post-deploy):** after the updated site with `public/<KEY>.txt` is live on the VPS, run `npm run indexnow` to submit `dist/sitemap-0.xml` URLs to Yandex and Bing. Only run it AFTER the deploy is live.
 - Never modify `/etc/caddy/Caddyfile` or touch `drive.suntyhub.com` (port 3000) during routine deploys.

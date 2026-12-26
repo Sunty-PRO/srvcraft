@@ -7,6 +7,8 @@ import { GAMES, getGameBySlug, getGameFromPath, getToolCopy, getToolCountLabel, 
 import { GUIDES, getStageKey } from '../data/guides';
 import { SUPPORT_CONFIG } from '../data/support';
 
+type JsonLdObject = Record<string, unknown>;
+
 interface Props {
   lang: Lang;
   title?: string;
@@ -14,6 +16,7 @@ interface Props {
   isTool?: boolean;
   ogImage?: string;
   gameSlug?: GameSlug;
+  jsonLd?: JsonLdObject | JsonLdObject[];
 }
 
 interface WebApplicationJsonLd {
@@ -41,7 +44,7 @@ interface SearchItem {
   keywords: string[];
 }
 
-const { lang, title, description, isTool = false, ogImage = '/logo.png', gameSlug } = Astro.props;
+const { lang, title, description, isTool = false, ogImage = '/logo.png', gameSlug, jsonLd } = Astro.props;
 const t = getTranslations(lang);
 
 const pageTitle = title ?? t.site.title;
@@ -71,9 +74,72 @@ const guidesHref = currentGame ? `/${lang}/${currentGame.slug}/guides/` : `/${la
 const enHref = lang === 'en' ? currentPath : getSwitchLangUrl(currentPath, 'en');
 const ruHref = lang === 'ru' ? currentPath : getSwitchLangUrl(currentPath, 'ru');
 
-const canonicalUrl = new URL(currentPath, 'https://srvcraft.pro').href;
-const enUrl = new URL(getSwitchLangUrl(currentPath, 'en'), 'https://srvcraft.pro').href;
-const ruUrl = new URL(getSwitchLangUrl(currentPath, 'ru'), 'https://srvcraft.pro').href;
+const siteOrigin = 'https://srvcraft.pro';
+const canonicalUrl = new URL(currentPath, siteOrigin).href;
+const enUrl = new URL(getSwitchLangUrl(currentPath, 'en'), siteOrigin).href;
+const ruUrl = new URL(getSwitchLangUrl(currentPath, 'ru'), siteOrigin).href;
+
+const gameRelativePath =
+  currentGame && currentPath.startsWith(gamePrefix) ? currentPath.slice(gamePrefix.length) : '';
+const pathSegments = gameRelativePath.split('/').filter(Boolean);
+const currentGuide =
+  currentGame && pathSegments[0] === 'guides' && pathSegments[1]
+    ? GUIDES.find((guide) => guide.slug === pathSegments[1] && guide.gameSlug === currentGame.slug)
+    : undefined;
+
+const breadcrumbEntries: { name: string; url: string }[] = [];
+
+if (currentGame) {
+  breadcrumbEntries.push({
+    name: t.nav.home,
+    url: new URL(`/${lang}/`, siteOrigin).href,
+  });
+  breadcrumbEntries.push({
+    name: currentGame.name,
+    url: new URL(`/${lang}/${currentGame.slug}/`, siteOrigin).href,
+  });
+
+  if (currentTool && currentToolCopy) {
+    breadcrumbEntries.push({
+      name: t.hub.toolsLabel,
+      url: new URL(`/${lang}/${currentGame.slug}/tools/`, siteOrigin).href,
+    });
+    breadcrumbEntries.push({
+      name: currentToolCopy.title,
+      url: canonicalUrl,
+    });
+  } else if (activeSection === 'tools') {
+    breadcrumbEntries.push({
+      name: t.hub.toolsLabel,
+      url: new URL(`/${lang}/${currentGame.slug}/tools/`, siteOrigin).href,
+    });
+  } else if (activeSection === 'guides') {
+    breadcrumbEntries.push({
+      name: t.guides.title,
+      url: new URL(`/${lang}/${currentGame.slug}/guides/`, siteOrigin).href,
+    });
+    if (currentGuide) {
+      breadcrumbEntries.push({
+        name: currentGuide.title[lang],
+        url: canonicalUrl,
+      });
+    }
+  }
+}
+
+const breadcrumbJsonLd: JsonLdObject | null =
+  breadcrumbEntries.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbEntries.map((entry, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: entry.name,
+          item: entry.url,
+        })),
+      }
+    : null;
 
 const toolJsonLd: WebApplicationJsonLd | null = isTool
   ? {
@@ -92,6 +158,16 @@ const toolJsonLd: WebApplicationJsonLd | null = isTool
       },
     }
   : null;
+
+const jsonLdSchemas: unknown[] = [];
+if (breadcrumbJsonLd) jsonLdSchemas.push(breadcrumbJsonLd);
+if (toolJsonLd) jsonLdSchemas.push(toolJsonLd);
+if (jsonLd) {
+  jsonLdSchemas.push(...(Array.isArray(jsonLd) ? jsonLd : [jsonLd]));
+}
+
+const serializeJsonLd = (schema: unknown): string =>
+  JSON.stringify(schema).replace(/</g, '\\u003c');
 
 const footerSurvivalGames = GAMES.filter((game) => game.category === 'survival').map((game) => ({
   href: `/${lang}/${game.slug}/`,
@@ -258,7 +334,11 @@ const navLinkInactive = 'text-gray-400 hover:bg-white/[0.04] hover:text-gray-100
         </script>
       )
     }
-    {toolJsonLd && <script type="application/ld+json" set:html={JSON.stringify(toolJsonLd)} />}
+    {
+      jsonLdSchemas.map((schema) => (
+        <script type="application/ld+json" set:html={serializeJsonLd(schema)} />
+      ))
+    }
   </head>
   <body
     class="flex min-h-screen flex-col overflow-x-clip bg-graphite font-sans text-gray-100 antialiased selection:bg-white/15 selection:text-white"

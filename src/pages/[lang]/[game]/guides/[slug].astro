@@ -80,43 +80,18 @@ const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).href;
 
 const articleJsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'TechArticle',
+  '@type': 'Article',
   headline: guide.title[lang],
   description: guide.summary[lang],
-  inLanguage: lang,
   url: canonicalUrl,
-  mainEntityOfPage: {
-    '@type': 'WebPage',
-    '@id': canonicalUrl,
-  },
+  inLanguage: lang,
   datePublished: guide.updatedAt,
   dateModified: guide.updatedAt,
-  articleSection: stageCopy.label,
-  timeRequired: `PT${guide.readTimeMin}M`,
-  keywords: guide.keywords.join(', '),
-  image: new URL(game.banner, siteOrigin).href,
-  author: {
-    '@type': 'Organization',
-    name: 'SrvCraft',
-    url: `${siteOrigin}/`,
-  },
   publisher: {
     '@type': 'Organization',
     name: 'SrvCraft',
-    logo: {
-      '@type': 'ImageObject',
-      url: `${siteOrigin}/logo.png`,
-    },
+    url: siteOrigin,
   },
-  about: {
-    '@type': 'VideoGame',
-    name: game.name,
-  },
-  mentions: relatedTools.map((item) => ({
-    '@type': 'SoftwareApplication',
-    name: item.copy.title,
-    url: new URL(item.href, siteOrigin).href,
-  })),
 };
 ---
 
@@ -125,6 +100,7 @@ const articleJsonLd = {
   title={`${guide.title[lang]} — ${game.name} — SrvCraft`}
   description={guide.summary[lang]}
   ogImage={game.banner}
+  jsonLd={articleJsonLd}
 >
   <div data-guide-slug={guide.slug}>
     <section class="relative left-1/2 -mt-6 w-screen -translate-x-1/2 overflow-hidden sm:-mt-8">
@@ -633,7 +609,6 @@ const articleJsonLd = {
     </section>
   </div>
 
-  <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
 </BaseLayout>
 
 <script>
