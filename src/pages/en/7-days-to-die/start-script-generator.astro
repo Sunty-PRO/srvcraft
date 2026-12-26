@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SevenDaysStartGenerator from '../../../components/SevenDaysStartGenerator';
+import FaqSection from '../../../components/FaqSection.astro';
+import InfraRecommendation from '../../../components/InfraRecommendation.astro';
+import { getTranslations, type Lang } from '../../../i18n';
+
+const lang: Lang = 'en';
+const t = getTranslations(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  isTool={true}
+  title={t.sevenDaysStartGenerator.meta.title}
+  description={t.sevenDaysStartGenerator.meta.description}
+>
+  <SevenDaysStartGenerator client:load lang={lang} translations={t.sevenDaysStartGenerator} />
+  <div class="mt-8">
+    <InfraRecommendation gameSlug="7-days-to-die" lang={lang} placement="tool_footer" />
+  </div>
+  <FaqSection title={t.faq.title} items={t.sevenDaysStartGenerator.faq} />
+</BaseLayout>

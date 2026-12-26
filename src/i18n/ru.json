@@ -33,7 +33,8 @@
     "valheim": "Valheim",
     "zomboid": "Project Zomboid",
     "enshrouded": "Enshrouded",
-    "vRising": "V Rising"
+    "vRising": "V Rising",
+    "sevenDays": "7 Days to Die"
   },
   "lang": {
     "label": "Язык",
@@ -251,6 +252,24 @@
         "title": "Генератор скрипта запуска и Docker",
         "output": "start_server.bat / docker",
         "description": "Сгенерируйте .bat для Windows или docker-compose.yml с автообновлением SteamCMD, перезапуском при сбое, портами и лимитом памяти."
+      }
+    },
+    "sevenDays": {
+      "title": "Инструменты для сервера 7 Days to Die",
+      "tag": "DEDICATED / ВЫЖИВАНИЕ",
+      "description": "Настройте выделенный сервер 7 Days to Die с валидным serverconfig.xml и сгенерируйте скрипты запуска для Windows или Docker с обновлением через SteamCMD app 294420.",
+      "open": "Открыть",
+      "configGenerator": {
+        "badge": "Генератор конфигов",
+        "title": "Генератор serverconfig.xml",
+        "output": "serverconfig.xml",
+        "description": "Соберите валидный XML-конфиг сервера: сеть, генерация мира, Blood Moon, скорость зомби, лут, земельные участки и админ-порты."
+      },
+      "startScriptGenerator": {
+        "badge": "Генератор запуска",
+        "title": "Генератор скрипта запуска и Docker",
+        "output": "start_server.bat / docker",
+        "description": "Сгенерируйте .bat для Windows или docker-compose.yml с автообновлением SteamCMD app 294420, портами, перезапуском при сбое и лимитом памяти."
       }
     }
   },
@@ -1782,6 +1801,15 @@
         "metaDescription": "Инструменты и гайды для выделенного сервера V Rising: генераторы ServerHostSettings.json и ServerGameSettings.json, скрипты запуска Windows и Docker.",
         "toolsMetaDescription": "Инструменты для сервера V Rising: генератор ServerHostSettings.json и ServerGameSettings.json, а также скрипты запуска для Windows и Docker.",
         "guidesMetaDescription": "Гайды по серверу V Rising: установка на Windows и Docker, настройка ServerGameSettings.json и ServerHostSettings.json, требования к RAM и бэкапы."
+      },
+      "7-days-to-die": {
+        "title": "Инструменты для выделенного сервера 7 Days to Die",
+        "short": "Генератор serverconfig.xml и скрипты запуска для Windows и Docker для выделенного сервера 7 Days to Die.",
+        "description": "Настройте выделенный сервер 7 Days to Die с валидным serverconfig.xml: расписание Blood Moon, миры RWG или Navezgane, скорость зомби, обилие лута, земельные участки и админ-порты, а также готовые скрипты запуска.",
+        "metaTitle": "Инструменты для выделенного сервера 7 Days to Die — SrvCraft",
+        "metaDescription": "Инструменты сервера 7 Days to Die: генератор serverconfig.xml, скрипты запуска Windows и Docker, Blood Moon, миры, лут и рекомендации по RAM.",
+        "toolsMetaDescription": "Инструменты сервера 7 Days to Die: генератор serverconfig.xml и скрипт запуска для Windows или Docker с живым предпросмотром, копированием и скачиванием.",
+        "guidesMetaDescription": "Гайды по серверу 7 Days to Die: установка на Windows и в Docker, настройка serverconfig.xml, Blood Moon, RAM, бэкапы и восстановление."
       }
     }
   },
@@ -3242,6 +3270,338 @@
       {
         "q": "Как работает автообновление SteamCMD в сгенерированных файлах?",
         "a": "В start_server.bat переключатель добавляет вызов steamcmd +force_install_dir ... +login anonymous +app_update 1829350 validate +quit перед запуском, поэтому steamcmd должен быть в PATH. В docker-compose.yml добавляется pull_policy: always, чтобы docker compose pull или up получал свежий образ."
+      }
+    ]
+  },
+  "sevenDaysConfigGenerator": {
+    "meta": {
+      "title": "Генератор serverconfig.xml для 7 Days to Die — SrvCraft",
+      "description": "Создайте валидный serverconfig.xml для 7 Days to Die: сеть и сервер, генерация мира, Blood Moon, скорость зомби, лут, земельные участки и админ-порты."
+    },
+    "title": "Генератор serverconfig.xml для 7 Days to Die",
+    "description": "Настройте сервер и сеть, генерацию мира, Blood Moon и зомби, лут и выживание, а также Telnet и веб-панель. XML-предпросмотр обновляется на лету — скопируйте или скачайте serverconfig.xml.",
+    "sections": {
+      "server": "Сервер и сеть",
+      "world": "Генерация мира",
+      "bloodMoon": "Blood Moon и зомби",
+      "loot": "Лут и выживание",
+      "admin": "Админ / Telnet / веб-панель"
+    },
+    "fields": {
+      "ServerName": {
+        "label": "Название сервера",
+        "placeholder": "SrvCraft 7 Days to Die",
+        "description": "Отображается в списке серверов и игрокам при подключении."
+      },
+      "ServerDescription": {
+        "label": "Описание сервера",
+        "placeholder": "Добро пожаловать на сервер SrvCraft 7 Days to Die!",
+        "description": "Короткое сообщение, показанное в деталях сервера."
+      },
+      "ServerPassword": {
+        "label": "Пароль сервера",
+        "placeholder": "Оставьте пустым для публичного сервера",
+        "description": "Пароль для входа игроков. Оставьте пустым, чтобы разрешить подключение без пароля."
+      },
+      "ServerPort": {
+        "label": "Игровой порт",
+        "description": "TCP и UDP игровой порт. По умолчанию 26900; query-порты занимают следующие три UDP-порта (26901–26903)."
+      },
+      "ServerMaxPlayerCount": {
+        "label": "Максимум игроков",
+        "description": "Максимальное число одновременно подключённых игроков. По умолчанию 8."
+      },
+      "ServerVisibility": {
+        "label": "Видимость сервера",
+        "description": "Определяет, кто может найти и подключиться к серверу в списке серверов.",
+        "options": {
+          "2": "2 — Публичный",
+          "1": "1 — Только друзья",
+          "0": "0 — Скрытый"
+        }
+      },
+      "EACEnabled": {
+        "label": "Easy Anti-Cheat (EAC)",
+        "hint": "Требовать Easy Anti-Cheat у подключающихся клиентов. Отключайте только для контролируемых приватных серверов или несовместимых модов."
+      },
+      "GameWorld": {
+        "label": "Игровой мир",
+        "description": "Navezgane — фиксированная созданная вручную карта; RWG генерирует случайный мир; PREGEN06kA, PREGEN08kA и PREGEN10kA используют заранее сгенерированные карты 6K, 8K и 10K.",
+        "options": {
+          "Navezgane": "Navezgane (фиксированная карта)",
+          "RWG": "RWG (случайная генерация)",
+          "PREGEN06kA": "PREGEN06kA (6K предгенерация)",
+          "PREGEN08kA": "PREGEN08kA (8K предгенерация)",
+          "PREGEN10kA": "PREGEN10kA (10K предгенерация)"
+        }
+      },
+      "WorldGenSeed": {
+        "label": "Сид генерации мира",
+        "placeholder": "Пусто для случайного сида",
+        "description": "Строка сида для карт RWG. Укажите то же значение, чтобы воссоздать мир; оставьте пустым для случайного сида."
+      },
+      "WorldGenSize": {
+        "label": "Размер мира",
+        "description": "Размер карты RWG в блоках: 6144 (6K), 8192 (8K) или 10240 (10K). Большие карты требуют больше RAM и CPU.",
+        "options": {
+          "6144": "6144 — 6K",
+          "8192": "8192 — 8K",
+          "10240": "10240 — 10K"
+        }
+      },
+      "GameName": {
+        "label": "Имя сохранения (GameName)",
+        "placeholder": "SrvCraftWorld",
+        "description": "Имя папки сохранения мира. Не меняйте его, чтобы продолжить то же сохранение."
+      },
+      "GameDifficulty": {
+        "label": "Сложность игры",
+        "description": "Сложность 0–5 от Scavenger до Insane. Влияет на крепость врагов, геймстейдж лута и суровость выживания.",
+        "options": {
+          "0": "0 — Scavenger",
+          "1": "1 — Adventurer",
+          "2": "2 — Nomad",
+          "3": "3 — Warrior",
+          "4": "4 — Survivalist",
+          "5": "5 — Insane"
+        }
+      },
+      "DayNightLength": {
+        "label": "Цикл дня и ночи (минуты)",
+        "description": "Реальные минуты полного игрового дня в 24 часа. По умолчанию 60."
+      },
+      "DayLightLength": {
+        "label": "Светлое время (часы)",
+        "description": "Игровые часы светлого времени в сутках. По умолчанию 18; остальные часы — ночь."
+      },
+      "BloodMoonFrequency": {
+        "label": "Частота Blood Moon (дни)",
+        "description": "Дней между ордами Blood Moon. По умолчанию 7; значение 0 отключает ночи орд."
+      },
+      "BloodMoonRange": {
+        "label": "Разброс Blood Moon (дни)",
+        "description": "Случайное отклонение дня Blood Moon. По умолчанию 0 для фиксированного расписания."
+      },
+      "BloodMoonEnemyCount": {
+        "label": "Число врагов Blood Moon",
+        "description": "Максимум зомби на игрока во время орды Blood Moon. По умолчанию 8."
+      },
+      "MaxSpawnedZombies": {
+        "label": "Максимум заспавненных зомби",
+        "description": "Общий лимит одновременно заспавненных зомби. По умолчанию 64; снизьте на слабых хостах."
+      },
+      "ZombieMove": {
+        "label": "Скорость зомби (день)",
+        "description": "Скорость движения зомби днём. По умолчанию 0 (Walk).",
+        "options": {
+          "0": "0 — Walk",
+          "1": "1 — Jog",
+          "2": "2 — Run",
+          "3": "3 — Sprint",
+          "4": "4 — Nightmare"
+        }
+      },
+      "ZombieMoveNight": {
+        "label": "Скорость зомби (ночь)",
+        "description": "Скорость движения зомби ночью. По умолчанию 1 (Jog).",
+        "options": {
+          "0": "0 — Walk",
+          "1": "1 — Jog",
+          "2": "2 — Run",
+          "3": "3 — Sprint",
+          "4": "4 — Nightmare"
+        }
+      },
+      "ZombieBMMove": {
+        "label": "Скорость зомби (Blood Moon)",
+        "description": "Скорость движения орды Blood Moon. По умолчанию 3 (Sprint).",
+        "options": {
+          "0": "0 — Walk",
+          "1": "1 — Jog",
+          "2": "2 — Run",
+          "3": "3 — Sprint",
+          "4": "4 — Nightmare"
+        }
+      },
+      "XPMultiplier": {
+        "label": "Множитель опыта (%)",
+        "description": "Множитель получаемого опыта. По умолчанию 100; 200 удваивает опыт."
+      },
+      "LootAbundance": {
+        "label": "Обилие лута (%)",
+        "description": "Множитель количества лута. По умолчанию 100; 200 удваивает лут."
+      },
+      "LootRespawnDays": {
+        "label": "Респавн лута (дни)",
+        "description": "Дней до повторного появления лута в обысканных контейнерах. По умолчанию 7."
+      },
+      "DropOnDeath": {
+        "label": "Выпадение при смерти",
+        "description": "Что игроки теряют при смерти.",
+        "options": {
+          "0": "0 — Ничего",
+          "1": "1 — Всё",
+          "2": "2 — Только пояс",
+          "3": "3 — Только рюкзак",
+          "4": "4 — Удалить всё"
+        }
+      },
+      "PlayerKillingMode": {
+        "label": "Режим убийств игроков",
+        "description": "Кого игрокам разрешено атаковать и убивать.",
+        "options": {
+          "0": "0 — Без убийств",
+          "1": "1 — Только союзники",
+          "2": "2 — Только чужие",
+          "3": "3 — Все"
+        }
+      },
+      "LandClaimSize": {
+        "label": "Размер земельного участка",
+        "description": "Размер зоны блока земельного участка в блоках. По умолчанию 41."
+      },
+      "LandClaimDeadZone": {
+        "label": "Мёртвая зона участков",
+        "description": "Минимальное расстояние между чужими земельными участками. По умолчанию 30."
+      },
+      "LandClaimExpiryTime": {
+        "label": "Срок истечения участка (дни)",
+        "description": "Дней до истечения неактивного земельного участка. По умолчанию 7."
+      },
+      "TelnetEnabled": {
+        "label": "Включить Telnet",
+        "hint": "Включить консоль Telnet для удалённых админ-команд. Держите её за файрволом или SSH-туннелем и используйте надёжный пароль."
+      },
+      "TelnetPort": {
+        "label": "Порт Telnet",
+        "description": "TCP-порт консоли Telnet. По умолчанию 8081."
+      },
+      "TelnetPassword": {
+        "label": "Пароль Telnet",
+        "placeholder": "Уникальный надёжный пароль",
+        "description": "Пароль доступа к Telnet. Обязателен при включённом Telnet."
+      },
+      "WebDashboardEnabled": {
+        "label": "Включить веб-панель",
+        "hint": "Включить встроенную веб-панель управления сервером. По умолчанию false; публикуйте только через файрвол или reverse proxy."
+      },
+      "WebDashboardPort": {
+        "label": "Порт веб-панели",
+        "description": "TCP-порт веб-панели. По умолчанию 8080."
+      }
+    },
+    "output": {
+      "title": "Живой предпросмотр",
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать",
+      "reset": "Сбросить"
+    },
+    "faq": [
+      {
+        "q": "Куда положить serverconfig.xml на сервере?",
+        "a": "Положите serverconfig.xml в корень выделенного сервера 7 Days to Die, рядом с 7DaysToDieServer.exe в Windows или Linux-бинарником сервера. Остановите сервер перед заменой файла, сохраните резервную копию старой версии и держите его валидным XML с корнем ServerSettings и элементами property."
+      },
+      {
+        "q": "В чём разница между Navezgane, RWG и картами PREGEN?",
+        "a": "Navezgane — фиксированная созданная вручную карта, она игнорирует WorldGenSeed и WorldGenSize. RWG генерирует мир по WorldGenSeed и WorldGenSize (6144 для 6K, 8192 для 8K, 10240 для 10K). PREGEN06kA, PREGEN08kA и PREGEN10kA — заранее сгенерированные карты без стартового пика CPU. Смена GameWorld, WorldGenSeed, WorldGenSize или GameName может начать новый мир вместо загрузки текущего сохранения."
+      },
+      {
+        "q": "Как работают частота, разброс и число врагов Blood Moon?",
+        "a": "BloodMoonFrequency задаёт дни между ночами орд (по умолчанию 7; 0 отключает их). BloodMoonRange добавляет случайное отклонение в днях (по умолчанию 0 для фиксированного расписания). BloodMoonEnemyCount ограничивает зомби на игрока во время Blood Moon (по умолчанию 8), а MaxSpawnedZombies — всех зомби на сервере (по умолчанию 64). Более быстрые зомби и большие числа повышают нагрузку на CPU в ордах."
+      },
+      {
+        "q": "Что означают значения скорости зомби 0–4?",
+        "a": "Скорость задаётся шкалой 0–4: 0 Walk, 1 Jog, 2 Run, 3 Sprint и 4 Nightmare. Применяйте её отдельно: ZombieMove днём, ZombieMoveNight ночью и ZombieBMMove для орд Blood Moon. Значения по умолчанию — 0, 1 и 3; большие значения усложняют побег от зомби и добавляют нагрузку на ИИ в загруженные ночи."
+      },
+      {
+        "q": "Какие порты нужно открыть для сервера 7 Days to Die?",
+        "a": "Откройте TCP и UDP 26900 для игрового трафика, а также UDP 26901–26903 для query-трафика, производного от ServerPort. Если включён Telnet, откройте TCP 8081 только для доверенных IP администраторов; при включённой веб-панели ограничьте и TCP 8080. Пробросьте те же порты в файрволе хоста и в файрволе или security group провайдера."
+      }
+    ]
+  },
+  "sevenDaysStartGenerator": {
+    "meta": {
+      "title": "Генератор скрипта запуска и Docker для 7 Days to Die — SrvCraft",
+      "description": "Создайте .bat для Windows или docker-compose.yml для выделенного сервера 7 Days to Die: SteamCMD app 294420, порты, перезапуск при сбое и лимит памяти."
+    },
+    "title": "Генератор скрипта запуска и Docker для 7 Days to Die",
+    "description": "Укажите название сервера, путь к конфигу, порты и параметры запуска, затем скопируйте или скачайте start_server.bat для Windows или docker-compose.yml для выделенного сервера 7 Days to Die.",
+    "sections": {
+      "server": "Сервер и порты",
+      "runtime": "Запуск и обновления",
+      "docker": "Ресурсы Docker"
+    },
+    "fields": {
+      "serverName": {
+        "label": "Название сервера",
+        "placeholder": "SrvCraft 7 Days to Die",
+        "hint": "Отображается в списке серверов и передаётся в скрипт запуска и окружение контейнера."
+      },
+      "configPath": {
+        "label": "Путь к конфигу",
+        "placeholder": "serverconfig.xml",
+        "hint": "Путь к serverconfig.xml относительно папки сервера; передаётся как -configfile в Windows и CONFIG_FILE в Docker."
+      },
+      "gamePort": {
+        "label": "Игровой порт",
+        "hint": "TCP и UDP 26900 по умолчанию. Query-порты занимают следующие три UDP-порта."
+      },
+      "queryPortStart": {
+        "label": "Query-порты (начало)",
+        "hint": "Первый UDP query-порт, по умолчанию 26901. 7 Days to Die использует три последовательных порта: от начала до начала + 2 (26901–26903)."
+      },
+      "telnetPort": {
+        "label": "Порт Telnet",
+        "hint": "TCP 8081 по умолчанию для консоли Telnet. Синхронизируйте с TelnetPort в serverconfig.xml и открывайте только доверенным IP."
+      },
+      "autoUpdate": {
+        "label": "Автообновление SteamCMD",
+        "hint": "Запускает +app_update 294420 validate перед стартом в Windows или задаёт START_MODE 3 и pull_policy: always для Docker."
+      },
+      "restartOnCrash": {
+        "label": "Перезапуск при сбое (Windows)",
+        "hint": "Зацикливает .bat, чтобы 7DaysToDieServer.exe запускался снова после выхода."
+      },
+      "memoryLimit": {
+        "label": "Лимит памяти (Docker)",
+        "placeholder": "8g",
+        "hint": "Лимит памяти контейнера, например 6g, 8g или 12g. 7 Days to Die нужен запас для миров 8K/10K и большего онлайна."
+      },
+      "timezone": {
+        "label": "Часовой пояс (Docker)",
+        "placeholder": "UTC",
+        "hint": "Значение TZ для логов контейнера и задач по расписанию, например UTC или Europe/Moscow."
+      }
+    },
+    "output": {
+      "title": "Сгенерированные файлы",
+      "tabs": {
+        "windows": "start_server.bat",
+        "docker": "docker-compose.yml"
+      },
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать"
+    },
+    "faq": [
+      {
+        "q": "Как запустить выделенный сервер 7 Days to Die на Windows?",
+        "a": "Установите выделенный сервер через SteamCMD app 294420 в отдельную папку, положите туда serverconfig.xml и сгенерированный start_server.bat и запустите start_server.bat. Скрипт может обновиться через SteamCMD, запускает 7DaysToDieServer.exe с -configfile, -logfile и -dedicated и может автоматически перезапустить его после сбоя."
+      },
+      {
+        "q": "Какие порты нужно открыть для сервера 7 Days to Die?",
+        "a": "Откройте TCP и UDP 26900 для игрового трафика и UDP 26901–26903 для запросов сервера, производных от ServerPort. Если включён Telnet, откройте TCP 8081 только для доверенных IP администраторов; веб-панель на TCP 8080 опциональна. Синхронизируйте порты в serverconfig.xml, сгенерированном скрипте и файрволе или security group провайдера."
+      },
+      {
+        "q": "Как запустить сервер 7 Days to Die через Docker Compose?",
+        "a": "Сохраните сгенерированный docker-compose.yml, создайте рядом папки ./7DaysToDie, ./serverfiles и ./logs, положите serverconfig.xml в ./serverfiles и выполните docker compose up -d. Стек использует vinanrra/7dtd-server, публикует игровые, query- и Telnet-порты, задаёт TZ, название сервера, путь к конфигу и лимит памяти. Обновление: docker compose pull && docker compose up -d."
+      },
+      {
+        "q": "Как работает автообновление SteamCMD в сгенерированных файлах?",
+        "a": "В start_server.bat переключатель добавляет перед запуском вызов steamcmd +force_install_dir ... +login anonymous +app_update 294420 validate +quit, поэтому steamcmd должен быть в PATH. В docker-compose.yml он задаёт START_MODE 3 (обновить и запустить) и добавляет pull_policy: always, чтобы docker compose pull или up загружал свежий образ."
       }
     ]
   }

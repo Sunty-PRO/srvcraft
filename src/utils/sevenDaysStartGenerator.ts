@@ -1,0 +1,204 @@
+import { addBatchAttribution, addHashAttribution } from './attribution';
+
+export type SevenDaysStartLang = 'en' | 'ru';
+
+export interface SevenDaysStartConfig {
+  serverName: string;
+  configPath: string;
+  gamePort: number;
+  queryPortStart: number;
+  telnetPort: number;
+  autoUpdate: boolean;
+  restartOnCrash: boolean;
+  memoryLimit: string;
+  timezone: string;
+}
+
+export const SEVEN_DAYS_START_LIMITS = {
+  port: { min: 1, max: 65535 },
+} as const;
+
+export function getDefaultSevenDaysStartConfig(
+  lang: SevenDaysStartLang = 'en',
+): SevenDaysStartConfig {
+  return {
+    serverName: 'SrvCraft 7 Days to Die',
+    configPath: 'serverconfig.xml',
+    gamePort: 26900,
+    queryPortStart: 26901,
+    telnetPort: 8081,
+    autoUpdate: true,
+    restartOnCrash: true,
+    memoryLimit: '8g',
+    timezone: lang === 'ru' ? 'Europe/Moscow' : 'UTC',
+  };
+}
+
+export function buildSevenDaysStartToolUrl(lang: SevenDaysStartLang = 'en'): string {
+  return `https://srvcraft.pro/${lang}/7-days-to-die/start-script-generator/`;
+}
+
+function clampInt(value: number, min: number, max: number, fallback: number): number {
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(value)));
+}
+
+function clampPort(value: number, fallback: number): number {
+  return clampInt(value, SEVEN_DAYS_START_LIMITS.port.min, SEVEN_DAYS_START_LIMITS.port.max, fallback);
+}
+
+function sanitizeText(value: string): string {
+  return value.replace(/[\r\n]+/g, ' ').trim();
+}
+
+function sanitizeBatchValue(value: string): string {
+  return sanitizeText(value).replace(/%/g, '%%').replace(/"/g, "'");
+}
+
+function sanitizeYamlValue(value: string): string {
+  return sanitizeText(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
+function sanitizeMemoryLimit(value: string): string {
+  const trimmed = sanitizeText(value).toLowerCase();
+  if (!trimmed) return '8g';
+  return /^\d+(?:\.\d+)?(?:[kmg])?$/.test(trimmed) ? trimmed : '8g';
+}
+
+function sanitizeTimezone(value: string): string {
+  return sanitizeText(value) || 'UTC';
+}
+
+function sanitizeConfigPath(value: string): string {
+  const trimmed = sanitizeText(value).replace(/["'<>|]/g, '').trim();
+  return trimmed || 'serverconfig.xml';
+}
+
+export function generateSevenDaysWindowsScript(
+  config: SevenDaysStartConfig,
+  lang: SevenDaysStartLang = 'en',
+  toolUrl?: string,
+): string {
+  const serverName = sanitizeBatchValue(config.serverName) || 'SrvCraft 7 Days to Die';
+  const configPath = sanitizeBatchValue(sanitizeConfigPath(config.configPath));
+  const gamePort = clampPort(config.gamePort, 26900);
+  const queryPortStart = clampPort(config.queryPortStart, 26901);
+  const queryPortEnd = queryPortStart + 2;
+  const telnetPort = clampPort(config.telnetPort, 8081);
+
+  const lines: string[] = [
+    '@echo off',
+    'setlocal',
+    'title 7 Days to Die Dedicated Server',
+    `set "SERVER_NAME=${serverName}"`,
+    `set "CONFIG_FILE=${configPath}"`,
+    `set "GAME_PORT=${gamePort}"`,
+    `set "QUERY_PORT_START=${queryPortStart}"`,
+    `set "QUERY_PORT_END=${queryPortEnd}"`,
+    `set "TELNET_PORT=${telnetPort}"`,
+    'set "SERVER_DIR=%~dp0"',
+    'cd /d "%SERVER_DIR%"',
+    '',
+    'if not exist "%SERVER_DIR%7DaysToDieServer.exe" (',
+    '  echo 7DaysToDieServer.exe was not found in "%SERVER_DIR%".',
+    '  echo Install the dedicated server with SteamCMD app 294420 first.',
+    '  pause',
+    '  exit /b 1',
+    ')',
+    'if not exist "%SERVER_DIR%logs" mkdir "%SERVER_DIR%logs"',
+    '',
+  ];
+
+  if (config.autoUpdate) {
+    lines.push(
+      'echo Updating 7 Days to Die dedicated server via SteamCMD app 294420...',
+      'steamcmd +force_install_dir "%SERVER_DIR%" +login anonymous +app_update 294420 validate +quit',
+      'if errorlevel 1 echo SteamCMD update failed. Continuing with the existing server files.',
+      '',
+    );
+  }
+
+  if (config.restartOnCrash) {
+    lines.push(':loop');
+  }
+
+  lines.push(
+    'echo Starting 7 Days to Die server "%SERVER_NAME%" with config "%CONFIG_FILE%"...',
+    'echo Open TCP/UDP %GAME_PORT%, UDP %QUERY_PORT_START%-%QUERY_PORT_END% and TCP %TELNET_PORT% in your firewall.',
+    '7DaysToDieServer.exe -configfile="%CONFIG_FILE%" -logfile "%SERVER_DIR%logs\\output_log.txt" -dedicated',
+    'if errorlevel 1 echo 7 Days to Die server exited with code %errorlevel%.',
+  );
+
+  if (config.restartOnCrash) {
+    lines.push(
+      'echo Server stopped. Restarting in 5 seconds...',
+      'timeout /t 5 /nobreak >nul',
+      'goto loop',
+    );
+  } else {
+    lines.push('echo Server stopped.', 'pause');
+  }
+
+  lines.push('endlocal', '');
+
+  return addBatchAttribution(lines.join('\n'), toolUrl ?? buildSevenDaysStartToolUrl(lang));
+}
+
+export function generateSevenDaysDockerCompose(
+  config: SevenDaysStartConfig,
+  lang: SevenDaysStartLang = 'en',
+  toolUrl?: string,
+): string {
+  const serverName = sanitizeYamlValue(config.serverName) || 'SrvCraft 7 Days to Die';
+  const configPath = sanitizeYamlValue(sanitizeConfigPath(config.configPath));
+  const gamePort = clampPort(config.gamePort, 26900);
+  const queryPortStart = clampPort(config.queryPortStart, 26901);
+  const queryPortEnd = queryPortStart + 2;
+  const telnetPort = clampPort(config.telnetPort, 8081);
+  const memoryLimit = sanitizeMemoryLimit(config.memoryLimit);
+  const timezone = sanitizeYamlValue(sanitizeTimezone(config.timezone));
+
+  const lines: string[] = [
+    'services:',
+    '  sdtd:',
+    '    image: vinanrra/7dtd-server:latest',
+    '    container_name: sdtd',
+    '    restart: unless-stopped',
+  ];
+
+  if (config.autoUpdate) {
+    lines.push('    pull_policy: always');
+  }
+
+  lines.push(
+    '    ports:',
+    `      - "${gamePort}:${gamePort}/tcp"`,
+    `      - "${gamePort}:${gamePort}/udp"`,
+    `      - "${queryPortStart}-${queryPortEnd}:${queryPortStart}-${queryPortEnd}/udp"`,
+    `      - "${telnetPort}:${telnetPort}/tcp"`,
+    '    environment:',
+    `      START_MODE: "${config.autoUpdate ? '3' : '1'}"`,
+    '      VERSION: "stable"',
+    '      PUID: "1000"',
+    '      PGID: "1000"',
+    `      TimeZone: "${timezone}"`,
+    '      MONITOR: "YES"',
+    `      SERVER_NAME: "${serverName}"`,
+    `      CONFIG_FILE: "${configPath}"`,
+    `      GAME_PORT: "${gamePort}"`,
+    `      QUERY_PORT_START: "${queryPortStart}"`,
+    `      QUERY_PORT_END: "${queryPortEnd}"`,
+    `      TELNET_PORT: "${telnetPort}"`,
+    '    volumes:',
+    '      - ./7DaysToDie:/home/sdtdserver/.local/share/7DaysToDie/',
+    '      - ./serverfiles:/home/sdtdserver/serverfiles/',
+    '      - ./logs:/home/sdtdserver/log/',
+    '    deploy:',
+    '      resources:',
+    '        limits:',
+    `          memory: "${memoryLimit}"`,
+    '',
+  );
+
+  return addHashAttribution(lines.join('\n'), toolUrl ?? buildSevenDaysStartToolUrl(lang));
+}

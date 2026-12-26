@@ -20,6 +20,9 @@ import enshroudedRamRequirementsBackupGuide from './enshrouded-ram-requirements-
 import vRisingDedicatedServerSetup from './v-rising-dedicated-server-setup';
 import vRisingServerSettingsExplained from './v-rising-server-settings-explained';
 import vRisingRamPerformanceBackup from './v-rising-ram-performance-backup';
+import sevenDaysDedicatedServerSetup from './seven-days-to-die-dedicated-server-setup';
+import sevenDaysServerConfigXmlExplained from './seven-days-to-die-serverconfig-xml-explained';
+import sevenDaysRamPerformanceBackup from './seven-days-to-die-ram-performance-backup';
 
 export const GUIDE_CONTENTS: Record<string, GuideContent> = {
   'minecraft-linux-docker-deploy': minecraftLinuxDockerDeploy,
@@ -43,6 +46,9 @@ export const GUIDE_CONTENTS: Record<string, GuideContent> = {
   'v-rising-dedicated-server-setup': vRisingDedicatedServerSetup,
   'v-rising-server-settings-explained': vRisingServerSettingsExplained,
   'v-rising-ram-performance-backup': vRisingRamPerformanceBackup,
+  'seven-days-to-die-dedicated-server-setup': sevenDaysDedicatedServerSetup,
+  'seven-days-to-die-serverconfig-xml-explained': sevenDaysServerConfigXmlExplained,
+  'seven-days-to-die-ram-performance-backup': sevenDaysRamPerformanceBackup,
 };
 
 export function getGuideContent(slug: string): GuideContent | undefined {
