@@ -1,7 +1,7 @@
 {
   "site": {
     "title": "SrvCraft — Tools & Config Generators for Game Servers",
-    "description": "Fast, lightweight tools and config generators for game server owners. Minecraft Java utilities, hardware calculators, and more."
+    "description": "Free browser-based config generators, startup and Docker scripts, firewall rules, and RAM calculators for dedicated game servers."
   },
   "rootPage": {
     "title": "SrvCraft — Redirecting to Game Server Tools",
@@ -44,9 +44,8 @@
     "ru": "RU"
   },
   "hero": {
-    "eyebrow": "Game server toolkit",
     "title": "Game server tools, minus the busywork",
-    "subtitle": "Fast, lightweight config generators and calculators for Minecraft, Valheim, Palworld, Project Zomboid and Rust.",
+    "subtitle": "Fast config generators, startup & Docker scripts, firewall rules, and RAM calculators for dedicated game servers.",
     "jumpLabel": "Jump to game",
     "sliderLabel": "Featured games",
     "slideLabel": "Show {game}"
