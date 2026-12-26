@@ -3,7 +3,12 @@ import type { GameSlug } from './games';
 
 export const HOSTING_CONFIG_ENABLED = true;
 
-export type HostingPlacement = 'ram_calc' | 'ram_calculator' | 'tool_footer' | 'guide_footer';
+export type HostingPlacement =
+  | 'ram_calc'
+  | 'ram_calculator'
+  | 'tool_footer'
+  | 'guide_footer'
+  | 'firewall_generator';
 
 export interface HostingPartner {
   id: string;
@@ -65,7 +70,7 @@ export const HOSTING_PARTNERS: HostingPartner[] = [
     id: 'aeza-ru',
     langs: ['ru'],
     games: ALL_GAMES,
-    placements: ['ram_calc', 'tool_footer', 'guide_footer'],
+    placements: ['ram_calc', 'tool_footer', 'guide_footer', 'firewall_generator'],
     name: 'Aeza VPS',
     url: 'https://aeza.ru/?ref=532986',
     highlight: {
@@ -85,7 +90,7 @@ export const HOSTING_PARTNERS: HostingPartner[] = [
     id: 'apex-en',
     langs: ['en'],
     games: ALL_GAMES,
-    placements: ['ram_calc', 'tool_footer', 'guide_footer'],
+    placements: ['ram_calc', 'tool_footer', 'guide_footer', 'firewall_generator'],
     name: 'Apex Hosting',
     url: 'https://billing.apexminecrafthosting.com/aff.php?aff=17511',
     highlight: {

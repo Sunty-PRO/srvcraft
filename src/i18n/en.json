@@ -34,7 +34,8 @@
     "zomboid": "Project Zomboid",
     "enshrouded": "Enshrouded",
     "vRising": "V Rising",
-    "sevenDays": "7 Days to Die"
+    "sevenDays": "7 Days to Die",
+    "firewall": "Firewall"
   },
   "lang": {
     "label": "Language",
@@ -3808,5 +3809,102 @@
         "sevenDays": "Choose 3.5 GHz+ cores: zombie AI and horde ticks are sensitive to single-thread speed."
       }
     }
+  },
+  "firewallPortGenerator": {
+    "title": "Firewall & Port Forwarding Generator",
+    "eyebrow": "Cross-game network toolkit",
+    "subtitle": "Choose a game preset, toggle the ports you need, and copy ready-to-run firewall rules plus a router port forwarding table.",
+    "meta": {
+      "title": "Firewall & Port Forwarding Generator — SrvCraft",
+      "description": "Generate Windows PowerShell, UFW, firewalld, iptables firewall rules and router port forwarding tables for Minecraft, Valheim, Palworld, Rust and more."
+    },
+    "games": {
+      "custom": "Custom"
+    },
+    "ruleNames": {
+      "java": "Minecraft Java",
+      "bedrock": "Minecraft Bedrock",
+      "rcon": "RCON",
+      "query": "Query",
+      "valheimGame": "Game & Query",
+      "game": "Game",
+      "directSteam": "Direct / Steam",
+      "rustPlus": "Rust+",
+      "restApi": "REST API",
+      "telnet": "Telnet",
+      "webDashboard": "Web Dashboard",
+      "custom": "Custom rule"
+    },
+    "ui": {
+      "setupHeading": "Game preset & network",
+      "setupHint": "Start from a game preset, then fine-tune ports, protocols and rule names below.",
+      "gameLabel": "Game preset",
+      "lanIpLabel": "Local server LAN IP",
+      "lanIpHint": "Used in the router port forwarding table. Reserve this address on your router with a DHCP reservation.",
+      "invalidIp": "Enter a valid IPv4 LAN address, for example 192.168.1.100.",
+      "rulesHeading": "Ports & firewall rules",
+      "rulesHint": "Toggle each port on or off. You can edit the port or range, protocol and rule name, and add custom rows.",
+      "ruleName": "Rule name",
+      "portLabel": "Port / range",
+      "portPlaceholder": "25565 or 2456-2458",
+      "protocolLabel": "Protocol",
+      "protocols": {
+        "tcp": "TCP",
+        "udp": "UDP",
+        "both": "TCP/UDP"
+      },
+      "enableRule": "Enable {name}",
+      "removeRule": "Remove {name}",
+      "addRule": "Add custom port",
+      "invalidPort": "Enter a port from 1 to 65535 or a range like 2456-2458.",
+      "ruleFallback": "Port {port}",
+      "noRulesYet": "No port rules yet — add a custom port to start.",
+      "emptyRules": "No enabled ports. Toggle a port on or add a custom row.",
+      "outputTitle": "Generated firewall & port forwarding",
+      "tabs": {
+        "windows": "Windows PowerShell",
+        "ufw": "Linux UFW",
+        "firewalld": "Linux firewalld",
+        "iptables": "Linux iptables",
+        "router": "Router Port Forwarding"
+      },
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download"
+    },
+    "router": {
+      "columns": {
+        "name": "Rule Name",
+        "externalPort": "External Port",
+        "internalPort": "Internal Port",
+        "protocol": "Protocol",
+        "lanIp": "Internal LAN IP"
+      },
+      "tip": "Tip: give {ip} a static IP or DHCP reservation on your router so port forwarding keeps working after a reboot."
+    },
+    "hosting": {
+      "note": "If your ISP uses CGNAT (no public IPv4), router port forwarding won't work — a game VPS includes a public IP with ports ready out of the box.",
+      "customTitle": "Need a VPS for your game server?",
+      "customAriaLabel": "Hosting recommendation for your game server"
+    },
+    "faq": [
+      {
+        "q": "What is the difference between TCP and UDP ports for game servers?",
+        "a": "TCP is connection-oriented and retransmits lost packets; most management traffic (Minecraft Java, RCON, web panels) uses TCP. UDP is connectionless and lower-latency; survival games like Valheim, Palworld, Rust and 7 Days to Die send gameplay and query traffic over UDP. When a preset says TCP/UDP, open both protocols or add two rules."
+      },
+      {
+        "q": "Why does port forwarding fail behind CGNAT?",
+        "a": "Carrier-Grade NAT (CGNAT) shares one public IPv4 address across many subscribers, so your router never receives an inbound port you can forward. If your WAN IP is in 100.64.0.0/10 or differs from your public IP, ask your ISP for a public IPv4 address or run the server on a VPS that already has one."
+      },
+      {
+        "q": "Do I need to open ports in Windows Defender Firewall and on the router?",
+        "a": "Yes — they are two separate layers. The router forwards internet traffic to your server LAN IP, while Windows Defender Firewall (or Linux ufw, firewalld or iptables) allows the traffic into the server itself. Open the same ports in both places and allow the server executable or the generated rules on the server machine."
+      },
+      {
+        "q": "Should I expose RCON, Telnet or REST API ports to the internet?",
+        "a": "No, not to the public internet. RCON, Telnet (7 Days to Die port 8081) and admin REST APIs (Palworld port 8212) are powerful management interfaces. Leave those optional rules disabled unless you need remote admin access, and if you must enable them, restrict the firewall to your own IP or tunnel them through a VPN or SSH."
+      }
+    ]
   }
 }

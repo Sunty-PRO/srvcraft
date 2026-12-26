@@ -12,6 +12,10 @@ export interface InfraRecommendationCardProps {
   lang: Lang;
   placement: HostingPlacement;
   ramGb?: number;
+  trackingGame?: string;
+  note?: string;
+  titleOverride?: string;
+  ariaLabelOverride?: string;
 }
 
 export default function InfraRecommendationCard({
@@ -19,6 +23,10 @@ export default function InfraRecommendationCard({
   lang,
   placement,
   ramGb,
+  trackingGame,
+  note,
+  titleOverride,
+  ariaLabelOverride,
 }: InfraRecommendationCardProps) {
   if (!HOSTING_CONFIG_ENABLED) return null;
 
@@ -37,14 +45,16 @@ export default function InfraRecommendationCard({
       : undefined;
 
   const title =
-    ramValue !== undefined
+    titleOverride ??
+    (ramValue !== undefined
       ? copy.titleWithRam.replace('{ram}', String(ramValue)).replace('{game}', game.name)
-      : copy.title.replace('{game}', game.name);
+      : copy.title.replace('{game}', game.name));
+  const ariaLabel = ariaLabelOverride ?? copy.ariaLabel.replace('{game}', game.name);
 
   const handleCtaClick = () => {
     trackGoal('hosting_cta_click', {
       partner: partner.id,
-      game: gameSlug,
+      game: trackingGame ?? gameSlug,
       placement,
       ramGb,
       lang,
@@ -53,7 +63,7 @@ export default function InfraRecommendationCard({
 
   return (
     <aside
-      aria-label={copy.ariaLabel.replace('{game}', game.name)}
+      aria-label={ariaLabel}
       className="rounded-xl border border-l-2 border-white/[0.10] bg-[#1e2128] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-5"
       style={{ borderLeftColor: game.hex }}
     >
@@ -77,6 +87,11 @@ export default function InfraRecommendationCard({
             {title}
           </p>
           <p className="mt-1 text-sm leading-relaxed text-gray-400">{partner.highlight[lang]}</p>
+          {note && (
+            <p className="mt-3 rounded-lg border border-white/[0.08] bg-[#16181d] px-3 py-2 text-xs leading-relaxed text-gray-400">
+              {note}
+            </p>
+          )}
           <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2">
             <code className="rounded-md border border-white/[0.10] bg-[#111317] px-2.5 py-1 font-mono text-[11px] tabular-nums text-gray-300">
               {specLabel}

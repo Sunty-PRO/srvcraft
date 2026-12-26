@@ -69,6 +69,7 @@ const activeSection =
     ? (currentPath.slice(gamePrefix.length).split('/')[0] ?? '')
     : '';
 const isGuidesPage = activeSection === 'guides';
+const isFirewallPage = currentPath.startsWith(`/${lang}/tools/firewall-port-generator`);
 const guidesHref = currentGame ? `/${lang}/${currentGame.slug}/guides/` : `/${lang}/#guides`;
 
 const enHref = lang === 'en' ? currentPath : getSwitchLangUrl(currentPath, 'en');
@@ -449,6 +450,21 @@ const navLinkInactive = 'text-gray-400 hover:bg-white/[0.04] hover:text-gray-100
                           </li>
                         ))
                       }
+                      <li class="mt-1 border-t border-white/[0.08] pt-1 sm:hidden">
+                        <a
+                          href={`/${lang}/tools/firewall-port-generator/`}
+                          aria-current={isFirewallPage ? 'page' : undefined}
+                          class="flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-sm text-gray-300 transition-colors hover:bg-white/[0.04] hover:text-gray-100"
+                        >
+                          <span class="flex min-w-0 items-center gap-2.5">
+                            <span
+                              class="h-2 w-2 shrink-0 rounded-full bg-zinc-400"
+                              aria-hidden="true"
+                            />
+                            <span class="truncate">{t.nav.firewall}</span>
+                          </span>
+                        </a>
+                      </li>
                     </ul>
                   </div>
                 </div>
@@ -460,6 +476,16 @@ const navLinkInactive = 'text-gray-400 hover:bg-white/[0.04] hover:text-gray-100
                 class:list={[navLinkBase, isGuidesPage ? navLinkActive : navLinkInactive]}
               >
                 {t.nav.guides}
+              </a>
+              <a
+                href={`/${lang}/tools/firewall-port-generator/`}
+                aria-current={isFirewallPage ? 'page' : undefined}
+                class:list={[
+                  'hidden shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium transition-colors sm:inline-flex sm:px-2.5',
+                  isFirewallPage ? navLinkActive : navLinkInactive,
+                ]}
+              >
+                {t.nav.firewall}
               </a>
             </nav>
           </div>
@@ -626,6 +652,14 @@ const navLinkInactive = 'text-gray-400 hover:bg-white/[0.04] hover:text-gray-100
               <li>
                 <a href={`/${lang}/#guides`} class="transition-colors hover:text-zinc-100">
                   {t.nav.guides}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`/${lang}/tools/firewall-port-generator/`}
+                  class="transition-colors hover:text-zinc-100"
+                >
+                  {t.nav.firewall}
                 </a>
               </li>
               <li>
