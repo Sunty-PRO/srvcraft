@@ -128,6 +128,10 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
+      text: 'Need numbers for your exact player count, base load and OS? Use the [Enshrouded RAM, CPU and disk calculator](/en/enshrouded/ram-calculator/) for a live hosting tier, vCPU and NVMe estimate.',
+    },
+    {
+      type: 'paragraph',
       text: 'Size the server config and startup script for your slot count with the two SrvCraft tools:',
     },
     {
@@ -237,6 +241,10 @@ const content: GuideContent = {
       variant: 'warning',
       title: 'Проверяйте восстановление',
       text: 'Бэкап, который вы никогда не восстанавливали, — только догадка. Раз в месяц проверяйте один архив в отдельной папке или тестовом сервере и держите предыдущее сохранение, пока восстановленный мир не загрузится и не примет игроков.',
+    },
+    {
+      type: 'paragraph',
+      text: 'Нужны цифры под ваше число игроков, застройку и ОС? Откройте [калькулятор RAM, CPU и диска Enshrouded](/ru/enshrouded/ram-calculator/) — он подберёт тариф RAM, vCPU и NVMe в реальном времени.',
     },
     {
       type: 'paragraph',

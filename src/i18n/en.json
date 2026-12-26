@@ -234,6 +234,12 @@
         "title": "Start Script & Docker Generator",
         "output": "start_server.bat / docker",
         "description": "Generate a Windows .bat launcher or docker-compose.yml with SteamCMD auto-update, crash restart, port and memory settings."
+      },
+      "ramCalculator": {
+        "badge": "RAM / CPU",
+        "title": "Universal RAM & CPU Calculator",
+        "output": "RAM / vCPU / NVMe",
+        "description": "Estimate dedicated server RAM, CPU cores and NVMe storage from players, world load, mods and OS overhead."
       }
     },
     "vRising": {
@@ -252,6 +258,12 @@
         "title": "Start Script & Docker Generator",
         "output": "start_server.bat / docker",
         "description": "Generate a Windows .bat launcher or docker-compose.yml with SteamCMD auto-update, crash restart, ports and memory limit."
+      },
+      "ramCalculator": {
+        "badge": "RAM / CPU",
+        "title": "Universal RAM & CPU Calculator",
+        "output": "RAM / vCPU / NVMe",
+        "description": "Estimate dedicated server RAM, CPU cores and NVMe storage from players, world load, mods and OS overhead."
       }
     },
     "sevenDays": {
@@ -270,6 +282,12 @@
         "title": "Start Script & Docker Generator",
         "output": "start_server.bat / docker",
         "description": "Generate a Windows .bat launcher or docker-compose.yml with SteamCMD app 294420 auto-update, ports, crash restart and memory limits."
+      },
+      "ramCalculator": {
+        "badge": "RAM / CPU",
+        "title": "Universal RAM & CPU Calculator",
+        "output": "RAM / vCPU / NVMe",
+        "description": "Estimate dedicated server RAM, CPU cores and NVMe storage from players, world load, mods and OS overhead."
       }
     }
   },
@@ -3604,5 +3622,158 @@
         "a": "In start_server.bat the toggle adds a steamcmd +force_install_dir ... +login anonymous +app_update 294420 validate +quit call before launch, so steamcmd must be in PATH. In docker-compose.yml it sets START_MODE to 3 (update and start) and adds pull_policy: always so docker compose pull or up fetches the latest image."
       }
     ]
+  },
+  "universalRamCalculator": {
+    "meta": {
+      "enshrouded": {
+        "title": "Enshrouded RAM & CPU Calculator — SrvCraft",
+        "description": "Calculate Enshrouded dedicated server RAM, vCPU cores and NVMe disk space by player count, base size, world load and OS overhead."
+      },
+      "vRising": {
+        "title": "V Rising RAM & CPU Calculator — SrvCraft",
+        "description": "Estimate V Rising dedicated server RAM, vCPU cores and NVMe disk by players, castle activity, mods (BepInEx) and Linux or Windows overhead."
+      },
+      "sevenDays": {
+        "title": "7 Days to Die RAM & CPU Calculator — SrvCraft",
+        "description": "Calculate 7 Days to Die server RAM, CPU cores and NVMe disk for 6K, 8K or 10K maps, Blood Moon horde size, mods and OS overhead."
+      }
+    },
+    "faq": {
+      "enshrouded": [
+        {
+          "q": "How much RAM does an Enshrouded dedicated server need?",
+          "a": "The calculator starts at 4 GB, adds 0.5 GB per player, adds 0 GB for Light, 2 GB for Medium or 4 GB for Heavy base and world load, then adds 1 GB for Linux or 2 GB for Windows and rounds up to 6, 8, 12, 16, 24 or 32 GB. For example, 4 players on Medium with Linux needs 4 + 2 + 2 + 1 = 9 GB, so pick a 12 GB plan."
+        },
+        {
+          "q": "Why does Enshrouded need high-clock CPU cores?",
+          "a": "World simulation, voxel terrain edits, flame altars and NPC updates run largely on the main game thread. Two fast vCPU (3.5 GHz+) handle up to 4 players on Light or Medium worlds; use 4 vCPU for 5–8 players or heavier builds, and 6 vCPU for 16 slots or Heavy worlds."
+        },
+        {
+          "q": "How do base building and world size increase RAM usage?",
+          "a": "Every flame altar, player base, NPC group and explored region stays in the server world state. Large villages with many build pieces and wide exploration add 2 GB (Medium) or 4 GB (Heavy) in this calculator. Remove abandoned bases and avoid over-terraforming to keep memory stable."
+        },
+        {
+          "q": "Should I run Enshrouded on Linux or Windows?",
+          "a": "Linux with SteamCMD or Docker is the leaner option: this calculator adds 1 GB for Linux versus 2 GB for Windows. Windows works too if you prefer the .bat launcher, but budget the extra gigabyte. Either way open UDP 15636–15637 and keep the world and config on NVMe."
+        }
+      ],
+      "vRising": [
+        {
+          "q": "How much RAM does a V Rising dedicated server need?",
+          "a": "Start with 4 GB, add 0.25 GB per player, add 0 GB / 1 GB / 3 GB for Low / Standard / High castle and map activity, add 0 GB / 1 GB / 3 GB for None / BepInEx light / Heavy mods, then add 1 GB on Linux or 2 GB on Windows and round up to 6, 8, 12, 16, 24 or 32 GB."
+        },
+        {
+          "q": "How many vCPU cores should I rent for V Rising?",
+          "a": "The calculator recommends 2 vCPU for up to 4 players on a quiet map, 4 vCPU for 5–12 players, 6 vCPU for 13–24 players or light mods, and 8 vCPU for 25–40 players or heavy modpacks. Pick 3.5 GHz+ single-core clock because castle updates, AI and raids are latency-sensitive."
+        },
+        {
+          "q": "Why do castles and map activity increase RAM?",
+          "a": "Each player castle heart, territory, servant, item stack and explored region stays loaded as persistent world state. Busy PvP maps with many castles and active raid windows need Standard (+1 GB) or High (+3 GB) headroom. Watch memory after weekly restarts, prune abandoned castles and restart off-peak if usage climbs."
+        },
+        {
+          "q": "Do BepInEx mods increase RAM and disk needs?",
+          "a": "Yes. Light BepInEx mods add 1 GB RAM and about 5 GB NVMe, while heavy modpacks add 3 GB RAM and about 10 GB NVMe in this calculator. Keep only server-side mods on the server, match versions after game updates and reserve extra disk for save-data backups."
+        }
+      ],
+      "sevenDays": [
+        {
+          "q": "How much RAM does a 7 Days to Die dedicated server need?",
+          "a": "Start at 4 GB, add map cost (6K +2 GB, 8K +4 GB, 10K +6 GB), add 0.5 GB per player, add Blood Moon horde cost (8 zombies +0, 16 +1, 32 +2, 64 +4 GB), add mods (Vanilla +0, Light +2, Overhaul +6 GB), then add 1 GB on Linux or 2 GB on Windows and round up to standard tiers."
+        },
+        {
+          "q": "Which map size should I pick for my player count?",
+          "a": "6K is lightest and fits small co-op groups; 8K is the balanced choice for 8–16 players; 10K needs more RAM and NVMe for 16–32 players or long-running public worlds. Pre-generated maps such as PREGEN08kA avoid the heavy first-boot world generation CPU spike of RWG."
+        },
+        {
+          "q": "Why do Blood Moon hordes and overhaul mods need extra RAM?",
+          "a": "During a Blood Moon the server spawns and pathfinds many zombies at once, so raising max zombies from 8 to 32 or 64 adds 1–4 GB of headroom in this calculator. Overhaul mods like Darkness Falls add new biomes, entities, AI and scripts (+6 GB RAM and about 20 GB disk). Lower zombie caps before upgrading hardware."
+        },
+        {
+          "q": "How much disk space and which OS should I use for 7 Days to Die?",
+          "a": "Plan roughly 30 GB NVMe for a 6K vanilla server, 50 GB for 8K and 80 GB+ for a 10K modded server, including Saves, GeneratedWorlds and backups. Linux adds 1 GB RAM versus 2 GB on Windows; either works, but keep live saves on NVMe and back up both folders with serverconfig.xml."
+        }
+      ]
+    },
+    "controls": {
+      "heading": "Server inputs",
+      "players": "Concurrent players",
+      "worldEnshrouded": "Base building / world size",
+      "worldVRising": "Castle limit / map activity",
+      "mapSevenDays": "Map size",
+      "horde": "Blood Moon max zombies",
+      "mods": "Mods",
+      "os": "OS overhead",
+      "osLinux": "Linux (+1 GB)",
+      "osWindows": "Windows (+2 GB)",
+      "osNames": {
+        "linux": "Linux",
+        "windows": "Windows"
+      }
+    },
+    "options": {
+      "enshrouded": {
+        "world": {
+          "light": "Light — small bases, compact map",
+          "medium": "Medium — active village, moderate builds",
+          "heavy": "Heavy — megabases, wide exploration"
+        }
+      },
+      "vRising": {
+        "world": {
+          "low": "Low — few castles, quiet map",
+          "standard": "Standard — active castles and raids",
+          "high": "High — dense castles, busy PvP map"
+        },
+        "mods": {
+          "none": "None (vanilla)",
+          "light": "BepInEx + light mods",
+          "heavy": "Heavy mod pack"
+        }
+      },
+      "sevenDays": {
+        "map": {
+          "6k": "6K (6144) — compact map",
+          "8k": "8K (8192) — balanced map",
+          "10k": "10K (10240) — large map"
+        },
+        "horde": {
+          "8": "8 — default horde",
+          "16": "16 — heavier horde",
+          "32": "32 — large horde",
+          "64": "64 — extreme horde"
+        },
+        "mods": {
+          "vanilla": "Vanilla",
+          "light": "Light mods / QoL",
+          "overhaul": "Overhaul (e.g. Darkness Falls)"
+        }
+      }
+    },
+    "results": {
+      "title": "Recommended server profile",
+      "recommendedRam": "Recommended RAM",
+      "vcpu": "Recommended CPU",
+      "vcpuValue": "{count} vCPU",
+      "disk": "Estimated disk space (NVMe)",
+      "gb": "GB",
+      "breakdownTitle": "What consumes RAM",
+      "breakdown": {
+        "base": "Base server",
+        "players": "Players ({players} × {perPlayer} GB)",
+        "world": "Base building / world size",
+        "castle": "Castle limit / map activity",
+        "map": "Map size",
+        "horde": "Blood Moon max zombies",
+        "mods": "Mods",
+        "os": "OS overhead ({os})",
+        "rawTotal": "Raw estimate",
+        "rounded": "Rounded up to standard hosting tier"
+      },
+      "clockNotes": {
+        "enshrouded": "Prioritise 3.5 GHz+ cores: voxel terrain edits and world ticks are limited by single-thread speed.",
+        "vRising": "Pick 3.5 GHz+ cores: AI, castle updates and physics favour fast single-core clock over core count.",
+        "sevenDays": "Choose 3.5 GHz+ cores: zombie AI and horde ticks are sensitive to single-thread speed."
+      }
+    }
   }
 }

@@ -16,7 +16,11 @@ export function renderInline(text: string): string {
     /`([^`]+)`/g,
     '<code class="rounded border border-white/[0.10] bg-recessed px-1.5 py-0.5 font-mono text-[0.85em] text-gray-100">$1</code>',
   );
-  return withCode.replace(
+  const withLinks = withCode.replace(
+    /\[([^\]]+)\]\((\/(?:en|ru)\/[A-Za-z0-9\-_/]+)\)/g,
+    '<a href="$2" class="font-medium text-gray-100 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-white/60">$1</a>',
+  );
+  return withLinks.replace(
     /\*\*([^*]+)\*\*/g,
     '<strong class="font-semibold text-gray-100">$1</strong>',
   );

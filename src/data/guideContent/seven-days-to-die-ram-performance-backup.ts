@@ -158,6 +158,10 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
+      text: 'Want a live tier for your map size, horde cap and mods? Open the [7 Days to Die RAM, CPU and disk calculator](/en/7-days-to-die/ram-calculator/).',
+    },
+    {
+      type: 'paragraph',
       text: 'Tune the world, zombie and loot settings for your hardware and generate a matching startup script with the two SrvCraft tools:',
     },
     {
@@ -286,6 +290,10 @@ const content: GuideContent = {
       variant: 'warning',
       title: 'Проверяйте восстановление',
       text: 'Бэкап, который вы никогда не восстанавливали, — только догадка. Раз в месяц проверяйте один архив в отдельной папке или тестовом сервере и держите предыдущее сохранение, пока восстановленный мир не загрузится, не подхватит правильный `GameName` и не примет игроков.',
+    },
+    {
+      type: 'paragraph',
+      text: 'Хотите подобрать тариф под размер карты, лимит орды и моды? Откройте [калькулятор RAM, CPU и диска 7 Days to Die](/ru/7-days-to-die/ram-calculator/).',
     },
     {
       type: 'paragraph',

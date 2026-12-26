@@ -1180,7 +1180,7 @@ export const GUIDES: GuideMeta[] = [
       'восстановление',
       'железо',
     ],
-    relatedTools: ['config-generator', 'start-script-generator'],
+    relatedTools: ['config-generator', 'start-script-generator', 'ram-calculator'],
     officialLinks: [
       {
         label: 'SteamDB — Enshrouded Dedicated Server',
@@ -1374,7 +1374,7 @@ export const GUIDES: GuideMeta[] = [
       'восстановление',
       'железо',
     ],
-    relatedTools: ['config-generator', 'start-script-generator'],
+    relatedTools: ['config-generator', 'start-script-generator', 'ram-calculator'],
     officialLinks: [
       {
         label: 'Stunlock Studios — Dedicated Server Instructions',
@@ -1581,7 +1581,7 @@ export const GUIDES: GuideMeta[] = [
       'восстановление',
       'железо',
     ],
-    relatedTools: ['config-generator', 'start-script-generator'],
+    relatedTools: ['config-generator', 'start-script-generator', 'ram-calculator'],
     officialLinks: [
       {
         label: 'SteamDB — 7 Days to Die Dedicated Server',

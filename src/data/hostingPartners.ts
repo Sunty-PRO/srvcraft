@@ -3,7 +3,7 @@ import type { GameSlug } from './games';
 
 export const HOSTING_CONFIG_ENABLED = true;
 
-export type HostingPlacement = 'ram_calc' | 'tool_footer' | 'guide_footer';
+export type HostingPlacement = 'ram_calc' | 'ram_calculator' | 'tool_footer' | 'guide_footer';
 
 export interface HostingPartner {
   id: string;
@@ -136,8 +136,9 @@ export function getRecommendedHosting({
     (item) => item.langs.includes(lang) && item.games.includes(gameSlug),
   );
 
-  const partner = placement
-    ? candidates.find((item) => item.placements.includes(placement))
+  const normalizedPlacement = placement === 'ram_calculator' ? 'ram_calc' : placement;
+  const partner = normalizedPlacement
+    ? candidates.find((item) => item.placements.includes(normalizedPlacement))
     : candidates[0];
   if (!partner) return null;
 

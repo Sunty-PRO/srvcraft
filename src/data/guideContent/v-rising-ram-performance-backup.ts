@@ -129,6 +129,10 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
+      text: 'Want a live tier for your player count, castle activity and mods? Open the [V Rising RAM, CPU and disk calculator](/en/v-rising/ram-calculator/).',
+    },
+    {
+      type: 'paragraph',
       text: 'Size the server config and startup script for your slot count with the two SrvCraft tools:',
     },
     {
@@ -239,6 +243,10 @@ const content: GuideContent = {
       variant: 'warning',
       title: 'Проверяйте восстановление',
       text: 'Бэкап, который вы никогда не восстанавливали, — только догадка. Раз в месяц проверяйте один архив в отдельной папке или тестовом сервере и держите предыдущее сохранение, пока восстановленный мир не загрузится и не примет игроков.',
+    },
+    {
+      type: 'paragraph',
+      text: 'Хотите подобрать тариф под число игроков, активность замков и моды? Откройте [калькулятор RAM, CPU и диска V Rising](/ru/v-rising/ram-calculator/).',
     },
     {
       type: 'paragraph',

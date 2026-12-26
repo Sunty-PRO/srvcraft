@@ -1,0 +1,53 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FaqSection from '../../../components/FaqSection.astro';
+import UniversalRamCalculator from '../../../components/UniversalRamCalculator';
+import { getTranslations, type Lang, type Translations } from '../../../i18n';
+import type { UniversalRamGameSlug } from '../../../utils/universalRamCalc';
+
+type UniversalRamGameKey = keyof Translations['universalRamCalculator']['meta'];
+
+const GAME_KEYS: Record<UniversalRamGameSlug, UniversalRamGameKey> = {
+  enshrouded: 'enshrouded',
+  'v-rising': 'vRising',
+  '7-days-to-die': 'sevenDays',
+};
+
+export const getStaticPaths = (() => {
+  const langs: Lang[] = ['en', 'ru'];
+  const gameSlugs: readonly UniversalRamGameSlug[] = [
+    'enshrouded',
+    'v-rising',
+    '7-days-to-die',
+  ];
+  return langs.flatMap((lang) =>
+    gameSlugs.map((gameSlug) => ({
+      params: { lang, game: gameSlug },
+      props: { lang, gameSlug },
+    })),
+  );
+}) satisfies GetStaticPaths;
+
+interface Props {
+  lang: Lang;
+  gameSlug: UniversalRamGameSlug;
+}
+
+const { lang, gameSlug } = Astro.props;
+const t = getTranslations(lang);
+const key = GAME_KEYS[gameSlug];
+const copy = t.universalRamCalculator;
+const meta = copy.meta[key];
+---
+
+<BaseLayout
+  lang={lang}
+  isTool={true}
+  gameSlug={gameSlug}
+  title={meta.title}
+  description={meta.description}
+>
+  <UniversalRamCalculator client:load gameSlug={gameSlug} lang={lang} />
+  <FaqSection title={t.faq.title} items={copy.faq[key]} />
+</BaseLayout>
