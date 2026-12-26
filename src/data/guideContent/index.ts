@@ -1,0 +1,38 @@
+import type { GuideContent } from '../guides';
+import minecraftLinuxDockerDeploy from './minecraft-linux-docker-deploy';
+import paper121Optimization from './paper-1-21-optimization';
+import minecraftMotdWhitelistAnnouncements from './minecraft-motd-whitelist-announcements';
+import valheimLinuxDockerModifiers from './valheim-linux-docker-modifiers';
+import valheimBackupsAdminCrossplay from './valheim-backups-admin-crossplay';
+import valheimBepinexValheimPlusModding from './valheim-bepinex-valheim-plus-modding';
+import zomboidLinuxSteamcmdDeploy from './zomboid-linux-steamcmd-deploy';
+import zomboidServertestIniWorkshopMods from './zomboid-servertest-ini-workshop-mods';
+import zomboidSandboxvarsAdminRcon from './zomboid-sandboxvars-admin-rcon';
+import palworldLinuxSteamcmdDockerDeploy from './palworld-linux-steamcmd-docker-deploy';
+import palworldSettingsIniPerformance from './palworld-settings-ini-performance';
+import palworldRconRestApiAdmin from './palworld-rcon-rest-api-admin';
+import rustLinuxSteamcmdDeploy from './rust-linux-steamcmd-deploy';
+import rustServerCfgRconWipes from './rust-server-cfg-rcon-wipes';
+import rustOxideUmodCarbonPlugins from './rust-oxide-umod-carbon-plugins';
+
+export const GUIDE_CONTENTS: Record<string, GuideContent> = {
+  'minecraft-linux-docker-deploy': minecraftLinuxDockerDeploy,
+  'paper-1-21-optimization': paper121Optimization,
+  'minecraft-motd-whitelist-announcements': minecraftMotdWhitelistAnnouncements,
+  'valheim-linux-docker-modifiers': valheimLinuxDockerModifiers,
+  'valheim-backups-admin-crossplay': valheimBackupsAdminCrossplay,
+  'valheim-bepinex-valheim-plus-modding': valheimBepinexValheimPlusModding,
+  'zomboid-linux-steamcmd-deploy': zomboidLinuxSteamcmdDeploy,
+  'zomboid-servertest-ini-workshop-mods': zomboidServertestIniWorkshopMods,
+  'zomboid-sandboxvars-admin-rcon': zomboidSandboxvarsAdminRcon,
+  'palworld-linux-steamcmd-docker-deploy': palworldLinuxSteamcmdDockerDeploy,
+  'palworld-settings-ini-performance': palworldSettingsIniPerformance,
+  'palworld-rcon-rest-api-admin': palworldRconRestApiAdmin,
+  'rust-linux-steamcmd-deploy': rustLinuxSteamcmdDeploy,
+  'rust-server-cfg-rcon-wipes': rustServerCfgRconWipes,
+  'rust-oxide-umod-carbon-plugins': rustOxideUmodCarbonPlugins,
+};
+
+export function getGuideContent(slug: string): GuideContent | undefined {
+  return GUIDE_CONTENTS[slug];
+}

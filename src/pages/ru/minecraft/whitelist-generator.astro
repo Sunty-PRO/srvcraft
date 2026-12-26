@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import MinecraftWhitelistGenerator from '../../../components/MinecraftWhitelistGenerator';
+import FaqSection from '../../../components/FaqSection.astro';
+import InfraRecommendation from '../../../components/InfraRecommendation.astro';
+import { getTranslations, type Lang } from '../../../i18n';
+
+const lang: Lang = 'ru';
+const t = getTranslations(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  isTool={true}
+  gameSlug="minecraft"
+  title={t.whitelistGenerator.meta.title}
+  description={t.whitelistGenerator.meta.description}
+>
+  <MinecraftWhitelistGenerator client:load lang={lang} translations={t.whitelistGenerator} />
+  <div class="mt-8">
+    <InfraRecommendation gameSlug="minecraft" lang={lang} placement="tool_footer" />
+  </div>
+  <FaqSection title={t.faq.title} items={t.whitelistGenerator.faq} />
+</BaseLayout>

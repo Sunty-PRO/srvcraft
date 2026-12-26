@@ -1,0 +1,387 @@
+{
+  "id": "palworld-settings",
+  "filename": "PalWorldSettings.ini",
+  "format": "palworld-ini",
+  "categories": [
+    {
+      "id": "general",
+      "label": {
+        "en": "General",
+        "ru": "Общие"
+      }
+    },
+    {
+      "id": "rates",
+      "label": {
+        "en": "Rates",
+        "ru": "Множители"
+      }
+    },
+    {
+      "id": "gameplay",
+      "label": {
+        "en": "Gameplay",
+        "ru": "Геймплей"
+      }
+    },
+    {
+      "id": "network",
+      "label": {
+        "en": "Network",
+        "ru": "Сеть"
+      }
+    }
+  ],
+  "fields": [
+    {
+      "key": "ServerName",
+      "type": "string",
+      "default": "Default Palworld Server",
+      "category": "general",
+      "label": {
+        "en": "Server Name",
+        "ru": "Название сервера"
+      },
+      "description": {
+        "en": "Name shown in the Palworld server browser and to players joining the server.",
+        "ru": "Название, которое отображается в списке серверов Palworld и игрокам при подключении."
+      }
+    },
+    {
+      "key": "ServerDescription",
+      "type": "string",
+      "default": "",
+      "category": "general",
+      "label": {
+        "en": "Server Description",
+        "ru": "Описание сервера"
+      },
+      "description": {
+        "en": "Short description displayed on the server details panel. Can be left empty.",
+        "ru": "Краткое описание, отображаемое в карточке сервера. Можно оставить пустым."
+      }
+    },
+    {
+      "key": "AdminPassword",
+      "type": "string",
+      "default": "",
+      "category": "general",
+      "label": {
+        "en": "Admin Password",
+        "ru": "Пароль администратора"
+      },
+      "description": {
+        "en": "Password for in-game admin commands via /AdminPassword. Set a strong value for public servers.",
+        "ru": "Пароль для админ-команд в игре через /AdminPassword. Задайте надёжный пароль для публичного сервера."
+      }
+    },
+    {
+      "key": "ServerPassword",
+      "type": "string",
+      "default": "",
+      "category": "general",
+      "label": {
+        "en": "Server Password",
+        "ru": "Пароль сервера"
+      },
+      "description": {
+        "en": "Password required to join the server. Leave empty to allow anyone to connect.",
+        "ru": "Пароль, необходимый для входа на сервер. Оставьте пустым, чтобы разрешить подключение всем."
+      }
+    },
+    {
+      "key": "ServerPlayerMaxNum",
+      "type": "number",
+      "default": 32,
+      "category": "general",
+      "min": 1,
+      "max": 128,
+      "label": {
+        "en": "Max Players",
+        "ru": "Максимум игроков"
+      },
+      "description": {
+        "en": "Maximum number of players that can be connected to the server at the same time.",
+        "ru": "Максимальное количество игроков, одновременно подключённых к серверу."
+      }
+    },
+    {
+      "key": "Difficulty",
+      "type": "select",
+      "default": "None",
+      "category": "general",
+      "label": {
+        "en": "Difficulty",
+        "ru": "Сложность"
+      },
+      "description": {
+        "en": "World difficulty preset. None uses the default balance; Difficulty enables harder combat and survival.",
+        "ru": "Пресет сложности мира. None — стандартный баланс, Difficulty — более сложные бои и выживание."
+      },
+      "options": [
+        {
+          "value": "None",
+          "label": {
+            "en": "None (Default)",
+            "ru": "None (по умолчанию)"
+          }
+        },
+        {
+          "value": "Difficulty",
+          "label": {
+            "en": "Difficulty",
+            "ru": "Difficulty"
+          }
+        }
+      ]
+    },
+    {
+      "key": "DeathPenalty",
+      "type": "select",
+      "default": "All",
+      "category": "general",
+      "label": {
+        "en": "Death Penalty",
+        "ru": "Штраф за смерть"
+      },
+      "description": {
+        "en": "Controls what players drop or lose when they die: nothing, items, items and equipment, or everything.",
+        "ru": "Определяет, что игрок теряет при смерти: ничего, предметы, предметы и экипировку или всё."
+      },
+      "options": [
+        {
+          "value": "None",
+          "label": {
+            "en": "None",
+            "ru": "Нет"
+          }
+        },
+        {
+          "value": "Item",
+          "label": {
+            "en": "Items",
+            "ru": "Предметы"
+          }
+        },
+        {
+          "value": "ItemAndEquipment",
+          "label": {
+            "en": "Items & Equipment",
+            "ru": "Предметы и экипировка"
+          }
+        },
+        {
+          "value": "All",
+          "label": {
+            "en": "All (Default)",
+            "ru": "Всё (по умолчанию)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "ExpRate",
+      "type": "number",
+      "default": 1.0,
+      "category": "rates",
+      "min": 0.1,
+      "max": 20,
+      "label": {
+        "en": "EXP Rate",
+        "ru": "Множитель опыта"
+      },
+      "description": {
+        "en": "Multiplier for experience gained from capturing Pals and defeating enemies.",
+        "ru": "Множитель получаемого опыта за поимку палов и победу над врагами."
+      }
+    },
+    {
+      "key": "PalCaptureRate",
+      "type": "number",
+      "default": 1.0,
+      "category": "rates",
+      "min": 0.1,
+      "max": 20,
+      "label": {
+        "en": "Pal Capture Rate",
+        "ru": "Шанс поимки палов"
+      },
+      "description": {
+        "en": "Multiplier for the capture probability when throwing a Pal Sphere.",
+        "ru": "Множитель вероятности поимки при броске сферы палов."
+      }
+    },
+    {
+      "key": "PalSpawnNumRate",
+      "type": "number",
+      "default": 1.0,
+      "category": "rates",
+      "min": 0.1,
+      "max": 3,
+      "label": {
+        "en": "Pal Spawn Rate",
+        "ru": "Частота спавна палов"
+      },
+      "description": {
+        "en": "Multiplier for the number of wild Pals that spawn in the world. Higher values increase server load.",
+        "ru": "Множитель количества диких палов в мире. Высокие значения увеличивают нагрузку на сервер."
+      }
+    },
+    {
+      "key": "CollectionDropRate",
+      "type": "number",
+      "default": 1.0,
+      "category": "rates",
+      "min": 0.1,
+      "max": 20,
+      "label": {
+        "en": "Collection Drop Rate",
+        "ru": "Множитель добычи"
+      },
+      "description": {
+        "en": "Multiplier for resources gathered from world objects such as trees, rocks, and ore.",
+        "ru": "Множитель ресурсов, добываемых из объектов мира: деревьев, камней и руды."
+      }
+    },
+    {
+      "key": "DayTimeSpeedRate",
+      "type": "number",
+      "default": 1.0,
+      "category": "rates",
+      "min": 0.1,
+      "max": 20,
+      "label": {
+        "en": "Day Time Speed",
+        "ru": "Скорость дня"
+      },
+      "description": {
+        "en": "Speed multiplier for daytime. Higher values make days pass faster.",
+        "ru": "Множитель скорости дневного времени. Чем выше значение, тем быстрее проходит день."
+      }
+    },
+    {
+      "key": "NightTimeSpeedRate",
+      "type": "number",
+      "default": 1.0,
+      "category": "rates",
+      "min": 0.1,
+      "max": 20,
+      "label": {
+        "en": "Night Time Speed",
+        "ru": "Скорость ночи"
+      },
+      "description": {
+        "en": "Speed multiplier for nighttime. Lower values make nights last longer.",
+        "ru": "Множитель скорости ночного времени. Меньшие значения делают ночь длиннее."
+      }
+    },
+    {
+      "key": "PalEggDefaultHatchingTime",
+      "type": "number",
+      "default": 72,
+      "category": "rates",
+      "min": 0,
+      "max": 240,
+      "label": {
+        "en": "Egg Hatching Time (hours)",
+        "ru": "Время вылупления яиц (ч)"
+      },
+      "description": {
+        "en": "Default time in hours required to hatch a Pal Egg in the breeding farm. Set to 0 for instant hatching.",
+        "ru": "Время в часах, необходимое для вылупления яйца пала на ферме. Значение 0 — мгновенное вылупление."
+      }
+    },
+    {
+      "key": "BaseCampMaxNum",
+      "type": "number",
+      "default": 128,
+      "category": "gameplay",
+      "min": 1,
+      "max": 1024,
+      "label": {
+        "en": "Max Base Camps",
+        "ru": "Максимум баз"
+      },
+      "description": {
+        "en": "Maximum number of base camps allowed across the entire server.",
+        "ru": "Максимальное количество баз, разрешённых на всём сервере."
+      }
+    },
+    {
+      "key": "BaseCampWorkerMaxNum",
+      "type": "number",
+      "default": 15,
+      "category": "gameplay",
+      "min": 1,
+      "max": 50,
+      "label": {
+        "en": "Max Base Workers",
+        "ru": "Максимум рабочих на базе"
+      },
+      "description": {
+        "en": "Maximum number of Pals that can work at a single base camp.",
+        "ru": "Максимальное количество палов, которые могут работать на одной базе."
+      }
+    },
+    {
+      "key": "bEnableInvaderEnemy",
+      "type": "boolean",
+      "default": true,
+      "category": "gameplay",
+      "label": {
+        "en": "Enable Raids",
+        "ru": "Включить рейды"
+      },
+      "description": {
+        "en": "Allows enemy raids to attack player bases. Disable for a peaceful building experience.",
+        "ru": "Разрешает вражеским рейдам атаковать базы игроков. Отключите для спокойной игры без нападений."
+      }
+    },
+    {
+      "key": "PublicPort",
+      "type": "number",
+      "default": 8211,
+      "category": "network",
+      "min": 1,
+      "max": 65535,
+      "label": {
+        "en": "Public Port",
+        "ru": "Публичный порт"
+      },
+      "description": {
+        "en": "UDP port players use to connect to the server. Forward this port on your router or firewall (default 8211).",
+        "ru": "UDP-порт, по которому игроки подключаются к серверу. Пробросьте его на роутере или файрволе (по умолчанию 8211)."
+      }
+    },
+    {
+      "key": "RCONEnabled",
+      "type": "boolean",
+      "default": false,
+      "category": "network",
+      "label": {
+        "en": "Enable RCON",
+        "ru": "Включить RCON"
+      },
+      "description": {
+        "en": "Enables the remote console so external tools can run server commands. Keep disabled unless you need it.",
+        "ru": "Включает удалённую консоль для выполнения команд сервера внешними инструментами. Включайте только при необходимости."
+      }
+    },
+    {
+      "key": "RCONPort",
+      "type": "number",
+      "default": 25575,
+      "category": "network",
+      "min": 1,
+      "max": 65535,
+      "label": {
+        "en": "RCON Port",
+        "ru": "Порт RCON"
+      },
+      "description": {
+        "en": "TCP port used by RCON when enabled. Restrict it with a firewall and never expose it publicly without need.",
+        "ru": "TCP-порт RCON при включённой удалённой консоли. Закройте его файрволом и не открывайте наружу без необходимости."
+      }
+    }
+  ]
+}

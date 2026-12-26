@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* SrvCraft design tokens — see DESIGN.md                              */
+/* ------------------------------------------------------------------ */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Wet Asphalt / Graphite surfaces */
+  --color-graphite: #16181d;
+  --color-panel: #1e2128;
+  --color-surface: #272b34;
+  --color-recessed: #111317;
+
+  /* Game accents — use sparingly for dots, borders, and badges */
+  --color-mc: #10b981;
+  --color-palworld: #38bdf8;
+  --color-rust: #f97316;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--color-graphite);
+    color: #f3f4f6;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Utilities                                                           */
+/* ------------------------------------------------------------------ */
+
+/* Subtle 1px technical grid that fades out via a radial mask.
+   Apply to an aria-hidden, absolutely positioned layer behind content. */
+@utility bg-tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(
+    ellipse 80% 90% at 50% 0%,
+    #000 15%,
+    rgba(0, 0, 0, 0.45) 55%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 80% 90% at 50% 0%,
+    #000 15%,
+    rgba(0, 0, 0, 0.45) 55%,
+    transparent 100%
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Range sliders — sharp, tactile, neutral                             */
+/* ------------------------------------------------------------------ */
+@layer components {
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 1.25rem;
+    background: transparent;
+    cursor: pointer;
+    accent-color: var(--color-mc);
+  }
+
+  input[type="range"]:focus {
+    outline: none;
+  }
+
+  /* WebKit (Chrome, Edge, Safari) */
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: #272b34;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    transition: background-color 150ms ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border-radius: 9999px;
+    border: 1px solid rgba(22, 24, 29, 0.9);
+    background: #fafafa;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    transition:
+      transform 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  input[type="range"]:hover::-webkit-slider-runnable-track {
+    background: #30343f;
+  }
+
+  input[type="range"]:hover::-webkit-slider-thumb {
+    background: #ffffff;
+  }
+
+  input[type="range"]:active::-webkit-slider-thumb {
+    transform: scale(1.08);
+  }
+
+  input[type="range"]:focus-visible::-webkit-slider-thumb {
+    box-shadow:
+      0 0 0 2px var(--color-graphite),
+      0 0 0 4px rgba(255, 255, 255, 0.45);
+  }
+
+  /* Firefox */
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: #272b34;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  input[type="range"]:hover::-moz-range-track {
+    background: #30343f;
+  }
+
+  input[type="range"]::-moz-range-progress {
+    height: 4px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.45);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    border: 1px solid rgba(22, 24, 29, 0.9);
+    background: #fafafa;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    transition:
+      transform 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  input[type="range"]:hover::-moz-range-thumb {
+    background: #ffffff;
+  }
+
+  input[type="range"]:active::-moz-range-thumb {
+    transform: scale(1.08);
+  }
+
+  input[type="range"]:focus-visible::-moz-range-thumb {
+    box-shadow:
+      0 0 0 2px var(--color-graphite),
+      0 0 0 4px rgba(255, 255, 255, 0.45);
+  }
+
+  input[type="range"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    input[type="range"]::-webkit-slider-thumb,
+    input[type="range"]::-moz-range-thumb {
+      transition: none;
+    }
+
+    input[type="range"]:active::-webkit-slider-thumb,
+    input[type="range"]:active::-moz-range-thumb {
+      transform: none;
+    }
+  }
+}

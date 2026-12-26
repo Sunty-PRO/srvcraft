@@ -1,0 +1,2653 @@
+{
+  "site": {
+    "title": "SrvCraft — инструменты и генераторы конфигов для игровых серверов",
+    "description": "Быстрые и лёгкие инструменты и генераторы конфигураций для владельцев игровых серверов: Minecraft Java, расчёт железа и другое."
+  },
+  "rootPage": {
+    "title": "SrvCraft — переход к инструментам для игровых серверов",
+    "description": "Инструменты и генераторы конфигов для игровых серверов SrvCraft. Переход на английскую версию /en/.",
+    "heading": "SrvCraft",
+    "body": "Инструменты и генераторы конфигов для игровых серверов. Переход на английскую версию…",
+    "linkLabel": "Перейти на SrvCraft"
+  },
+  "notFoundPage": {
+    "title": "Страница не найдена — SrvCraft",
+    "description": "Запрошенная страница не существует или была перемещена. Вернитесь на SrvCraft, чтобы открыть инструменты и гайды для игровых серверов.",
+    "heading": "404 — Страница не найдена",
+    "bilingualHeading": "404 — Page Not Found / Страница не найдена",
+    "body": "Запрошенная страница не существует или была перемещена. Выберите язык, чтобы продолжить.",
+    "enLabel": "English homepage",
+    "ruLabel": "Русская версия"
+  },
+  "brand": "SrvCraft",
+  "brandTag": "v1",
+  "nav": {
+    "label": "Основная навигация",
+    "home": "Главная",
+    "allGames": "Все игры",
+    "games": "Игры",
+    "guides": "Гайды",
+    "minecraft": "Minecraft",
+    "palworld": "Palworld",
+    "rust": "Rust",
+    "valheim": "Valheim",
+    "zomboid": "Project Zomboid"
+  },
+  "lang": {
+    "label": "Язык",
+    "en": "EN",
+    "ru": "RU"
+  },
+  "hero": {
+    "eyebrow": "Инструменты игровых серверов",
+    "title": "Инструменты для игровых серверов без лишней возни",
+    "subtitle": "Быстрые генераторы конфигов и калькуляторы для Minecraft, Valheim, Palworld, Project Zomboid и Rust.",
+    "jumpLabel": "Перейти к игре",
+    "sliderLabel": "Избранные игры",
+    "slideLabel": "Показать {game}"
+  },
+  "tools": {
+    "minecraft": {
+      "title": "Инструменты Minecraft Java",
+      "tag": "JAVA EDITION",
+      "description": "Расчёт железа и готовая конфигурация сервера Minecraft Java — выберите нужный инструмент.",
+      "open": "Открыть",
+      "ramCalculator": {
+        "badge": "Калькулятор",
+        "title": "Калькулятор RAM и CPU",
+        "output": "Отчёт RAM / CPU",
+        "description": "Рассчитайте RAM, ядра CPU, NVMe и стартовые JVM-флаги."
+      },
+      "serverProperties": {
+        "badge": "Генератор конфигов",
+        "title": "Генератор server.properties",
+        "output": "server.properties",
+        "description": "MOTD, сложность, вайтлист и другие параметры с живым предпросмотром."
+      },
+      "startScript": {
+        "badge": "Генератор запуска",
+        "title": "JVM-флаги и Docker Compose",
+        "output": "start.sh / docker",
+        "description": "Скрипт запуска с флагами Aikar или готовый docker-compose.yml."
+      },
+      "serverStatus": {
+        "badge": "Проверка статуса",
+        "title": "Статус сервера и проверка портов",
+        "output": "TCP :25565",
+        "description": "Пинг сервера: MOTD, версия, игроки — или проверка TCP-порта."
+      },
+      "motdGenerator": {
+        "badge": "Генератор",
+        "title": "Генератор MOTD",
+        "output": "motd= / MiniMessage",
+        "description": "Оформите обе строки MOTD с цветами и живым предпросмотром в списке серверов Minecraft."
+      },
+      "colorCodes": {
+        "badge": "Генератор",
+        "title": "Коды цветов и генератор градиентов",
+        "output": "HEX / &x / MiniMessage",
+        "description": "Создавайте плавные HEX-градиенты и копируйте коды цветов и форматирования для чата, плагинов и MiniMessage."
+      },
+      "whitelistGenerator": {
+        "badge": "Генератор",
+        "title": "Генератор Whitelist и Ops",
+        "output": "whitelist.json / ops.json",
+        "description": "Создайте whitelist.json или ops.json с онлайн-UUID Mojang или офлайн-UUID."
+      },
+      "paperOptimizer": {
+        "badge": "Оптимизатор конфигов",
+        "title": "Оптимизатор конфигов Paper / Spigot",
+        "output": "bukkit / spigot / paper .yml",
+        "description": "Настройте bukkit.yml, spigot.yml и config/paper-world-defaults.yml с пресетами по онлайну и живым предпросмотром YAML."
+      },
+      "tellrawGenerator": {
+        "badge": "Генератор",
+        "title": "Генератор /tellraw и /title",
+        "output": "/tellraw / /title",
+        "description": "Создавайте объявления /tellraw в чате и экранные баннеры /title с цветами, кликабельными ссылками и подсказками при наведении."
+      }
+    },
+    "palworld": {
+      "title": "Инструменты для сервера Palworld",
+      "tag": "DEDICATED",
+      "description": "Настройте выделенный сервер Palworld и получите чистый PalWorldSettings.ini с корректными значениями по умолчанию или соберите Docker Compose с расчётом RAM, бэкапами и авторестартами.",
+      "open": "Открыть",
+      "serverSettings": {
+        "badge": "Генератор конфигов",
+        "title": "Генератор PalWorldSettings.ini",
+        "output": "PalWorldSettings.ini",
+        "description": "Название, рейты и правила сервера в одном PalWorldSettings.ini."
+      },
+      "dockerCompose": {
+        "badge": "Docker Compose",
+        "title": "Генератор Docker Compose и авторестартов",
+        "output": "docker-compose.yml",
+        "description": "Готовый docker-compose.yml (thijsvanloef/palworld-server-docker) с расчётом RAM, RCON/REST API, бэкапами и авторестартами от утечек памяти."
+      },
+      "rconRestBuilder": {
+        "badge": "REST API / RCON",
+        "title": "Конструктор команд REST API и RCON",
+        "output": "curl / RCON",
+        "description": "Готовые curl-запросы к REST API (с Basic Auth) и команды RCON для администрирования сервера Palworld: анонсы, рестарт, кик, бан и сохранение."
+      },
+      "ramCalculator": {
+        "badge": "RAM и авторестарт",
+        "title": "Калькулятор RAM и авторестарта",
+        "output": "Docker ENV / restart.sh",
+        "description": "Расчёт ОЗУ сервера Palworld по онлайну, числу баз и рабочих палов с подбором интервала авторестарта против утечек памяти."
+      }
+    },
+    "rust": {
+      "title": "Инструменты для сервера Rust",
+      "tag": "OXIDE / VANILLA",
+      "description": "Настройте выделенный сервер Rust и получите чистый server.cfg или сгенерируйте start.sh, start.bat и systemd-юнит с автообновлением SteamCMD.",
+      "open": "Открыть",
+      "serverCfg": {
+        "badge": "Генератор конфигов",
+        "title": "Генератор server.cfg для Rust",
+        "output": "server.cfg",
+        "description": "Размер мира, сид, RCON и рейты сервера в одном server.cfg."
+      },
+      "startGenerator": {
+        "badge": "Генератор запуска",
+        "title": "Генератор скрипта запуска и SteamCMD",
+        "output": "start.sh / .bat",
+        "description": "Готовые скрипты start.sh, start.bat и systemd для сервера Rust с worldsize, seed, WebRCON и автообновлением SteamCMD."
+      },
+      "ramCalculator": {
+        "badge": "RAM и энтити",
+        "title": "Калькулятор RAM по карте и энтити",
+        "output": "Флаги запуска / server.cfg",
+        "description": "Расчёт ОЗУ сервера Rust, числа энтити и оптимального gc.buffer по размеру карты (3000–6000), онлайну, плагинам Oxide/Carbon и дню вайпа."
+      }
+    },
+    "valheim": {
+      "title": "Инструменты для сервера Valheim",
+      "tag": "DEDICATED / WORLD MODIFIERS",
+      "description": "Настройте выделенный сервер Valheim со скриптами запуска для Linux и Windows или Docker Compose, а также модификаторами мира, кроссплеем и бэкапами.",
+      "open": "Открыть",
+      "startGenerator": {
+        "badge": "Генератор запуска",
+        "title": "Скрипт запуска и модификаторы мира",
+        "output": "start_server.sh / docker",
+        "description": "Создайте start_server.sh, start_server.bat или docker-compose.yml с модификаторами мира, пресетами и настройками бэкапов."
+      },
+      "dockerCompose": {
+        "badge": "Docker Compose",
+        "title": "Генератор Docker Compose и списков доступа",
+        "output": "docker-compose.yml",
+        "description": "Готовый docker-compose.yml (lloesche/valheim-server) с автобэкапами, BepInEx, вебхуками Discord и файлами adminlist.txt."
+      },
+      "worldModifiers": {
+        "badge": "Флаги -modifier",
+        "title": "Конструктор модификаторов мира",
+        "output": "CLI / SERVER_ARGS",
+        "description": "Генератор флагов -preset и -modifier для выделенного сервера Valheim (бой, штраф за смерть, ресурсы, рейды, порталы с рудой) под CLI и Docker."
+      },
+      "ramCalculator": {
+        "badge": "RAM и сеть",
+        "title": "Калькулятор RAM и канала сети",
+        "output": "start_headless_server.sh / docker",
+        "description": "Расчёт ОЗУ, минимального исходящего канала (Мбит/с) и vCPU для выделенного сервера Valheim под кооператив, BepInEx и крупные базы."
+      }
+    },
+    "zomboid": {
+      "title": "Инструменты для сервера Project Zomboid",
+      "tag": "BUILD 41 / 42 DEDICATED",
+      "description": "Настройте выделенный сервер Project Zomboid (Build 41 / 42): слоты игроков, PvP, правила убежищ и умный менеджер Steam Workshop / Mod ID.",
+      "open": "Открыть",
+      "serverIni": {
+        "badge": "Генератор конфигов",
+        "title": "Генератор servertest.ini",
+        "output": "servertest.ini",
+        "description": "Слоты игроков, PvP, убежища, респавн лута и Workshop / Mod ID в одном чистом servertest.ini."
+      },
+      "sandboxVars": {
+        "badge": "Генератор конфигов",
+        "title": "Генератор SandboxVars.lua",
+        "output": "servertest_SandboxVars.lua",
+        "description": "Настройка популяции зомби, заражения, редкости лута, длины дня и отключения света/воды для сервера PZ."
+      },
+      "ramCalculator": {
+        "badge": "RAM и JSON",
+        "title": "Калькулятор RAM и ProjectZomboid64.json",
+        "output": "ProjectZomboid64.json",
+        "description": "Расчёт памяти JVM (-Xms/-Xmx) и ОЗУ сервера Project Zomboid по числу игроков, тяжести модпака и популяции зомби с готовым ProjectZomboid64.json."
+      }
+    }
+  },
+  "calculator": {
+    "meta": {
+      "title": "Калькулятор RAM и CPU для Minecraft — SrvCraft",
+      "description": "Рассчитайте RAM, ядра CPU, NVMe-накопитель и стартовые JVM-флаги для сервера Minecraft Java на Vanilla, Paper, Fabric или Forge."
+    },
+    "title": "Калькулятор RAM и CPU для Minecraft",
+    "description": "Выберите серверное ядро, число игроков и модов или плагинов — получите рекомендуемое железо и стартовый размер JVM heap.",
+    "software": {
+      "label": "Серверное ядро",
+      "vanilla": "Vanilla",
+      "paper": "Paper",
+      "fabric": "Fabric",
+      "forge": "Forge"
+    },
+    "players": {
+      "label": "Игроки"
+    },
+    "mods": {
+      "label": "Моды",
+      "pluginsLabel": "Плагины",
+      "mixedLabel": "Моды / плагины",
+      "disabledHint": "Vanilla не загружает моды и плагины, поэтому ползунок не влияет на расчёт."
+    },
+    "results": {
+      "title": "Рекомендуемые характеристики",
+      "recommendedRam": "Рекомендуемая RAM",
+      "minimumRam": "Минимальная RAM",
+      "cpu": "Рекомендуемый CPU",
+      "cpuNote": "Основной поток сервера Minecraft однопоточный. Важнее высокая производительность одного ядра, а не общее число ядер.",
+      "storage": "NVMe SSD накопитель",
+      "jvm": "Флаги JVM heap",
+      "jvmNote": "Стартовые -Xms/-Xmx рассчитаны от минимальной RAM. Остальное оставьте ОС и накладным расходам JVM.",
+      "gb": "ГБ"
+    },
+    "faq": [
+      {
+        "q": "Сколько RAM нужно серверу Minecraft на 10 игроков?",
+        "a": "Для Vanilla или Paper с 10 игроками обычно достаточно 2–4 ГБ. Forge или серверы с большим числом модов могут требовать 6–8 ГБ и больше. Воспользуйтесь калькулятором выше, чтобы получить рекомендацию под вашу конфигурацию."
+      },
+      {
+        "q": "Почему производительность одного ядра важнее числа ядер?",
+        "a": "Основной цикл тиков сервера Minecraft выполняется в одном потоке, поэтому частота и IPC важнее всего. Дополнительные ядра в основном помогают с генерацией чанков, сетью и фоновыми задачами."
+      },
+      {
+        "q": "Paper и Forge расходуют одинаковый объём RAM?",
+        "a": "Paper легче Vanilla и обслуживает больше игроков при меньшем объёме RAM. Forge и большие сборки модов заметно более требовательны к памяти, так как каждый мод добавляет классы, данные и нагрузку на генерацию мира."
+      }
+    ]
+  },
+  "generator": {
+    "meta": {
+      "title": "Генератор server.properties для Minecraft — SrvCraft",
+      "description": "Создайте чистый файл server.properties для Minecraft Java с живым предпросмотром. Скопируйте его, скачайте или поделитесь настройками по ссылке."
+    },
+    "title": "Генератор server.properties для Minecraft",
+    "description": "Настройте ключевые параметры сервера Minecraft Java ниже. Файл server.properties обновляется в реальном времени — скопируйте его, скачайте или поделитесь конфигурацией по ссылке.",
+    "ui": {
+      "search": "Поиск",
+      "searchPlaceholder": "Поиск по ключу или названию…",
+      "allCategories": "Все категории",
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "download": "Скачать",
+      "shareLink": "Поделиться",
+      "linkCopied": "Ссылка скопирована!",
+      "reset": "Сбросить",
+      "livePreview": "Предпросмотр",
+      "noResults": "Ничего не найдено по вашему запросу.",
+      "copyFailed": "Ошибка копирования",
+      "linkCopyFailed": "Не удалось скопировать ссылку"
+    },
+    "faq": [
+      {
+        "q": "Где находится server.properties?",
+        "a": "Файл лежит в корневой папке сервера рядом с JAR-файлом, а в Docker-образе itzg/minecraft-server — в папке /data. Файл создаётся автоматически при первом запуске сервера."
+      },
+      {
+        "q": "Как применить изменения в server.properties?",
+        "a": "Остановите сервер, замените файл и запустите его снова. Большинство параметров читается только при старте, поэтому правка файла на работающем сервере не даст эффекта."
+      },
+      {
+        "q": "Что делает online-mode?",
+        "a": "online-mode=true проверяет игроков через аккаунты Mojang/Microsoft, что обязательно для публичного сервера. Значение false (offline mode) разрешает пиратские клиенты и отключает проверку аккаунтов."
+      }
+    ]
+  },
+  "startGenerator": {
+    "meta": {
+      "title": "Генератор JVM-флагов и docker-compose.yml для Minecraft — SrvCraft",
+      "description": "Создайте скрипт запуска Minecraft Java с флагами Aikar или готовый docker-compose.yml для itzg/minecraft-server. Копируйте, скачивайте или делитесь конфигурацией по ссылке."
+    },
+    "title": "Генератор JVM-флагов и Docker Compose",
+    "description": "Соберите скрипт запуска с G1GC-флагами Aikar или docker-compose.yml для itzg/minecraft-server. Результат обновляется в реальном времени — скопируйте его, скачайте или поделитесь настройками по ссылке.",
+    "tabs": {
+      "jvm": "JVM-флаги",
+      "docker": "Docker Compose"
+    },
+    "ram": {
+      "label": "RAM сервера",
+      "unit": "ГБ"
+    },
+    "aikar": {
+      "label": "Флаги Aikar",
+      "hint": "Добавляет подобранные G1GC-флаги Aikar. Пороги автоматически переключаются между профилями до 12 ГБ и 12+ ГБ.",
+      "lowProfile": "профиль < 12 ГБ",
+      "highProfile": "профиль 12+ ГБ"
+    },
+    "jvm": {
+      "osLabel": "Целевая ОС",
+      "linux": "Linux .sh",
+      "windows": "Windows .bat",
+      "jarLabel": "Имя JAR-файла сервера",
+      "jarPlaceholder": "server.jar",
+      "noguiLabel": "--nogui",
+      "noguiHint": "Запуск сервера без графической консоли Swing."
+    },
+    "docker": {
+      "serverTypeLabel": "Тип сервера",
+      "vanilla": "Vanilla",
+      "paper": "Paper",
+      "fabric": "Fabric",
+      "forge": "Forge",
+      "versionLabel": "Версия Minecraft",
+      "versionPlaceholder": "LATEST",
+      "portLabel": "Порт хоста"
+    },
+    "preview": {
+      "title": "Предпросмотр"
+    },
+    "ui": {
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "download": "Скачать",
+      "shareLink": "Поделиться",
+      "linkCopied": "Ссылка скопирована!",
+      "reset": "Сбросить",
+      "copyFailed": "Ошибка копирования",
+      "linkCopyFailed": "Не удалось скопировать ссылку"
+    },
+    "faq": [
+      {
+        "q": "Что делают флаги Aikar?",
+        "a": "Они настраивают сборщик мусора G1 (размер heap, целевые паузы, размеры регионов), чтобы уменьшить паузы GC и стабилизировать тики сервера Minecraft, особенно при больших heap."
+      },
+      {
+        "q": "Почему -Xms должен совпадать с -Xmx?",
+        "a": "Равные начальный и максимальный размер heap не дают JVM изменять его во время работы, что избавляет от дорогих полных пауз GC и фризов."
+      },
+      {
+        "q": "Как запустить сгенерированный docker-compose.yml?",
+        "a": "Сохраните его как docker-compose.yml в пустой папке и выполните `docker compose up -d`. Следить за логами сервера можно командой `docker compose logs -f`."
+      }
+    ]
+  },
+  "statusChecker": {
+    "meta": {
+      "title": "Статус сервера Minecraft и проверка портов — SrvCraft",
+      "description": "Проверьте, онлайн ли сервер Minecraft Java, узнайте пинг, число игроков, версию и MOTD, или проверьте, открыт ли TCP-порт — с защитой от приватных IP и ограничением частоты запросов."
+    },
+    "title": "Статус сервера Minecraft и проверка портов",
+    "description": "Проверьте, онлайн ли сервер Minecraft Java, посмотрите пинг, игроков, версию и MOTD, или просто узнайте, открыт ли порт.",
+    "form": {
+      "hostLabel": "Адрес сервера",
+      "hostPlaceholder": "mc.hypixel.net или mc.hypixel.net:25565",
+      "portLabel": "Порт",
+      "portPlaceholder": "25565",
+      "submit": "Проверить сервер",
+      "submitting": "Проверяем…",
+      "hint": "Подсказка: можно вставить host:port прямо в поле адреса сервера."
+    },
+    "results": {
+      "title": "Результат проверки",
+      "online": "Онлайн",
+      "portOpenNotMinecraft": "Порт открыт / не Minecraft",
+      "offline": "Офлайн / порт закрыт",
+      "portStatus": "Статус порта",
+      "portOpen": "Открыт",
+      "portClosed": "Закрыт",
+      "ping": "Пинг",
+      "players": "Игроки",
+      "version": "Версия",
+      "motd": "MOTD",
+      "none": "—",
+      "ms": "мс"
+    },
+    "errors": {
+      "hostRequired": "Введите адрес сервера.",
+      "invalidOrBlocked": "Некорректный адрес сервера или приватные и локальные IP-адреса запрещены.",
+      "rateLimit": "Слишком много запросов. Подождите минуту и попробуйте снова.",
+      "network": "Сетевая ошибка — не удалось связаться с сервисом проверки. Попробуйте ещё раз.",
+      "server": "Сервис проверки вернул неожиданную ошибку. Попробуйте ещё раз."
+    },
+    "faq": [
+      {
+        "q": "Почему порт 25565 отображается как закрытый?",
+        "a": "Либо сервер не запущен, слушает другой порт, либо файрвол или роутер не пробрасывает TCP 25565 на сервер. Проверьте server-port в server.properties и правила файрвола."
+      },
+      {
+        "q": "Что такое MOTD?",
+        "a": "MOTD (Message of the Day) — текст, который отображается под названием сервера в списке серверов Minecraft. Он поддерживает коды форматирования, например §a или §l."
+      },
+      {
+        "q": "Почему локальные и приватные IP-адреса заблокированы?",
+        "a": "Для защиты от злоупотреблений (SSRF) сервис проверяет только публичные адреса. Он отклоняет localhost, 127.0.0.1 и приватные диапазоны вроде 192.168.x.x или 10.x.x.x, чтобы нельзя было просканировать внутренние сети."
+      }
+    ]
+  },
+  "palworldGenerator": {
+    "meta": {
+      "title": "Генератор PalWorldSettings.ini для Palworld — SrvCraft",
+      "description": "Создайте чистый файл PalWorldSettings.ini для выделенного сервера Palworld с корректными значениями по умолчанию и живым предпросмотром. Скопируйте его, скачайте или поделитесь настройками по ссылке."
+    },
+    "title": "Генератор PalWorldSettings.ini для Palworld",
+    "description": "Настройте ключевые параметры выделенного сервера Palworld ниже. Строка OptionSettings обновляется в реальном времени — скопируйте её, скачайте PalWorldSettings.ini или поделитесь конфигурацией по ссылке.",
+    "ui": {
+      "search": "Поиск",
+      "searchPlaceholder": "Поиск по ключу или названию…",
+      "allCategories": "Все категории",
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "download": "Скачать",
+      "shareLink": "Поделиться",
+      "linkCopied": "Ссылка скопирована!",
+      "reset": "Сбросить",
+      "livePreview": "Предпросмотр",
+      "noResults": "Ничего не найдено по вашему запросу.",
+      "copyFailed": "Ошибка копирования",
+      "linkCopyFailed": "Не удалось скопировать ссылку"
+    },
+    "faq": [
+      {
+        "q": "Куда положить PalWorldSettings.ini в Linux и Windows?",
+        "a": "Поместите файл в Pal/Saved/Config/WindowsServer/ в Windows или Pal/Saved/Config/LinuxServer/ в Linux внутри папки выделенного сервера Palworld. Если папки ещё нет, создайте её, а перед заменой сделайте резервную копию исходного файла."
+      },
+      {
+        "q": "Как применить изменения в PalWorldSettings.ini?",
+        "a": "Остановите сервер Palworld, замените или отредактируйте PalWorldSettings.ini и запустите сервер снова. Строка OptionSettings читается только при запуске, поэтому правки на работающем сервере не применятся."
+      },
+      {
+        "q": "Как настроить AdminPassword и RCON?",
+        "a": "Задайте надёжный AdminPassword для использования /AdminPassword в игре или включите RCONEnabled и настройте RCONPort для удалённого управления сервером по RCON. По умолчанию RCON отключён — включайте его только при необходимости и закройте порт RCON файрволом."
+      }
+    ]
+  },
+  "rustGenerator": {
+    "meta": {
+      "title": "Генератор server.cfg для Rust — SrvCraft",
+      "description": "Создайте чистый файл server.cfg для выделенного сервера Rust с корректными значениями по умолчанию и живым предпросмотром. Скопируйте его, скачайте или поделитесь настройками по ссылке."
+    },
+    "title": "Генератор server.cfg для Rust",
+    "description": "Настройте ключевые параметры выделенного сервера Rust ниже. Файл server.cfg обновляется в реальном времени — скопируйте его, скачайте server.cfg или поделитесь конфигурацией по ссылке.",
+    "ui": {
+      "search": "Поиск",
+      "searchPlaceholder": "Поиск по ключу или названию…",
+      "allCategories": "Все категории",
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "download": "Скачать",
+      "shareLink": "Поделиться",
+      "linkCopied": "Ссылка скопирована!",
+      "reset": "Сбросить",
+      "livePreview": "Предпросмотр",
+      "noResults": "Ничего не найдено по вашему запросу.",
+      "copyFailed": "Ошибка копирования",
+      "linkCopyFailed": "Не удалось скопировать ссылку"
+    },
+    "faq": [
+      {
+        "q": "Куда положить server.cfg в Linux и Windows?",
+        "a": "Поместите server.cfg в корневую папку выделенного сервера Rust рядом с исполняемым файлом RustDedicated (RustDedicated.exe в Windows или RustDedicated в Linux). Если файла ещё нет, создайте его там, а перед заменой сделайте резервную копию существующего server.cfg."
+      },
+      {
+        "q": "Как перезагрузить server.cfg без перезапуска сервера?",
+        "a": "Выполните команду `server.readcfg` в консоли RCON (например, RustAdmin, rcon.io или другой клиент Web RCON с вашими rcon.port и rcon.password). Убедитесь, что включён rcon.web и сервер запущен с поддержкой RCON; параметры, которые читаются только при старте, всё равно могут потребовать перезапуска."
+      },
+      {
+        "q": "Какой worldsize выбрать и сколько RAM ему нужно?",
+        "a": "Значение worldsize по умолчанию 3500 — хороший баланс для большинства публичных серверов; 1000–2000 подойдёт для небольших тестовых или приватных серверов, а 4000–6000 создаёт гораздо более крупные карты. Чем больше мир, тем больше RAM и CPU и тем дольше генерация: планируйте минимум 8 ГБ RAM для карты 2000–3000, 16 ГБ и больше для 3500–4000 и 32 ГБ для 6000 с большим числом игроков."
+      }
+    ]
+  },
+  "rustStartGenerator": {
+    "meta": {
+      "title": "Генератор скрипта запуска и SteamCMD для Rust — SrvCraft",
+      "description": "Создайте готовые start.sh, start.bat и rust.service для выделенного сервера Rust с worldsize, seed, WebRCON, query-портом и автообновлением через SteamCMD."
+    },
+    "title": "Генератор скрипта запуска и SteamCMD для Rust",
+    "description": "Настройте worldsize, seed, порты, WebRCON и автообновление, затем скопируйте или скачайте start.sh, start.bat и systemd-юнит rust.service.",
+    "quickPresets": {
+      "label": "Быстрые пресеты",
+      "vanillaMonthly": "Vanilla Monthly",
+      "smallFastWipe": "Малый / быстрый вайп",
+      "highPopMain": "Высокий онлайн",
+      "pveFriends": "PvE / для друзей"
+    },
+    "sections": {
+      "world": "Идентификация и мир",
+      "network": "Сеть и WebRCON",
+      "runtime": "Запуск и автообновление"
+    },
+    "fields": {
+      "hostname": "Название сервера (hostname)",
+      "identity": "Идентификатор сервера (identity)",
+      "identityHint": "Имя папки сохранений внутри server/. Только латинские буквы, цифры и подчёркивания.",
+      "level": "Тип карты",
+      "worldsize": "Размер мира (worldsize)",
+      "worldsizeHint": "1000–6000 метров. Большие карты требуют больше RAM и CPU.",
+      "seed": "Сид карты",
+      "seedHint": "1–2147483647. Оставьте прежним, чтобы повторить карту, или смените для нового рельефа.",
+      "randomSeed": "Случайный сид",
+      "maxplayers": "Максимум игроков",
+      "maxplayersHint": "Максимальное число игроков онлайн. По умолчанию 100.",
+      "saveinterval": "Интервал сохранения (с)",
+      "saveintervalHint": "Секунды между автосохранениями. По умолчанию 600.",
+      "tickrate": "Тикрейт (tickrate)",
+      "tickrateHint": "Частота симуляции сервера в Гц. По умолчанию 30.",
+      "pve": "Режим PvE",
+      "pveHint": "Добавляет +server.pve true — игроки не могут наносить урон друг другу.",
+      "port": "Игровой порт",
+      "portHint": "UDP-порт игрового трафика. По умолчанию 28015.",
+      "queryport": "Порт запросов (query)",
+      "queryportHint": "UDP-порт запросов из браузера серверов. По умолчанию 28017.",
+      "appPort": "Порт приложения Rust+",
+      "appPortHint": "TCP-порт приложения-компаньона Rust+. По умолчанию 28082.",
+      "rconWeb": "WebRCON (rcon.web)",
+      "rconWebHint": "Рекомендуется. Добавляет +rcon.web 1, чтобы WebRCON-клиенты подключались по TCP 28016.",
+      "rconPort": "Порт RCON",
+      "rconPortHint": "TCP-порт администрирования. По умолчанию 28016 — ограничьте его IP администратора.",
+      "rconPassword": "Пароль RCON",
+      "rconPasswordHint": "Длинное случайное значение. Тот, у кого оно есть, получает полный доступ к консоли.",
+      "generatePassword": "Сгенерировать",
+      "autoUpdate": "Автообновление через SteamCMD перед запуском",
+      "autoUpdateHint": "Выполняет +app_update 258550 validate перед запуском RustDedicated.",
+      "autoRestart": "Цикл автоперезапуска при падении",
+      "autoRestartHint": "Оборачивает сервер в цикл, чтобы он поднимался после сбоя.",
+      "installPathLinux": "Путь установки (Linux)",
+      "installPathWindows": "Путь установки (Windows)",
+      "steamcmdPathLinux": "Путь к SteamCMD (Linux)",
+      "steamcmdPathWindows": "Путь к SteamCMD (Windows)",
+      "exportLdLibraryPath": "Экспорт LD_LIBRARY_PATH (Linux)",
+      "exportLdLibraryPathHint": "Добавляет каталог плагинов RustDedicated_Data для совместимости с Linux-плагинами."
+    },
+    "levels": {
+      "procedural": "Procedural Map",
+      "barren": "Barren",
+      "hapis": "HapisIsland",
+      "savas": "SavasIsland"
+    },
+    "output": {
+      "title": "Готовые файлы",
+      "tabs": {
+        "linux": "start.sh (Linux)",
+        "windows": "start.bat (Windows)",
+        "systemd": "rust.service (systemd)"
+      },
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать"
+    },
+    "firewall": {
+      "label": "Подсказка для файрвола UFW"
+    },
+    "faq": [
+      {
+        "q": "Как работают server.seed и server.worldsize в Rust?",
+        "a": "`+server.worldsize` задаёт ширину процедурной карты в метрах: 4000 — стандартный размер для сообществ, 3000 — меньше и легче, 4500 — больше и тяжелее. `+server.seed` выбирает рельеф для этого размера: одинаковые seed и worldsize создают одну и ту же карту, а изменение любого из них даёт новый процедурный мир после следующего вайпа карты. Большие миры потребляют больше RAM и CPU как при генерации, так и при стриминге рельефа и сущностей игрокам."
+      },
+      {
+        "q": "Какие порты Rust нужно открыть?",
+        "a": "Откройте UDP 28015 для игрового трафика и UDP 28017 для запросов из браузера серверов. Если включаете WebRCON, открывайте TCP 28016 только для IP администратора (или не открывайте его и используйте SSH-туннель), но никогда для всего интернета. TCP 28082 — порт приложения Rust+; открывайте его только если игроки пользуются Rust+. Оставляйте `+rcon.web 1`, если используете WebRCON, чтобы современные клиенты могли подключаться; legacy `0` нужен только старым инструментам."
+      },
+      {
+        "q": "Почему рекомендуется +rcon.web 1?",
+        "a": "`+rcon.web 1` включает WebRCON — стандартную удалённую консоль, которую используют RustAdmin, rcon.io и современные админ-панели по TCP 28016. С `+rcon.web 0` сервер применяет старый legacy-протокол RCON, который многие актуальные инструменты уже не поддерживают или поддерживают менее безопасно. Для WebRCON всё ещё нужен длинный случайный `+rcon.password`, а порт RCON стоит закрыть файрволом от доверенных адресов администраторов."
+      },
+      {
+        "q": "Как запустить вайп — карты и чертежей?",
+        "a": "Вайп карты создаёт новый мир: остановите сервер, сделайте бэкап `server/<identity>/`, удалите из него файлы `proceduralmap.*.map` и `proceduralmap.*.sav`, при желании смените `+server.seed` или `+server.worldsize` в скрипте запуска и запустите сервер снова. Вайп чертежей сбрасывает изученные чертежи, сохраняя текущую карту и постройки: остановите сервер, удалите `player.blueprints.*.db` внутри `server/<identity>/` и запустите его снова. Удаляйте старые файлы карты только после того, как убедитесь, что новый мир успешно загрузился, и помните, что ежемесячный принудительный вайп Rust заменяет карту в первый четверг каждого месяца."
+      }
+    ]
+  },
+  "motdGenerator": {
+    "meta": {
+      "title": "Генератор MOTD для Minecraft — предпросмотр в списке серверов — SrvCraft",
+      "description": "Создайте красочный MOTD для сервера Minecraft с живым предпросмотром в списке серверов. Копируйте для server.properties (\\u00A7), Bungee/плагинов (&) или MiniMessage (Paper/Velocity)."
+    },
+    "title": "Генератор MOTD для Minecraft",
+    "description": "Оформите обе строки MOTD с живым предпросмотром цветов и стилей, затем скопируйте результат для server.properties, Bungee/плагинов или MiniMessage.",
+    "preview": {
+      "label": "Предпросмотр в списке серверов",
+      "serverName": "SrvCraft Server",
+      "players": "42/100"
+    },
+    "inputs": {
+      "line1": "Строка 1",
+      "line2": "Строка 2",
+      "line1Placeholder": "&a&lSrvCraft &7Выживание",
+      "line2Placeholder": "&7Заходите &8» &fplay.srvcraft.pro"
+    },
+    "toolbar": {
+      "colors": "Цвета",
+      "format": "Форматирование",
+      "bold": "Жирный",
+      "italic": "Курсив",
+      "underline": "Подчёркнутый",
+      "strikethrough": "Зачёркнутый",
+      "reset": "&r",
+      "center": "Центрировать строку",
+      "centerHint": "Вставляет коды в позицию курсора активной строки. «Центрировать строку» добавляет пробелы в начало активной строки, чтобы выровнять её по центру ширины MOTD 260 px.",
+      "resetHint": "Вставить &r (сброс стиля для текста далее)",
+      "clear": "Очистить"
+    },
+    "presets": {
+      "label": "Пресеты",
+      "survival": {
+        "name": "Выживание (SMP)",
+        "line1": "&a&lSrvCraft &7Выживание",
+        "line2": "&7Заходите &8» &fplay.srvcraft.pro"
+      },
+      "anarchy": {
+        "name": "Анархия",
+        "line1": "&4&lАНАРХИЯ &8| &cБез правил и вайпов",
+        "line2": "&7Vanilla &8• &7Гриф разрешён &8• &fplay.srvcraft.pro"
+      },
+      "maintenance": {
+        "name": "Тех. работы",
+        "line1": "&6&lТЕХНИЧЕСКИЕ РАБОТЫ",
+        "line2": "&7Сервер скоро вернётся &8• &ediscord.srvcraft.pro"
+      }
+    },
+    "colors": {
+      "black": "Чёрный",
+      "darkBlue": "Тёмно-синий",
+      "darkGreen": "Тёмно-зелёный",
+      "darkAqua": "Тёмно-бирюзовый",
+      "darkRed": "Тёмно-красный",
+      "darkPurple": "Тёмно-фиолетовый",
+      "gold": "Золотой",
+      "gray": "Серый",
+      "darkGray": "Тёмно-серый",
+      "blue": "Синий",
+      "green": "Зелёный",
+      "aqua": "Бирюзовый",
+      "red": "Красный",
+      "lightPurple": "Светло-фиолетовый",
+      "yellow": "Жёлтый",
+      "white": "Белый"
+    },
+    "output": {
+      "title": "Готовый результат",
+      "tabs": {
+        "properties": "server.properties",
+        "legacy": "Bungee / плагины",
+        "minimessage": "MiniMessage"
+      },
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "hints": {
+        "properties": "Вставьте эту строку в server.properties и перезапустите сервер.",
+        "legacy": "Для BungeeCord, Waterfall, плагинов Velocity и старых конфигов с кодами &.",
+        "minimessage": "Для плагинов Paper/Velocity с тегами Adventure MiniMessage."
+      }
+    },
+    "faq": [
+      {
+        "q": "Как вставить MOTD в server.properties?",
+        "a": "Откройте server.properties в корневой папке сервера (или в /data для Docker-образа itzg/minecraft-server), замените существующую строку motd= на сгенерированную и перезапустите сервер. В готовой строке уже есть escape-последовательность \\n для второй строки — оставьте всё на одной строке и не заключайте в кавычки. В большинстве панелей управления server.properties можно отредактировать напрямую и перезапустить сервер из консоли."
+      },
+      {
+        "q": "Почему для server.properties используется \\u00A7, а не §?",
+        "a": "Minecraft читает server.properties как Java-файл .properties, где символ § (Unicode U+00A7) начинает цветовой код или код форматирования. Запись через \\u00A7 сохраняет файл чисто в ASCII — Java сама преобразует её обратно в § при загрузке — поэтому панели, редакторы и FTP с другой кодировкой не испортят символ. Коды вроде &a — соглашение плагинов и прокси: ванильный сервер их не понимает, поэтому они находятся на вкладке Bungee / плагины."
+      },
+      {
+        "q": "Как использовать MiniMessage в Paper или Velocity?",
+        "a": "Вкладка MiniMessage преобразует каждый код & в тег Adventure вроде <green>, <bold> или <reset>. Вставьте результат в настройку плагина или прокси с поддержкой MiniMessage — например, в конфиг MiniMOTD на Paper или в MOTD-плагин Velocity — так как сам server.properties читает только устаревшие коды §. Сохраняйте \\n между строками, а для конфигов без поддержки MiniMessage используйте вкладки & или server.properties."
+      }
+    ]
+  },
+  "colorCodes": {
+    "meta": {
+      "title": "Коды цветов Minecraft и генератор HEX-градиентов — SrvCraft",
+      "description": "Создавайте плавные HEX-градиенты для чата, MOTD, TAB и MiniMessage в Minecraft и копируйте полный список кодов &, §, \\u00A7, HEX и MiniMessage."
+    },
+    "title": "Коды цветов и генератор градиентов Minecraft",
+    "description": "Соберите плавный HEX-градиент для названия сервера, чата или MOTD и скопируйте его для MiniMessage, EssentialsX/TAB, Spigot или обычных кодов §. Ниже — все стандартные цвета и коды форматирования.",
+    "gradient": {
+      "eyebrow": "Генератор HEX-градиента",
+      "preview": "Предпросмотр",
+      "textLabel": "Текст",
+      "textPlaceholder": "SrvCraft Network",
+      "stopsLabel": "Цветовые точки",
+      "stop1": "Цвет 1",
+      "stop2": "Цвет 2",
+      "stop3": "Цвет 3",
+      "addStop": "Добавить 3-й цвет",
+      "removeStop": "Убрать 3-й цвет",
+      "presetsLabel": "Пресеты",
+      "presets": {
+        "emerald": "Изумруд",
+        "sunset": "Закат",
+        "cyber": "Кибер",
+        "gold": "Золото",
+        "crimson": "Алый"
+      },
+      "formattingLabel": "Форматирование",
+      "bold": "Жирный",
+      "italic": "Курсив",
+      "underline": "Подчёркнутый",
+      "strikethrough": "Зачёркнутый",
+      "outputTitle": "Результат градиента",
+      "tabs": {
+        "minimessage": "MiniMessage",
+        "ampHex": "&#HEX (TAB / EssentialsX)",
+        "spigot": "&x (Spigot / Bungee)",
+        "section": "§x (Чат / Raw)"
+      },
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "hints": {
+        "minimessage": "Для плагинов и прокси на Paper/Velocity с поддержкой MiniMessage: форматы чата, TAB, скорборды.",
+        "ampHex": "Для EssentialsX, TAB, LuckPerms и плагинов, которые понимают HEX-коды &#RRGGBB для каждого символа.",
+        "spigot": "Для конфигов Spigot/Paper и BungeeCord/Velocity с нативными HEX-цветами &x&R&R&G&G&B&B.",
+        "section": "Обычные коды § для чата, табличек, книг, MOTD и старых конфигов плагинов."
+      }
+    },
+    "table": {
+      "eyebrow": "Справочник",
+      "title": "Коды цветов и форматирования",
+      "description": "Нажмите на любой код, чтобы скопировать его в буфер обмена.",
+      "colorsTitle": "16 стандартных цветов",
+      "formatsTitle": "6 кодов форматирования",
+      "columns": {
+        "color": "Цвет",
+        "format": "Формат",
+        "preview": "Пример",
+        "amp": "Код &",
+        "section": "Код §",
+        "motd": "\\u00A7 MOTD",
+        "hex": "HEX",
+        "minimessage": "MiniMessage"
+      },
+      "clickToCopy": "Нажмите, чтобы скопировать",
+      "copied": "Скопировано!"
+    },
+    "faq": [
+      {
+        "q": "В чём разница между &, § и \\u00A7?",
+        "a": "Это одни и те же цвета и стили, но используются они в разных местах. Коды & — соглашение плагинов и прокси (Spigot/Paper, BungeeCord, EssentialsX, TAB, LuckPerms), которые плагин преобразует перед показом текста. § (U+00A7) — буквенный знак параграфа, который понимает ванильный клиент в чате, MOTD, на табличках и в книгах. \\u00A7 — escape-последовательность Java .properties для § в server.properties: файл остаётся чистым ASCII, а Java сама преобразует её обратно в § при загрузке."
+      },
+      {
+        "q": "В каких версиях Minecraft поддерживаются HEX-цвета?",
+        "a": "Нативные HEX-цвета #RRGGBB в ванильном чате и MOTD появились в Minecraft Java Edition 1.16 (Nether Update) в формате §x§R§R§G§G§B§B. На старых серверах 1.8–1.15 HEX-градиенты всё ещё можно показывать через плагины вроде EssentialsX, TAB, LuckPerms или BungeeCord с форматами &#RRGGBB или &x&R&R&G&G&B&B, если плагин преобразует их до отрисовки текста клиентом."
+      },
+      {
+        "q": "Когда использовать MiniMessage вместо &x или &#HEX?",
+        "a": "Используйте MiniMessage, если ваш плагин или прокси поддерживает Adventure (Paper, Velocity, MiniMOTD, TAB или современные чат-плагины): градиент задаётся одним аккуратным тегом вроде <gradient:#10B981:#A7F3D0>текст</gradient> вместо кода перед каждым символом. Формат &#RRGGBB подойдёт для EssentialsX, TAB, LuckPerms и похожих плагинов, &x&R&R&G&G&B&B — для конфигов Spigot/BungeeCord с нативным HEX, а §x§R§R§G§G§B§B или \\u00A7 — для чата, MOTD и server.properties."
+      }
+    ]
+  },
+  "whitelistGenerator": {
+    "meta": {
+      "title": "Генератор whitelist.json и ops.json для Minecraft (онлайн и офлайн UUID) — SrvCraft",
+      "description": "Создайте готовый whitelist.json или ops.json для Minecraft Java. Вставьте ники, получите настоящие UUID Mojang или вычислите офлайн-UUID локально и скопируйте или скачайте JSON."
+    },
+    "title": "Генератор whitelist.json и ops.json для Minecraft",
+    "description": "Вставьте ники игроков, чтобы собрать корректный whitelist.json или ops.json для сервера Minecraft Java. Онлайн-режим получает настоящие UUID Mojang, а офлайн-режим вычисляет UUID прямо в браузере для серверов с online-mode=false.",
+    "fileTabs": {
+      "label": "Файл",
+      "whitelist": "whitelist.json",
+      "ops": "ops.json",
+      "whitelistHint": "Игроки, которым разрешён вход при white-list=true в server.properties.",
+      "opsHint": "Операторы сервера с уровнем прав и обходом лимита игроков."
+    },
+    "mode": {
+      "label": "Режим UUID",
+      "online": "Онлайн-режим (Mojang)",
+      "offline": "Офлайн-режим (online-mode=false)",
+      "onlineHint": "Запрашивает настоящие UUID Mojang через API — подходит для серверов с online-mode=true.",
+      "offlineHint": "Вычисляет UUID v3 (MD5) из OfflinePlayer:<ник> прямо в браузере — подходит для серверов с online-mode=false."
+    },
+    "input": {
+      "label": "Ники игроков",
+      "placeholder": "Notch\njeb_\nSteve",
+      "hint": "По одному нику в строке или через запятую. Допустимы 1–16 латинских букв, цифр и подчёркиваний; до 25 игроков за один запрос.",
+      "example": "Загрузить пример",
+      "clear": "Очистить"
+    },
+    "op": {
+      "label": "Настройки OP",
+      "levelLabel": "Уровень OP по умолчанию",
+      "bypassLabel": "Обходит лимит игроков",
+      "bypassHint": "Оператор сможет зайти, даже если сервер заполнен.",
+      "levels": {
+        "1": "Уровень 1 — только обход защиты зоны спавна.",
+        "2": "Уровень 2 — большинство чит-команд и командные блоки, плюс права уровня 1.",
+        "3": "Уровень 3 — кик, бан и управление операторами, плюс права уровня 2.",
+        "4": "Уровень 4 — полный контроль над сервером, включая /stop, /save-all и /whitelist."
+      }
+    },
+    "actions": {
+      "generate": "Создать JSON",
+      "lookup": "Найти UUID и создать",
+      "loading": "Ищем UUID…"
+    },
+    "errors": {
+      "empty": "Введите хотя бы один корректный ник Minecraft (1–16 латинских букв, цифр или подчёркиваний).",
+      "tooMany": "За один раз можно проверить до 25 ников. Уберите лишние и попробуйте снова.",
+      "rateLimit": "Слишком много запросов. Подождите минуту и попробуйте снова.",
+      "network": "Не удалось связаться с сервисом поиска UUID. Проверьте соединение или включите офлайн-режим.",
+      "server": "Сервис поиска UUID вернул ошибку. Попробуйте ещё раз.",
+      "ignored": "Некорректные строки пропущены — ник должен состоять из 1–16 латинских букв, цифр и подчёркиваний."
+    },
+    "players": {
+      "title": "Найденные игроки",
+      "empty": "Пока никого нет. Вставьте ники и нажмите кнопку, чтобы увидеть UUID.",
+      "name": "Игрок",
+      "uuid": "UUID",
+      "status": "Статус",
+      "ok": "OK",
+      "notFound": "Не найден",
+      "missing": "Некоторые ники не найдены в Mojang и не попали в JSON-файл."
+    },
+    "output": {
+      "title": "Готовый JSON",
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать",
+      "empty": "Вставьте ники игроков выше и нажмите «Создать», чтобы получить JSON-файл."
+    },
+    "faq": [
+      {
+        "q": "Чем отличается онлайн UUID (Mojang) от офлайн UUID?",
+        "a": "Серверы с online-mode=true идентифицируют игроков по UUID, который Mojang выдаёт аккаунту Microsoft/Minecraft, — генератор запрашивает его через API Mojang. Серверы с online-mode=false не проверяют аккаунты, поэтому Minecraft вычисляет UUID локально как UUID версии 3 (MD5) из строки \"OfflinePlayer:<ник>\". Для одного и того же ника UUID в этих режимах разные, поэтому выбирайте режим, совпадающий с настройкой online-mode вашего сервера, иначе записи в вайтлисте не сработают."
+      },
+      {
+        "q": "Что означают уровни прав оператора (OP) 1–4 в Minecraft?",
+        "a": "Уровень 1 позволяет обходить защиту зоны спавна. Уровень 2 добавляет большинство чит-команд вроде /gamemode, /give и /tp, а также командные блоки. Уровень 3 добавляет модерацию: /kick, /ban, /op и /deop. Уровень 4 даёт полный контроль над сервером, включая /stop, /save-all, /whitelist и другие административные команды. Уровни суммируются: уровень 4 включает всё, что доступно ниже."
+      },
+      {
+        "q": "Как применить whitelist.json или ops.json без перезапуска сервера?",
+        "a": "Замените файл в корневой папке сервера (или в /data для Docker-образа itzg/minecraft-server), затем выполните `/whitelist reload` в консоли сервера — команда заново читает и whitelist.json, и ops.json на лету. Если вайтлист ещё не включён, выполните `/whitelist on`, чтобы включить его без перезапуска (или задайте white-list=true в server.properties, чтобы он был активен сразу при старте). Команда `/reload` перезагружает только датапаки, поэтому используйте именно команды /whitelist."
+      }
+    ]
+  },
+  "paperOptimizer": {
+    "meta": {
+      "title": "Оптимизатор конфигов Minecraft Paper / Spigot / Bukkit — SrvCraft",
+      "description": "Создайте оптимизированные bukkit.yml, spigot.yml и config/paper-world-defaults.yml для Paper 1.19–1.21+ с пресетами по онлайну, тонкой настройкой и живым предпросмотром YAML. Копируйте или скачивайте каждый файл."
+    },
+    "title": "Оптимизатор конфигов Paper / Spigot / Bukkit",
+    "description": "Выберите пресет под число игроков, настройте лимиты спавна, радиусы активации, слияние предметов и оптимизации Paper, затем скопируйте или скачайте готовые bukkit.yml, spigot.yml и config/paper-world-defaults.yml.",
+    "presets": {
+      "label": "Пресеты по онлайну",
+      "custom": "Свои настройки",
+      "items": {
+        "vanilla": {
+          "name": "Близко к ванилле",
+          "players": "10–25 игроков",
+          "description": "Только безопасные оптимизации Paper — моб-фермы, железные фермы и ванильный редстоун работают без изменений.",
+          "farms": "Фермы: без изменений",
+          "tps": "TPS: лёгкий прирост"
+        },
+        "balanced": {
+          "name": "Сбалансированный SMP",
+          "players": "25–60 игроков",
+          "description": "Умеренные лимиты спавна, радиусы активации и слияние предметов для стабильного TPS растущего SMP.",
+          "farms": "Фермы: умеренно",
+          "tps": "TPS: заметный прирост"
+        },
+        "highOnline": {
+          "name": "Высокий онлайн / Анархия",
+          "players": "60+ игроков",
+          "description": "Агрессивная защита TPS для переполненных и анархических серверов. Спавнеры и моб-фермы пострадают.",
+          "farms": "Фермы: урезаны",
+          "tps": "TPS: максимум"
+        },
+        "lowVps": {
+          "name": "Слабый VPS",
+          "players": "2–4 ГБ RAM",
+          "description": "Меньше сохранений чанков, лимитов сущностей и проверок коллизий — маленький VPS остаётся стабильным.",
+          "farms": "Фермы: умеренно",
+          "tps": "RAM: меньше нагрузки"
+        }
+      }
+    },
+    "fineTuning": {
+      "title": "Тонкая настройка",
+      "show": "Показать параметры",
+      "hide": "Скрыть параметры",
+      "units": {
+        "blocks": "блоков",
+        "chunksPerTick": "чанков/тик"
+      },
+      "sliders": {
+        "spawnMonsters": {
+          "label": "Лимит спавна монстров",
+          "hint": "bukkit.yml spawn-limits.monsters — максимум загруженных монстров на игрока. Выше — продуктивнее фермы, ниже — легче TPS."
+        },
+        "activationMonsters": {
+          "label": "Радиус активации монстров",
+          "hint": "spigot.yml entity-activation-range.monsters — враждебные мобы дальше этого расстояния пропускают большую часть AI-тиков."
+        },
+        "mergeItemRadius": {
+          "label": "Радиус слияния предметов",
+          "hint": "spigot.yml merge-radius.item — выпавшие рядом предметы складываются в один стак. Больший радиус уменьшает число сущностей."
+        },
+        "maxEntityCollisions": {
+          "label": "Макс. коллизий сущностей",
+          "hint": "spigot.yml max-entity-collisions — ограничивает проверки коллизий на сущность. Меньше значение — меньше лагов в моб-фермах."
+        },
+        "maxAutoSaveChunksPerTick": {
+          "label": "Автосохранение чанков/тик",
+          "hint": "paper-world-defaults.yml max-auto-save-chunks-per-tick — растягивает сохранение чанков на большее число тиков и убирает фризы."
+        }
+      },
+      "redstone": {
+        "label": "Движок редстоуна",
+        "hint": "misc.redstone-implementation —",
+        "options": {
+          "VANILLA": "Оригинальный движок без изменений. Лучшая совместимость, но самая высокая нагрузка на CPU.",
+          "EIGENCRAFT": "Самый быстрый движок, но может незаметно менять сложные схемы редстоуна и фермы — проверяйте перед использованием.",
+          "ALTERNATE_CURRENT": "Быстрее vanilla с сохранением ванильного поведения. Безопасен для большинства механизмов и ферм."
+        }
+      },
+      "toggles": {
+        "altItemDespawnRate": {
+          "label": "Alt Item Despawn (булыжник/земля/незеррак)",
+          "hint": "Ускоренное исчезновение дешёвых массовых предметов вроде булыжника, земли и незеррака снижает нагрузку от сущностей."
+        },
+        "disableHopperMoveEvent": {
+          "label": "Отключить Hopper Move Event",
+          "hint": "Пропускает события перемещения воронок, если их не слушает ни один плагин. Сначала проверьте плагины, работающие с воронками."
+        },
+        "nerfSpawnerMobs": {
+          "label": "Ослабить мобов спавнера",
+          "hint": "Мобы из спавнеров перестают тратить ресурсы на полный AI и поиск пути. Экономит TPS, но снижает выход ферм."
+        },
+        "perPlayerMobSpawns": {
+          "label": "Спавн мобов на игрока",
+          "hint": "Лимиты мобов масштабируются по числу игроков, а не по чанкам — честнее спавн и меньше нагрузка на малых серверах."
+        }
+      }
+    },
+    "output": {
+      "label": "Сгенерированные YAML-файлы",
+      "tabs": {
+        "bukkit": "bukkit.yml",
+        "spigot": "spigot.yml",
+        "paper": "config/paper-world-defaults.yml"
+      },
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать",
+      "hints": {
+        "bukkit": "Положите в /bukkit.yml (корень сервера) — Paper / Spigot / Bukkit",
+        "spigot": "Положите в /spigot.yml (корень сервера) — Paper / Spigot",
+        "paper": "Положите в /config/paper-world-defaults.yml — Paper 1.19+"
+      }
+    },
+    "faq": [
+      {
+        "q": "Куда положить paper-world-defaults.yml в Paper 1.19–1.21+ (и что со старым paper.yml)?",
+        "a": "В Paper 1.19 и новее настройки мира по умолчанию лежат в config/paper-world-defaults.yml в корне сервера (рядом с JAR-файлом; для Docker-образа itzg/minecraft-server — /data/config/paper-world-defaults.yml). Глобальные настройки Paper находятся в config/paper-global.yml, а переопределения для конкретного мира — в <мир>/paper-world.yml. Старый paper.yml в корне использовался до 1.18 включительно и в Paper 1.19+ больше не читается, поэтому правки в нём ничего не меняют. Остановите сервер, сделайте резервную копию, объедините нужные ключи и перезапустите сервер."
+      },
+      {
+        "q": "Ломает ли редстоун ALTERNATE_CURRENT ванильные механизмы или фермы?",
+        "a": "ALTERNATE_CURRENT сохраняет ванильное поведение редстоуна, но эффективнее рассчитывает обновления проводов и питания, поэтому обычные двери, поршни, воронки, часы и большинство ферм работают как раньше. EIGENCRAFT быстрее, но меняет порядок обновлений и может сломать отдельные сложные механизмы; VANILLA — оригинал без изменений. Сделайте резервную копию и проверьте сложные схемы на копии сервера, если они зависят от порядка обновлений."
+      },
+      {
+        "q": "Перезаписывать файл целиком или объединять секции (и как сделать бэкап)?",
+        "a": "Сначала остановите сервер и скопируйте текущие bukkit.yml, spigot.yml и config/paper-world-defaults.yml в папку резервных копий (например, с суффиксом .bak). Генератор выводит только изменяемые ключи, поэтому объединение этих секций с существующими файлами сохраняет настройки плагинов, переопределения миров и остальные параметры. Заменить конфиг целиком сгенерированным фрагментом можно на новом сервере или если вы готовы доверить Paper восстановление остальных значений по умолчанию, но на рабочем сервере безопаснее объединение. Примените изменения перезапуском сервера — команда /reload не перезагружает эти конфиги полностью."
+      }
+    ]
+  },
+  "tellrawGenerator": {
+    "meta": {
+      "title": "Генератор команд /tellraw и /title для Minecraft — SrvCraft",
+      "description": "Создавайте объявления в чате Minecraft через /tellraw и экранные заголовки /title с цветами, кликабельными ссылками, подсказками при наведении и таймингом. Поддержка синтаксиса 1.16–1.21.4 и 1.21.5+."
+    },
+    "title": "Генератор /tellraw и /title для Minecraft",
+    "description": "Создавайте объявления в чате, кликабельные ссылки, подсказки при наведении и экранные заголовки для вашего сервера Minecraft. Команда обновляется на лету для синтаксиса 1.16–1.21.4 или 1.21.5+.",
+    "modes": {
+      "label": "Режим команды",
+      "tellraw": "/tellraw · Чат",
+      "title": "/title · Заголовок / Экшенбар"
+    },
+    "settings": {
+      "sectionLabel": "Настройки команды",
+      "targetLabel": "Цель",
+      "targetHints": {
+        "all": "@a — все игроки онлайн",
+        "nearest": "@p — ближайший игрок",
+        "self": "@s — игрок, выполняющий команду",
+        "random": "@r — случайный игрок онлайн"
+      },
+      "custom": "Свой",
+      "customPlaceholder": "НикИгрока",
+      "syntaxLabel": "Версия синтаксиса",
+      "syntaxLegacy": "1.16–1.21.4",
+      "syntaxV1_21_5": "1.21.5+",
+      "syntaxHints": {
+        "legacy": "Использует camelCase clickEvent / hoverEvent с полями value и contents (1.16–1.21.4).",
+        "v1_21_5": "Использует snake_case click_event / hover_event с полями url, command и value (1.21.5+)."
+      },
+      "leadingSlash": "Добавлять / в начале",
+      "leadingSlashHint": "Выключите для консоли сервера, включите для чата и командных блоков.",
+      "presetsLabel": "Пресеты"
+    },
+    "presets": {
+      "serverRestart": "Перезапуск сервера",
+      "discordLink": "Ссылка на Discord",
+      "welcomeBanner": "Приветственный баннер"
+    },
+    "preview": {
+      "label": "Предпросмотр",
+      "badgeTellraw": "ЧАТ",
+      "badgeTitle": "HUD",
+      "emptyChat": "Сообщение чата пустое — добавьте текст в редакторе.",
+      "tellrawHint": "Наведите курсор на сегмент с подсказкой, чтобы увидеть её; значок ссылки отмечает кликабельные сегменты.",
+      "titlePlaceholder": "Заголовок",
+      "subtitlePlaceholder": "Подзаголовок",
+      "actionbarPlaceholder": "Экшенбар"
+    },
+    "editor": {
+      "sectionLabel": "Сегменты чата",
+      "segment": "Сегмент",
+      "add": "Добавить сегмент",
+      "remove": "Удалить сегмент",
+      "moveUp": "Переместить сегмент вверх",
+      "moveDown": "Переместить сегмент вниз",
+      "textLabel": "Текст",
+      "textPlaceholder": "Введите текст сообщения…",
+      "colorLabel": "Цвет",
+      "hexLabel": "HEX",
+      "hexPlaceholder": "#10B981",
+      "customColor": "Выбор своего цвета",
+      "styleLabel": "Стиль",
+      "bold": "Жирный",
+      "italic": "Курсив",
+      "underlined": "Подчёркнутый",
+      "strikethrough": "Зачёркнутый",
+      "obfuscated": "Обфускация",
+      "clickLabel": "Действие по клику",
+      "clickNone": "Нет",
+      "clickActions": {
+        "open_url": "Открыть URL",
+        "run_command": "Выполнить команду",
+        "suggest_command": "Подставить команду",
+        "copy_to_clipboard": "Скопировать в буфер"
+      },
+      "clickValueLabel": "Значение действия",
+      "clickPlaceholders": {
+        "open_url": "https://discord.gg/srvcraft",
+        "run_command": "/spawn",
+        "suggest_command": "/msg Steve ",
+        "copy_to_clipboard": "play.srvcraft.pro"
+      },
+      "hoverLabel": "Текст при наведении",
+      "hoverPlaceholder": "Подсказка, которая появится при наведении"
+    },
+    "titleEditor": {
+      "sectionLabel": "Заголовок и экшенбар",
+      "titleLabel": "Заголовок",
+      "titlePlaceholder": "ДОБРО ПОЖАЛОВАТЬ",
+      "subtitleLabel": "Подзаголовок",
+      "subtitlePlaceholder": "на сервер SrvCraft Survival",
+      "actionbarLabel": "Экшенбар",
+      "actionbarPlaceholder": "play.srvcraft.pro",
+      "includeTimes": "Добавить /title times",
+      "includeTimesHint": "Задаёт время появления, показа и исчезновения заголовка и подзаголовка в тиках.",
+      "fadeIn": "Появление",
+      "stay": "Показ",
+      "fadeOut": "Исчезновение",
+      "ticksHint": "20 тиков = 1 секунда. Значения указываются в игровых тиках.",
+      "secondsSuffix": "с"
+    },
+    "output": {
+      "title": "Готовая команда",
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "empty": "Пока нечего генерировать — добавьте текст в редакторе.",
+      "badges": {
+        "legacy": "JSON",
+        "v1_21_5": "SNBT"
+      }
+    },
+    "faq": [
+      {
+        "q": "Чем отличается синтаксис /tellraw в Minecraft 1.16–1.21.4 и 1.21.5+ (JSON/SNBT)?",
+        "a": "До 1.21.4 включительно текстовые компоненты используют camelCase-объекты clickEvent и hoverEvent: clickEvent содержит action и value (например, {\"action\":\"open_url\",\"value\":\"https://...\"}), а hoverEvent с show_text хранит подсказку в поле contents. Начиная с 1.21.5 команды разбирают текстовые компоненты как SNBT с snake_case-полями: click_event использует url для open_url, command для run_command и suggest_command и value для copy_to_clipboard, а hover_event с show_text хранит текст подсказки в поле value. Переключатель синтаксиса в генераторе автоматически меняет формат. Цвета и флаги стиля bold, italic, underlined, strikethrough и obfuscated остаются одинаковыми."
+      },
+      {
+        "q": "Как запускать /tellraw из консоли сервера и командных блоков?",
+        "a": "В консоли сервера и в командных блоках не ставьте / в начале — они выполняют команду напрямую, и слеш вызовет ошибку. В чате игры, наоборот, оставляйте /. Командные блоки и консоль принимают гораздо более длинные команды, чем чат: в чате команда ограничена 256 символами, командный блок вмещает до 32 535 символов, а у консоли нет практического лимита чата в 256 символов. Переключатель «Добавлять / в начале» переключает вывод между консолью и чатом."
+      },
+      {
+        "q": "Как работает /title times (20 тиков = 1 секунда)?",
+        "a": "/title <игрок> times <fadeIn> <stay> <fadeOut> задаёт время появления, показа и исчезновения в игровых тиках для последующих сообщений title и subtitle этого игрока. Minecraft работает со скоростью 20 тиков в секунду, поэтому 20 тиков = 1 секунда: fadeIn 10 = 0,5 с, stay 70 = 3,5 с, fadeOut 20 = 1 секунда. Заголовок виден fadeIn + stay + fadeOut тиков суммарно, а у экшенбара своё короткое время показа, на которое /title times не влияет."
+      }
+    ]
+  },
+  "valheimGenerator": {
+    "meta": {
+      "title": "Генератор скрипта запуска и модификаторов мира Valheim — SrvCraft",
+      "description": "Создайте start_server.sh, start_server.bat или docker-compose.yml для выделенного сервера Valheim с модификаторами мира, кроссплеем, интервалами бэкапов и путём сохранений. Копируйте или скачивайте файлы."
+    },
+    "title": "Скрипт запуска и модификаторы мира Valheim",
+    "description": "Настройте выделенный сервер Valheim, выберите модификаторы мира или быстрый пресет и получите готовый start_server.sh, start_server.bat или docker-compose.yml.",
+    "quickPresets": {
+      "label": "Быстрые пресеты",
+      "vanilla": "Ванильный сервер",
+      "coop": "Спокойная кооперация (руда в порталах + 2x добыча)",
+      "hardcore": "Хардкорное выживание",
+      "hammer": "Творческий молот"
+    },
+    "sections": {
+      "core": "Основные настройки сервера",
+      "modifiers": "Модификаторы мира",
+      "backups": "Бэкапы и интервал сохранений"
+    },
+    "core": {
+      "serverName": "Название сервера",
+      "serverNamePlaceholder": "SrvCraft Valheim",
+      "worldName": "Название мира",
+      "worldNamePlaceholder": "Midgard",
+      "password": "Пароль",
+      "passwordPlaceholder": "viking123",
+      "passwordHint": "Не менее 5 символов; пароль не должен быть частью названия сервера.",
+      "port": "Порт",
+      "portHint": "UDP {start}–{end} (игра + запрос). По умолчанию 2456.",
+      "publicServer": "Публичный сервер",
+      "publicServerHint": "Показывать сервер в игровом списке серверов. Отключите для приватного сервера.",
+      "crossplay": "Кроссплей (PlayFab)",
+      "crossplayHint": "Разрешить вход игрокам с Xbox и Microsoft Store через PlayFab вместо Steam."
+    },
+    "validation": {
+      "passwordTooShort": "Valheim требует пароль длиной не менее 5 символов.",
+      "passwordInServerName": "Valheim не запустится, если пароль содержится в названии сервера."
+    },
+    "modifiers": {
+      "preset": "Базовый пресет",
+      "combat": "Бой",
+      "deathPenalty": "Штраф за смерть",
+      "resources": "Добыча ресурсов",
+      "raids": "Частота рейдов",
+      "portals": "Порталы",
+      "keys": "Ключи мира (-setkey)",
+      "keysHint": "Дополнительные ключи мира, передаваемые отдельными флагами -setkey.",
+      "presets": {
+        "normal": "Обычный (Vanilla)",
+        "casual": "Казуальный",
+        "easy": "Лёгкий",
+        "hard": "Сложный",
+        "hardcore": "Хардкор",
+        "immersive": "Погружение (Immersive)",
+        "hammer": "Молот (творческий)"
+      },
+      "combatOptions": {
+        "default": "По умолчанию (из пресета)",
+        "veryeasy": "Очень легко",
+        "easy": "Легко",
+        "normal": "Обычно",
+        "hard": "Сложно",
+        "veryhard": "Очень сложно"
+      },
+      "deathPenaltyOptions": {
+        "default": "По умолчанию (из пресета)",
+        "casual": "Казуальный (без потери навыков)",
+        "veryeasy": "Очень легко",
+        "easy": "Легко",
+        "normal": "Обычно",
+        "hard": "Сложно",
+        "hardcore": "Хардкор"
+      },
+      "resourceOptions": {
+        "default": "По умолчанию (из пресета)",
+        "muchless": "Гораздо меньше (0.5x)",
+        "less": "Меньше (0.75x)",
+        "normal": "Обычно (1x)",
+        "more": "Больше (1.5x)",
+        "muchmore": "Гораздо больше (2x)",
+        "most": "Максимум (3x)"
+      },
+      "raidOptions": {
+        "default": "По умолчанию (из пресета)",
+        "none": "Нет",
+        "muchless": "Гораздо реже",
+        "less": "Реже",
+        "normal": "Обычно",
+        "more": "Чаще",
+        "muchmore": "Гораздо чаще"
+      },
+      "portalOptions": {
+        "default": "По умолчанию (из пресета)",
+        "casual": "Казуальный (руда через порталы)",
+        "normal": "Обычно",
+        "hard": "Сложно",
+        "veryhard": "Очень сложно"
+      },
+      "keysOptions": {
+        "noBuildCost": {
+          "label": "Без затрат на строительство",
+          "hint": "Строительство и крафт не расходуют ресурсы."
+        },
+        "playerEvents": {
+          "label": "Рейды по прогрессу игроков",
+          "hint": "Рейды запускаются по прогрессу игроков, а не по счётчику дней."
+        },
+        "passiveMobs": {
+          "label": "Мирные мобы",
+          "hint": "Враждебные существа не атакуют, пока их не спровоцировать."
+        },
+        "noMap": {
+          "label": "Без карты",
+          "hint": "Отключает карту и миникарту в игре для хардкорного исследования."
+        }
+      }
+    },
+    "backups": {
+      "show": "Показать настройки",
+      "hide": "Скрыть настройки",
+      "saveInterval": "Интервал сохранений",
+      "saveIntervalHint": "Секунды между сохранениями мира. По умолчанию 1800.",
+      "backups": "Количество бэкапов",
+      "backupsHint": "Сколько резервных копий хранить по кругу. По умолчанию 4.",
+      "backupShort": "Короткий интервал бэкапов",
+      "backupShortHint": "Секунды между короткими бэкапами. По умолчанию 7200.",
+      "backupLong": "Длинный интервал бэкапов",
+      "backupLongHint": "Секунды между длинными бэкапами. По умолчанию 43200.",
+      "saveDir": "Папка сохранений (необязательно)",
+      "saveDirPlaceholder": "/home/valheim/save",
+      "saveDirHint": "Своя папка сохранений мира (-savedir). Оставьте пустой для пути по умолчанию."
+    },
+    "output": {
+      "title": "Сгенерированные файлы сервера",
+      "tabs": {
+        "linux": "start_server.sh",
+        "windows": "start_server.bat",
+        "docker": "docker-compose.yml"
+      },
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать"
+    },
+    "faq": [
+      {
+        "q": "Как разрешить телепортацию руды и металлов через порталы в Valheim?",
+        "a": "Добавьте `-modifier portals casual` в аргументы сервера Valheim — генератор подставит флаг автоматически, если выбрать порталы «Казуальный (руда через порталы)». В игре это настройка порталов «Казуальный» в модификаторах мира. После изменения флага перезапустите сервер: в обычном режиме металлы и руду через порталы переносить нельзя."
+      },
+      {
+        "q": "Какие UDP-порты открыть для выделенного сервера Valheim и как работает -crossplay?",
+        "a": "Откройте UDP 2456–2457: 2456 — игровой порт по умолчанию, а 2457 — следующий за ним query-порт. На некоторых роутерах и хостингах может понадобиться и UDP 2458, поэтому диапазон 2456–2458/udp закрывает все три порта. Флаг `-crossplay` переключает сервер со Steam на PlayFab, чтобы игроки с Xbox и Microsoft Store могли заходить вместе со Steam-игроками: они подключаются по коду приглашения из лога сервера, а те же UDP-порты должны быть проброшены."
+      },
+      {
+        "q": "Почему сервер Valheim не запускается с ошибкой пароля?",
+        "a": "Valheim требует пароль длиной не менее 5 символов, и пароль не должен содержаться в названии сервера — проверка не зависит от регистра. Например, сервер с названием SrvCraft Valheim отклонит пароль valheim, потому что он входит в название. Выберите пароль из 5 и более символов, который не является частью названия сервера, обновите -password / SERVER_PASS и перезапустите сервер."
+      }
+    ]
+  },
+  "zomboidGenerator": {
+    "meta": {
+      "title": "Генератор servertest.ini для Project Zomboid — SrvCraft",
+      "description": "Создайте чистый servertest.ini для выделенного сервера Project Zomboid (Build 41 / 42) со слотами игроков, PvP, правилами убежищ и умным менеджером Steam Workshop / Mod ID. Скопируйте или скачайте файл."
+    },
+    "title": "Генератор servertest.ini для Project Zomboid",
+    "description": "Настройте выделенный сервер Project Zomboid, добавьте предметы Steam Workshop и внутренние Mod ID, затем скопируйте или скачайте готовый servertest.ini.",
+    "quickPresets": {
+      "label": "Быстрые пресеты",
+      "coop": "Кооп для друзей (PvE)",
+      "pvp": "Хардкорный PvP",
+      "rp": "Модовый ролевой сервер (RP)"
+    },
+    "tabs": {
+      "label": "Разделы настроек",
+      "core": "Ядро и сеть",
+      "pvp": "PvP и бой",
+      "safehouse": "Убежища",
+      "workshop": "Workshop и моды",
+      "world": "Мир и правила"
+    },
+    "core": {
+      "publicName": "Название сервера (PublicName)",
+      "publicNamePlaceholder": "SrvCraft Zomboid",
+      "publicDescription": "Публичное описание (PublicDescription)",
+      "publicDescriptionPlaceholder": "Выделенный сервер выживания",
+      "public": "Публичный сервер",
+      "publicHint": "Показывать сервер в общем списке серверов.",
+      "open": "Открытый сервер",
+      "openHint": "Разрешить вход без пароля и приглашения.",
+      "password": "Пароль",
+      "passwordPlaceholder": "Необязательный пароль для входа",
+      "maxPlayers": "Слоты игроков (MaxPlayers)",
+      "maxPlayersHint": "От 2 до 100 игроков. По умолчанию 16.",
+      "defaultPort": "Игровой порт (DefaultPort)",
+      "defaultPortHint": "По умолчанию 16261. Клиенты подключаются по этому UDP-порту.",
+      "udpPort": "Прямой UDP-порт (UDPPort)",
+      "udpPortHint": "По умолчанию 16262. Используется для прямых подключений игроков.",
+      "rconPort": "Порт RCON (RCONPort)",
+      "rconPortHint": "По умолчанию 27015. Открывайте, только если используете RCON.",
+      "rconPassword": "Пароль RCON",
+      "rconPasswordPlaceholder": "Надёжный пароль RCON",
+      "pauseEmpty": "Пауза без игроков",
+      "pauseEmptyHint": "Заморозить мир, когда на сервере никого нет.",
+      "globalChat": "Глобальный чат",
+      "globalChatHint": "Разрешить общий чат между фракциями.",
+      "voiceEnable": "Голосовой чат",
+      "voiceEnableHint": "Включить внутриигровой VoIP."
+    },
+    "pvp": {
+      "pvp": "Включить PvP",
+      "pvpHint": "Разрешить игрокам наносить урон друг другу.",
+      "safetySystem": "Система безопасности",
+      "safetySystemHint": "Включить переключатель безопасности, защищающий от случайного PvP.",
+      "showSafety": "Показывать индикатор безопасности",
+      "showSafetyHint": "Показывать значок статуса безопасности рядом с игроком.",
+      "safetyToggleTimer": "Таймер переключения (с)",
+      "safetyToggleTimerHint": "Время переключения безопасности в секундах. По умолчанию 2.",
+      "safetyCooldownTimer": "Кулдаун переключения (с)",
+      "safetyCooldownTimerHint": "Задержка перед повторным переключением безопасности. По умолчанию 3.",
+      "meleeModifier": "Урон ближнего боя в PvP (%)",
+      "meleeModifierHint": "Множитель урона ближнего боя по игрокам. По умолчанию 30.",
+      "firearmModifier": "Урон огнестрела в PvP (%)",
+      "firearmModifierHint": "Множитель урона огнестрельного оружия по игрокам. По умолчанию 50.",
+      "noFire": "Запретить огонь",
+      "noFireHint": "Запретить игрокам разводить огонь.",
+      "noFireSpread": "Запретить распространение огня",
+      "noFireSpreadHint": "Огонь не распространяется на соседние клетки."
+    },
+    "safehouse": {
+      "playerSafehouse": "Убежища игроков",
+      "playerSafehouseHint": "Разрешить игрокам захватывать убежища.",
+      "adminSafehouse": "Убежища только для админов",
+      "adminSafehouseHint": "Создавать убежища могут только администраторы.",
+      "allowTrepass": "Разрешить вторжение",
+      "allowTrespassHint": "Другие игроки могут заходить в занятые убежища.",
+      "allowFire": "Огонь в убежищах",
+      "allowFireHint": "Разрешить огонь и взрывчатку внутри убежищ.",
+      "allowLoot": "Лут в убежищах",
+      "allowLootHint": "Разрешить грабить контейнеры в убежищах.",
+      "allowRespawn": "Возрождение в убежище",
+      "allowRespawnHint": "Игроки возрождаются в своём занятом убежище.",
+      "daySurvivedToClaim": "Дней до захвата убежища",
+      "daySurvivedToClaimHint": "Сколько дней нужно прожить до захвата убежища. По умолчанию 0.",
+      "removalTime": "Удаление убежища (часов)",
+      "removalTimeHint": "Часы неактивности до удаления убежища. По умолчанию 144.",
+      "faction": "Включить фракции",
+      "factionHint": "Разрешить игрокам создавать фракции.",
+      "factionDaySurvivedToCreate": "Дней до создания фракции",
+      "factionDaySurvivedToCreateHint": "Сколько дней нужно прожить до создания фракции. По умолчанию 0."
+    },
+    "workshop": {
+      "label": "Менеджер Steam Workshop и модов",
+      "description": "Добавьте предметы Workshop и укажите для каждого внутренний Mod ID из описания страницы Workshop. Workshop ID попадают в WorkshopItems=, Mod ID — в Mods=.",
+      "rowLabel": "Добавить запись Workshop",
+      "workshopId": "Workshop ID / ссылка Steam",
+      "workshopIdPlaceholder": "2169435993 или ссылка Workshop",
+      "modId": "Mod ID",
+      "modIdPlaceholder": "tsarslib",
+      "mapFolder": "Папка карты (необязательно)",
+      "mapFolderPlaceholder": "Папка пользовательской карты",
+      "add": "Добавить мод",
+      "remove": "Удалить",
+      "removeLabel": "Удалить запись Workshop",
+      "listLabel": "Добавленные Workshop и Mod записи",
+      "empty": "Предметов Workshop пока нет. Добавьте строку выше или вставьте список целиком.",
+      "previewLabel": "Предпросмотр",
+      "workshopPreview": "WorkshopItems",
+      "modsPreview": "Mods",
+      "bulkLabel": "Массовая вставка ссылок / ID Workshop",
+      "bulkPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=2169435993\nhttps://steamcommunity.com/sharedfiles/filedetails/?id=2392709985",
+      "bulkButton": "Разобрать и добавить",
+      "bulkHint": "Разделяйте ссылки или числовые ID новой строкой, запятой, точкой с запятой или пробелом. Дубликаты игнорируются.",
+      "bulkEmpty": "Корректные числовые Workshop ID не найдены.",
+      "bulkAdded": "Добавлено Workshop ID: {count}.",
+      "bulkDuplicate": "Эти Workshop ID уже есть в списке.",
+      "invalidId": "Введите числовой Workshop ID или ссылку на Steam Workshop.",
+      "entryWorkshopLabel": "Workshop ID / ссылка",
+      "entryModLabel": "Mod ID",
+      "entryMapLabel": "Папка карты",
+      "mapsLabel": "Дополнительные папки карт (необязательно)",
+      "mapsPlaceholder": "Bedford Falls, Raven Creek",
+      "mapsHint": "Дополнительные папки карт добавляются перед Muldraugh, KY — она всегда остаётся в конце Map=."
+    },
+    "world": {
+      "resetId": "ID сброса карты (ResetID)",
+      "resetIdHint": "Числовой seed, меняющийся при сбросе карты. По умолчанию 123456789.",
+      "hoursForLootRespawn": "Интервал респавна лута (часов)",
+      "hoursForLootRespawnHint": "Часы до повторного появления лута. 0 отключает респавн. По умолчанию 0.",
+      "maxItemsForLootRespawn": "Макс. предметов на контейнер",
+      "maxItemsForLootRespawnHint": "Сколько предметов может появиться в контейнере. По умолчанию 4.",
+      "constructionPreventsLootRespawn": "Постройки блокируют респавн лута",
+      "constructionPreventsLootRespawnHint": "Постройки игроков мешают повторному появлению лута.",
+      "sleepAllowed": "Разрешить сон",
+      "sleepAllowedHint": "Игроки могут спать в кроватях.",
+      "sleepNeeded": "Сон обязателен",
+      "sleepNeededHint": "Игрокам нужно спать, чтобы не уставать.",
+      "dropOffWhiteListAfterDeath": "Убирать из вайтлиста после смерти",
+      "dropOffWhiteListAfterDeathHint": "Удалять игрока из вайтлиста после смерти.",
+      "autoCreateUserInWhiteList": "Автодобавление в вайтлист",
+      "autoCreateUserInWhiteListHint": "Автоматически добавлять подключающихся игроков в вайтлист.",
+      "antiCheat": "Защита от читов (DoLuaChecksum)",
+      "antiCheatHint": "Записывает DoLuaChecksum=true для проверки Lua-кода при подключении."
+    },
+    "output": {
+      "title": "Готовый servertest.ini",
+      "filename": "servertest.ini",
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать",
+      "pathHint": "Путь по умолчанию: ~/Zomboid/Server/servertest.ini в Linux или %UserProfile%\\Zomboid\\Server\\servertest.ini в Windows.",
+      "portsHint": "Нужные UDP-порты: 16261-16262/udp."
+    },
+    "faq": [
+      {
+        "q": "Чем отличаются WorkshopItems и Mods в servertest.ini?",
+        "a": "WorkshopItems содержит числовые ID предметов Steam Workshop — цифры после ?id= в ссылке Workshop, например 2169435993 — по ним Project Zomboid автоматически скачивает предметы. Mods содержит внутренние Mod ID, которые реально загружаются в игре, например tsarslib; их указывают в описании предмета Workshop или в файлах mod.info. Один предмет Workshop может содержать несколько Mod ID, и для каждого Mod ID нужен соответствующий Workshop ID в WorkshopItems, иначе на выделенном сервере он не загрузится."
+      },
+      {
+        "q": "Какие UDP-порты нужны серверу Project Zomboid Build 41 / 42?",
+        "a": "Откройте UDP 16261 и UDP 16262: 16261 — основной игровой порт (DefaultPort), 16262 — порт прямых подключений (UDPPort) в стандартном servertest.ini. Пробросьте 16261-16262/udp в файрволе и на роутере или в панели хостинга; в Build 41 и Build 42 значения по умолчанию одинаковые. Если вы изменили DefaultPort или UDPPort, пробросьте эти два UDP-порта. RCONPort 27015 работает по TCP и нужен только при использовании RCON."
+      },
+      {
+        "q": "Где находится servertest.ini в Linux и Windows и почему Muldraugh, KY должна оставаться в конце Map=?",
+        "a": "В Linux файл лежит в ~/Zomboid/Server/servertest.ini (обычно /home/steam/Zomboid/Server/servertest.ini). В Windows — %UserProfile%\\Zomboid\\Server\\servertest.ini, чаще всего C:\\Users\\<ВашПользователь>\\Zomboid\\Server\\servertest.ini. Остановите сервер, замените файл и запустите снова. Map= — список папок карт через точку с запятой, а Muldraugh, KY — базовая карта игры: оставляйте её в самом конце, чтобы пользовательские карты и папки карт модов загружались первыми, а базовый мир всегда был доступен. Генератор добавляет Muldraugh, KY автоматически."
+      }
+    ]
+  },
+  "sandboxVarsGenerator": {
+    "meta": {
+      "title": "Генератор SandboxVars.lua для Project Zomboid — SrvCraft",
+      "description": "Создайте чистый servertest_SandboxVars.lua для выделенного сервера Project Zomboid (Build 41 / 42): популяция зомби, заражение, редкость лута, длина дня и отключение света/воды. Скопируйте или скачайте файл."
+    },
+    "title": "Генератор SandboxVars.lua для Project Zomboid",
+    "description": "Настройте популяцию зомби, заражение, редкость лута, длину дня и отключение света/воды, затем скопируйте или скачайте готовый servertest_SandboxVars.lua.",
+    "quickPresets": {
+      "label": "Быстрые пресеты",
+      "apocalypse": "Апокалипсис",
+      "survivor": "Выживший",
+      "coop": "Расслабленный кооп",
+      "hardcore": "Хардкорные спринтеры",
+      "builder": "Строитель"
+    },
+    "tabs": {
+      "label": "Разделы настроек",
+      "time": "Время и мир",
+      "population": "Популяция зомби",
+      "lore": "Лор зомби и заражение",
+      "loot": "Лут и транспорт"
+    },
+    "time": {
+      "intro": "Длина дня, отключение воды и электричества, вертолёт и метасобытия, боевые послабления и опыт.",
+      "dayLength": "Длина дня (DayLength)",
+      "dayLengthOptions": {
+        "1": "15 минут",
+        "2": "30 минут",
+        "3": "1 час",
+        "4": "2 часа",
+        "5": "3 часа",
+        "6": "4 часа",
+        "9": "12 часов",
+        "27": "Реальное время"
+      },
+      "waterShut": "Отключение воды (WaterShut)",
+      "elecShut": "Отключение электричества (ElecShut)",
+      "shutOptions": {
+        "1": "Мгновенно",
+        "2": "0–30 дней",
+        "3": "0–2 месяца",
+        "4": "0–6 месяцев",
+        "5": "0–1 год",
+        "6": "0–5 лет",
+        "7": "2–6 месяцев",
+        "8": "6–12 месяцев"
+      },
+      "helicopter": "Вертолёт (Helicopter)",
+      "helicopterOptions": {
+        "1": "Никогда",
+        "2": "Один раз",
+        "3": "Иногда",
+        "4": "Часто"
+      },
+      "metaEvent": "Метасобытия (MetaEvent)",
+      "metaEventOptions": {
+        "1": "Никогда",
+        "2": "Иногда",
+        "3": "Часто"
+      },
+      "multiHit": "Мультиудар (MultiHitZombies)",
+      "multiHitHint": "Один удар ближнего боя может задеть нескольких зомби перед персонажем.",
+      "starterKit": "Стартовый набор (StarterKit)",
+      "starterKitHint": "Выдавать новым игрокам базовый набор припасов.",
+      "xpMultiplier": "Множитель опыта (XpMultiplier)",
+      "xpMultiplierHint": "Глобальный множитель опыта. 1.0 — ваниль, максимум 10.0."
+    },
+    "population": {
+      "intro": "Плотность зомби с первого дня до позднего пика и правила респавна в зачищенных зонах.",
+      "populationMultiplier": "Множитель популяции (PopulationMultiplier)",
+      "populationMultiplierHint": "Общая плотность зомби. 0.0–4.0, ваниль — 1.0.",
+      "populationStart": "Стартовый множитель (PopulationStartMultiplier)",
+      "populationStartHint": "Плотность зомби в первые дни. Ваниль — 1.0.",
+      "populationPeak": "Пиковый множитель (PopulationPeakMultiplier)",
+      "populationPeakHint": "Плотность после наступления пикового дня. Ваниль — 1.5.",
+      "populationPeakDay": "Пиковый день (PopulationPeakDay)",
+      "populationPeakDayHint": "День достижения пикового множителя. Ваниль — 28.",
+      "respawnHours": "Часы до респавна (RespawnHours)",
+      "respawnHoursHint": "Часы до респавна зомби в зачищенных ячейках. 0.0 отключает респавн. Ваниль — 72.0.",
+      "respawnUnseen": "Часы без наблюдения (RespawnUnseenHours)",
+      "respawnUnseenHint": "Сколько часов ячейка должна быть невидима для респавна. Ваниль — 16.0.",
+      "respawnMultiplier": "Множитель респавна (RespawnMultiplier)",
+      "respawnMultiplierHint": "Доля популяции ячейки, которая может возродиться. Ваниль — 0.1.",
+      "rallyGroupSize": "Размер группы сбора (RallyGroupSize)",
+      "rallyGroupSizeHint": "Целевой размер групп зомби, идущих на шум. Ваниль — 20."
+    },
+    "lore": {
+      "intro": "Скорость, сила, стойкость зомби, передача заражения и время до превращения после укуса.",
+      "speed": "Скорость (Speed)",
+      "speedOptions": {
+        "1": "Спринтеры",
+        "2": "Быстрые шатуны",
+        "3": "Шатуны",
+        "4": "Случайно"
+      },
+      "strength": "Сила (Strength)",
+      "strengthOptions": {
+        "1": "Сверхчеловеческая",
+        "2": "Обычная",
+        "3": "Слабая",
+        "4": "Случайно"
+      },
+      "toughness": "Стойкость (Toughness)",
+      "toughnessOptions": {
+        "1": "Крепкие",
+        "2": "Обычные",
+        "3": "Хрупкие",
+        "4": "Случайно"
+      },
+      "transmission": "Передача заражения (Transmission)",
+      "transmissionOptions": {
+        "1": "Кровь + слюна",
+        "2": "Только слюна",
+        "3": "Все заражены",
+        "4": "Нет"
+      },
+      "mortality": "Смертность (Mortality)",
+      "mortalityOptions": {
+        "1": "Мгновенно",
+        "2": "0–30 секунд",
+        "3": "0–1 минута",
+        "4": "0–12 часов",
+        "5": "2–3 дня",
+        "6": "1–2 недели",
+        "7": "Никогда"
+      },
+      "cognition": "Интеллект (Cognition)",
+      "cognitionOptions": {
+        "1": "Навигация + двери",
+        "2": "Навигация",
+        "3": "Базовая навигация",
+        "4": "Случайно"
+      },
+      "memory": "Память (Memory)",
+      "memoryOptions": {
+        "1": "Долгая",
+        "2": "Обычная",
+        "3": "Короткая",
+        "4": "Нет"
+      }
+    },
+    "loot": {
+      "intro": "Редкость лута в контейнерах, частота спавна машин, расход топлива и урон от наезда.",
+      "lootRarityLabel": "Редкость лута в контейнерах",
+      "foodLoot": "Еда (FoodLoot)",
+      "cannedFoodLoot": "Консервы (CannedFoodLoot)",
+      "weaponLoot": "Ближний бой (WeaponLoot)",
+      "rangedWeaponLoot": "Огнестрел (RangedWeaponLoot)",
+      "ammoLoot": "Патроны (AmmoLoot)",
+      "medicalLoot": "Медикаменты (MedicalLoot)",
+      "survivalGearsLoot": "Снаряжение (SurvivalGearsLoot)",
+      "mechanicsLoot": "Механика (MechanicsLoot)",
+      "literatureLoot": "Литература (LiteratureLoot)",
+      "lootOptions": {
+        "1": "Безумно редко",
+        "2": "Крайне редко",
+        "3": "Редко",
+        "4": "Обычно",
+        "5": "Часто",
+        "6": "Обильно"
+      },
+      "carSpawnRate": "Частота спавна машин (CarSpawnRate)",
+      "carSpawnOptions": {
+        "1": "Нет",
+        "2": "Очень низкая",
+        "3": "Низкая",
+        "4": "Обычная",
+        "5": "Высокая"
+      },
+      "carGasConsumption": "Расход топлива (CarGasConsumption)",
+      "carGasConsumptionHint": "Множитель расхода топлива. Ваниль — 1.0.",
+      "carDamage": "Урон от наезда (DamageToPlayerFromHitByACar)",
+      "carDamageOptions": {
+        "1": "Нет",
+        "2": "Низкий",
+        "3": "Обычный",
+        "4": "Высокий",
+        "5": "Очень высокий"
+      }
+    },
+    "output": {
+      "title": "Готовый SandboxVars.lua",
+      "filename": "servertest_SandboxVars.lua",
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать",
+      "pathHint": "Сохраните в ~/Zomboid/Server/servertest_SandboxVars.lua в Linux или %UserProfile%\\Zomboid\\Server\\servertest_SandboxVars.lua в Windows.",
+      "serverNameNote": "Префикс servertest_ должен совпадать с именем сервера (-servername): сервер с именем pvp загружает pvp_SandboxVars.lua."
+    },
+    "faq": [
+      {
+        "q": "Куда положить servertest_SandboxVars.lua в Linux и Windows?",
+        "a": "Положите файл в ту же папку Server, где лежит servertest.ini: ~/Zomboid/Server/servertest_SandboxVars.lua в Linux или %UserProfile%\\Zomboid\\Server\\servertest_SandboxVars.lua в Windows. Сначала остановите сервер, сделайте бэкап существующего файла, затем перезапустите сервер, чтобы настройки песочницы загрузились. Если сервер запущен с другим -servername, переименуйте префикс servertest_ под него (например, pvp_SandboxVars.lua)."
+      },
+      {
+        "q": "Как отключить респавн зомби?",
+        "a": "Установите `RespawnHours = 0.0` в блоке ZombieConfig — генератор запишет 0.0, если поле Respawn Hours равно нулю. При отключённом респавне зачищенные ячейки остаются свободными от новых зомби; уже живые или пришедшие из других мест зомби сохраняются, поэтому после применения настроек зачистите базу и перезапустите сервер."
+      },
+      {
+        "q": "Как сделать заражение только через укус?",
+        "a": "Установите `Transmission = 2` в ZombieLore — это режим «Только слюна». Царапины и рваные раны больше не заражают игроков, а укусы зомби по-прежнему заражают. Это не вылечит игроков, которые уже были заражены в существующем сохранении. Выберите «Только слюна» на вкладке лора зомби, и генератор запишет Transmission = 2."
+      },
+      {
+        "q": "Применяются ли изменения SandboxVars к существующему сохранению?",
+        "a": "Обычно да, после полного перезапуска сервера: при старте сервер читает подходящий файл <servername>_SandboxVars.lua и применяет новые правила к существующему миру. Но часть эффектов ограничена — уже заспавненные зомби и обысканные контейнеры сохраняют состояние, изменения популяции и лута сильнее всего заметны в неизученных областях, а уже заражённые персонажи остаются заражёнными. Перед сменой правил сделайте бэкап сохранения и файла SandboxVars; для полностью чистого сброса популяции и лута начните новое сохранение."
+      }
+    ]
+  },
+  "hub": {
+    "overview": "Обзор",
+    "subnavLabel": "Инструменты {game}",
+    "openHub": "Открыть раздел",
+    "switchGame": "Сменить игру",
+    "filtersLabel": "Фильтр по категории",
+    "filters": {
+      "all": "Все игры",
+      "survival": "Выживание",
+      "sandbox": "Песочница"
+    },
+    "toolCountOne": "{count} инструмент",
+    "toolCountMany": "{count} инструментов",
+    "portsLabel": "Порты по умолчанию",
+    "toolsLabel": "Инструменты",
+    "guidesLabel": "Гайды",
+    "breadcrumbLabel": "Навигационная цепочка",
+    "toolsPageTitle": "Инструменты {game}",
+    "toolsMetaTitle": "Инструменты {game} — SrvCraft",
+    "viewAllTools": "Все инструменты",
+    "backToHub": "Назад к {game}",
+    "games": {
+      "minecraft": {
+        "title": "Инструменты для сервера Minecraft Java",
+        "short": "Расчёт железа, генерация конфигов и утилиты для сервера Minecraft Java.",
+        "description": "Рассчитайте железо, создайте server.properties и скрипты запуска, оформите MOTD и оптимизируйте Paper — все инструменты для Minecraft Java в одном месте.",
+        "metaTitle": "Инструменты и генераторы конфигов для сервера Minecraft — SrvCraft",
+        "metaDescription": "Бесплатные инструменты для сервера Minecraft Java: калькулятор RAM и CPU, генератор server.properties, JVM-флаги, MOTD, вайтлист, коды цветов, tellraw и оптимизатор Paper.",
+        "toolsMetaDescription": "Все инструменты для сервера Minecraft Java: калькулятор RAM и CPU, server.properties, скрипты запуска, проверка статуса, MOTD, коды цветов, whitelist, tellraw и оптимизатор Paper."
+      },
+      "valheim": {
+        "title": "Инструменты для выделенного сервера Valheim",
+        "short": "Скрипты запуска, модификаторы мира и Docker Compose для сервера Valheim.",
+        "description": "Создайте start_server.sh, start_server.bat или docker-compose.yml для выделенного сервера Valheim с модификаторами мира, пресетами, кроссплеем и бэкапами.",
+        "metaTitle": "Генератор скрипта запуска сервера Valheim — SrvCraft",
+        "metaDescription": "Создайте скрипт запуска или docker-compose.yml для выделенного сервера Valheim с модификаторами мира, кроссплеем, бэкапами и настройками по умолчанию.",
+        "toolsMetaDescription": "Инструменты для выделенного сервера Valheim: генераторы скрипта запуска и Docker Compose, модификаторы мира и калькулятор RAM и канала."
+      },
+      "project-zomboid": {
+        "title": "Инструменты для сервера Project Zomboid",
+        "short": "Генератор servertest.ini с правилами Build 41 / 42, PvP и Workshop-модами.",
+        "description": "Настройте выделенный сервер Project Zomboid: слоты игроков, PvP, правила убежищ, респавн лута и умный менеджер Steam Workshop / Mod ID.",
+        "metaTitle": "Инструменты для сервера Project Zomboid — SrvCraft",
+        "metaDescription": "Создайте servertest.ini для выделенного сервера Project Zomboid Build 41 / 42: слоты игроков, PvP, убежища, респавн лута и Workshop / Mod ID.",
+        "toolsMetaDescription": "Инструменты для сервера Project Zomboid: генераторы servertest.ini и SandboxVars.lua, а также калькулятор RAM, слотов игроков и хостинга."
+      },
+      "palworld": {
+        "title": "Инструменты для выделенного сервера Palworld",
+        "short": "Генератор PalWorldSettings.ini и Docker Compose с расчётом RAM, бэкапами и авторестартами.",
+        "description": "Настройте рейты, правила, название сервера и RCON в PalWorldSettings.ini, а также соберите production docker-compose.yml с расчётом RAM, бэкапами по расписанию и авторестартами против утечек памяти.",
+        "metaTitle": "Инструменты для сервера Palworld — SrvCraft",
+        "metaDescription": "Создайте чистый PalWorldSettings.ini для выделенного сервера Palworld с корректными значениями по умолчанию, живым предпросмотром, копированием и ссылкой.",
+        "toolsMetaDescription": "Инструменты для сервера Palworld: генератор PalWorldSettings.ini, Docker Compose с бэкапами, конструктор RCON/REST и калькулятор RAM."
+      },
+      "rust": {
+        "title": "Инструменты для сервера Rust",
+        "short": "Генератор server.cfg с размером мира, RCON и настройками Oxide / vanilla.",
+        "description": "Задайте размер мира, сид, RCON и рейты для выделенного сервера Rust и скопируйте чистый server.cfg для Oxide или vanilla.",
+        "metaTitle": "Инструменты для сервера Rust — SrvCraft",
+        "metaDescription": "Создайте чистый server.cfg для выделенного сервера Rust с размером мира, сидом, RCON и рейтами: живой предпросмотр, копирование, скачивание и ссылка.",
+        "toolsMetaDescription": "Инструменты для сервера Rust: генератор server.cfg, скрипт запуска и калькулятор RAM, размера мира и сущностей."
+      }
+    }
+  },
+  "search": {
+    "trigger": "Поиск...",
+    "placeholder": "Поиск инструментов, конфигов, гайдов...",
+    "gamePlaceholder": "Поиск по {game}: инструменты и гайды...",
+    "toolsPlaceholder": "Поиск инструментов {game}...",
+    "guidesPlaceholder": "Поиск гайдов {game}...",
+    "shortcut": "Ctrl K",
+    "noResults": "Ничего не найдено",
+    "noResultsHint": "Попробуйте другой запрос, имя файла или игру.",
+    "dialogLabel": "Глобальный поиск",
+    "closeLabel": "Закрыть поиск",
+    "groups": {
+      "games": "Игры",
+      "tools": "Инструменты",
+      "guides": "Гайды"
+    },
+    "hints": {
+      "navigate": "Навигация",
+      "select": "Открыть",
+      "close": "Закрыть"
+    }
+  },
+  "guides": {
+    "title": "Гайды",
+    "badge": "Скоро",
+    "published": "Опубликовано",
+    "soon": "Скоро",
+    "homeTitle": "Гайды для админов серверов",
+    "homeSubtitle": "Практические руководства по настройке, оптимизации, бэкапам и решению проблем для каждой игры.",
+    "subtitle": "Практические гайды по администрированию сервера {game}, собранные в дорожную карту из трёх этапов: запуск, настройка и кастомизация.",
+    "pageTitle": "Гайды по {game}",
+    "metaTitle": "Гайды по {game} — SrvCraft",
+    "metaDescription": "Гайды для админов сервера {game}: запуск, настройка и кастомизация с готовыми командами и конфигами.",
+    "viewAll": "Все гайды",
+    "backToTools": "Назад к инструментам {game}",
+    "empty": "Гайды для этой игры уже готовятся.",
+    "count": "Гайдов в дорожной карте: {count}",
+    "roadmapBadge": "3 этапа",
+    "readTime": "{min} мин чтения",
+    "readTimeShort": "{min} мин",
+    "updated": "Обновлено {date}",
+    "toc": "Содержание",
+    "toolsInGuide": "Инструменты из гайда",
+    "officialLinks": "Официальные ссылки",
+    "openTool": "Открыть инструмент",
+    "openGuide": "Читать гайд",
+    "copy": "Копировать",
+    "copied": "Скопировано!",
+    "copyFailed": "Ошибка копирования",
+    "copyCode": "Копировать код",
+    "callouts": {
+      "tip": "Совет",
+      "warning": "Предупреждение"
+    },
+    "toolCard": "Инструмент",
+    "roadmap": "Дорожная карта серии",
+    "roadmapSubtitle": "Полная серия гайдов по серверу {game}: от первого запуска до продвинутой кастомизации.",
+    "currentGuide": "Текущий гайд",
+    "stages": {
+      "1": {
+        "number": "01",
+        "label": "01 Запуск",
+        "name": "Запуск",
+        "description": "Установите окружение, откройте нужные порты и выполните чистый первый запуск."
+      },
+      "2": {
+        "number": "02",
+        "label": "02 Настройка",
+        "name": "Настройка",
+        "description": "Настройте основной конфиг, производительность и правила сервера."
+      },
+      "3": {
+        "number": "03",
+        "label": "03 Кастомизация",
+        "name": "Кастомизация",
+        "description": "Подключите моды или плагины, бэкапы и продвинутую кастомизацию."
+      }
+    }
+  },
+  "hosting": {
+    "label": "Подходящий сервер",
+    "partnerTag": "Партнёр",
+    "titleWithRam": "Нужен сервер под {ram} ГБ RAM для {game}?",
+    "title": "Нужен сервер для {game}?",
+    "cta": "Смотреть тарифы",
+    "ariaLabel": "Рекомендация хостинга для {game}"
+  },
+  "faq": {
+    "title": "Частые вопросы"
+  },
+  "pagination": {
+    "label": "Пагинация",
+    "prev": "Предыдущая страница",
+    "next": "Следующая страница"
+  },
+  "footer": {
+    "disclaimer": "Инструменты и гайды для администраторов игровых серверов. Проект не связан с издателями указанных игр.",
+    "copyright": "© 2026 SrvCraft",
+    "survival": "ВЫЖИВАНИЕ",
+    "sandbox": "ПЕСОЧНИЦА",
+    "community": "ПРОЕКТ",
+    "contact": "contact@srvcraft.pro"
+  },
+  "valheimDockerGenerator": {
+    "meta": {
+      "title": "Генератор Docker Compose и списков доступа Valheim — SrvCraft",
+      "description": "Готовый docker-compose.yml (lloesche/valheim-server) с автобэкапами, BepInEx, вебхуками Discord, adminlist.txt и permittedlist.txt."
+    },
+    "quickPresets": {
+      "label": "Быстрые пресеты",
+      "vanilla": "Vanilla-кооператив",
+      "bepinex": "Моды BepInEx",
+      "crossplay": "Кроссплей + автобэкапы"
+    },
+    "sections": {
+      "server": "Сервер и сеть",
+      "mods": "Моды и рантайм",
+      "backups": "Бэкапы и обновления",
+      "hooks": "Хук запуска / вебхук Discord",
+      "lists": "Списки доступа"
+    },
+    "fields": {
+      "serverName": {
+        "label": "SERVER_NAME",
+        "placeholder": "SrvCraft Valheim"
+      },
+      "worldName": {
+        "label": "WORLD_NAME",
+        "placeholder": "Midgard"
+      },
+      "serverPass": {
+        "label": "SERVER_PASS",
+        "placeholder": "viking123",
+        "hint": "Не менее 5 символов, и пароль не должен входить в SERVER_NAME."
+      },
+      "serverPublic": {
+        "label": "SERVER_PUBLIC",
+        "hint": "true — сервер виден в списке; false — приватный сервер только по паролю.",
+        "optionTrue": "true — публичный сервер",
+        "optionFalse": "false — приватный сервер"
+      },
+      "serverArgs": {
+        "label": "SERVER_ARGS",
+        "placeholder": "-crossplay -modifier portals casual -modifier resources more",
+        "hint": "Дополнительные аргументы Valheim: -crossplay, -modifier portals casual, -modifier resources more и другие."
+      },
+      "bepinex": {
+        "label": "BEPINEX",
+        "hint": "Установить BepInExPack_Valheim и загружать плагины из ./config/bepinex/plugins."
+      },
+      "valheimPlus": {
+        "label": "VALHEIM_PLUS",
+        "hint": "Включить ValheimPlus вместо обычного BepInEx. Нельзя сочетать с BEPINEX."
+      },
+      "modsNotice": "BEPINEX и VALHEIM_PLUS взаимоисключающие — включение одного выключает другой.",
+      "backups": {
+        "label": "BACKUPS",
+        "hint": "Создавать архивы мира по расписанию в ./config/backups."
+      },
+      "backupsCron": {
+        "label": "BACKUPS_CRON",
+        "placeholder": "0 */6 * * *",
+        "hint": "Cron-расписание архивов мира (по умолчанию каждые 6 часов)."
+      },
+      "backupsMaxAge": {
+        "label": "BACKUPS_MAX_AGE",
+        "hint": "Сколько дней хранить архивы до удаления (1–365)."
+      },
+      "updateCron": {
+        "label": "UPDATE_CRON",
+        "placeholder": "*/15 * * * *",
+        "hint": "Cron-расписание проверки обновлений Steam."
+      },
+      "restartCron": {
+        "label": "RESTART_CRON",
+        "placeholder": "0 5 * * *",
+        "hint": "Необязательное cron-расписание автоперезапусков. Оставьте пустым, чтобы отключить."
+      },
+      "tz": {
+        "label": "TZ",
+        "placeholder": "Europe/Moscow",
+        "hint": "Часовой пояс для cron-расписаний и логов, например Europe/Moscow или UTC."
+      },
+      "webhookUrl": {
+        "label": "ON_VALHEIM_STARTED_HOOK / вебхук Discord",
+        "placeholder": "https://discord.com/api/webhooks/...",
+        "hint": "Необязательный URL вебхука Discord, передаваемый контейнеру как ON_VALHEIM_STARTED_HOOK. Оставьте пустым, чтобы не добавлять."
+      },
+      "adminIds": {
+        "label": "ID админов → adminlist.txt",
+        "placeholder": "76561198012345678\nSteam_76561198012345678",
+        "hint": "По одному SteamID64 или PlayFab ID на строку. Пробелы обрезаются, дубликаты удаляются."
+      },
+      "permittedIds": {
+        "label": "Разрешённые ID → permittedlist.txt",
+        "placeholder": "76561198012345678\nXbox_2535412345678901",
+        "hint": "По одному ID на строку. Непустой список переводит сервер в режим белого списка — добавьте туда и админов."
+      }
+    },
+    "validation": {
+      "passwordTooShort": "Valheim требует, чтобы SERVER_PASS был не короче 5 символов.",
+      "passwordInServerName": "Valheim не запустится, если SERVER_PASS содержится в SERVER_NAME."
+    },
+    "output": {
+      "title": "Сгенерированные файлы",
+      "tabs": {
+        "compose": "docker-compose.yml",
+        "adminlist": "adminlist.txt",
+        "permittedlist": "permittedlist.txt"
+      },
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать",
+      "emptyList": "// ID пока нет — добавьте SteamID64 или PlayFab ID выше."
+    },
+    "faq": [
+      {
+        "q": "Куда класть adminlist.txt и permittedlist.txt в Docker-томах?",
+        "a": "В `lloesche/valheim-server` папка `./config` с хоста монтируется в `/config` контейнера, поэтому создавайте и редактируйте `./config/adminlist.txt` и `./config/permittedlist.txt` рядом с `./config/worlds_local/`. В каждом файле по одному SteamID64 или PlayFab ID с префиксом на строку; изменения подхватываются на лету, а непустой `permittedlist.txt` переводит сервер в режим белого списка — не забудьте включить туда админов."
+      },
+      {
+        "q": "Как работает BEPINEX=true в lloesche/valheim-server?",
+        "a": "При `BEPINEX: \"true\"` контейнер устанавливает или обновляет BepInExPack_Valheim и при старте синхронизирует плагины из `./config/bepinex/plugins` в каталог сервера. Оставьте `VALHEIM_PLUS: \"false\"` (не включайте оба флага), перезапускайте сервер после добавления модов и ставьте одинаковые версии модов всем игрокам — клиенты Xbox/Microsoft Store в кроссплее обычно не могут зайти на сервер с модами."
+      },
+      {
+        "q": "Какие UDP-порты использует Valheim и что открывать?",
+        "a": "Valheim использует UDP 2456 для игрового трафика и UDP 2457 для Steam query, когда сервер работает на 2456. Сгенерированный Compose публикует `2456-2457/udp`; откройте эти порты также в ufw и файрволе провайдера. Модам с собственным RPC может понадобиться UDP 2458."
+      },
+      {
+        "q": "Как восстановить мир из Docker-бэкапов?",
+        "a": "Остановите контейнер командой `docker compose stop valheim`, сохраните текущую папку `./config/worlds_local/<World>/` (или старую пару `.db`/`.fwl`) отдельно, затем восстановите целую папку мира или согласованную пару сохранений из `./config/worlds_local` либо архива в `./config/backups`. Сохраните владельца файлов, выполните `docker compose up -d valheim` и смотрите `docker compose logs -f valheim` на ошибки загрузки."
+      }
+    ]
+  },
+  "palworldDockerGenerator": {
+    "meta": {
+      "title": "Генератор Docker Compose и авторестартов Palworld — SrvCraft",
+      "description": "Готовый docker-compose.yml (thijsvanloef/palworld-server-docker) с расчётом RAM, RCON/REST API, бэкапами и авторестартами от утечек памяти."
+    },
+    "quickPresets": {
+      "label": "Быстрые пресеты",
+      "small": "Небольшой кооп (4–8 игроков)",
+      "community": "Сервер сообщества (16–32 игрока)",
+      "hardcore": "Хардкор / быстрые рейты"
+    },
+    "ram": {
+      "label": "Рекомендуется: {ram} ГБ RAM",
+      "hint": "Для {players} игроков — обновляется вместе с PLAYERS."
+    },
+    "sections": {
+      "players": "Игроки и расчёт RAM",
+      "identity": "Идентификация сервера",
+      "network": "Порты и админ-API",
+      "maintenance": "Обслуживание против утечек",
+      "webhook": "Вебхук Discord"
+    },
+    "fields": {
+      "players": {
+        "label": "PLAYERS",
+        "hint": "Максимум одновременных игроков (4–32). Определяет рекомендуемую RAM."
+      },
+      "serverName": {
+        "label": "SERVER_NAME",
+        "placeholder": "SrvCraft Palworld"
+      },
+      "serverDescription": {
+        "label": "SERVER_DESCRIPTION",
+        "placeholder": "Community Palworld server"
+      },
+      "serverPassword": {
+        "label": "SERVER_PASSWORD",
+        "placeholder": "palsword",
+        "hint": "Необязательный пароль входа; нужен при включённом COMMUNITY."
+      },
+      "adminPassword": {
+        "label": "ADMIN_PASSWORD",
+        "placeholder": "ChangeMeAdmin123",
+        "hint": "Длинный уникальный пароль для RCON, REST API и админ-команд в игре."
+      },
+      "generatePassword": "Сгенерировать",
+      "community": {
+        "label": "COMMUNITY",
+        "hint": "Показывать сервер в списке сообщества (используйте вместе с SERVER_PASSWORD)."
+      },
+      "multithreading": {
+        "label": "MULTITHREADING",
+        "hint": "Включить многопоточные аргументы запуска для лучшей утилизации CPU."
+      },
+      "port": {
+        "label": "PORT",
+        "hint": "Игровой UDP-порт, по умолчанию 8211."
+      },
+      "queryPort": {
+        "label": "QUERY_PORT",
+        "hint": "UDP-порт Steam query, по умолчанию 27015."
+      },
+      "rconEnabled": {
+        "label": "RCON_ENABLED",
+        "hint": "Включить Source RCON. Сгенерированный стек привязывает его только к 127.0.0.1."
+      },
+      "rconPort": {
+        "label": "RCON_PORT",
+        "hint": "TCP-порт RCON, по умолчанию 25575."
+      },
+      "restApiEnabled": {
+        "label": "REST_API_ENABLED",
+        "hint": "Включить HTTP REST API. Сгенерированный стек привязывает его только к 127.0.0.1."
+      },
+      "restApiPort": {
+        "label": "REST_API_PORT",
+        "hint": "TCP-порт REST API, по умолчанию 8212."
+      },
+      "backupEnabled": {
+        "label": "BACKUP_ENABLED",
+        "hint": "Создавать плановые бэкапы мира внутри тома контейнера."
+      },
+      "backupCronExpression": {
+        "label": "BACKUP_CRON_EXPRESSION",
+        "placeholder": "0 */4 * * *",
+        "hint": "Cron-расписание бэкапов (по умолчанию каждые 4 часа)."
+      },
+      "oldBackupDays": {
+        "label": "OLD_BACKUP_DAYS",
+        "hint": "Сколько дней хранить старые бэкапы (1–365)."
+      },
+      "autoUpdateEnabled": {
+        "label": "AUTO_UPDATE_ENABLED",
+        "hint": "Автоматически проверять и устанавливать обновления сервера Palworld."
+      },
+      "autoRebootEnabled": {
+        "label": "AUTO_REBOOT_ENABLED",
+        "hint": "Корректно перезапускать сервер по расписанию, чтобы сбрасывать рост памяти."
+      },
+      "autoRebootCronExpression": {
+        "label": "AUTO_REBOOT_CRON_EXPRESSION",
+        "placeholder": "0 4 * * *",
+        "hint": "Cron-расписание перезапуска против утечек (по умолчанию ежедневно в 04:00)."
+      },
+      "autoRebootWarnMinutes": {
+        "label": "AUTO_REBOOT_WARN_MINUTES",
+        "hint": "За сколько минут предупреждать игроков о перезапуске (1–60)."
+      },
+      "tz": {
+        "label": "TZ",
+        "placeholder": "Europe/Moscow",
+        "hint": "Часовой пояс для cron-расписаний и логов, например Europe/Moscow или UTC."
+      },
+      "webhookEnabled": {
+        "label": "WEBHOOK_ENABLED (Discord)",
+        "hint": "Отправлять обновления сервера и сообщения о перезапусках в вебхук Discord (DISCORD_WEBHOOK_URL)."
+      },
+      "webhookUrl": {
+        "label": "WEBHOOK_URL / DISCORD_WEBHOOK_URL",
+        "placeholder": "https://discord.com/api/webhooks/...",
+        "hint": "URL вебхука Discord записывается как DISCORD_WEBHOOK_URL, когда вебхук включён."
+      }
+    },
+    "output": {
+      "title": "Сгенерированный docker-compose.yml",
+      "filename": "docker-compose.yml",
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать"
+    },
+    "faq": [
+      {
+        "q": "Почему Palworld нужно от 16 ГБ RAM?",
+        "a": "Palworld работает на Unreal Engine 5 и держит в памяти каждую активную базу, постройки, рабочих палов и исследованные регионы. Серверу на 8–16 игроков обычно нужно от 16 ГБ, а пики случаются во время рейдов и большой стройки; для 16–32 игроков безопаснее 24–32 ГБ. Swap или VPS на 4–8 ГБ лишь откладывают OOM-kill, а снижение `BaseCampMaxNum`, `BaseCampWorkerMaxNum` и `PalSpawnNumRate` в `PalWorldSettings.ini` уменьшает нагрузку."
+      },
+      {
+        "q": "Как AUTO_REBOOT_ENABLED защищает от утечек памяти?",
+        "a": "Потребление памяти Palworld (RSS) часто постепенно растёт при долгом аптайме по мере накопления баз и палов. При `AUTO_REBOOT_ENABLED: \"true\"` контейнер перезапускается по `AUTO_REBOOT_CRON_EXPRESSION`, предупреждает игроков за `AUTO_REBOOT_WARN_MINUTES` минут, сохраняет мир и корректно выключается, а политика Docker `restart: unless-stopped` сразу поднимает его обратно. Планируйте перезапуск на часы низкого онлайна, например на 04:00."
+      },
+      {
+        "q": "Какие UDP-порты нужно открыть для Palworld?",
+        "a": "Игроки подключаются по UDP 8211 (`PORT`), а сервер анонсируется через UDP 27015 (`QUERY_PORT`) — он нужен для списка серверов сообщества. Сгенерированный стек публикует оба порта; откройте их в ufw и файрволе провайдера. RCON (25575/tcp) и REST API (8212/tcp) нужны только админам и привязаны к 127.0.0.1, наружу они не публикуются."
+      },
+      {
+        "q": "Как держать RCON и REST API закрытыми от интернета?",
+        "a": "Сгенерированный Compose публикует админ-порты только на `127.0.0.1`, поэтому удалённый доступ идёт через SSH-туннель вроде `ssh -N -L 25575:127.0.0.1:25575 -L 8212:127.0.0.1:8212 user@server`. Не меняйте привязку на `0.0.0.0` и не открывайте порты в ufw; используйте длинный уникальный `ADMIN_PASSWORD` и меняйте его при утечке, ведь RCON и REST Basic Auth (`admin:<ADMIN_PASSWORD>`) дают полный админ-доступ."
+      }
+    ]
+  },
+  "valheimWorldModifiers": {
+    "meta": {
+      "title": "Конструктор модификаторов мира Valheim — SrvCraft",
+      "description": "Генератор флагов -preset и -modifier для выделенного сервера Valheim (бой, штраф за смерть, ресурсы, рейды, порталы с рудой) под CLI и Docker."
+    },
+    "sections": {
+      "presets": "Официальные пресеты",
+      "presetsHint": "Выберите базовый пресет. Индивидуальные модификаторы ниже переопределяют его.",
+      "modifiers": "Отдельные модификаторы",
+      "modifiersHint": "Отличные от значения по умолчанию параметры добавляют явные флаги -modifier поверх выбранного пресета.",
+      "keys": "Отдельные ключи (-setkey)",
+      "keysHint": "Дополнительные ключи мира, передаваемые отдельными флагами -setkey."
+    },
+    "presets": {
+      "normal": "Обычный (по умолчанию)",
+      "casual": "Казуальный",
+      "easy": "Лёгкий",
+      "hard": "Сложный",
+      "hardcore": "Хардкор",
+      "immersive": "Immersive (погружение)",
+      "hammer": "Режим молота"
+    },
+    "presetFlags": {
+      "normal": "Флаги не нужны",
+      "casual": "-preset casual",
+      "easy": "-preset easy",
+      "hard": "-preset hard",
+      "hardcore": "-preset hardcore",
+      "immersive": "-preset immersive",
+      "hammer": "-preset hammer"
+    },
+    "customized": "Настроено отдельными переопределениями",
+    "fields": {
+      "combat": "Бой",
+      "deathPenalty": "Штраф за смерть",
+      "resources": "Ресурсы",
+      "raids": "Рейды",
+      "portals": "Порталы"
+    },
+    "options": {
+      "default": "По умолчанию (из пресета)",
+      "combat": {
+        "veryeasy": "Очень легко",
+        "easy": "Легко",
+        "hard": "Сложно",
+        "veryhard": "Очень сложно"
+      },
+      "deathPenalty": {
+        "casual": "Казуальный (без потери навыков)",
+        "veryeasy": "Очень легко",
+        "easy": "Легко",
+        "hard": "Сложно",
+        "hardcore": "Хардкор"
+      },
+      "resources": {
+        "muchless": "Гораздо меньше (0.5x)",
+        "less": "Меньше (0.75x)",
+        "more": "Больше (1.5x)",
+        "muchmore": "Гораздо больше (2x)",
+        "most": "Максимум (3x)"
+      },
+      "raids": {
+        "none": "Нет",
+        "muchless": "Гораздо реже",
+        "less": "Реже",
+        "more": "Чаще",
+        "muchmore": "Гораздо чаще"
+      },
+      "portals": {
+        "casual": "Казуальный (руда и металлы через порталы)",
+        "hard": "Сложно",
+        "veryhard": "Очень сложно"
+      }
+    },
+    "keys": {
+      "nobuildcost": {
+        "label": "Бесплатное строительство",
+        "hint": "Строительство и крафт не расходуют ресурсы."
+      },
+      "playerevents": {
+        "label": "Рейды по прогрессу игроков",
+        "hint": "Рейды запускаются по прогрессу игроков, а не по счётчику дней."
+      },
+      "passivemobs": {
+        "label": "Пассивные враги",
+        "hint": "Враждебные существа не атакуют, пока их не спровоцировать."
+      },
+      "nomap": {
+        "label": "Без карты и миникарты",
+        "hint": "Отключает карту и миникарту в игре."
+      },
+      "fire": {
+        "label": "Распространение огня вне Ашленда",
+        "hint": "Позволяет огню распространяться за пределами биома Ашленд."
+      }
+    },
+    "note": "Флаги -preset и отдельные -modifier применяются к сохранению мира при запуске и переопределяют настройки игры по умолчанию. После изменения флагов перезапустите сервер.",
+    "output": {
+      "title": "Сгенерированные флаги",
+      "tabs": {
+        "cli": "Флаги CLI (start.sh / .bat)",
+        "docker": "Docker (SERVER_ARGS)",
+        "summary": "Сводка"
+      },
+      "emptyCli": "# Ванильные значения по умолчанию — флаги -preset и -modifier не нужны",
+      "hints": {
+        "cli": "Добавьте в конец команды запуска valheim_server.x86_64 (Linux) или valheim_server.exe (Windows).",
+        "docker": "Вставьте в блок environment: файла docker-compose.yml для lloesche/valheim-server — -crossplay добавлен для игроков Xbox / PlayFab."
+      },
+      "summary": {
+        "preset": "Пресет",
+        "combat": "Бой",
+        "deathPenalty": "Штраф за смерть",
+        "resources": "Ресурсы",
+        "raids": "Рейды",
+        "portals": "Порталы",
+        "keys": "Отдельные ключи",
+        "none": "нет"
+      },
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать"
+    },
+    "faq": [
+      {
+        "q": "Как разрешить перенос руды и металлов через порталы в Valheim?",
+        "a": "Запустите сервер с `-modifier portals casual` (или выберите пресет Casual / Immersive). Казуальный режим порталов позволяет переносить руду, слитки и другие обычно заблокированные металлы через порталы; значение сохраняется в мире при запуске."
+      },
+      {
+        "q": "Чем отличаются -preset и -modifier?",
+        "a": "`-preset <name>` применяет полный официальный набор модификаторов мира (Casual, Easy, Hard, Hardcore, Immersive, Hammer). `-modifier <type> <value>` переопределяет один параметр — combat, deathpenalty, resources, raids или portals — поверх пресета. Явные флаги `-modifier` имеют приоритет над пресетом."
+      },
+      {
+        "q": "Куда вставить SERVER_ARGS в Docker?",
+        "a": "В `docker-compose.yml` для `lloesche/valheim-server` добавьте сгенерированную строку в блок `environment:` сервиса, например `SERVER_ARGS=\"-crossplay -modifier portals casual\"`. Заключите значение в кавычки, чтобы вся строка аргументов передалась в `valheim_server`, затем выполните `docker compose up -d`, чтобы пересоздать контейнер."
+      },
+      {
+        "q": "Как вернуть модификаторы мира к значениям по умолчанию?",
+        "a": "Удалите все флаги `-preset`, `-modifier` и `-setkey` (или выберите Normal (Default)) и перезапустите сервер. При следующем запуске в сохранение мира запишутся стандартные модификаторы; остальные аргументы запуска вроде `-name`, `-world` и `-password` не трогайте."
+      }
+    ]
+  },
+  "palworldRconRestBuilder": {
+    "meta": {
+      "title": "Конструктор команд REST API и RCON для Palworld — SrvCraft",
+      "description": "Готовые curl-запросы к REST API (с Basic Auth) и команды RCON для администрирования сервера Palworld: анонсы, рестарт, кик, бан и сохранение."
+    },
+    "sections": {
+      "connection": "Настройки подключения",
+      "action": "Действие администратора",
+      "parameters": "Параметры действия"
+    },
+    "connection": {
+      "host": "Хост / IP",
+      "hostPlaceholder": "127.0.0.1",
+      "restPort": "Порт REST API",
+      "restPortHint": "По умолчанию 8212 (RESTAPIPort).",
+      "rconPort": "Порт RCON",
+      "rconPortHint": "По умолчанию 25575 (RCONPort).",
+      "adminPassword": "Пароль администратора",
+      "adminPasswordPlaceholder": "YourAdminPassword",
+      "adminPasswordHint": "Автоматически кодируется в base64 как admin:<пароль> для заголовка Basic Auth.",
+      "privacyNote": "Данные не покидают ваш браузер — запросы генерируются локально."
+    },
+    "actions": {
+      "info": "Информация о сервере",
+      "players": "Список игроков",
+      "metrics": "Метрики сервера",
+      "announce": "Трансляция сообщения",
+      "save": "Сохранить мир",
+      "shutdown": "Корректное выключение",
+      "kick": "Кикнуть игрока",
+      "ban": "Забанить игрока",
+      "unban": "Разбанить игрока"
+    },
+    "actionHints": {
+      "info": "GET /v1/api/info",
+      "players": "GET /v1/api/players",
+      "metrics": "GET /v1/api/metrics",
+      "announce": "POST /v1/api/announce",
+      "save": "POST /v1/api/save",
+      "shutdown": "POST /v1/api/shutdown",
+      "kick": "POST /v1/api/kick",
+      "ban": "POST /v1/api/ban",
+      "unban": "POST /v1/api/unban"
+    },
+    "params": {
+      "message": "Сообщение",
+      "messagePlaceholder": "Рестарт сервера через 5 минут",
+      "waitTime": "Задержка (секунды)",
+      "waitTimeHint": "Задержка перед выключением (0–86400).",
+      "userId": "UserID игрока",
+      "userIdPlaceholder": "steam_76561198000000000",
+      "userIdHint": "Скопируйте UserID из «Список игроков» или ShowPlayers (например, steam_7656119...).",
+      "noParams": "Этому действию параметры не нужны."
+    },
+    "defaults": {
+      "message": "Рестарт сервера через 5 минут",
+      "waitTime": 60,
+      "userId": "steam_76561198000000000"
+    },
+    "output": {
+      "title": "Сгенерированная команда",
+      "tabs": {
+        "curl": "cURL (REST API)",
+        "rcon": "Команда RCON",
+        "powershell": "PowerShell (Invoke-RestMethod)"
+      },
+      "rconComment": "Команда RCON",
+      "rconUnavailable": "# Н/Д — это действие доступно только через REST API.",
+      "hints": {
+        "curl": "Использует HTTP Basic Auth с логином admin и вашим AdminPassword из PalWorldSettings.ini.",
+        "rcon": "Готовая one-liner команда ARRCON (gorcon). Держите TCP 25575 закрытым от интернета.",
+        "powershell": "Запускайте в Windows PowerShell 5.1+ на админской машине или через SSH-туннель."
+      },
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования"
+    },
+    "faq": [
+      {
+        "q": "Как включить REST API в Palworld?",
+        "a": "Остановите сервер, откройте `Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` (или аналог для Windows) и добавьте `RESTAPIEnabled=True` и `RESTAPIPort=8212` внутрь однострочного значения `OptionSettings=(...)`, затем перезапустите сервер. Держите `OptionSettings` на одной физической строке — при переносе сервер проигнорирует изменение."
+      },
+      {
+        "q": "Почему в REST API используется логин admin?",
+        "a": "REST API Palworld использует HTTP Basic Auth, где имя пользователя всегда `admin`, а пароль — ваш `AdminPassword` из `PalWorldSettings.ini`. Конструктор сам кодирует `admin:<AdminPassword>` в base64 для заголовка `Authorization: Basic ...`. RCON использует тот же `AdminPassword` напрямую."
+      },
+      {
+        "q": "Почему порты 8212 и 25575 должны оставаться закрытыми?",
+        "a": "RCON и REST API умеют выключать сервер, сохранять мир, кикать и банить игроков, то есть дают полный админ-доступ. Держите TCP `8212` и `25575` закрытыми в ufw и файрволе провайдера; привязывайте их к `127.0.0.1` и подключайтесь через SSH-туннель вроде `ssh -N -L 8212:127.0.0.1:8212 -L 25575:127.0.0.1:25575 user@server`."
+      },
+      {
+        "q": "Как узнать steam_ UserID игрока?",
+        "a": "Откройте «Список игроков» (`GET /v1/api/players`) или выполните RCON `ShowPlayers` — оба способа вернут UserID каждого подключённого игрока, например `steam_76561198000000000`. Используйте это значение в поле `userid` для kick, ban и unban или как аргумент `KickPlayer` / `BanPlayer` в RCON."
+      }
+    ]
+  },
+  "zomboidRamCalculator": {
+    "meta": {
+      "title": "Калькулятор RAM Project Zomboid и ProjectZomboid64.json — SrvCraft",
+      "description": "Рассчитайте память JVM (-Xms/-Xmx) и ОЗУ сервера Project Zomboid по числу игроков, тяжести модпака и популяции зомби с готовым ProjectZomboid64.json."
+    },
+    "title": "Калькулятор RAM и JVM Project Zomboid",
+    "description": "Выберите число игроков, тяжесть модпака и популяцию зомби, чтобы рассчитать heap JVM, ОЗУ сервера и vCPU и получить готовый ProjectZomboid64.json.",
+    "presets": {
+      "label": "Быстрые пресеты",
+      "vanillaCoop": "Ванильная кооперация (4–8)",
+      "moddedFriends": "Друзья с модами (10–16)",
+      "heavyRp": "Тяжёлый модпак / RP (32)",
+      "largeCommunity": "Большое сообщество (64)"
+    },
+    "controls": {
+      "heading": "Параметры сервера",
+      "players": "Слоты игроков",
+      "modpack": "Тяжесть модпака",
+      "modpackOptions": {
+        "light": "Vanilla / Light (0–20 модов)",
+        "medium": "Medium (20–80 модов)",
+        "heavy": "Heavy (80–200+ модов / кастомные карты)"
+      },
+      "zombies": "Популяция зомби",
+      "zombieOptions": {
+        "normal": "Normal (1.0x)",
+        "high": "High (2.0x)",
+        "insane": "Insane (4.0x)"
+      },
+      "osBuffer": "Учитывать ОС и системный буфер (+2 ГБ)",
+      "osBufferHint": "Резервирует 2–4 ГБ вне heap JVM для Linux/Windows, кэша страниц и внехиповой памяти."
+    },
+    "results": {
+      "title": "Рекомендуемые ресурсы сервера",
+      "jvmHeap": "Heap JVM (-Xmx)",
+      "totalRam": "Всего ОЗУ сервера",
+      "vcpu": "Рекомендуемые vCPU",
+      "gb": "ГБ",
+      "vcpuValue": "{count} vCPU",
+      "vcpuNote": "Симуляция мира Project Zomboid, потоковая загрузка карты и ИИ зомби любят быстрые ядра с высокой частотой."
+    },
+    "output": {
+      "title": "Готовый конфиг сервера",
+      "tabsLabel": "Формат вывода",
+      "tabs": {
+        "json": "ProjectZomboid64.json",
+        "script": "start-server.sh (Linux)"
+      },
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать",
+      "jsonNote": "Объедините этот массив vmArgs с ProjectZomboid64.json в папке сервера (например, ~/pz-server на Linux или C:\\pz-server на Windows).",
+      "scriptNote": "Heap JVM читается из ProjectZomboid64.json — держите -Xms и -Xmx одинаковыми, чтобы избежать фризов от GC."
+    },
+    "faq": [
+      {
+        "q": "Где найти ProjectZomboid64.json на Linux и Windows?",
+        "a": "Он лежит в корне выделенного сервера: `~/pz-server/ProjectZomboid64.json` (или папка установки SteamCMD) на Linux и `C:\\pz-server\\ProjectZomboid64.json` на Windows. На Linux `start-server.sh` читает этот файл, поэтому отредактируйте массив `vmArgs` и перезапустите сервер."
+      },
+      {
+        "q": "Почему нужно оставлять 2–4 ГБ вне heap JVM, а не отдавать всю RAM хоста под -Xmx?",
+        "a": "Heap JVM — только часть процесса. Linux или Windows, кэш страниц, стеки потоков, metaspace, нативные библиотеки и память модов находятся вне `-Xmx`. Если `-Xmx` равен всей RAM VPS, OOM-killer ядра завершит сервер во время сохранения карты или загрузки модов. Оставляйте 2 ГБ свободными на небольших хостах и 4 ГБ на хостах от 16 ГБ."
+      },
+      {
+        "q": "Почему совпадение -Xms и -Xmx уменьшает фризы от GC?",
+        "a": "Когда `-Xms` намного меньше `-Xmx`, JVM постоянно изменяет и выделяет heap во время игры, что добавляет паузы GC и page faults на нагруженных серверах. Старт с целевым размером, где `-Xms` равен `-Xmx`, делает паузы G1GC предсказуемее и избегает роста heap посреди сессии."
+      },
+      {
+        "q": "Как кастомные карты из Workshop увеличивают расход памяти?",
+        "a": "Кастомные карты добавляют ячейки карты, текстуры, таблицы лута и энтити, которые остаются загруженными вокруг игроков. Большие или многочисленные карты повышают и базовый heap, и память на игрока, поэтому тяжёлые модпаки стартуют с более высокой базовой аллокации и требуют дополнительного запаса для ОС."
+      }
+    ]
+  },
+  "rustRamCalculator": {
+    "meta": {
+      "title": "Калькулятор RAM, worldsize и энтити Rust — SrvCraft",
+      "description": "Рассчитайте ОЗУ сервера Rust, пиковое число энтити и оптимальный gc.buffer по worldsize (3000–6000), онлайну, плагинам Oxide/Carbon и дню вайпа."
+    },
+    "title": "Калькулятор RAM по карте и энтити Rust",
+    "description": "Выберите worldsize, максимум игроков, фреймворк модов и стадию вайпа, чтобы оценить ОЗУ сервера, пиковые энтити, gc.buffer и флаги производительности.",
+    "presets": {
+      "label": "Быстрые пресеты",
+      "smallFastWipe": "Малая карта / быстрый вайп",
+      "vanillaMonthly": "Ванильный месячный",
+      "modded2x": "Modded 2x",
+      "highPopMain": "Хай-поп основной"
+    },
+    "controls": {
+      "heading": "Параметры сервера",
+      "worldsize": "Размер карты (server.worldsize)",
+      "worldsizeHint": "Площадь карты растёт квадратично: worldsize 6000 покрывает в 4 раза большую площадь, чем 3000, и требует заметно больше базовой RAM.",
+      "maxPlayers": "Максимум игроков",
+      "modding": "Фреймворк модов",
+      "moddingOptions": {
+        "vanilla": "Vanilla",
+        "light": "Oxide / uMod (Light < 30 плагинов)",
+        "heavy": "Oxide / Carbon (Heavy 30+ плагинов)"
+      },
+      "wipeStage": "Стадия вайпа / рост энтити",
+      "wipeOptions": {
+        "fresh": "Свежий вайп (день 1–3)",
+        "mid": "Середина вайпа (2-я неделя)",
+        "late": "Конец месячного вайпа (3–4-я неделя)"
+      }
+    },
+    "results": {
+      "title": "Рекомендуемый профиль сервера",
+      "recommendedRam": "Рекомендуемое ОЗУ сервера",
+      "peakEntities": "Пиковое число энтити",
+      "gcBuffer": "Оптимальный gc.buffer",
+      "cpuNote": "Примечание по CPU",
+      "cpuValue": "Приоритет высокой частоты одного ядра — Ryzen 9 / Intel Core",
+      "cpuAdvice": "Главному потоку симуляции Rust важнее частота и IPC, чем число ядер.",
+      "gb": "ГБ",
+      "mb": "МБ"
+    },
+    "output": {
+      "title": "Готовый вывод для сервера",
+      "tabsLabel": "Формат вывода",
+      "tabs": {
+        "startup": "Флаги запуска",
+        "cfg": "server.cfg (GC и производительность)"
+      },
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать",
+      "startupNote": "Вставьте эти флаги в start.sh / start.bat после +server.identity. Держите fps.limit 30 и gc.buffer в соответствии с ОЗУ хоста.",
+      "cfgNote": "Сохраните как server/<identity>/cfg/server.cfg. После правки примените через server.readcfg в WebRCON или перезапустите сервер."
+    },
+    "faq": [
+      {
+        "q": "Почему увеличение worldsize повышает расход RAM Rust квадратично?",
+        "a": "Rust хранит и симулирует энтити, коллайдеры и данные рельефа по всей карте. Площадь растёт как квадрат `server.worldsize`: при переходе с 3000 на 6000 площадь увеличивается в 4 раза (с 9 до 36 км²), поэтому нелинейная база карты в калькуляторе масштабируется по `(worldsize / 1000)^2`. Карта 6000 требует примерно в 3,5–4 раза больше базовой памяти, чем 3000, ещё до игроков и плагинов."
+      },
+      {
+        "q": "Почему память резко растёт на 3–4-й неделе месячного вайпа?",
+        "a": "Базы, двери, размещаемые объекты, ловушки и постройки игроков накапливаются в течение всего вайпа и не исчезают до распада или вайпа. К 3–4-й неделе загруженный месячный сервер может хранить сотни тысяч постоянных энтити, поэтому калькулятор добавляет до +5,5 ГБ на поздний рост вайпа и рекомендует старший уровень `gc.buffer`."
+      },
+      {
+        "q": "Что даёт gc.buffer 2048/4096 против фризов?",
+        "a": "`gc.buffer` резервирует память для сборщика мусора Rust до запуска очистки. 2048 МБ подходит хостам до 16 ГБ ОЗУ; серверам от 24 ГБ с большим числом постоянных энтити стоит использовать 4096 МБ, чтобы избегать частых stop-the-world сборок и скачков времени кадра. Сочетайте с `gc.incremental_milliseconds 3`, `server.saveinterval 600` и `fps.limit 30`."
+      },
+      {
+        "q": "Почему частота одного ядра важнее числа ядер в Rust?",
+        "a": "Основной цикл обновления и физика сервера Rust выполняются преимущественно в одном главном потоке. Скорость симуляции за тик зависит от частоты и IPC, а не от количества ядер. Быстрый Ryzen 9 или современный Intel Core с меньшим числом высокочастотных ядер обычно даёт лучший тикрейт и меньше лагов, чем многоядерный сервер с низкой частотой."
+      }
+    ]
+  },
+  "valheimRamCalculator": {
+    "meta": {
+      "title": "Калькулятор RAM и канала сети Valheim — SrvCraft",
+      "description": "Расчёт ОЗУ, минимального исходящего канала (Мбит/с) и vCPU для выделенного сервера Valheim под кооператив, BepInEx и крупные базы."
+    },
+    "title": "Калькулятор RAM и канала сети Valheim",
+    "description": "Выберите онлайн, набор модов и плотность мира, чтобы рассчитать ОЗУ, исходящий канал и vCPU и получить готовые команды запуска.",
+    "presets": {
+      "label": "Быстрые пресеты",
+      "smallCoop": "Малый кооператив (2–4)",
+      "bepinexFriends": "Друзья + BepInEx (6–8)",
+      "heavyMegabase": "Тяжёлый модпак / мегабазы (10+)",
+      "crossplay": "Сервер с кроссплеем (6)"
+    },
+    "controls": {
+      "heading": "Параметры сервера",
+      "players": "Одновременных игроков",
+      "modding": "Набор модов",
+      "moddingOptions": {
+        "vanilla": "Vanilla",
+        "light": "BepInEx (лёгкий < 25 модов)",
+        "heavy": "Тяжёлый модпак (25+ модов / Valheim Plus)"
+      },
+      "world": "Мир и плотность застройки",
+      "worldOptions": {
+        "fresh": "Новый / компактный",
+        "mid": "Середина игры (несколько биомов)",
+        "late": "Поздняя игра: мегабазы (много объектов)"
+      },
+      "crossplay": "Crossplay (-crossplay / PlayFab relay)",
+      "crossplayHint": "Направляет игроков Xbox и Microsoft Store через PlayFab relay. Отключайте для Steam-компании, чтобы избежать лишних накладных расходов."
+    },
+    "results": {
+      "title": "Рекомендуемый профиль сервера",
+      "recommendedRam": "Рекомендуемое ОЗУ сервера",
+      "uploadBandwidth": "Мин. исходящий канал",
+      "vcpu": "Рекомендуемый vCPU",
+      "gb": "ГБ",
+      "mbps": "Мбит/с",
+      "vcpuValue": "{count} vCPU",
+      "bandwidthTip": "Стандартный лимит отправки Valheim — около 64 КБ/с на клиента. При {players}+ игроках низкий upload или ненастроенный Better Networking вызывают ZDO-десинк и резину — держите минимум 10 Мбит/с выделенного upload."
+    },
+    "output": {
+      "title": "Команды запуска сервера",
+      "tabsLabel": "Формат вывода",
+      "tabs": {
+        "headless": "start_headless_server.sh",
+        "docker": "Docker (память и аргументы)"
+      },
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать",
+      "headlessNote": "Сохраните как start_headless_server.sh рядом с valheim_server.x86_64 и выполните chmod +x. Оставляйте -crossplay только если нужен вход с консолей.",
+      "dockerNote": "Используйте с lloesche/valheim-server. mem_limit соответствует рекомендуемому ОЗУ; SERVER_ARGS содержит -crossplay при включённом кроссплее."
+    },
+    "faq": [
+      {
+        "q": "Почему Valheim лагает при 6+ игроках, даже когда RAM свободна?",
+        "a": "Valheim передаёт состояние мира (ZDO) через ограниченный лимит отправки на клиента, и сетевой поток сервера может насытиться раньше, чем закончится RAM. Когда исходящего канала не хватает или достигнут стандартный лимит отправки, обновления состояния встают в очередь, а игроки видят резину, задержки строительства и десинк порталов. Проверьте upload VPS, держите запас от 10 Мбит/с и настройте сетевые параметры Valheim или Better Networking, прежде чем добавлять ОЗУ."
+      },
+      {
+        "q": "Сколько RAM добавляют моды BepInEx на сервере Valheim?",
+        "a": "Ванильный выделенный сервер стартует примерно с 2 ГБ, а сам BepInEx и лёгкие модпаки добавляют около 1–2 ГБ на сборки плагинов, конфиги и пропатченные объекты Unity. Тяжёлым модпакам (25+ модов, Valheim Plus, кастомный контент) обычно нужно от 4,8 ГБ ещё до нагрузки от игроков, поэтому калькулятор поднимает базу до 3,2 ГБ для лёгкого BepInEx и 4,8 ГБ для тяжёлых модпаков, а затем добавляет память на игроков, рост мира и 1,5 ГБ буфера ОС."
+      },
+      {
+        "q": "Как крупные базы и большое число объектов влияют на производительность?",
+        "a": "Каждая постройка, верстак, сундук, стойка для предметов и прирученное существо — это постоянный ZDO, который нужно загрузить и синхронизировать с игроками рядом. Мегабазы поздней игры с тысячами объектов повышают и расход RAM, и нагрузку на CPU за тик, особенно когда все игроки онлайн в одной зоне. Поэтому множитель поздней игры повышает память на игрока до 1,45× и добавляет более высокий уровень vCPU, а снижение дальности прорисовки у клиента помогает куда сильнее, чем добавление серверной RAM."
+      },
+      {
+        "q": "Как -crossplay меняет трафик сервера Valheim?",
+        "a": "С флагом -crossplay Valheim передаёт мультиплеерный трафик через сервисы PlayFab, чтобы игроки Xbox и Microsoft Store могли заходить в Steam-миры. Сервер по-прежнему слушает UDP 2456–2457, но кроссплей добавляет накладные расходы relay и может повышать задержку или расход канала в зависимости от расположения игроков. Отключайте -crossplay для Steam-компании и держите от 10 Мбит/с upload даже на сервере с кроссплеем."
+      }
+    ]
+  },
+  "palworldRamCalculator": {
+    "meta": {
+      "title": "Калькулятор RAM и авторестарта Palworld — SrvCraft",
+      "description": "Расчёт ОЗУ сервера Palworld по онлайну, числу баз и рабочих палов с подбором интервала авторестарта против утечек памяти."
+    },
+    "title": "Калькулятор RAM и авторестарта Palworld",
+    "description": "Выберите активных игроков, базы гильдий, рабочих палов и интервал рестарта, чтобы рассчитать ОЗУ, vCPU и автоматизацию перезапусков.",
+    "presets": {
+      "label": "Быстрые пресеты",
+      "smallCoop": "Малый кооператив (4–6)",
+      "friendsServer": "Сервер для друзей (8–12)",
+      "activeCommunity": "Активное сообщество (16–24)",
+      "maxCap": "Максимум (32 игрока)"
+    },
+    "controls": {
+      "heading": "Параметры сервера",
+      "players": "Активных игроков",
+      "bases": "Всего активных баз гильдий",
+      "palsPerBase": "Макс. рабочих палов на базу",
+      "palsOptions": {
+        "p15": "15 палов",
+        "p20": "20 палов",
+        "p25": "25 палов"
+      },
+      "cadence": "Интервал авторестарта (запас на утечки)",
+      "cadenceOptions": {
+        "h6": "Каждые 6 часов (0 */6 * * *)",
+        "h12": "Каждые 12 часов (0 */12 * * *)",
+        "h24": "Каждые 24 часа (0 4 * * *)"
+      }
+    },
+    "results": {
+      "title": "Рекомендуемый профиль сервера",
+      "recommendedRam": "Рекомендуемое ОЗУ сервера",
+      "restartSchedule": "Рекомендуемое расписание рестартов",
+      "vcpu": "Рекомендуемый vCPU",
+      "gb": "ГБ",
+      "vcpuTiers": {
+        "low": "4 vCPU",
+        "mid": "6–8 vCPU",
+        "high": "8–12 vCPU"
+      },
+      "swapNote": "Добавьте 8 ГБ swap как страховку от OOM"
+    },
+    "output": {
+      "title": "Автоматизация рестартов",
+      "tabsLabel": "Формат вывода",
+      "tabs": {
+        "docker": "Docker Auto-Reboot ENV",
+        "script": "Linux Cron + REST-рестарт (restart.sh)"
+      },
+      "copy": "Копировать",
+      "copied": "Скопировано!",
+      "copyFailed": "Ошибка копирования",
+      "download": "Скачать",
+      "dockerNote": "Вставьте эти переменные в блок environment образа thijsvanloef/palworld-server-docker. Образ предупреждает игроков перед перезапуском.",
+      "scriptNote": "Включите RESTAPIEnabled=True и задайте надёжный AdminPassword. Установите curl и base64, сохраните файл как /home/palworld/restart.sh и выполните chmod +x."
+    },
+    "faq": [
+      {
+        "q": "Почему Palworld со временем потребляет 16–32 ГБ RAM?",
+        "a": "Palworld — сервер на Unreal Engine 5, который держит в памяти открытый мир, активные базы, сетки pathfinding палов и предметы. При долгом аптайме части мира, состояние ИИ баз и симуляция лагерей накапливаются и не освобождаются полностью — это известная утечка памяти Palworld. Сервер, стартующий с 8–12 ГБ, может разрастись до 16–24 ГБ и выше при активных базах гильдий и 15+ рабочих палах. Калькулятор складывает базовые 6,5 ГБ, расход на игроков, расход на базы и палов и 2,5–8 ГБ запаса на утечки в зависимости от интервала рестарта."
+      },
+      {
+        "q": "Как часто перезапускать сервер Palworld 24/7?",
+        "a": "Для сервера 24/7 перезапускайте его каждые 6–12 часов: 6 часов подходят для 20+ игроков, 12+ баз или 20+ палов на базу; 12 часов — для большинства серверов на 6–12 игроков; 24 часа реальны только для маленького кооператива. Используйте корректный REST или Docker auto-reboot с предупреждением за 5 минут, ставьте рестарт на часы низкого онлайна и всегда сохраняйте сервер перед перезапуском, чтобы не потерять прогресс."
+      },
+      {
+        "q": "Как BaseCampWorkerMaxNum влияет на нагрузку CPU и RAM?",
+        "a": "BaseCampWorkerMaxNum задаёт, сколько рабочих палов симулирует каждая база. Повышение с 15 до 20 или 25 умножает обновления pathfinding, голода, рабочих задач и коллизий на базу, увеличивая и нагрузку CPU, и расход памяти. Калькулятор добавляет bases × (palsPerBase / 15) × 0,45 ГБ на ИИ палов, поэтому для больших сообществ оставляйте 15 и повышайте лимит только на маленьких приватных серверах с быстрым CPU."
+      },
+      {
+        "q": "Зачем добавлять 8 ГБ swap в Linux, чтобы не ловить OOM?",
+        "a": "Когда память заканчивается во время рейда, большой стройки или сохранения, Linux OOM killer мгновенно убивает процесс Palworld, что может повредить или откатить последнее сохранение. Файл swap на 8 ГБ даёт ядру время аккуратно сохранить мир и завершить сервер. Swap медленный для живой игры, поэтому используйте его как аварийную подушку: выбирайте рекомендуемый объём RAM и перезапускайте сервер по расписанию до того, как swap начнёт активно использоваться."
+      }
+    ]
+  }
+}

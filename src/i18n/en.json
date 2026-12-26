@@ -1,0 +1,2653 @@
+{
+  "site": {
+    "title": "SrvCraft — Tools & Config Generators for Game Servers",
+    "description": "Fast, lightweight tools and config generators for game server owners. Minecraft Java utilities, hardware calculators, and more."
+  },
+  "rootPage": {
+    "title": "SrvCraft — Redirecting to Game Server Tools",
+    "description": "SrvCraft game server tools and config generators. Redirecting to the English home page at /en/.",
+    "heading": "SrvCraft",
+    "body": "Game server tools and config generators. Redirecting to the English version…",
+    "linkLabel": "Continue to SrvCraft"
+  },
+  "notFoundPage": {
+    "title": "Page Not Found — SrvCraft",
+    "description": "The page you requested does not exist or has moved. Return to SrvCraft to browse game server tools and guides.",
+    "heading": "404 — Page Not Found",
+    "bilingualHeading": "404 — Page Not Found / Страница не найдена",
+    "body": "The page you requested does not exist or has moved. Choose a language to continue.",
+    "enLabel": "English homepage",
+    "ruLabel": "Русская версия"
+  },
+  "brand": "SrvCraft",
+  "brandTag": "v1",
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "allGames": "All Games",
+    "games": "Games",
+    "guides": "Guides",
+    "minecraft": "Minecraft",
+    "palworld": "Palworld",
+    "rust": "Rust",
+    "valheim": "Valheim",
+    "zomboid": "Project Zomboid"
+  },
+  "lang": {
+    "label": "Language",
+    "en": "EN",
+    "ru": "RU"
+  },
+  "hero": {
+    "eyebrow": "Game server toolkit",
+    "title": "Game server tools, minus the busywork",
+    "subtitle": "Fast, lightweight config generators and calculators for Minecraft, Valheim, Palworld, Project Zomboid and Rust.",
+    "jumpLabel": "Jump to game",
+    "sliderLabel": "Featured games",
+    "slideLabel": "Show {game}"
+  },
+  "tools": {
+    "minecraft": {
+      "title": "Minecraft Java Tools",
+      "tag": "JAVA EDITION",
+      "description": "Hardware sizing and ready-to-use server configuration for Minecraft Java — pick a tool to get started.",
+      "open": "Open tool",
+      "ramCalculator": {
+        "badge": "Calculator",
+        "title": "RAM & CPU Calculator",
+        "output": "RAM / CPU report",
+        "description": "Size RAM, CPU cores, NVMe storage and starter JVM heap flags."
+      },
+      "serverProperties": {
+        "badge": "Config Generator",
+        "title": "server.properties Generator",
+        "output": "server.properties",
+        "description": "Tune MOTD, difficulty, whitelist and more with a live preview."
+      },
+      "startScript": {
+        "badge": "Startup Generator",
+        "title": "JVM Flags & Docker Generator",
+        "output": "start.sh / docker",
+        "description": "Aikar's flags start script or a ready-to-run docker-compose.yml."
+      },
+      "serverStatus": {
+        "badge": "Status Checker",
+        "title": "Server Status & Port Checker",
+        "output": "TCP :25565",
+        "description": "Ping for MOTD, version and players, or test a TCP port."
+      },
+      "motdGenerator": {
+        "badge": "Generator",
+        "title": "MOTD Generator",
+        "output": "motd= / MiniMessage",
+        "description": "Style both MOTD lines with colors and a live Minecraft server list preview."
+      },
+      "colorCodes": {
+        "badge": "Generator",
+        "title": "Color Codes & Gradient Generator",
+        "output": "HEX / &x / MiniMessage",
+        "description": "Build smooth HEX gradients and copy chat, plugin and MiniMessage color codes."
+      },
+      "whitelistGenerator": {
+        "badge": "Generator",
+        "title": "Whitelist & Ops Generator",
+        "output": "whitelist.json / ops.json",
+        "description": "Generate whitelist.json or ops.json with Mojang online UUIDs or offline-mode UUIDs."
+      },
+      "paperOptimizer": {
+        "badge": "Config Optimizer",
+        "title": "Paper / Spigot Config Optimizer",
+        "output": "bukkit / spigot / paper .yml",
+        "description": "Tune bukkit.yml, spigot.yml and config/paper-world-defaults.yml with player-count presets and a live YAML preview."
+      },
+      "tellrawGenerator": {
+        "badge": "Generator",
+        "title": "/tellraw & /title Generator",
+        "output": "/tellraw / /title",
+        "description": "Build /tellraw chat announcements and /title screen banners with colors, clickable links and hover tooltips."
+      }
+    },
+    "palworld": {
+      "title": "Palworld Server Tools",
+      "tag": "DEDICATED",
+      "description": "Configure your Palworld dedicated server with a clean PalWorldSettings.ini, or generate a Docker Compose stack with RAM sizing, backups and auto-restarts.",
+      "open": "Open tool",
+      "serverSettings": {
+        "badge": "Config Generator",
+        "title": "PalWorldSettings.ini Generator",
+        "output": "PalWorldSettings.ini",
+        "description": "Set server name, rates and rules for a clean PalWorldSettings.ini."
+      },
+      "dockerCompose": {
+        "badge": "Docker Compose",
+        "title": "Docker Compose & Auto-Restart Generator",
+        "output": "docker-compose.yml",
+        "description": "Build a thijsvanloef/palworld-server-docker stack with RAM sizing, RCON/REST API, scheduled backups, and anti-leak auto-restarts."
+      },
+      "rconRestBuilder": {
+        "badge": "REST API / RCON",
+        "title": "REST API & RCON Command Builder",
+        "output": "curl / RCON",
+        "description": "Generate ready-to-run curl REST API requests (with Basic Auth) and RCON commands for Palworld server administration: broadcast, shutdown, kick, ban, and save."
+      },
+      "ramCalculator": {
+        "badge": "RAM & Restart",
+        "title": "RAM & Auto-Restart Calculator",
+        "output": "Docker ENV / restart.sh",
+        "description": "Estimate Palworld server RAM by player count, guild bases, and working Pals, plus generate anti-leak auto-restart schedules for Docker and Linux cron."
+      }
+    },
+    "rust": {
+      "title": "Rust Server Tools",
+      "tag": "OXIDE / VANILLA",
+      "description": "Configure your Rust dedicated server with a clean server.cfg or generate start.sh, start.bat and a systemd unit with SteamCMD auto-update.",
+      "open": "Open tool",
+      "serverCfg": {
+        "badge": "Config Generator",
+        "title": "Rust server.cfg Generator",
+        "output": "server.cfg",
+        "description": "Set world size, seed, RCON and rates for a clean server.cfg."
+      },
+      "startGenerator": {
+        "badge": "Startup Generator",
+        "title": "Start Script & SteamCMD Generator",
+        "output": "start.sh / .bat",
+        "description": "Generate ready-to-run start.sh, start.bat, and systemd scripts with worldsize, seed, WebRCON, and SteamCMD auto-update."
+      },
+      "ramCalculator": {
+        "badge": "RAM & Entities",
+        "title": "RAM, Worldsize & Entities Calculator",
+        "output": "Startup flags / server.cfg",
+        "description": "Estimate Rust server RAM, peak entity count, and optimal gc.buffer by worldsize (3000–6000), player slots, Oxide/Carbon plugins, and wipe age."
+      }
+    },
+    "valheim": {
+      "title": "Valheim Server Tools",
+      "tag": "DEDICATED / WORLD MODIFIERS",
+      "description": "Set up a Valheim dedicated server with Linux and Windows start scripts or Docker Compose, plus tuned world modifiers, crossplay and backups.",
+      "open": "Open tool",
+      "startGenerator": {
+        "badge": "Startup Generator",
+        "title": "Start Script & World Modifiers",
+        "output": "start_server.sh / docker",
+        "description": "Generate start_server.sh, start_server.bat or docker-compose.yml with world modifiers, quick presets and backup settings."
+      },
+      "dockerCompose": {
+        "badge": "Docker Compose",
+        "title": "Docker Compose & Admin Lists Generator",
+        "output": "docker-compose.yml",
+        "description": "Generate a production-ready lloesche/valheim-server docker-compose.yml with backups, BepInEx, Discord webhooks, and adminlist.txt."
+      },
+      "worldModifiers": {
+        "badge": "-modifier Flags",
+        "title": "World Modifiers & Presets Generator",
+        "output": "CLI / SERVER_ARGS",
+        "description": "Build exact -preset and -modifier launch flags for Valheim dedicated servers (combat, death penalty, resources, raids, portals, no-map) for CLI and Docker."
+      },
+      "ramCalculator": {
+        "badge": "RAM & Network",
+        "title": "RAM & Bandwidth Calculator",
+        "output": "start_headless_server.sh / docker",
+        "description": "Calculate Valheim dedicated server RAM, minimum upload bandwidth (Mbps), and vCPU for co-op, BepInEx modpacks, and high-instance bases."
+      }
+    },
+    "zomboid": {
+      "title": "Project Zomboid Server Tools",
+      "tag": "BUILD 41 / 42 DEDICATED",
+      "description": "Configure your Project Zomboid dedicated server (Build 41 / 42) with player slots, PvP, safehouse rules and a smart Steam Workshop / Mods ID manager.",
+      "open": "Open tool",
+      "serverIni": {
+        "badge": "Config Generator",
+        "title": "servertest.ini Generator",
+        "output": "servertest.ini",
+        "description": "Tune player slots, PvP, safehouse rules, loot respawn and Steam Workshop / Mod IDs for a clean servertest.ini."
+      },
+      "sandboxVars": {
+        "badge": "Config Generator",
+        "title": "SandboxVars.lua Generator",
+        "output": "servertest_SandboxVars.lua",
+        "description": "Configure zombie population, transmission, loot rarity, day length, and power/water shutoff for your PZ server."
+      },
+      "ramCalculator": {
+        "badge": "RAM & JSON",
+        "title": "RAM Calculator & ProjectZomboid64.json",
+        "output": "ProjectZomboid64.json",
+        "description": "Calculate exact JVM heap (-Xms/-Xmx) and server RAM for Project Zomboid by players, modpack size, and zombie population, with ready ProjectZomboid64.json output."
+      }
+    }
+  },
+  "calculator": {
+    "meta": {
+      "title": "Minecraft Java RAM & CPU Calculator — SrvCraft",
+      "description": "Estimate the RAM, CPU cores, NVMe storage, and JVM heap flags your Minecraft Java server needs for Vanilla, Paper, Fabric, or Forge."
+    },
+    "title": "Minecraft RAM & CPU Calculator",
+    "description": "Pick your server software, player count, and mod or plugin load to get a hardware recommendation and starter JVM heap size.",
+    "software": {
+      "label": "Server software",
+      "vanilla": "Vanilla",
+      "paper": "Paper",
+      "fabric": "Fabric",
+      "forge": "Forge"
+    },
+    "players": {
+      "label": "Players"
+    },
+    "mods": {
+      "label": "Mods",
+      "pluginsLabel": "Plugins",
+      "mixedLabel": "Mods / Plugins",
+      "disabledHint": "Vanilla servers do not load mods or plugins, so this slider is ignored."
+    },
+    "results": {
+      "title": "Recommended server specs",
+      "recommendedRam": "Recommended RAM",
+      "minimumRam": "Minimum RAM",
+      "cpu": "Recommended CPU",
+      "cpuNote": "Minecraft's main server thread is single-threaded. Prioritize strong single-core performance over core count.",
+      "storage": "NVMe SSD storage",
+      "jvm": "JVM heap flags",
+      "jvmNote": "Starter -Xms/-Xmx based on minimum RAM. Leave the rest for the OS and JVM overhead.",
+      "gb": "GB"
+    },
+    "faq": [
+      {
+        "q": "How much RAM does a Minecraft server need for 10 players?",
+        "a": "For Vanilla or Paper with 10 players, 2–4 GB is usually enough. Forge or heavily modded servers may need 6–8 GB or more. Use the calculator above to get a recommendation for your exact setup."
+      },
+      {
+        "q": "Why does single-thread CPU performance matter more than core count?",
+        "a": "Minecraft's main server tick loop runs on a single thread, so clock speed and instructions per clock matter most. Extra cores mainly help with chunk generation, networking, and background tasks."
+      },
+      {
+        "q": "Do Paper and Forge use the same amount of RAM?",
+        "a": "Paper is lighter than Vanilla and handles many players with less RAM. Forge and large modpacks use noticeably more memory because every mod adds classes, data, and world generation overhead."
+      }
+    ]
+  },
+  "generator": {
+    "meta": {
+      "title": "Minecraft server.properties Generator — SrvCraft",
+      "description": "Build a clean Minecraft Java server.properties file with a live preview. Copy it, download it, or share your setup with a link."
+    },
+    "title": "Minecraft server.properties Generator",
+    "description": "Tune the essential Minecraft Java server settings below. The generated server.properties updates live — then copy it, download it, or share your setup via URL.",
+    "ui": {
+      "search": "Search",
+      "searchPlaceholder": "Search by key or name…",
+      "allCategories": "All categories",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "download": "Download",
+      "shareLink": "Share Link",
+      "linkCopied": "Link Copied!",
+      "reset": "Reset",
+      "livePreview": "Live Preview",
+      "noResults": "No settings match your search.",
+      "copyFailed": "Copy failed",
+      "linkCopyFailed": "Link copy failed"
+    },
+    "faq": [
+      {
+        "q": "Where is server.properties located?",
+        "a": "It sits in the server's root directory next to the server JAR, or in the /data folder for the itzg/minecraft-server Docker image. The file is generated automatically on the first server start."
+      },
+      {
+        "q": "How do I apply changes to server.properties?",
+        "a": "Stop the server, replace the file, and start it again. Most settings are only read at startup, so editing the file while the server is running has no effect."
+      },
+      {
+        "q": "What does online-mode do?",
+        "a": "online-mode=true verifies players against Mojang/Microsoft accounts, which is required for a public server. Setting it to false (offline mode) allows cracked clients and disables account authentication."
+      }
+    ]
+  },
+  "startGenerator": {
+    "meta": {
+      "title": "Minecraft JVM Flags & docker-compose.yml Generator — SrvCraft",
+      "description": "Generate a Minecraft Java startup script with Aikar's flags or a ready-to-run docker-compose.yml for itzg/minecraft-server. Copy, download, or share your config."
+    },
+    "title": "JVM Flags & Docker Compose Generator",
+    "description": "Build a startup script with Aikar's G1GC flags or a docker-compose.yml for itzg/minecraft-server. The output updates live — copy it, download it, or share your setup via URL.",
+    "tabs": {
+      "jvm": "JVM Flags",
+      "docker": "Docker Compose"
+    },
+    "ram": {
+      "label": "Server RAM",
+      "unit": "GB"
+    },
+    "aikar": {
+      "label": "Aikar's Flags",
+      "hint": "Adds Aikar's tuned G1GC flags. Thresholds switch automatically between the under-12 GB and 12+ GB profiles.",
+      "lowProfile": "< 12 GB profile",
+      "highProfile": "12+ GB profile"
+    },
+    "jvm": {
+      "osLabel": "Target OS",
+      "linux": "Linux .sh",
+      "windows": "Windows .bat",
+      "jarLabel": "Server JAR filename",
+      "jarPlaceholder": "server.jar",
+      "noguiLabel": "--nogui",
+      "noguiHint": "Start the server without the Swing console window."
+    },
+    "docker": {
+      "serverTypeLabel": "Server Type",
+      "vanilla": "Vanilla",
+      "paper": "Paper",
+      "fabric": "Fabric",
+      "forge": "Forge",
+      "versionLabel": "Minecraft Version",
+      "versionPlaceholder": "LATEST",
+      "portLabel": "Host Port"
+    },
+    "preview": {
+      "title": "Live Preview"
+    },
+    "ui": {
+      "copy": "Copy",
+      "copied": "Copied!",
+      "download": "Download",
+      "shareLink": "Share Link",
+      "linkCopied": "Link Copied!",
+      "reset": "Reset",
+      "copyFailed": "Copy failed",
+      "linkCopyFailed": "Link copy failed"
+    },
+    "faq": [
+      {
+        "q": "What do Aikar's flags do?",
+        "a": "They tune the G1 garbage collector (heap sizing, pause targets, region sizes) to reduce GC pauses and keep tick times stable on Minecraft servers, especially with larger heaps."
+      },
+      {
+        "q": "Why should -Xms equal -Xmx?",
+        "a": "Setting the initial and maximum heap to the same value prevents the JVM from resizing the heap at runtime, which avoids expensive full GC pauses and stutter."
+      },
+      {
+        "q": "How do I run the generated docker-compose.yml?",
+        "a": "Save it as docker-compose.yml in an empty folder, then run `docker compose up -d`. Use `docker compose logs -f` to follow the server log."
+      }
+    ]
+  },
+  "statusChecker": {
+    "meta": {
+      "title": "Minecraft Server Status & Port Checker — SrvCraft",
+      "description": "Check if a Minecraft Java server is online, see its ping, players, version, and MOTD, or verify whether a TCP port is open — protected against private IPs and rate-limited."
+    },
+    "title": "Minecraft Server Status & Port Checker",
+    "description": "Check whether a Minecraft Java server is online and inspect its ping, players, version and MOTD, or simply test if a port is open.",
+    "form": {
+      "hostLabel": "Server Address",
+      "hostPlaceholder": "mc.hypixel.net or mc.hypixel.net:25565",
+      "portLabel": "Port",
+      "portPlaceholder": "25565",
+      "submit": "Check Server",
+      "submitting": "Checking…",
+      "hint": "Tip: you can paste host:port directly into the server address field."
+    },
+    "results": {
+      "title": "Check Result",
+      "online": "Online",
+      "portOpenNotMinecraft": "Port Open / Not Minecraft",
+      "offline": "Offline / Port Closed",
+      "portStatus": "Port Status",
+      "portOpen": "Open",
+      "portClosed": "Closed",
+      "ping": "Ping",
+      "players": "Players",
+      "version": "Version",
+      "motd": "MOTD",
+      "none": "—",
+      "ms": "ms"
+    },
+    "errors": {
+      "hostRequired": "Enter a server address.",
+      "invalidOrBlocked": "Invalid server address, or private and local IP addresses are not allowed.",
+      "rateLimit": "Too many requests. Please wait a minute and try again.",
+      "network": "Network error — could not reach the status service. Please try again.",
+      "server": "The status service returned an unexpected error. Please try again."
+    },
+    "faq": [
+      {
+        "q": "Why does port 25565 show as closed?",
+        "a": "Either the server is not running, listens on a different port, or the firewall or router is not forwarding TCP 25565 to the server. Check server-port in server.properties and your firewall rules."
+      },
+      {
+        "q": "What is the MOTD?",
+        "a": "MOTD (Message of the Day) is the text shown under the server name in the Minecraft multiplayer list. It supports formatting codes such as §a or §l."
+      },
+      {
+        "q": "Why are local and private IP addresses blocked?",
+        "a": "To prevent abuse (SSRF), the checker only queries public addresses. It refuses localhost, 127.0.0.1, and private ranges like 192.168.x.x or 10.x.x.x so it cannot probe internal networks."
+      }
+    ]
+  },
+  "palworldGenerator": {
+    "meta": {
+      "title": "Palworld PalWorldSettings.ini Generator — SrvCraft",
+      "description": "Build a clean Palworld dedicated server PalWorldSettings.ini with accurate defaults and a live preview. Copy it, download it, or share your setup with a link."
+    },
+    "title": "Palworld PalWorldSettings.ini Generator",
+    "description": "Tune the essential Palworld dedicated server settings below. The generated OptionSettings line updates live — then copy it, download PalWorldSettings.ini, or share your setup via URL.",
+    "ui": {
+      "search": "Search",
+      "searchPlaceholder": "Search by key or name…",
+      "allCategories": "All categories",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "download": "Download",
+      "shareLink": "Share Link",
+      "linkCopied": "Link Copied!",
+      "reset": "Reset",
+      "livePreview": "Live Preview",
+      "noResults": "No settings match your search.",
+      "copyFailed": "Copy failed",
+      "linkCopyFailed": "Link copy failed"
+    },
+    "faq": [
+      {
+        "q": "Where do I place PalWorldSettings.ini on Linux and Windows?",
+        "a": "Put the file in Pal/Saved/Config/WindowsServer/ on Windows or Pal/Saved/Config/LinuxServer/ on Linux, inside your Palworld dedicated server directory. Create the folder if it does not exist yet, and back up the original file before replacing it."
+      },
+      {
+        "q": "How do I apply changes to PalWorldSettings.ini?",
+        "a": "Stop the Palworld server, replace or edit PalWorldSettings.ini, then start the server again. The OptionSettings line is read at startup, so changes made while the server is running are not applied."
+      },
+      {
+        "q": "How do I set up AdminPassword and RCON?",
+        "a": "Set a strong AdminPassword to use /AdminPassword in-game, or use the RCONEnabled and RCONPort settings to control the server remotely over RCON. RCON is disabled by default; enable it only if you need remote tools and restrict the RCON port with a firewall."
+      }
+    ]
+  },
+  "rustGenerator": {
+    "meta": {
+      "title": "Rust server.cfg Generator — SrvCraft",
+      "description": "Build a clean Rust dedicated server server.cfg with accurate defaults and a live preview. Copy it, download it, or share your setup with a link."
+    },
+    "title": "Rust server.cfg Generator",
+    "description": "Tune the essential Rust dedicated server settings below. The generated server.cfg updates live — then copy it, download server.cfg, or share your setup via URL.",
+    "ui": {
+      "search": "Search",
+      "searchPlaceholder": "Search by key or name…",
+      "allCategories": "All categories",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "download": "Download",
+      "shareLink": "Share Link",
+      "linkCopied": "Link Copied!",
+      "reset": "Reset",
+      "livePreview": "Live Preview",
+      "noResults": "No settings match your search.",
+      "copyFailed": "Copy failed",
+      "linkCopyFailed": "Link copy failed"
+    },
+    "faq": [
+      {
+        "q": "Where do I place server.cfg on Linux and Windows?",
+        "a": "Put server.cfg in the root directory of your Rust dedicated server, next to the RustDedicated executable (RustDedicated.exe on Windows or RustDedicated on Linux). If the file does not exist yet, create it there and back up any existing server.cfg before replacing it."
+      },
+      {
+        "q": "How do I reload server.cfg without restarting the server?",
+        "a": "Run the `server.readcfg` command in an RCON console (for example RustAdmin, rcon.io, or another Web RCON client using your rcon.port and rcon.password). Make sure rcon.web is enabled and the server was started with RCON support; settings that only load on startup may still require a restart."
+      },
+      {
+        "q": "What worldsize should I use, and how much RAM does it need?",
+        "a": "The default worldsize of 3500 is a good balance for most community servers, while 1000–2000 suits small test or private servers and 4000–6000 makes much larger maps. Bigger worlds use more RAM and CPU and take longer to generate: plan on at least 8 GB RAM for a small 2000–3000 map, 16 GB or more for 3500–4000, and 32 GB for 6000 with many players."
+      }
+    ]
+  },
+  "rustStartGenerator": {
+    "meta": {
+      "title": "Rust Start Script & SteamCMD Generator — SrvCraft",
+      "description": "Generate ready-to-run start.sh, start.bat and rust.service for a Rust dedicated server with worldsize, seed, WebRCON, query port and SteamCMD auto-update."
+    },
+    "title": "Rust Start Script & SteamCMD Generator",
+    "description": "Configure worldsize, seed, ports, WebRCON and auto-updates, then copy or download start.sh, start.bat and a systemd rust.service unit.",
+    "quickPresets": {
+      "label": "Quick presets",
+      "vanillaMonthly": "Vanilla Monthly",
+      "smallFastWipe": "Small / Fast Wipe",
+      "highPopMain": "High Pop Main",
+      "pveFriends": "PVE / Friends"
+    },
+    "sections": {
+      "world": "Identity & World",
+      "network": "Network & WebRCON",
+      "runtime": "Runtime & Auto-Update"
+    },
+    "fields": {
+      "hostname": "Server hostname",
+      "identity": "Server identity",
+      "identityHint": "Save folder name under server/. Letters, numbers and underscores only.",
+      "level": "Map level",
+      "worldsize": "World size",
+      "worldsizeHint": "1000–6000 metres. Larger maps use more RAM and CPU.",
+      "seed": "Map seed",
+      "seedHint": "1–2147483647. Keep it to reproduce a map; change it for a new layout.",
+      "randomSeed": "Random Seed",
+      "maxplayers": "Max players",
+      "maxplayersHint": "Maximum concurrent players. Default 100.",
+      "saveinterval": "Save interval (s)",
+      "saveintervalHint": "Seconds between automatic saves. Default 600.",
+      "tickrate": "Tickrate",
+      "tickrateHint": "Server simulation rate in Hz. Default 30.",
+      "pve": "PvE mode",
+      "pveHint": "Adds +server.pve true — players cannot damage each other.",
+      "port": "Game port",
+      "portHint": "UDP game traffic. Default 28015.",
+      "queryport": "Query port",
+      "queryportHint": "UDP server browser query port. Default 28017.",
+      "appPort": "Rust+ app port",
+      "appPortHint": "TCP port for the Rust+ companion app. Default 28082.",
+      "rconWeb": "WebRCON (rcon.web)",
+      "rconWebHint": "Recommended. Adds +rcon.web 1 so WebRCON clients can connect on TCP 28016.",
+      "rconPort": "RCON port",
+      "rconPortHint": "TCP admin port. Default 28016 — restrict it to your admin IP.",
+      "rconPassword": "RCON password",
+      "rconPasswordHint": "Long random value. Anyone with it has full console access.",
+      "generatePassword": "Generate",
+      "autoUpdate": "Include SteamCMD auto-update before start",
+      "autoUpdateHint": "Runs +app_update 258550 validate before launching RustDedicated.",
+      "autoRestart": "Auto-restart loop on crash",
+      "autoRestartHint": "Wraps the server in a restart loop so it comes back after a crash.",
+      "installPathLinux": "Linux install path",
+      "installPathWindows": "Windows install path",
+      "steamcmdPathLinux": "Linux SteamCMD path",
+      "steamcmdPathWindows": "Windows SteamCMD path",
+      "exportLdLibraryPath": "Export LD_LIBRARY_PATH (Linux)",
+      "exportLdLibraryPathHint": "Adds the RustDedicated_Data plugin directory for Linux plugin compatibility."
+    },
+    "levels": {
+      "procedural": "Procedural Map",
+      "barren": "Barren",
+      "hapis": "HapisIsland",
+      "savas": "SavasIsland"
+    },
+    "output": {
+      "title": "Generated Files",
+      "tabs": {
+        "linux": "start.sh (Linux)",
+        "windows": "start.bat (Windows)",
+        "systemd": "rust.service (systemd)"
+      },
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download"
+    },
+    "firewall": {
+      "label": "UFW firewall hint"
+    },
+    "faq": [
+      {
+        "q": "How do server.seed and server.worldsize work in Rust?",
+        "a": "`+server.worldsize` sets the procedural map width in metres — 4000 is a standard community size, 3000 is smaller and lighter, and 4500 is larger and heavier. `+server.seed` picks the terrain layout for that size: the same seed and worldsize generate the same map, while changing either produces a new procedural world on the next map wipe. Larger worlds use more RAM and CPU both for generation and for streaming terrain and entities to players."
+      },
+      {
+        "q": "Which Rust ports must I open?",
+        "a": "Open UDP 28015 for game traffic and UDP 28017 for server-browser queries. If you enable WebRCON, open TCP 28016 only to your admin IP (or leave it closed and use an SSH tunnel), never to the whole internet. TCP 28082 is the Rust+ companion app port; open it only when players use Rust+. Keep `+rcon.web 1` enabled when you use WebRCON so modern clients can connect; legacy `0` is only for old tools."
+      },
+      {
+        "q": "Why is +rcon.web 1 recommended?",
+        "a": "`+rcon.web 1` enables WebRCON, the standard remote console used by RustAdmin, rcon.io and modern admin panels over TCP 28016. With `+rcon.web 0` the server uses the old legacy RCON protocol, which many current tools no longer support or support less securely. WebRCON still needs a long random `+rcon.password`, and the RCON port should be firewalled to trusted admin addresses."
+      },
+      {
+        "q": "How do I trigger a wipe — map wipe vs blueprint wipe?",
+        "a": "A map wipe generates a fresh world: stop the server, back up `server/<identity>/`, delete the `proceduralmap.*.map` and `proceduralmap.*.sav` files inside it, optionally change `+server.seed` or `+server.worldsize` in the start script, then start the server again. A blueprint wipe resets researched blueprints while keeping the current map and bases: stop the server and delete `player.blueprints.*.db` inside `server/<identity>/`, then start it again. Delete old map files only after confirming the new world booted cleanly, and remember Rust's monthly forced wipe replaces the map on the first Thursday of each month."
+      }
+    ]
+  },
+  "motdGenerator": {
+    "meta": {
+      "title": "Minecraft MOTD Generator — Live Server List Preview — SrvCraft",
+      "description": "Create a colorful Minecraft server MOTD with a live server list preview. Copy it for server.properties (\\u00A7), Bungee/plugins (&), or Paper/Velocity MiniMessage."
+    },
+    "title": "Minecraft MOTD Generator",
+    "description": "Design both MOTD lines with live color and style previews, then copy them for server.properties, Bungee/plugins, or MiniMessage.",
+    "preview": {
+      "label": "Live Server List Preview",
+      "serverName": "SrvCraft Server",
+      "players": "42/100"
+    },
+    "inputs": {
+      "line1": "Line 1",
+      "line2": "Line 2",
+      "line1Placeholder": "&a&lSrvCraft &7Survival SMP",
+      "line2Placeholder": "&7Join now &8» &fplay.srvcraft.pro"
+    },
+    "toolbar": {
+      "colors": "Colors",
+      "format": "Formatting",
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strikethrough": "Strikethrough",
+      "reset": "&r",
+      "center": "Center Line",
+      "centerHint": "Inserts codes at the caret of the active line. Center Line pads the active line with spaces to center it within the 260 px MOTD width.",
+      "resetHint": "Insert &r (reset formatting for following text)",
+      "clear": "Clear"
+    },
+    "presets": {
+      "label": "Presets",
+      "survival": {
+        "name": "Survival SMP",
+        "line1": "&a&lSrvCraft &7Survival SMP",
+        "line2": "&7Join now &8» &fplay.srvcraft.pro"
+      },
+      "anarchy": {
+        "name": "Anarchy",
+        "line1": "&4&lANARCHY &8| &cNo rules, no resets",
+        "line2": "&7Vanilla &8• &7Griefing allowed &8• &fplay.srvcraft.pro"
+      },
+      "maintenance": {
+        "name": "Maintenance",
+        "line1": "&6&lMAINTENANCE",
+        "line2": "&7Server will be back shortly &8• &ediscord.srvcraft.pro"
+      }
+    },
+    "colors": {
+      "black": "Black",
+      "darkBlue": "Dark Blue",
+      "darkGreen": "Dark Green",
+      "darkAqua": "Dark Aqua",
+      "darkRed": "Dark Red",
+      "darkPurple": "Dark Purple",
+      "gold": "Gold",
+      "gray": "Gray",
+      "darkGray": "Dark Gray",
+      "blue": "Blue",
+      "green": "Green",
+      "aqua": "Aqua",
+      "red": "Red",
+      "lightPurple": "Light Purple",
+      "yellow": "Yellow",
+      "white": "White"
+    },
+    "output": {
+      "title": "Generated output",
+      "tabs": {
+        "properties": "server.properties",
+        "legacy": "Bungee / Plugins",
+        "minimessage": "MiniMessage"
+      },
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "hints": {
+        "properties": "Paste this line into server.properties and restart the server.",
+        "legacy": "For BungeeCord, Waterfall, Velocity plugins, and legacy & code configs.",
+        "minimessage": "For Paper/Velocity plugins using Adventure MiniMessage tags."
+      }
+    },
+    "faq": [
+      {
+        "q": "How do I paste the MOTD into server.properties?",
+        "a": "Open server.properties in the server root folder (or /data for the itzg/minecraft-server Docker image), replace the existing motd= line with the generated one, then restart the server. The generated line already contains the \\n escape for the second line, so keep everything on a single line and do not wrap it in quotes. Most hosting panels let you edit server.properties directly and restart from the console."
+      },
+      {
+        "q": "Why does the server.properties output use \\u00A7 instead of §?",
+        "a": "Minecraft reads server.properties as a Java .properties file, where the section sign § (Unicode U+00A7) starts a color or formatting code. Writing it as the \\u00A7 escape keeps the file pure ASCII — Java converts it back to § on load — so panels, editors, or FTP transfers using a different encoding cannot corrupt the symbol. The &a style codes are a plugin/proxy convention: vanilla does not understand them, which is why they live in the Bungee / Plugins tab."
+      },
+      {
+        "q": "How do I use the MiniMessage output on Paper or Velocity?",
+        "a": "The MiniMessage tab converts each & code into an Adventure tag such as <green>, <bold>, or <reset>. Paste it into a plugin or proxy setting that supports MiniMessage — for example a MiniMOTD config on Paper or a Velocity plugin MOTD — because server.properties itself only reads legacy § codes. Keep the literal \\n between the two lines, and use the & or server.properties tabs for configs without MiniMessage support."
+      }
+    ]
+  },
+  "colorCodes": {
+    "meta": {
+      "title": "Minecraft Color Codes & HEX Gradient Generator — SrvCraft",
+      "description": "Generate smooth HEX gradients for Minecraft chat, MOTD, TAB and MiniMessage, and copy the full list of &, §, \\u00A7, HEX and MiniMessage color codes."
+    },
+    "title": "Minecraft Color Codes & Gradient Generator",
+    "description": "Build a smooth HEX gradient for your server name, chat or MOTD, then copy it for MiniMessage, EssentialsX/TAB, Spigot or raw § codes. Browse every standard color and formatting code below.",
+    "gradient": {
+      "eyebrow": "HEX Gradient Generator",
+      "preview": "Live Preview",
+      "textLabel": "Text",
+      "textPlaceholder": "SrvCraft Network",
+      "stopsLabel": "Color Stops",
+      "stop1": "Color 1",
+      "stop2": "Color 2",
+      "stop3": "Color 3",
+      "addStop": "Add 3rd stop",
+      "removeStop": "Remove 3rd stop",
+      "presetsLabel": "Presets",
+      "presets": {
+        "emerald": "Emerald",
+        "sunset": "Sunset",
+        "cyber": "Cyber",
+        "gold": "Gold",
+        "crimson": "Crimson"
+      },
+      "formattingLabel": "Formatting",
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strikethrough": "Strikethrough",
+      "outputTitle": "Gradient Output",
+      "tabs": {
+        "minimessage": "MiniMessage",
+        "ampHex": "&#HEX (TAB / EssentialsX)",
+        "spigot": "&x (Spigot / Bungee)",
+        "section": "§x (Chat / Raw)"
+      },
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "hints": {
+        "minimessage": "For Paper/Velocity plugins and proxies with MiniMessage support, such as chat formats, TAB and scoreboards.",
+        "ampHex": "For EssentialsX, TAB, LuckPerms and plugins that parse &#RRGGBB hex codes per character.",
+        "spigot": "For Spigot/Paper and BungeeCord/Velocity configs that use native &x&R&R&G&G&B&B hex colors.",
+        "section": "Raw § codes for chat, signs, books, MOTD and legacy plugin configs."
+      }
+    },
+    "table": {
+      "eyebrow": "Reference",
+      "title": "Color & Formatting Codes",
+      "description": "Click any code pill to copy it to your clipboard.",
+      "colorsTitle": "16 Standard Colors",
+      "formatsTitle": "6 Formatting Codes",
+      "columns": {
+        "color": "Color",
+        "format": "Format",
+        "preview": "Preview",
+        "amp": "& Code",
+        "section": "§ Code",
+        "motd": "\\u00A7 MOTD",
+        "hex": "HEX",
+        "minimessage": "MiniMessage"
+      },
+      "clickToCopy": "Click to copy",
+      "copied": "Copied!"
+    },
+    "faq": [
+      {
+        "q": "What is the difference between &, §, and \\u00A7?",
+        "a": "They carry the same colors and styles but work in different places. & codes are a plugin and proxy convention (Spigot/Paper, BungeeCord, EssentialsX, TAB, LuckPerms) that the plugin translates before showing text. § (U+00A7) is the literal section sign the vanilla client understands in chat, MOTD, signs and books. \\u00A7 is the Java .properties escape for § used in server.properties — it keeps the file pure ASCII, and Java converts it back to § when the file loads."
+      },
+      {
+        "q": "Which Minecraft versions support HEX colors?",
+        "a": "Native #RRGGBB hex colors in vanilla chat and MOTD arrived in Minecraft Java Edition 1.16 (the Nether Update) using the §x§R§R§G§G§B§B format. Older 1.8–1.15 servers can still display hex gradients through plugins such as EssentialsX, TAB, LuckPerms or BungeeCord using &#RRGGBB or &x&R&R&G&G&B&B, as long as a plugin converts them before the client renders the text."
+      },
+      {
+        "q": "When should I use MiniMessage instead of &x or &#HEX?",
+        "a": "Use MiniMessage when your plugin or proxy supports Adventure (Paper, Velocity, MiniMOTD, TAB or modern chat plugins): the gradient lives in one clean tag such as <gradient:#10B981:#A7F3D0>text</gradient> instead of a code before every character. Use &#RRGGBB for EssentialsX, TAB, LuckPerms and similar plugins, &x&R&R&G&G&B&B for Spigot/BungeeCord configs that expect native hex, and §x§R§R§G§G§B§B or \\u00A7 for raw chat, MOTD and server.properties."
+      }
+    ]
+  },
+  "whitelistGenerator": {
+    "meta": {
+      "title": "Minecraft whitelist.json & ops.json Generator (Online & Offline UUIDs) — SrvCraft",
+      "description": "Generate a ready-to-use Minecraft Java whitelist.json or ops.json file. Paste nicknames, resolve Mojang online UUIDs or compute offline-mode UUIDs locally, then copy or download the JSON."
+    },
+    "title": "Minecraft whitelist.json & ops.json Generator",
+    "description": "Paste player nicknames to build a valid whitelist.json or ops.json for your Minecraft Java server. Use Online Mode for real Mojang UUIDs, or Offline Mode to compute offline UUIDs locally for online-mode=false servers.",
+    "fileTabs": {
+      "label": "Output file",
+      "whitelist": "whitelist.json",
+      "ops": "ops.json",
+      "whitelistHint": "Players allowed to join when white-list=true in server.properties.",
+      "opsHint": "Server operators with a permission level and optional player-limit bypass."
+    },
+    "mode": {
+      "label": "UUID mode",
+      "online": "Online Mode (Mojang)",
+      "offline": "Offline Mode (online-mode=false)",
+      "onlineHint": "Fetches each player's real Mojang UUID from the API — use this for servers with online-mode=true.",
+      "offlineHint": "Computes UUID v3 (MD5) from OfflinePlayer:<name> locally in your browser — use this for servers with online-mode=false."
+    },
+    "input": {
+      "label": "Player nicknames",
+      "placeholder": "Notch\njeb_\nSteve",
+      "hint": "One nickname per line or comma-separated. Use 1–16 letters, numbers, or underscores; up to 25 players per lookup.",
+      "example": "Load example",
+      "clear": "Clear"
+    },
+    "op": {
+      "label": "OP settings",
+      "levelLabel": "Default OP level",
+      "bypassLabel": "Bypasses player limit",
+      "bypassHint": "Lets operators join even when the server is full.",
+      "levels": {
+        "1": "Level 1 — can bypass spawn protection only.",
+        "2": "Level 2 — can use most cheat commands and command blocks, plus level 1 perks.",
+        "3": "Level 3 — can kick, ban, and manage other operators, plus level 2 perks.",
+        "4": "Level 4 — full server control, including /stop, /save-all, and /whitelist."
+      }
+    },
+    "actions": {
+      "generate": "Generate JSON",
+      "lookup": "Lookup & Generate",
+      "loading": "Looking up UUIDs…"
+    },
+    "errors": {
+      "empty": "Enter at least one valid Minecraft username (1–16 letters, numbers, or underscores).",
+      "tooMany": "Up to 25 usernames can be looked up at once. Please remove a few and try again.",
+      "rateLimit": "Too many lookups right now. Please wait a minute and try again.",
+      "network": "Could not reach the UUID lookup service. Check your connection or switch to Offline Mode.",
+      "server": "The UUID lookup service returned an error. Please try again.",
+      "ignored": "Skipped invalid entries — usernames must be 1–16 characters using only letters, numbers, and underscores."
+    },
+    "players": {
+      "title": "Resolved players",
+      "empty": "No players resolved yet. Paste nicknames and generate to see each UUID.",
+      "name": "Player",
+      "uuid": "UUID",
+      "status": "Status",
+      "ok": "OK",
+      "notFound": "Not Found",
+      "missing": "Some nicknames were not found on Mojang and were left out of the JSON file."
+    },
+    "output": {
+      "title": "Generated JSON",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download",
+      "empty": "Paste player nicknames above and click Generate to build the JSON file here."
+    },
+    "faq": [
+      {
+        "q": "What is the difference between an Online (Mojang) UUID and an Offline UUID?",
+        "a": "Online-mode servers (online-mode=true) identify players by the UUID Mojang assigns to their Microsoft/Minecraft account — the generator fetches it from the Mojang API. Offline-mode servers (online-mode=false) cannot verify accounts, so Minecraft derives the UUID locally as a version 3 (MD5) UUID from the string \"OfflinePlayer:<username>\". The same nickname produces different UUIDs in each mode, so pick the mode that matches your server's online-mode setting or whitelist entries will not match."
+      },
+      {
+        "q": "What do Minecraft OP permission levels 1 to 4 mean?",
+        "a": "Level 1 lets an operator bypass spawn protection. Level 2 adds most cheat commands such as /gamemode, /give, and /tp, plus command blocks. Level 3 adds player moderation commands like /kick, /ban, /op, and /deop. Level 4 grants full server control, including /stop, /save-all, /whitelist, and other administrative commands. Levels stack, so level 4 includes everything below it."
+      },
+      {
+        "q": "How do I apply whitelist.json or ops.json without restarting the server?",
+        "a": "Replace the file in the server root directory (or /data for the itzg/minecraft-server Docker image), then run `/whitelist reload` in the server console — it re-reads both whitelist.json and ops.json on the fly. If the whitelist is not enabled yet, run `/whitelist on` to turn it on without restarting (or set white-list=true in server.properties so it is enabled at startup). `/reload` only reloads datapacks, so use the whitelist commands instead."
+      }
+    ]
+  },
+  "paperOptimizer": {
+    "meta": {
+      "title": "Minecraft Paper / Spigot / Bukkit Config Optimizer — SrvCraft",
+      "description": "Generate optimized bukkit.yml, spigot.yml and config/paper-world-defaults.yml for Paper 1.19–1.21+ with player-count presets, fine-tuning controls, and a live YAML preview. Copy or download each file."
+    },
+    "title": "Paper / Spigot / Bukkit Config Optimizer",
+    "description": "Pick a preset for your player count, fine-tune spawn limits, activation ranges, item merging and Paper optimizations, then copy or download a ready-to-merge bukkit.yml, spigot.yml and config/paper-world-defaults.yml.",
+    "presets": {
+      "label": "Player-count presets",
+      "custom": "Custom",
+      "items": {
+        "vanilla": {
+          "name": "Vanilla-Friendly",
+          "players": "10–25 players",
+          "description": "Safe Paper-only wins — mob farms, iron farms and vanilla redstone stay fully intact.",
+          "farms": "Farms: Intact",
+          "tps": "TPS: Light gain"
+        },
+        "balanced": {
+          "name": "Balanced SMP",
+          "players": "25–60 players",
+          "description": "Moderate spawn caps, activation ranges and item merging for steady TPS on a growing SMP.",
+          "farms": "Farms: Moderate",
+          "tps": "TPS: Solid gain"
+        },
+        "highOnline": {
+          "name": "High Online / Anarchy",
+          "players": "60+ players",
+          "description": "Aggressive TPS protection for crowded or anarchy servers. Spawner and mob farms take a hit.",
+          "farms": "Farms: Reduced",
+          "tps": "TPS: Max gain"
+        },
+        "lowVps": {
+          "name": "Low-End VPS",
+          "players": "2–4 GB RAM",
+          "description": "Cuts chunk saves, entity caps and collision work so small VPS servers stay stable.",
+          "farms": "Farms: Moderate",
+          "tps": "RAM: Lower load"
+        }
+      }
+    },
+    "fineTuning": {
+      "title": "Fine-Tuning",
+      "show": "Show controls",
+      "hide": "Hide controls",
+      "units": {
+        "blocks": "blocks",
+        "chunksPerTick": "chunks/tick"
+      },
+      "sliders": {
+        "spawnMonsters": {
+          "label": "Monster Spawn Limit",
+          "hint": "bukkit.yml spawn-limits.monsters — max loaded monsters per player area. Higher keeps farms productive; lower saves TPS."
+        },
+        "activationMonsters": {
+          "label": "Monster Activation Range",
+          "hint": "spigot.yml entity-activation-range.monsters — hostile mobs beyond this distance skip most AI ticks."
+        },
+        "mergeItemRadius": {
+          "label": "Item Merge Radius",
+          "hint": "spigot.yml merge-radius.item — nearby dropped items merge into one stack. Larger radii reduce entity count."
+        },
+        "maxEntityCollisions": {
+          "label": "Max Entity Collisions",
+          "hint": "spigot.yml max-entity-collisions — caps collision checks per entity. Lower values reduce lag in mob farms."
+        },
+        "maxAutoSaveChunksPerTick": {
+          "label": "Auto-Save Chunks/Tick",
+          "hint": "paper-world-defaults.yml max-auto-save-chunks-per-tick — spreads chunk saving over more ticks to avoid stutter."
+        }
+      },
+      "redstone": {
+        "label": "Redstone Engine",
+        "hint": "misc.redstone-implementation —",
+        "options": {
+          "VANILLA": "Unmodified vanilla engine. Best compatibility, highest CPU cost.",
+          "EIGENCRAFT": "Fastest engine, but can subtly alter complex redstone builds and farms — test before keeping.",
+          "ALTERNATE_CURRENT": "Faster than vanilla while keeping vanilla behavior. Safe for most contraptions and farms."
+        }
+      },
+      "toggles": {
+        "altItemDespawnRate": {
+          "label": "Alt Item Despawn (cobblestone/dirt/netherrack)",
+          "hint": "Faster despawn timer for cheap bulk items such as cobblestone, dirt and netherrack to cut entity load."
+        },
+        "disableHopperMoveEvent": {
+          "label": "Disable Hopper Move Event",
+          "hint": "Skips hopper move events when no plugin listens to them. Test plugins that hook hopper transfers first."
+        },
+        "nerfSpawnerMobs": {
+          "label": "Nerf Spawner Mobs",
+          "hint": "Stops spawner mobs from running full AI and pathfinding. Saves TPS but reduces farm output."
+        },
+        "perPlayerMobSpawns": {
+          "label": "Per-Player Mob Spawns",
+          "hint": "Scales mob caps with online players instead of per chunk — fairer spawning and less load on small servers."
+        }
+      }
+    },
+    "output": {
+      "label": "Generated YAML files",
+      "tabs": {
+        "bukkit": "bukkit.yml",
+        "spigot": "spigot.yml",
+        "paper": "config/paper-world-defaults.yml"
+      },
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download",
+      "hints": {
+        "bukkit": "Put in /bukkit.yml (server root) — Paper / Spigot / Bukkit",
+        "spigot": "Put in /spigot.yml (server root) — Paper / Spigot",
+        "paper": "Put in /config/paper-world-defaults.yml — Paper 1.19+"
+      }
+    },
+    "faq": [
+      {
+        "q": "Where do I put paper-world-defaults.yml in Paper 1.19–1.21+ (and what about the old paper.yml)?",
+        "a": "In Paper 1.19 and newer, world defaults live at config/paper-world-defaults.yml inside the server root (next to the server JAR; /data/config/paper-world-defaults.yml for the itzg/minecraft-server Docker image). Global Paper settings are in config/paper-global.yml, and per-world overrides go in <world>/paper-world.yml. The old root-level paper.yml was used through 1.18 and is no longer read by Paper 1.19+, so edits there have no effect. Stop the server, back up the existing file, merge your keys, and restart."
+      },
+      {
+        "q": "Does ALTERNATE_CURRENT redstone break vanilla contraptions or farms?",
+        "a": "ALTERNATE_CURRENT is designed to keep vanilla redstone behavior while computing wire and power updates more efficiently, so standard doors, pistons, hoppers, clocks and most farms work exactly as before. EIGENCRAFT is faster but changes update ordering, which can break very specific contraptions; VANILLA is the untouched original. Back up the file and test advanced redstone machines on a copy if you depend on update-order tricks."
+      },
+      {
+        "q": "Should I overwrite the whole file or merge these sections (and how do I back up safely)?",
+        "a": "Stop the server first, then copy your current bukkit.yml, spigot.yml and config/paper-world-defaults.yml to a backup folder (for example with .bak appended). Because the generator outputs only the tuned keys, merging those sections into your existing files preserves plugin settings, world overrides and other customizations. Overwriting a complete existing config with the snippet works on a fresh server or if you are willing to let Paper regenerate missing defaults, but merging is safer on a live server. Restart the server to apply the changes — /reload is not a full config reload."
+      }
+    ]
+  },
+  "tellrawGenerator": {
+    "meta": {
+      "title": "Minecraft /tellraw & /title Command Generator — SrvCraft",
+      "description": "Generate Minecraft /tellraw chat announcements and /title screen titles with colors, clickable links, hover tooltips and timing. Supports 1.16–1.21.4 and 1.21.5+ syntax."
+    },
+    "title": "Minecraft /tellraw & /title Generator",
+    "description": "Build chat announcements, clickable links, hover tooltips and on-screen titles for your Minecraft server. The command updates live for 1.16–1.21.4 or 1.21.5+ syntax.",
+    "modes": {
+      "label": "Command mode",
+      "tellraw": "/tellraw · Chat",
+      "title": "/title · Screen Title / Actionbar"
+    },
+    "settings": {
+      "sectionLabel": "Command Settings",
+      "targetLabel": "Target",
+      "targetHints": {
+        "all": "@a — all online players",
+        "nearest": "@p — nearest player",
+        "self": "@s — the player running the command",
+        "random": "@r — a random online player"
+      },
+      "custom": "Custom",
+      "customPlaceholder": "PlayerName",
+      "syntaxLabel": "Syntax version",
+      "syntaxLegacy": "1.16–1.21.4",
+      "syntaxV1_21_5": "1.21.5+",
+      "syntaxHints": {
+        "legacy": "Uses camelCase clickEvent / hoverEvent with value and contents fields (1.16–1.21.4).",
+        "v1_21_5": "Uses snake_case click_event / hover_event with url, command and value fields (1.21.5+)."
+      },
+      "leadingSlash": "Include leading /",
+      "leadingSlashHint": "Off for the server console, on for chat and command blocks.",
+      "presetsLabel": "Presets"
+    },
+    "presets": {
+      "serverRestart": "Server Restart",
+      "discordLink": "Discord Link",
+      "welcomeBanner": "Welcome Banner"
+    },
+    "preview": {
+      "label": "Live Preview",
+      "badgeTellraw": "CHAT",
+      "badgeTitle": "HUD",
+      "emptyChat": "Your chat message is empty — add text in the editor.",
+      "tellrawHint": "Hover a segment with a tooltip to preview it; a link icon marks clickable segments.",
+      "titlePlaceholder": "Title",
+      "subtitlePlaceholder": "Subtitle",
+      "actionbarPlaceholder": "Actionbar"
+    },
+    "editor": {
+      "sectionLabel": "Chat Segments",
+      "segment": "Segment",
+      "add": "Add Segment",
+      "remove": "Remove segment",
+      "moveUp": "Move segment up",
+      "moveDown": "Move segment down",
+      "textLabel": "Text",
+      "textPlaceholder": "Enter chat text…",
+      "colorLabel": "Color",
+      "hexLabel": "HEX",
+      "hexPlaceholder": "#10B981",
+      "customColor": "Custom color picker",
+      "styleLabel": "Style",
+      "bold": "Bold",
+      "italic": "Italic",
+      "underlined": "Underline",
+      "strikethrough": "Strikethrough",
+      "obfuscated": "Obfuscated",
+      "clickLabel": "Click action",
+      "clickNone": "None",
+      "clickActions": {
+        "open_url": "Open URL",
+        "run_command": "Run command",
+        "suggest_command": "Suggest command",
+        "copy_to_clipboard": "Copy to clipboard"
+      },
+      "clickValueLabel": "Action value",
+      "clickPlaceholders": {
+        "open_url": "https://discord.gg/srvcraft",
+        "run_command": "/spawn",
+        "suggest_command": "/msg Steve ",
+        "copy_to_clipboard": "play.srvcraft.pro"
+      },
+      "hoverLabel": "Hover text",
+      "hoverPlaceholder": "Tooltip shown when hovering"
+    },
+    "titleEditor": {
+      "sectionLabel": "Title & Actionbar",
+      "titleLabel": "Title",
+      "titlePlaceholder": "WELCOME",
+      "subtitleLabel": "Subtitle",
+      "subtitlePlaceholder": "to SrvCraft Survival",
+      "actionbarLabel": "Actionbar",
+      "actionbarPlaceholder": "play.srvcraft.pro",
+      "includeTimes": "Include /title times",
+      "includeTimesHint": "Sets fade-in, stay and fade-out time in ticks for title and subtitle.",
+      "fadeIn": "Fade in",
+      "stay": "Stay",
+      "fadeOut": "Fade out",
+      "ticksHint": "20 ticks = 1 second. Values are in game ticks.",
+      "secondsSuffix": "s"
+    },
+    "output": {
+      "title": "Generated Command",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "empty": "Nothing to generate yet — add some text in the editor.",
+      "badges": {
+        "legacy": "JSON",
+        "v1_21_5": "SNBT"
+      }
+    },
+    "faq": [
+      {
+        "q": "What changed in /tellraw syntax between Minecraft 1.16–1.21.4 and 1.21.5+?",
+        "a": "Up to 1.21.4, text components use camelCase clickEvent and hoverEvent objects: clickEvent stores the action and its argument in value (for example {\"action\":\"open_url\",\"value\":\"https://...\"}), and hoverEvent with show_text stores the tooltip in contents. Starting with 1.21.5, commands parse text components as SNBT with snake_case fields: click_event uses url for open_url, command for run_command and suggest_command, and value for copy_to_clipboard, while hover_event with show_text stores the tooltip in value. The generator's syntax toggle switches between both formats automatically. Colors and style flags such as bold, italic, underlined, strikethrough and obfuscated stay the same."
+      },
+      {
+        "q": "How do I run /tellraw from the server console or a command block?",
+        "a": "In the server console and in command blocks, leave out the leading / — the console and command blocks execute commands directly, and adding a slash causes an error. In in-game chat, keep the leading /. Command blocks and the console accept much longer commands than chat: chat commands are limited to 256 characters, command blocks allow up to 32,535 characters, and the server console does not have the 256-character chat limit. Use the 'Include leading /' toggle to switch between console-ready and chat-ready output."
+      },
+      {
+        "q": "How does /title times work (20 ticks = 1 second)?",
+        "a": "/title <player> times <fadeIn> <stay> <fadeOut> sets the fade-in, stay and fade-out durations in game ticks for subsequent title and subtitle messages sent to that player. Minecraft runs at 20 ticks per second, so 20 ticks = 1 second: fadeIn 10 = 0.5s, stay 70 = 3.5s, fadeOut 20 = 1 second. A title stays on screen for fadeIn + stay + fadeOut ticks in total; the actionbar has its own short display time and is not controlled by /title times."
+      }
+    ]
+  },
+  "valheimGenerator": {
+    "meta": {
+      "title": "Valheim Dedicated Server Start Script & World Modifiers Generator — SrvCraft",
+      "description": "Generate a Valheim dedicated server start_server.sh, start_server.bat or docker-compose.yml with world modifiers, crossplay, backup intervals and save paths. Copy or download the files."
+    },
+    "title": "Valheim Start Script & World Modifiers",
+    "description": "Configure your Valheim dedicated server, pick world modifiers or a quick preset, and copy a ready-to-run start_server.sh, start_server.bat or docker-compose.yml.",
+    "quickPresets": {
+      "label": "Quick presets",
+      "vanilla": "Vanilla Default",
+      "coop": "Chill Co-op (Ore in Portals + 2x Loot)",
+      "hardcore": "Hardcore Survival",
+      "hammer": "Creative Hammer"
+    },
+    "sections": {
+      "core": "Core Server Settings",
+      "modifiers": "World Modifiers",
+      "backups": "Backups & Save Interval"
+    },
+    "core": {
+      "serverName": "Server Name",
+      "serverNamePlaceholder": "SrvCraft Valheim",
+      "worldName": "World Name",
+      "worldNamePlaceholder": "Midgard",
+      "password": "Password",
+      "passwordPlaceholder": "viking123",
+      "passwordHint": "At least 5 characters, and must not be part of the server name.",
+      "port": "Port",
+      "portHint": "UDP {start}–{end} (game + query). Default 2456.",
+      "publicServer": "Public Server",
+      "publicServerHint": "List the server in the in-game server browser. Disable for a private server.",
+      "crossplay": "Crossplay (PlayFab)",
+      "crossplayHint": "Allow Xbox and Microsoft Store players to join via PlayFab instead of Steam."
+    },
+    "validation": {
+      "passwordTooShort": "Valheim requires a password of at least 5 characters.",
+      "passwordInServerName": "Valheim rejects startup when the password is contained in the server name."
+    },
+    "modifiers": {
+      "preset": "Base Preset",
+      "combat": "Combat",
+      "deathPenalty": "Death Penalty",
+      "resources": "Resource Rate",
+      "raids": "Raid Rate",
+      "portals": "Portals",
+      "keys": "World Keys (-setkey)",
+      "keysHint": "Optional world keys passed as separate -setkey flags.",
+      "presets": {
+        "normal": "Normal (Vanilla)",
+        "casual": "Casual",
+        "easy": "Easy",
+        "hard": "Hard",
+        "hardcore": "Hardcore",
+        "immersive": "Immersive",
+        "hammer": "Hammer (Creative)"
+      },
+      "combatOptions": {
+        "default": "Default (preset)",
+        "veryeasy": "Very Easy",
+        "easy": "Easy",
+        "normal": "Normal",
+        "hard": "Hard",
+        "veryhard": "Very Hard"
+      },
+      "deathPenaltyOptions": {
+        "default": "Default (preset)",
+        "casual": "Casual (no skill loss)",
+        "veryeasy": "Very Easy",
+        "easy": "Easy",
+        "normal": "Normal",
+        "hard": "Hard",
+        "hardcore": "Hardcore"
+      },
+      "resourceOptions": {
+        "default": "Default (preset)",
+        "muchless": "Much Less (0.5x)",
+        "less": "Less (0.75x)",
+        "normal": "Normal (1x)",
+        "more": "More (1.5x)",
+        "muchmore": "Much More (2x)",
+        "most": "Most (3x)"
+      },
+      "raidOptions": {
+        "default": "Default (preset)",
+        "none": "None",
+        "muchless": "Much Less",
+        "less": "Less",
+        "normal": "Normal",
+        "more": "More",
+        "muchmore": "Much More"
+      },
+      "portalOptions": {
+        "default": "Default (preset)",
+        "casual": "Casual — Allow Metals / Ore",
+        "normal": "Normal",
+        "hard": "Hard",
+        "veryhard": "Very Hard"
+      },
+      "keysOptions": {
+        "noBuildCost": {
+          "label": "No Build Cost",
+          "hint": "Building and crafting cost no resources."
+        },
+        "playerEvents": {
+          "label": "Player-Based Raids",
+          "hint": "Raids trigger based on player progress instead of the day counter."
+        },
+        "passiveMobs": {
+          "label": "Passive Mobs",
+          "hint": "Hostile creatures no longer attack unless provoked."
+        },
+        "noMap": {
+          "label": "No Map",
+          "hint": "Disables the in-game map and minimap for a hardcore exploration run."
+        }
+      }
+    },
+    "backups": {
+      "show": "Show settings",
+      "hide": "Hide settings",
+      "saveInterval": "Save Interval",
+      "saveIntervalHint": "Seconds between world saves. Default 1800.",
+      "backups": "Backup Count",
+      "backupsHint": "Number of rotating backups to keep. Default 4.",
+      "backupShort": "Short Backup Interval",
+      "backupShortHint": "Seconds between short backups. Default 7200.",
+      "backupLong": "Long Backup Interval",
+      "backupLongHint": "Seconds between long backups. Default 43200.",
+      "saveDir": "Save Directory (optional)",
+      "saveDirPlaceholder": "/home/valheim/save",
+      "saveDirHint": "Custom world save folder (-savedir). Leave empty for the default path."
+    },
+    "output": {
+      "title": "Generated Server Files",
+      "tabs": {
+        "linux": "start_server.sh",
+        "windows": "start_server.bat",
+        "docker": "docker-compose.yml"
+      },
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download"
+    },
+    "faq": [
+      {
+        "q": "How do I allow teleporting ore and metals through portals in Valheim?",
+        "a": "Add `-modifier portals casual` to your Valheim server arguments — the generator adds it automatically when Portals is set to Casual — Allow Metals / Ore. In the game this is the Casual portal setting in World Modifiers. Restart the server after changing the flag; the default portal mode blocks metals and ore from passing through."
+      },
+      {
+        "q": "Which UDP ports do I need to open for a Valheim dedicated server, and how does -crossplay work?",
+        "a": "Open UDP 2456–2457: 2456 is the default game port and 2457 is the query port one above it. On some routers or hosts you may also need UDP 2458, so opening 2456–2458/udp covers all three. The `-crossplay` flag switches the server from Steam to PlayFab so Xbox and Microsoft Store players can join alongside Steam players — they connect with the join code shown in the server log, and the same UDP ports must be forwarded."
+      },
+      {
+        "q": "Why does my Valheim server fail to start with a password error?",
+        "a": "Valheim requires a password of at least 5 characters, and the password must not appear anywhere inside the server name — the check is case-insensitive. For example, a server named SrvCraft Valheim rejects the password valheim because it is contained in the name. Pick a password of 5 or more characters that is not a substring of the server name, update -password / SERVER_PASS, and restart the server."
+      }
+    ]
+  },
+  "zomboidGenerator": {
+    "meta": {
+      "title": "Project Zomboid servertest.ini Generator — SrvCraft",
+      "description": "Build a clean Project Zomboid dedicated server servertest.ini for Build 41 / 42 with player slots, PvP, safehouse rules and a smart Steam Workshop / Mods ID manager. Copy or download the file."
+    },
+    "title": "Project Zomboid servertest.ini Generator",
+    "description": "Configure your Project Zomboid dedicated server, manage Steam Workshop items and internal Mod IDs, then copy or download a ready-to-use servertest.ini.",
+    "quickPresets": {
+      "label": "Quick presets",
+      "coop": "Co-op Friends (PvE)",
+      "pvp": "Hardcore PvP",
+      "rp": "Modded Roleplay (RP)"
+    },
+    "tabs": {
+      "label": "Configuration sections",
+      "core": "Core & Network",
+      "pvp": "PvP & Combat",
+      "safehouse": "Safehouses",
+      "workshop": "Workshop & Mods",
+      "world": "World & Rules"
+    },
+    "core": {
+      "publicName": "Server Name (PublicName)",
+      "publicNamePlaceholder": "SrvCraft Zomboid",
+      "publicDescription": "Public Description (PublicDescription)",
+      "publicDescriptionPlaceholder": "Dedicated Survival Server",
+      "public": "Public Server",
+      "publicHint": "List the server in the public server browser.",
+      "open": "Open Server",
+      "openHint": "Allow players to join without a password or invite.",
+      "password": "Password",
+      "passwordPlaceholder": "Optional join password",
+      "maxPlayers": "Player Slots (MaxPlayers)",
+      "maxPlayersHint": "2–100 players. Default 16.",
+      "defaultPort": "Game Port (DefaultPort)",
+      "defaultPortHint": "Default 16261. Clients connect to this UDP port.",
+      "udpPort": "Direct UDP Port (UDPPort)",
+      "udpPortHint": "Default 16262. Used for direct player connections.",
+      "rconPort": "RCON Port (RCONPort)",
+      "rconPortHint": "Default 27015. Only expose it if you use RCON.",
+      "rconPassword": "RCON Password",
+      "rconPasswordPlaceholder": "Strong RCON password",
+      "pauseEmpty": "Pause When Empty",
+      "pauseEmptyHint": "Freeze the world when nobody is online.",
+      "globalChat": "Global Chat",
+      "globalChatHint": "Allow cross-faction global chat.",
+      "voiceEnable": "Voice Chat",
+      "voiceEnableHint": "Enable in-game VoIP."
+    },
+    "pvp": {
+      "pvp": "PvP Enabled",
+      "pvpHint": "Allow players to damage each other.",
+      "safetySystem": "Safety System",
+      "safetySystemHint": "Enable the safety toggle that prevents accidental PvP.",
+      "showSafety": "Show Safety Indicator",
+      "showSafetyHint": "Display the safety status icon next to the player.",
+      "safetyToggleTimer": "Safety Toggle Timer (s)",
+      "safetyToggleTimerHint": "Seconds to toggle safety. Default 2.",
+      "safetyCooldownTimer": "Safety Cooldown Timer (s)",
+      "safetyCooldownTimerHint": "Seconds before safety can be toggled again. Default 3.",
+      "meleeModifier": "PvP Melee Damage (%)",
+      "meleeModifierHint": "Melee damage dealt to players. Default 30.",
+      "firearmModifier": "PvP Firearm Damage (%)",
+      "firearmModifierHint": "Firearm damage dealt to players. Default 50.",
+      "noFire": "Disable Fire",
+      "noFireHint": "Prevent players from starting fires.",
+      "noFireSpread": "Disable Fire Spread",
+      "noFireSpreadHint": "Fires cannot spread to nearby tiles."
+    },
+    "safehouse": {
+      "playerSafehouse": "Player Safehouses",
+      "playerSafehouseHint": "Allow players to claim safehouses.",
+      "adminSafehouse": "Admin Safehouses",
+      "adminSafehouseHint": "Restrict safehouse creation to admins.",
+      "allowTrepass": "Allow Trespass",
+      "allowTrespassHint": "Other players may enter claimed safehouses.",
+      "allowFire": "Allow Fire in Safehouses",
+      "allowFireHint": "Allow fire and explosives inside safehouses.",
+      "allowLoot": "Allow Loot in Safehouses",
+      "allowLootHint": "Allow containers in safehouses to be looted.",
+      "allowRespawn": "Allow Safehouse Respawn",
+      "allowRespawnHint": "Let players respawn at their claimed safehouse.",
+      "daySurvivedToClaim": "Days Survived to Claim",
+      "daySurvivedToClaimHint": "Days a player must survive before claiming a safehouse. Default 0.",
+      "removalTime": "Safehouse Removal Time (hours)",
+      "removalTimeHint": "Hours of inactivity before a safehouse is removed. Default 144.",
+      "faction": "Factions Enabled",
+      "factionHint": "Allow players to create factions.",
+      "factionDaySurvivedToCreate": "Days Survived to Create Faction",
+      "factionDaySurvivedToCreateHint": "Days before a player can create a faction. Default 0."
+    },
+    "workshop": {
+      "label": "Steam Workshop & Mods Manager",
+      "description": "Add Workshop items and match each one with its internal Mod ID from the Workshop page description. Workshop IDs fill WorkshopItems=, Mod IDs fill Mods=.",
+      "rowLabel": "Add Workshop entry",
+      "workshopId": "Workshop ID / Steam URL",
+      "workshopIdPlaceholder": "2169435993 or Workshop URL",
+      "modId": "Mod ID",
+      "modIdPlaceholder": "tsarslib",
+      "mapFolder": "Map Folder (optional)",
+      "mapFolderPlaceholder": "Custom map folder",
+      "add": "Add Mod",
+      "remove": "Remove",
+      "removeLabel": "Remove Workshop entry",
+      "listLabel": "Added Workshop & Mod entries",
+      "empty": "No Workshop items yet. Add a row above or paste a list in bulk.",
+      "previewLabel": "Generated preview",
+      "workshopPreview": "WorkshopItems",
+      "modsPreview": "Mods",
+      "bulkLabel": "Bulk Paste Workshop URLs / IDs",
+      "bulkPlaceholder": "https://steamcommunity.com/sharedfiles/filedetails/?id=2169435993\nhttps://steamcommunity.com/sharedfiles/filedetails/?id=2392709985",
+      "bulkButton": "Parse & Add",
+      "bulkHint": "Separate URLs or numeric IDs with a new line, comma, semicolon, or space. Duplicates are ignored.",
+      "bulkEmpty": "No valid numeric Workshop IDs found.",
+      "bulkAdded": "Added {count} Workshop IDs.",
+      "bulkDuplicate": "Those Workshop IDs are already in the list.",
+      "invalidId": "Enter a numeric Workshop ID or a Steam Workshop URL.",
+      "entryWorkshopLabel": "Workshop ID / URL",
+      "entryModLabel": "Mod ID",
+      "entryMapLabel": "Map folder",
+      "mapsLabel": "Extra map folders (optional)",
+      "mapsPlaceholder": "Bedford Falls, Raven Creek",
+      "mapsHint": "Extra map folders are added before Muldraugh, KY, which always stays at the end of Map=."
+    },
+    "world": {
+      "resetId": "Map Reset ID (ResetID)",
+      "resetIdHint": "Numeric seed ID that changes on map reset. Default 123456789.",
+      "hoursForLootRespawn": "Loot Respawn Interval (hours)",
+      "hoursForLootRespawnHint": "Hours before loot can respawn. 0 disables respawn. Default 0.",
+      "maxItemsForLootRespawn": "Max Loot Items per Container",
+      "maxItemsForLootRespawnHint": "Maximum items that can respawn in a container. Default 4.",
+      "constructionPreventsLootRespawn": "Construction Prevents Loot Respawn",
+      "constructionPreventsLootRespawnHint": "Player-built structures block loot respawning.",
+      "sleepAllowed": "Sleep Allowed",
+      "sleepAllowedHint": "Allow players to sleep in beds.",
+      "sleepNeeded": "Sleep Needed",
+      "sleepNeededHint": "Require players to sleep to avoid exhaustion.",
+      "dropOffWhiteListAfterDeath": "Drop Whitelist After Death",
+      "dropOffWhiteListAfterDeathHint": "Remove a player from the whitelist when they die.",
+      "autoCreateUserInWhiteList": "Auto-Create Whitelisted Users",
+      "autoCreateUserInWhiteListHint": "Add connecting players to the whitelist automatically.",
+      "antiCheat": "Anti-Cheat Protection (DoLuaChecksum)",
+      "antiCheatHint": "Outputs DoLuaChecksum=true to verify Lua code when players connect."
+    },
+    "output": {
+      "title": "Generated servertest.ini",
+      "filename": "servertest.ini",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download",
+      "pathHint": "Default path: ~/Zomboid/Server/servertest.ini on Linux or %UserProfile%\\Zomboid\\Server\\servertest.ini on Windows.",
+      "portsHint": "Required UDP ports: 16261-16262/udp."
+    },
+    "faq": [
+      {
+        "q": "What is the difference between WorkshopItems and Mods in servertest.ini?",
+        "a": "WorkshopItems lists the numeric Steam Workshop item IDs — the digits after ?id= in the Workshop URL, such as 2169435993 — and Project Zomboid downloads those items automatically. Mods lists the internal Mod IDs that actually load inside the game, such as tsarslib, which are shown in the Workshop item description or its mod.info files. One Workshop item can contain several Mod IDs, and every Mod ID needs its matching Workshop ID in WorkshopItems or it will not load on a dedicated server."
+      },
+      {
+        "q": "Which UDP ports does a Project Zomboid Build 41 / 42 server require?",
+        "a": "Open UDP 16261 and UDP 16262: 16261 is the main game port (DefaultPort) and 16262 is the direct connection port (UDPPort) in the default servertest.ini. Forward 16261-16262/udp on your firewall and router or hosting panel; Build 41 and Build 42 use the same defaults. If you change DefaultPort or UDPPort, forward those two UDP ports instead. RCONPort 27015 is TCP and only needs to be opened if you use RCON."
+      },
+      {
+        "q": "Where is servertest.ini on Linux and Windows, and why must Muldraugh, KY stay at the end of Map=?",
+        "a": "On Linux the file is at ~/Zomboid/Server/servertest.ini (typically /home/steam/Zomboid/Server/servertest.ini). On Windows it is %UserProfile%\\Zomboid\\Server\\servertest.ini, usually C:\\Users\\<YourUser>\\Zomboid\\Server\\servertest.ini. Stop the server, replace the file, then start it again. Map= is a semicolon-separated list of map folders, and Muldraugh, KY is the base game map: keep it at the very end so custom maps and mod map folders load first and the base world always stays available. This generator appends Muldraugh, KY automatically."
+      }
+    ]
+  },
+  "sandboxVarsGenerator": {
+    "meta": {
+      "title": "Project Zomboid SandboxVars.lua Generator — SrvCraft",
+      "description": "Build a clean Project Zomboid dedicated server servertest_SandboxVars.lua for Build 41 / 42: zombie population, transmission, loot rarity, day length and power/water shutoff. Copy or download the file."
+    },
+    "title": "Project Zomboid SandboxVars.lua Generator",
+    "description": "Configure zombie population, infection, loot rarity, day length and power/water shutoff, then copy or download a ready-to-use servertest_SandboxVars.lua.",
+    "quickPresets": {
+      "label": "Quick presets",
+      "apocalypse": "Apocalypse",
+      "survivor": "Survivor",
+      "coop": "Co-op Chill",
+      "hardcore": "Hardcore Sprinters",
+      "builder": "Builder"
+    },
+    "tabs": {
+      "label": "Configuration sections",
+      "time": "Time & World",
+      "population": "Zombie Population",
+      "lore": "Zombie Lore & Infection",
+      "loot": "Loot & Vehicles"
+    },
+    "time": {
+      "intro": "Control day length, utility shutoffs, helicopter and meta events, combat assists and XP rates.",
+      "dayLength": "Day Length (DayLength)",
+      "dayLengthOptions": {
+        "1": "15 minutes",
+        "2": "30 minutes",
+        "3": "1 hour",
+        "4": "2 hours",
+        "5": "3 hours",
+        "6": "4 hours",
+        "9": "12 hours",
+        "27": "Real-time"
+      },
+      "waterShut": "Water Shutoff (WaterShut)",
+      "elecShut": "Electricity Shutoff (ElecShut)",
+      "shutOptions": {
+        "1": "Instant",
+        "2": "0–30 days",
+        "3": "0–2 months",
+        "4": "0–6 months",
+        "5": "0–1 year",
+        "6": "0–5 years",
+        "7": "2–6 months",
+        "8": "6–12 months"
+      },
+      "helicopter": "Helicopter Event (Helicopter)",
+      "helicopterOptions": {
+        "1": "Never",
+        "2": "Once",
+        "3": "Sometimes",
+        "4": "Often"
+      },
+      "metaEvent": "Meta Events (MetaEvent)",
+      "metaEventOptions": {
+        "1": "Never",
+        "2": "Sometimes",
+        "3": "Often"
+      },
+      "multiHit": "Multi-Hit Zombies (MultiHitZombies)",
+      "multiHitHint": "One melee swing can hit multiple zombies in front of you.",
+      "starterKit": "Starter Kit (StarterKit)",
+      "starterKitHint": "Spawn new players with a starter kit of basic supplies.",
+      "xpMultiplier": "XP Multiplier (XpMultiplier)",
+      "xpMultiplierHint": "Global experience multiplier. 1.0 is vanilla, up to 10.0."
+    },
+    "population": {
+      "intro": "Tune zombie density from day one to the late-game peak, plus respawn rules in cleared areas.",
+      "populationMultiplier": "Population Multiplier (PopulationMultiplier)",
+      "populationMultiplierHint": "Overall zombie density. 0.0–4.0, vanilla is 1.0.",
+      "populationStart": "Start Multiplier (PopulationStartMultiplier)",
+      "populationStartHint": "Zombie density during the first days. Vanilla is 1.0.",
+      "populationPeak": "Peak Multiplier (PopulationPeakMultiplier)",
+      "populationPeakHint": "Late-game density once the peak day is reached. Vanilla is 1.5.",
+      "populationPeakDay": "Peak Day (PopulationPeakDay)",
+      "populationPeakDayHint": "Day when the peak multiplier is reached. Vanilla is 28.",
+      "respawnHours": "Respawn Hours (RespawnHours)",
+      "respawnHoursHint": "Hours before zombies can respawn in cleared cells. 0.0 disables respawn. Vanilla is 72.0.",
+      "respawnUnseen": "Respawn Unseen Hours (RespawnUnseenHours)",
+      "respawnUnseenHint": "Hours a cell must stay unvisited before respawn can happen. Vanilla is 16.0.",
+      "respawnMultiplier": "Respawn Multiplier (RespawnMultiplier)",
+      "respawnMultiplierHint": "Fraction of a cell's population that can respawn. Vanilla is 0.1.",
+      "rallyGroupSize": "Rally Group Size (RallyGroupSize)",
+      "rallyGroupSizeHint": "Target size of zombie groups migrating to noise. Vanilla is 20."
+    },
+    "lore": {
+      "intro": "Choose zombie speed, strength, toughness, infection transmission and how long bites take to turn you.",
+      "speed": "Speed (Speed)",
+      "speedOptions": {
+        "1": "Sprinters",
+        "2": "Fast Shamblers",
+        "3": "Shamblers",
+        "4": "Random"
+      },
+      "strength": "Strength (Strength)",
+      "strengthOptions": {
+        "1": "Superhuman",
+        "2": "Normal",
+        "3": "Weak",
+        "4": "Random"
+      },
+      "toughness": "Toughness (Toughness)",
+      "toughnessOptions": {
+        "1": "Tough",
+        "2": "Normal",
+        "3": "Fragile",
+        "4": "Random"
+      },
+      "transmission": "Transmission (Transmission)",
+      "transmissionOptions": {
+        "1": "Blood + Saliva",
+        "2": "Saliva Only",
+        "3": "Everyone's Infected",
+        "4": "None"
+      },
+      "mortality": "Mortality (Mortality)",
+      "mortalityOptions": {
+        "1": "Instant",
+        "2": "0–30 seconds",
+        "3": "0–1 minute",
+        "4": "0–12 hours",
+        "5": "2–3 days",
+        "6": "1–2 weeks",
+        "7": "Never"
+      },
+      "cognition": "Cognition (Cognition)",
+      "cognitionOptions": {
+        "1": "Navigate + Use Doors",
+        "2": "Navigate",
+        "3": "Basic Navigation",
+        "4": "Random"
+      },
+      "memory": "Memory (Memory)",
+      "memoryOptions": {
+        "1": "Long",
+        "2": "Normal",
+        "3": "Short",
+        "4": "None"
+      }
+    },
+    "loot": {
+      "intro": "Set container loot rarity, vehicle spawn rate, fuel consumption and crash damage.",
+      "lootRarityLabel": "Container loot rarity",
+      "foodLoot": "Food (FoodLoot)",
+      "cannedFoodLoot": "Canned Food (CannedFoodLoot)",
+      "weaponLoot": "Melee Weapons (WeaponLoot)",
+      "rangedWeaponLoot": "Ranged Weapons (RangedWeaponLoot)",
+      "ammoLoot": "Ammunition (AmmoLoot)",
+      "medicalLoot": "Medical (MedicalLoot)",
+      "survivalGearsLoot": "Survival Gear (SurvivalGearsLoot)",
+      "mechanicsLoot": "Mechanics (MechanicsLoot)",
+      "literatureLoot": "Literature (LiteratureLoot)",
+      "lootOptions": {
+        "1": "Insanely Rare",
+        "2": "Extremely Rare",
+        "3": "Rare",
+        "4": "Normal",
+        "5": "Common",
+        "6": "Abundant"
+      },
+      "carSpawnRate": "Car Spawn Rate (CarSpawnRate)",
+      "carSpawnOptions": {
+        "1": "None",
+        "2": "Very Low",
+        "3": "Low",
+        "4": "Normal",
+        "5": "High"
+      },
+      "carGasConsumption": "Car Fuel Consumption (CarGasConsumption)",
+      "carGasConsumptionHint": "Fuel use multiplier. Vanilla is 1.0.",
+      "carDamage": "Damage From Cars (DamageToPlayerFromHitByACar)",
+      "carDamageOptions": {
+        "1": "None",
+        "2": "Low",
+        "3": "Normal",
+        "4": "High",
+        "5": "Very High"
+      }
+    },
+    "output": {
+      "title": "Generated SandboxVars.lua",
+      "filename": "servertest_SandboxVars.lua",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download",
+      "pathHint": "Save to ~/Zomboid/Server/servertest_SandboxVars.lua on Linux or %UserProfile%\\Zomboid\\Server\\servertest_SandboxVars.lua on Windows.",
+      "serverNameNote": "The servertest_ prefix must match your server name (-servername): a server named pvp loads pvp_SandboxVars.lua."
+    },
+    "faq": [
+      {
+        "q": "Where do I put servertest_SandboxVars.lua on Linux and Windows?",
+        "a": "Place it in the same Server folder as servertest.ini: ~/Zomboid/Server/servertest_SandboxVars.lua on Linux or %UserProfile%\\Zomboid\\Server\\servertest_SandboxVars.lua on Windows. Stop the server first, back up the existing file, then restart so the new sandbox settings load. If your server uses a custom -servername, rename the servertest_ prefix to match it (for example pvp_SandboxVars.lua)."
+      },
+      {
+        "q": "How do I disable zombie respawn?",
+        "a": "Set `RespawnHours = 0.0` in the ZombieConfig block — the generator writes 0.0 when Respawn Hours is set to zero. With respawn disabled, cleared cells stay free of newly respawned zombies; zombies that are already alive or migrating from elsewhere still remain, so clear your base area after applying the change and restart the server."
+      },
+      {
+        "q": "How do I set bite-only infection?",
+        "a": "Set `Transmission = 2` inside ZombieLore, which is Saliva Only. Scratches and lacerations no longer infect players, while zombie bites still do. This does not cure players who were already infected in an existing save. Pick Saliva Only in the Zombie Lore tab and the generator writes Transmission = 2."
+      },
+      {
+        "q": "Do SandboxVars changes apply to an existing save?",
+        "a": "Usually yes after a full server restart: the server reads the matching <servername>_SandboxVars.lua file at startup and applies the new rules to the existing world. Some effects are limited — already spawned zombies and looted containers keep their state, population and loot changes are felt most in unexplored areas, and already infected characters stay infected. Back up the save and SandboxVars file before changing rules; for a completely clean population and loot reset, start a new save."
+      }
+    ]
+  },
+  "hub": {
+    "overview": "Overview",
+    "subnavLabel": "{game} tools",
+    "openHub": "Open Hub",
+    "switchGame": "Switch game",
+    "filtersLabel": "Filter by category",
+    "filters": {
+      "all": "All Games",
+      "survival": "Survival",
+      "sandbox": "Sandbox"
+    },
+    "toolCountOne": "{count} tool",
+    "toolCountMany": "{count} tools",
+    "portsLabel": "Default ports",
+    "toolsLabel": "Tools",
+    "guidesLabel": "Guides",
+    "breadcrumbLabel": "Breadcrumb",
+    "toolsPageTitle": "{game} Tools",
+    "toolsMetaTitle": "{game} Tools — SrvCraft",
+    "viewAllTools": "All tools",
+    "backToHub": "Back to {game}",
+    "games": {
+      "minecraft": {
+        "title": "Minecraft Java Server Tools",
+        "short": "Hardware sizing, config generation and server utilities for Minecraft Java.",
+        "description": "Size your hardware, generate server.properties and startup scripts, style your MOTD and tune Paper — every Minecraft Java server tool in one place.",
+        "metaTitle": "Minecraft Server Tools & Config Generators — SrvCraft",
+        "metaDescription": "Free tools for Minecraft Java servers: RAM & CPU calculator, server.properties generator, JVM flags, MOTD, whitelist, color codes, tellraw and Paper optimizer.",
+        "toolsMetaDescription": "All Minecraft Java server tools: RAM & CPU calculator, server.properties, startup scripts, status checker, MOTD, color codes, whitelist, tellraw and Paper optimizer."
+      },
+      "valheim": {
+        "title": "Valheim Dedicated Server Tools",
+        "short": "Start scripts, world modifiers and Docker Compose for Valheim dedicated servers.",
+        "description": "Generate start_server.sh, start_server.bat or docker-compose.yml for your Valheim dedicated server with world modifiers, presets, crossplay and backup settings.",
+        "metaTitle": "Valheim Dedicated Server Start Script Generator — SrvCraft",
+        "metaDescription": "Generate a Valheim dedicated server start script or docker-compose.yml with world modifiers, crossplay, backups and tuned defaults.",
+        "toolsMetaDescription": "Valheim dedicated server tools: start script and Docker Compose generators, world modifiers, and a RAM and bandwidth calculator."
+      },
+      "project-zomboid": {
+        "title": "Project Zomboid Server Tools",
+        "short": "servertest.ini generator with Build 41 / 42 rules, PvP and Workshop mods.",
+        "description": "Configure your Project Zomboid dedicated server with player slots, PvP, safehouse rules, loot respawn and a smart Steam Workshop / Mod ID manager.",
+        "metaTitle": "Project Zomboid Server Tools & Configs — SrvCraft",
+        "metaDescription": "Build a Project Zomboid Build 41 / 42 dedicated server servertest.ini with player slots, PvP, safehouses, loot respawn and Workshop mod IDs.",
+        "toolsMetaDescription": "Project Zomboid server tools: servertest.ini and SandboxVars.lua generators plus a RAM, player-slot and host sizing calculator."
+      },
+      "palworld": {
+        "title": "Palworld Dedicated Server Tools",
+        "short": "PalWorldSettings.ini generator plus Docker Compose with RAM sizing, backups and auto-restarts.",
+        "description": "Tune rates, rules, server name and RCON settings for your Palworld dedicated server, and generate a production docker-compose.yml with RAM sizing, scheduled backups and anti-leak auto-restarts.",
+        "metaTitle": "Palworld Server Tools & Configs — SrvCraft",
+        "metaDescription": "Generate a clean Palworld dedicated server PalWorldSettings.ini with accurate defaults, live preview, copy, download and share links.",
+        "toolsMetaDescription": "Palworld server tools: PalWorldSettings.ini generator, Docker Compose with backups, RCON and REST API builder, and RAM calculator."
+      },
+      "rust": {
+        "title": "Rust Server Tools",
+        "short": "server.cfg generator with world size, RCON and Oxide / vanilla settings.",
+        "description": "Set world size, seed, RCON and rates for your Rust dedicated server and copy a clean server.cfg for Oxide or vanilla.",
+        "metaTitle": "Rust Server Tools & Configs — SrvCraft",
+        "metaDescription": "Generate a clean Rust dedicated server server.cfg with world size, seed, RCON and rates, with live preview, copy, download and share links.",
+        "toolsMetaDescription": "Rust server tools: server.cfg generator, start script builder, and a RAM, world size and entity calculator."
+      }
+    }
+  },
+  "search": {
+    "trigger": "Search...",
+    "placeholder": "Search tools, configs, guides...",
+    "gamePlaceholder": "Search {game} tools & guides...",
+    "toolsPlaceholder": "Search {game} tools...",
+    "guidesPlaceholder": "Search {game} guides...",
+    "shortcut": "Ctrl K",
+    "noResults": "No results found",
+    "noResultsHint": "Try another keyword, file name or game.",
+    "dialogLabel": "Global search",
+    "closeLabel": "Close search",
+    "groups": {
+      "games": "Games",
+      "tools": "Tools",
+      "guides": "Guides"
+    },
+    "hints": {
+      "navigate": "Navigate",
+      "select": "Open",
+      "close": "Close"
+    }
+  },
+  "guides": {
+    "title": "Guides",
+    "badge": "Soon",
+    "published": "Published",
+    "soon": "Coming soon",
+    "homeTitle": "Server admin guides",
+    "homeSubtitle": "Practical setup, tuning, backups and troubleshooting guides for every game.",
+    "subtitle": "Practical server-admin guides for {game}, organized as a three-stage roadmap: Launch, Config and Customize.",
+    "pageTitle": "{game} Guides",
+    "metaTitle": "{game} Guides — SrvCraft",
+    "metaDescription": "Server-admin guides for {game}: launch, config and customization walkthroughs with copyable commands and configs.",
+    "viewAll": "All guides",
+    "backToTools": "Back to {game} tools",
+    "empty": "Guides for this game are on the way.",
+    "count": "{count} guides in roadmap",
+    "roadmapBadge": "3-stage roadmap",
+    "readTime": "{min} min read",
+    "readTimeShort": "{min} min",
+    "updated": "Updated {date}",
+    "toc": "Table of Contents",
+    "toolsInGuide": "Tools in This Guide",
+    "officialLinks": "Official Links",
+    "openTool": "Open tool",
+    "openGuide": "Read guide",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "copyFailed": "Copy failed",
+    "copyCode": "Copy code",
+    "callouts": {
+      "tip": "Tip",
+      "warning": "Warning"
+    },
+    "toolCard": "Tool",
+    "roadmap": "Series Roadmap",
+    "roadmapSubtitle": "The full {game} server-admin series, from first launch to advanced customization.",
+    "currentGuide": "Current guide",
+    "stages": {
+      "1": {
+        "number": "01",
+        "label": "01 Launch",
+        "name": "Launch",
+        "description": "Install the runtime, open the right ports and get a clean first boot."
+      },
+      "2": {
+        "number": "02",
+        "label": "02 Config",
+        "name": "Config",
+        "description": "Tune the main config file, performance and server rules."
+      },
+      "3": {
+        "number": "03",
+        "label": "03 Customize",
+        "name": "Customize",
+        "description": "Add mods or plugins, backups and advanced customization."
+      }
+    }
+  },
+  "hosting": {
+    "label": "Recommended VPS",
+    "partnerTag": "Partner",
+    "titleWithRam": "Ready to host your {ram} GB {game} server?",
+    "title": "Need a host for your {game} server?",
+    "cta": "View server plans",
+    "ariaLabel": "Hosting recommendation for {game}"
+  },
+  "faq": {
+    "title": "Frequently asked questions"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "prev": "Previous page",
+    "next": "Next page"
+  },
+  "footer": {
+    "disclaimer": "Community-built server tools and guides for survival & sandbox games. Not affiliated with any game publisher listed on this site.",
+    "copyright": "© 2026 SrvCraft",
+    "survival": "SURVIVAL",
+    "sandbox": "SANDBOX",
+    "community": "COMMUNITY",
+    "contact": "contact@srvcraft.pro"
+  },
+  "valheimDockerGenerator": {
+    "meta": {
+      "title": "Valheim Docker Compose & Admin Lists Generator — SrvCraft",
+      "description": "Generate a production-ready lloesche/valheim-server docker-compose.yml with backups, BepInEx, Discord webhooks, adminlist.txt and permittedlist.txt."
+    },
+    "quickPresets": {
+      "label": "Quick presets",
+      "vanilla": "Vanilla Co-op",
+      "bepinex": "BepInEx Modded",
+      "crossplay": "Crossplay + Auto-Backups"
+    },
+    "sections": {
+      "server": "Server & Network",
+      "mods": "Mods & Runtime",
+      "backups": "Backups & Updates",
+      "hooks": "Startup Hook / Discord Webhook",
+      "lists": "Access Lists"
+    },
+    "fields": {
+      "serverName": {
+        "label": "SERVER_NAME",
+        "placeholder": "SrvCraft Valheim"
+      },
+      "worldName": {
+        "label": "WORLD_NAME",
+        "placeholder": "Midgard"
+      },
+      "serverPass": {
+        "label": "SERVER_PASS",
+        "placeholder": "viking123",
+        "hint": "At least 5 characters and not contained in SERVER_NAME."
+      },
+      "serverPublic": {
+        "label": "SERVER_PUBLIC",
+        "hint": "true lists the server publicly; false keeps it private behind the password.",
+        "optionTrue": "true — Public server",
+        "optionFalse": "false — Private server"
+      },
+      "serverArgs": {
+        "label": "SERVER_ARGS",
+        "placeholder": "-crossplay -modifier portals casual -modifier resources more",
+        "hint": "Extra Valheim arguments: -crossplay, -modifier portals casual, -modifier resources more, etc."
+      },
+      "bepinex": {
+        "label": "BEPINEX",
+        "hint": "Install BepInExPack_Valheim and load plugins from ./config/bepinex/plugins."
+      },
+      "valheimPlus": {
+        "label": "VALHEIM_PLUS",
+        "hint": "Enable ValheimPlus instead of plain BepInEx. Cannot be combined with BEPINEX."
+      },
+      "modsNotice": "BEPINEX and VALHEIM_PLUS are mutually exclusive — enabling one switches the other off.",
+      "backups": {
+        "label": "BACKUPS",
+        "hint": "Create scheduled world archives in ./config/backups."
+      },
+      "backupsCron": {
+        "label": "BACKUPS_CRON",
+        "placeholder": "0 */6 * * *",
+        "hint": "Cron schedule for world archives (every 6 hours by default)."
+      },
+      "backupsMaxAge": {
+        "label": "BACKUPS_MAX_AGE",
+        "hint": "Days to keep archives before deletion (1–365)."
+      },
+      "updateCron": {
+        "label": "UPDATE_CRON",
+        "placeholder": "*/15 * * * *",
+        "hint": "Cron schedule for checking Steam updates."
+      },
+      "restartCron": {
+        "label": "RESTART_CRON",
+        "placeholder": "0 5 * * *",
+        "hint": "Optional cron schedule for automatic restarts. Leave empty to disable."
+      },
+      "tz": {
+        "label": "TZ",
+        "placeholder": "UTC",
+        "hint": "Timezone for cron schedules and logs, e.g. Europe/Moscow or UTC."
+      },
+      "webhookUrl": {
+        "label": "ON_VALHEIM_STARTED_HOOK / Discord Webhook URL",
+        "placeholder": "https://discord.com/api/webhooks/...",
+        "hint": "Optional Discord webhook URL exposed to the container as ON_VALHEIM_STARTED_HOOK. Leave empty to omit."
+      },
+      "adminIds": {
+        "label": "Admin IDs → adminlist.txt",
+        "placeholder": "76561198012345678\nSteam_76561198012345678",
+        "hint": "One SteamID64 or PlayFab ID per line. Whitespace is trimmed and duplicates are removed."
+      },
+      "permittedIds": {
+        "label": "Permitted IDs → permittedlist.txt",
+        "placeholder": "76561198012345678\nXbox_2535412345678901",
+        "hint": "One ID per line. A non-empty list makes the server allowlist-only — include admins too."
+      }
+    },
+    "validation": {
+      "passwordTooShort": "Valheim requires SERVER_PASS to be at least 5 characters.",
+      "passwordInServerName": "Valheim rejects startup when SERVER_PASS is contained in SERVER_NAME."
+    },
+    "output": {
+      "title": "Generated Files",
+      "tabs": {
+        "compose": "docker-compose.yml",
+        "adminlist": "adminlist.txt",
+        "permittedlist": "permittedlist.txt"
+      },
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download",
+      "emptyList": "// No IDs yet — add SteamID64 or PlayFab IDs above."
+    },
+    "faq": [
+      {
+        "q": "Where do adminlist.txt and permittedlist.txt go in the Docker volumes?",
+        "a": "In lloesche/valheim-server the host `./config` folder is mounted at `/config` inside the container, so create or edit `./config/adminlist.txt` and `./config/permittedlist.txt` next to `./config/worlds_local/`. Each file holds one SteamID64 or PlayFab-prefixed ID per line; edits are picked up while the server runs, and a non-empty `permittedlist.txt` switches the server to allowlist-only — include admins there too."
+      },
+      {
+        "q": "How does BEPINEX=true work in lloesche/valheim-server?",
+        "a": "With `BEPINEX: \"true\"` the container installs or updates BepInExPack_Valheim and syncs plugins from `./config/bepinex/plugins` into the server directory on start. Keep `VALHEIM_PLUS: \"false\"` (do not enable both), restart after adding mods, and install matching mod versions on every client — Xbox/Microsoft Store crossplay clients usually cannot join modded servers."
+      },
+      {
+        "q": "Which UDP ports does Valheim use and what should I open?",
+        "a": "Valheim uses UDP 2456 for game traffic and UDP 2457 for the Steam query port when the server runs on 2456. The generated Compose file publishes `2456-2457/udp`; also allow these ports in ufw and your provider firewall. Mods using custom RPC may need UDP 2458 as well."
+      },
+      {
+        "q": "How do I restore a world from the Docker backups?",
+        "a": "Stop the container with `docker compose stop valheim`, keep the current `./config/worlds_local/<World>/` folder (or legacy `.db`/`.fwl` pair) aside, then restore a complete world folder or a matching save pair from `./config/worlds_local` or an archive in `./config/backups`. Preserve file ownership, run `docker compose up -d valheim`, and watch `docker compose logs -f valheim` for load errors."
+      }
+    ]
+  },
+  "palworldDockerGenerator": {
+    "meta": {
+      "title": "Palworld Docker Compose & Auto-Restart Generator — SrvCraft",
+      "description": "Build a thijsvanloef/palworld-server-docker stack with RAM sizing, RCON/REST API, scheduled backups, and anti-leak auto-restarts."
+    },
+    "quickPresets": {
+      "label": "Quick presets",
+      "small": "Small Co-op (4–8 players)",
+      "community": "Community Server (16–32 players)",
+      "hardcore": "Hardcore / Fast Rates"
+    },
+    "ram": {
+      "label": "Recommended: {ram} GB RAM",
+      "hint": "For {players} players — updates live with PLAYERS."
+    },
+    "sections": {
+      "players": "Players & RAM Sizing",
+      "identity": "Server Identity",
+      "network": "Ports & Admin API",
+      "maintenance": "Anti-Leak Maintenance",
+      "webhook": "Discord Webhook"
+    },
+    "fields": {
+      "players": {
+        "label": "PLAYERS",
+        "hint": "Maximum concurrent players (4–32). Drives the recommended RAM."
+      },
+      "serverName": {
+        "label": "SERVER_NAME",
+        "placeholder": "SrvCraft Palworld"
+      },
+      "serverDescription": {
+        "label": "SERVER_DESCRIPTION",
+        "placeholder": "Community Palworld server"
+      },
+      "serverPassword": {
+        "label": "SERVER_PASSWORD",
+        "placeholder": "palsword",
+        "hint": "Optional join password; required when COMMUNITY is enabled."
+      },
+      "adminPassword": {
+        "label": "ADMIN_PASSWORD",
+        "placeholder": "ChangeMeAdmin123",
+        "hint": "Long unique password for RCON, REST API and in-game admin commands."
+      },
+      "generatePassword": "Generate",
+      "community": {
+        "label": "COMMUNITY",
+        "hint": "Show the server in the community server browser (pair with SERVER_PASSWORD)."
+      },
+      "multithreading": {
+        "label": "MULTITHREADING",
+        "hint": "Enable multithreaded server startup arguments for better CPU usage."
+      },
+      "port": {
+        "label": "PORT",
+        "hint": "Game UDP port, default 8211."
+      },
+      "queryPort": {
+        "label": "QUERY_PORT",
+        "hint": "Steam query UDP port, default 27015."
+      },
+      "rconEnabled": {
+        "label": "RCON_ENABLED",
+        "hint": "Enable Source RCON. The generated stack binds it to 127.0.0.1 only."
+      },
+      "rconPort": {
+        "label": "RCON_PORT",
+        "hint": "RCON TCP port, default 25575."
+      },
+      "restApiEnabled": {
+        "label": "REST_API_ENABLED",
+        "hint": "Enable the HTTP REST API. The generated stack binds it to 127.0.0.1 only."
+      },
+      "restApiPort": {
+        "label": "REST_API_PORT",
+        "hint": "REST API TCP port, default 8212."
+      },
+      "backupEnabled": {
+        "label": "BACKUP_ENABLED",
+        "hint": "Create scheduled world backups inside the container volume."
+      },
+      "backupCronExpression": {
+        "label": "BACKUP_CRON_EXPRESSION",
+        "placeholder": "0 */4 * * *",
+        "hint": "Cron schedule for backups (every 4 hours by default)."
+      },
+      "oldBackupDays": {
+        "label": "OLD_BACKUP_DAYS",
+        "hint": "Days to keep old backups (1–365)."
+      },
+      "autoUpdateEnabled": {
+        "label": "AUTO_UPDATE_ENABLED",
+        "hint": "Automatically check for and apply Palworld server updates."
+      },
+      "autoRebootEnabled": {
+        "label": "AUTO_REBOOT_ENABLED",
+        "hint": "Gracefully restart on a schedule to clear memory creep."
+      },
+      "autoRebootCronExpression": {
+        "label": "AUTO_REBOOT_CRON_EXPRESSION",
+        "placeholder": "0 4 * * *",
+        "hint": "Cron schedule for the anti-leak restart (04:00 daily by default)."
+      },
+      "autoRebootWarnMinutes": {
+        "label": "AUTO_REBOOT_WARN_MINUTES",
+        "hint": "Minutes players are warned before the restart (1–60)."
+      },
+      "tz": {
+        "label": "TZ",
+        "placeholder": "UTC",
+        "hint": "Timezone for cron schedules and logs, e.g. Europe/Moscow or UTC."
+      },
+      "webhookEnabled": {
+        "label": "WEBHOOK_ENABLED (Discord)",
+        "hint": "Post server updates and restart messages to a Discord webhook (DISCORD_WEBHOOK_URL)."
+      },
+      "webhookUrl": {
+        "label": "WEBHOOK_URL / DISCORD_WEBHOOK_URL",
+        "placeholder": "https://discord.com/api/webhooks/...",
+        "hint": "Discord webhook URL written as DISCORD_WEBHOOK_URL when the webhook is enabled."
+      }
+    },
+    "output": {
+      "title": "Generated docker-compose.yml",
+      "filename": "docker-compose.yml",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download"
+    },
+    "faq": [
+      {
+        "q": "Why does Palworld need 16 GB+ RAM?",
+        "a": "Palworld runs on Unreal Engine 5 and simulates every active base, structure, worker Pal and explored region in memory. An 8–16 player server commonly needs 16 GB or more and can spike during raids or large base building; 24–32 GB is safer for 16–32 players. Swap or a 4–8 GB VPS only delays OOM kills, and lowering `BaseCampMaxNum`, `BaseCampWorkerMaxNum` and `PalSpawnNumRate` in `PalWorldSettings.ini` reduces pressure."
+      },
+      {
+        "q": "How does AUTO_REBOOT_ENABLED prevent memory leaks?",
+        "a": "Palworld memory (RSS) often creeps upward over long uptimes as bases and Pals accumulate. With `AUTO_REBOOT_ENABLED: \"true\"` the container restarts on `AUTO_REBOOT_CRON_EXPRESSION`, warns players for `AUTO_REBOOT_WARN_MINUTES` minutes, saves and shuts down cleanly, and Docker’s `restart: unless-stopped` brings it right back. Schedule it for a low-population window such as 04:00."
+      },
+      {
+        "q": "Which UDP ports must be open for Palworld?",
+        "a": "Players connect over UDP 8211 (`PORT`) and the server advertises via UDP 27015 (`QUERY_PORT`), which is required for the community server browser. The generated stack publishes both; open them in ufw and your provider firewall. RCON (25575/tcp) and the REST API (8212/tcp) are admin-only and are bound to 127.0.0.1, not exposed publicly."
+      },
+      {
+        "q": "How do I keep RCON and the REST API off the public internet?",
+        "a": "The generated Compose file publishes admin ports only on `127.0.0.1`, so remote access requires an SSH tunnel such as `ssh -N -L 25575:127.0.0.1:25575 -L 8212:127.0.0.1:8212 user@server`. Do not change those mappings to `0.0.0.0` or open them in ufw; use a long unique `ADMIN_PASSWORD` and rotate it if it leaks, since both RCON and REST Basic Auth (`admin:<ADMIN_PASSWORD>`) grant full admin control."
+      }
+    ]
+  },
+  "valheimWorldModifiers": {
+    "meta": {
+      "title": "Valheim World Modifiers & Presets Generator — SrvCraft",
+      "description": "Build exact -preset and -modifier launch flags for Valheim dedicated servers (combat, death penalty, resources, raids, portals, no-map) for CLI and Docker."
+    },
+    "sections": {
+      "presets": "Official Presets",
+      "presetsHint": "Choose a baseline preset. Individual modifiers below override it.",
+      "modifiers": "Individual Modifiers",
+      "modifiersHint": "Non-default options add explicit -modifier flags on top of the selected preset.",
+      "keys": "Standalone Keys (-setkey)",
+      "keysHint": "Optional world keys passed as separate -setkey flags."
+    },
+    "presets": {
+      "normal": "Normal (Default)",
+      "casual": "Casual",
+      "easy": "Easy",
+      "hard": "Hard",
+      "hardcore": "Hardcore",
+      "immersive": "Immersive",
+      "hammer": "Hammer Mode"
+    },
+    "presetFlags": {
+      "normal": "No flags needed",
+      "casual": "-preset casual",
+      "easy": "-preset easy",
+      "hard": "-preset hard",
+      "hardcore": "-preset hardcore",
+      "immersive": "-preset immersive",
+      "hammer": "-preset hammer"
+    },
+    "customized": "Customized with individual overrides",
+    "fields": {
+      "combat": "Combat",
+      "deathPenalty": "Death Penalty",
+      "resources": "Resources",
+      "raids": "Raids",
+      "portals": "Portals"
+    },
+    "options": {
+      "default": "Default (from preset)",
+      "combat": {
+        "veryeasy": "Very Easy",
+        "easy": "Easy",
+        "hard": "Hard",
+        "veryhard": "Very Hard"
+      },
+      "deathPenalty": {
+        "casual": "Casual (no skill loss)",
+        "veryeasy": "Very Easy",
+        "easy": "Easy",
+        "hard": "Hard",
+        "hardcore": "Hardcore"
+      },
+      "resources": {
+        "muchless": "Much Less (0.5x)",
+        "less": "Less (0.75x)",
+        "more": "More (1.5x)",
+        "muchmore": "Much More (2x)",
+        "most": "Most (3x)"
+      },
+      "raids": {
+        "none": "None",
+        "muchless": "Much Less",
+        "less": "Less",
+        "more": "More",
+        "muchmore": "Much More"
+      },
+      "portals": {
+        "casual": "Casual (ore and metals through portals)",
+        "hard": "Hard",
+        "veryhard": "Very Hard"
+      }
+    },
+    "keys": {
+      "nobuildcost": {
+        "label": "Free Building",
+        "hint": "Building and crafting cost no resources."
+      },
+      "playerevents": {
+        "label": "Player-Based Raids",
+        "hint": "Raids trigger from player progress instead of the day counter."
+      },
+      "passivemobs": {
+        "label": "Passive Enemies",
+        "hint": "Hostile creatures do not attack unless provoked."
+      },
+      "nomap": {
+        "label": "No Map / Minimap",
+        "hint": "Disables the in-game map and minimap."
+      },
+      "fire": {
+        "label": "Fire Spread Outside Ashlands",
+        "hint": "Allows fire to spread outside the Ashlands biome."
+      }
+    },
+    "note": "-preset and individual -modifier flags are applied to the world save on boot and override in-game defaults. Restart the server after changing them.",
+    "output": {
+      "title": "Generated Flags",
+      "tabs": {
+        "cli": "CLI Flags (start.sh / .bat)",
+        "docker": "Docker (SERVER_ARGS)",
+        "summary": "Summary"
+      },
+      "emptyCli": "# Vanilla defaults — no -preset or -modifier flags needed",
+      "hints": {
+        "cli": "Append to valheim_server.x86_64 (Linux) or valheim_server.exe (Windows).",
+        "docker": "Paste into environment: of lloesche/valheim-server docker-compose.yml — -crossplay is included for Xbox / PlayFab players."
+      },
+      "summary": {
+        "preset": "Preset",
+        "combat": "Combat",
+        "deathPenalty": "Death Penalty",
+        "resources": "Resources",
+        "raids": "Raids",
+        "portals": "Portals",
+        "keys": "Standalone keys",
+        "none": "none"
+      },
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download"
+    },
+    "faq": [
+      {
+        "q": "How do I allow teleporting ore and metal through portals in Valheim?",
+        "a": "Launch the server with `-modifier portals casual` (or pick Casual / Immersive in the preset pills). Casual portal mode lets players carry metal ore, ingots and other normally blocked metals through portals; the value is saved into the world on boot."
+      },
+      {
+        "q": "What is the difference between -preset and -modifier?",
+        "a": "`-preset <name>` applies a complete official bundle of world modifiers (Casual, Easy, Hard, Hardcore, Immersive, Hammer). `-modifier <type> <value>` overrides one individual setting such as combat, deathpenalty, resources, raids or portals on top of that preset. Explicit `-modifier` flags win over the preset."
+      },
+      {
+        "q": "Where do I put SERVER_ARGS in Docker?",
+        "a": "In the `lloesche/valheim-server` `docker-compose.yml`, add the generated line under the service's `environment:` block, for example `SERVER_ARGS=\"-crossplay -modifier portals casual\"`. Quote the value so the whole argument string is passed to `valheim_server`; then run `docker compose up -d` to recreate the container."
+      },
+      {
+        "q": "How do I reset world modifiers back to default?",
+        "a": "Remove every `-preset`, `-modifier` and `-setkey` flag (or pick Normal (Default)) and restart the server. The next boot writes default modifiers back into the world save; keep the rest of your launch arguments such as `-name`, `-world` and `-password` unchanged."
+      }
+    ]
+  },
+  "palworldRconRestBuilder": {
+    "meta": {
+      "title": "Palworld REST API & RCON Command Builder — SrvCraft",
+      "description": "Generate ready-to-run curl REST API requests (with Basic Auth) and RCON commands for Palworld server administration: broadcast, shutdown, kick, ban, and save."
+    },
+    "sections": {
+      "connection": "Connection Settings",
+      "action": "Admin Action",
+      "parameters": "Action Parameters"
+    },
+    "connection": {
+      "host": "Host / IP",
+      "hostPlaceholder": "127.0.0.1",
+      "restPort": "REST API Port",
+      "restPortHint": "Default 8212 (RESTAPIPort).",
+      "rconPort": "RCON Port",
+      "rconPortHint": "Default 25575 (RCONPort).",
+      "adminPassword": "Admin Password",
+      "adminPasswordPlaceholder": "YourAdminPassword",
+      "adminPasswordHint": "Base64-encoded automatically as admin:<password> for the Basic Auth header.",
+      "privacyNote": "Credentials never leave your browser — requests are generated locally."
+    },
+    "actions": {
+      "info": "Server Info",
+      "players": "List Players",
+      "metrics": "Server Metrics",
+      "announce": "Broadcast Message",
+      "save": "Save World",
+      "shutdown": "Graceful Shutdown",
+      "kick": "Kick Player",
+      "ban": "Ban Player",
+      "unban": "Unban Player"
+    },
+    "actionHints": {
+      "info": "GET /v1/api/info",
+      "players": "GET /v1/api/players",
+      "metrics": "GET /v1/api/metrics",
+      "announce": "POST /v1/api/announce",
+      "save": "POST /v1/api/save",
+      "shutdown": "POST /v1/api/shutdown",
+      "kick": "POST /v1/api/kick",
+      "ban": "POST /v1/api/ban",
+      "unban": "POST /v1/api/unban"
+    },
+    "params": {
+      "message": "Message",
+      "messagePlaceholder": "Server restart in 5 minutes",
+      "waitTime": "Wait Time (seconds)",
+      "waitTimeHint": "Delay before shutdown (0–86400).",
+      "userId": "Player UserID",
+      "userIdPlaceholder": "steam_76561198000000000",
+      "userIdHint": "Copy the UserID from List Players or ShowPlayers (e.g. steam_7656119...).",
+      "noParams": "This action requires no parameters."
+    },
+    "defaults": {
+      "message": "Server restart in 5 minutes",
+      "waitTime": 60,
+      "userId": "steam_76561198000000000"
+    },
+    "output": {
+      "title": "Generated Command",
+      "tabs": {
+        "curl": "cURL (REST API)",
+        "rcon": "RCON Command",
+        "powershell": "PowerShell (Invoke-RestMethod)"
+      },
+      "rconComment": "RCON command",
+      "rconUnavailable": "# N/A — this action is available only through the REST API.",
+      "hints": {
+        "curl": "Uses HTTP Basic Auth with username admin and your AdminPassword from PalWorldSettings.ini.",
+        "rcon": "Ready ARRCON one-liner (gorcon). Keep TCP 25575 closed to the public internet.",
+        "powershell": "Run in Windows PowerShell 5.1+ on your admin workstation or through an SSH tunnel."
+      },
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed"
+    },
+    "faq": [
+      {
+        "q": "How do I enable the Palworld REST API?",
+        "a": "Stop the server, open `Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` (or the Windows equivalent) and add `RESTAPIEnabled=True` and `RESTAPIPort=8212` inside the single-line `OptionSettings=(...)` value, then restart. Keep `OptionSettings` on one physical line — if it wraps, the server ignores the change."
+      },
+      {
+        "q": "Why does the REST API use username admin?",
+        "a": "Palworld's REST API authenticates with HTTP Basic Auth where the username is always `admin` and the password is your `AdminPassword` from `PalWorldSettings.ini`. The builder base64-encodes `admin:<AdminPassword>` into the `Authorization: Basic ...` header for you. RCON uses the same `AdminPassword` directly."
+      },
+      {
+        "q": "Why must ports 8212 and 25575 stay private?",
+        "a": "RCON and the REST API can shut down, save, kick and ban players, so they grant full admin control. Keep TCP `8212` and `25575` closed in ufw and your provider firewall; bind them to `127.0.0.1` and reach them over an SSH tunnel such as `ssh -N -L 8212:127.0.0.1:8212 -L 25575:127.0.0.1:25575 user@server`."
+      },
+      {
+        "q": "How do I find a player's steam_ UserID?",
+        "a": "Use List Players (`GET /v1/api/players`) or RCON `ShowPlayers` — both return each connected player's UserID such as `steam_76561198000000000`. Use that exact value for `userid` in kick, ban and unban requests, or as the `KickPlayer` / `BanPlayer` argument over RCON."
+      }
+    ]
+  },
+  "zomboidRamCalculator": {
+    "meta": {
+      "title": "RAM Calculator & ProjectZomboid64.json — Project Zomboid | SrvCraft",
+      "description": "Calculate JVM heap (-Xms/-Xmx) and server RAM for Project Zomboid by players, modpack size, and zombie population, with ready ProjectZomboid64.json output."
+    },
+    "title": "Project Zomboid RAM & JVM Calculator",
+    "description": "Pick players, modpack weight, and zombie population to size JVM heap, server RAM, and vCPU and generate a ready ProjectZomboid64.json.",
+    "presets": {
+      "label": "Quick presets",
+      "vanillaCoop": "Vanilla Co-op (4–8)",
+      "moddedFriends": "Modded Friends (10–16)",
+      "heavyRp": "Heavy Modpack / RP (32)",
+      "largeCommunity": "Large Community (64)"
+    },
+    "controls": {
+      "heading": "Server inputs",
+      "players": "Player slots",
+      "modpack": "Modpack weight",
+      "modpackOptions": {
+        "light": "Vanilla / Light (0–20 mods)",
+        "medium": "Medium (20–80 mods)",
+        "heavy": "Heavy (80–200+ mods / custom maps)"
+      },
+      "zombies": "Zombie population",
+      "zombieOptions": {
+        "normal": "Normal (1.0x)",
+        "high": "High (2.0x)",
+        "insane": "Insane (4.0x)"
+      },
+      "osBuffer": "Include OS & System Buffer (+2 GB)",
+      "osBufferHint": "Reserves 2–4 GB outside the JVM heap for Linux/Windows, page cache, and off-heap memory."
+    },
+    "results": {
+      "title": "Recommended server resources",
+      "jvmHeap": "JVM Heap (-Xmx)",
+      "totalRam": "Total Server RAM",
+      "vcpu": "Recommended vCPU",
+      "gb": "GB",
+      "vcpuValue": "{count} vCPU",
+      "vcpuNote": "Project Zomboid world simulation, map streaming, and zombie AI favor fast single-core performance."
+    },
+    "output": {
+      "title": "Server config output",
+      "tabsLabel": "Output format",
+      "tabs": {
+        "json": "ProjectZomboid64.json",
+        "script": "start-server.sh (Linux)"
+      },
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download",
+      "jsonNote": "Merge this vmArgs array into ProjectZomboid64.json in your server directory (for example ~/pz-server on Linux or C:\\pz-server on Windows).",
+      "scriptNote": "JVM heap is read from ProjectZomboid64.json — keep -Xms and -Xmx matched to avoid GC stutter."
+    },
+    "faq": [
+      {
+        "q": "Where do I find ProjectZomboid64.json on Linux and Windows?",
+        "a": "It ships in the dedicated server root: `~/pz-server/ProjectZomboid64.json` (or your SteamCMD install folder) on Linux and `C:\\pz-server\\ProjectZomboid64.json` on Windows. On Linux `start-server.sh` reads this file, so edit the `vmArgs` array and restart the server."
+      },
+      {
+        "q": "Why leave 2–4 GB outside the JVM heap instead of giving -Xmx all host RAM?",
+        "a": "The JVM heap is only part of the process. Linux or Windows, the page cache, thread stacks, metaspace, native libraries, and mod memory live outside `-Xmx`. If `-Xmx` equals the VPS RAM, the kernel OOM killer will terminate the server during map saves or mod loading. Keep 2 GB free on smaller hosts and 4 GB on 16 GB+ hosts."
+      },
+      {
+        "q": "Why should -Xms match -Xmx to reduce GC stutters?",
+        "a": "When `-Xms` is much lower than `-Xmx`, the JVM keeps resizing and committing heap during play, which adds GC pauses and page faults on busy servers. Starting at the target size with `-Xms` equal to `-Xmx` makes G1GC pauses more predictable and avoids mid-session heap growth."
+      },
+      {
+        "q": "How do custom Workshop map mods increase memory usage?",
+        "a": "Custom maps add extra map cells, textures, loot tables, and entities that stay loaded around players. Large or multiple map mods raise both baseline heap and per-player memory, which is why heavy modpacks start from a higher base allocation and need additional OS headroom."
+      }
+    ]
+  },
+  "rustRamCalculator": {
+    "meta": {
+      "title": "Rust RAM, Worldsize & Entities Calculator — SrvCraft",
+      "description": "Estimate Rust server RAM, peak entity count, and optimal gc.buffer by worldsize (3000–6000), player slots, Oxide/Carbon plugins, and wipe age."
+    },
+    "title": "Rust RAM, Worldsize & Entities Calculator",
+    "description": "Pick worldsize, max players, modding framework, and wipe stage to estimate server RAM, peak entities, gc.buffer, and performance flags.",
+    "presets": {
+      "label": "Quick presets",
+      "smallFastWipe": "Small / Fast Wipe",
+      "vanillaMonthly": "Vanilla Monthly",
+      "modded2x": "Modded 2x",
+      "highPopMain": "High Pop Main"
+    },
+    "controls": {
+      "heading": "Server inputs",
+      "worldsize": "Map size (server.worldsize)",
+      "worldsizeHint": "Map area scales quadratically: worldsize 6000 covers 4× the area of 3000 and needs much more base RAM.",
+      "maxPlayers": "Max players",
+      "modding": "Modding framework",
+      "moddingOptions": {
+        "vanilla": "Vanilla",
+        "light": "Oxide / uMod (Light < 30 plugins)",
+        "heavy": "Oxide / Carbon (Heavy 30+ plugins)"
+      },
+      "wipeStage": "Wipe stage / entity growth",
+      "wipeOptions": {
+        "fresh": "Fresh Wipe (Day 1–3)",
+        "mid": "Mid-Wipe (Week 2)",
+        "late": "Late Monthly Wipe (Week 3–4)"
+      }
+    },
+    "results": {
+      "title": "Recommended server profile",
+      "recommendedRam": "Recommended Server RAM",
+      "peakEntities": "Estimated Peak Entities",
+      "gcBuffer": "Optimal gc.buffer",
+      "cpuNote": "CPU Note",
+      "cpuValue": "High single-core clock priority — Ryzen 9 / Intel Core",
+      "cpuAdvice": "Rust’s main simulation thread benefits more from clock speed and IPC than from extra cores.",
+      "gb": "GB",
+      "mb": "MB"
+    },
+    "output": {
+      "title": "Server config output",
+      "tabsLabel": "Output format",
+      "tabs": {
+        "startup": "Startup Flags",
+        "cfg": "server.cfg (GC & Perf)"
+      },
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download",
+      "startupNote": "Paste these flags into start.sh / start.bat after +server.identity. Keep fps.limit 30 and gc.buffer in sync with your host RAM.",
+      "cfgNote": "Save as server/<identity>/cfg/server.cfg. Apply with server.readcfg in WebRCON after editing, or restart the server."
+    },
+    "faq": [
+      {
+        "q": "Why does increasing worldsize raise Rust RAM quadratically?",
+        "a": "Rust stores and simulates entities, colliders, and terrain data across the whole map. Area grows with the square of `server.worldsize` — going from 3000 to 6000 quadruples the map area (from 9 to 36 km²), so the non-linear map base in this calculator scales with `(worldsize / 1000)^2`. A 6000 map needs roughly 3.5–4× the base memory of a 3000 map before players and plugins."
+      },
+      {
+        "q": "Why does RAM spike in weeks 3–4 of a monthly wipe?",
+        "a": "Bases, doors, deployables, traps, and player-built entities accumulate across the whole wipe and never disappear until decay or wipe. By week 3–4 a busy monthly server can hold hundreds of thousands of persistent entities, so this calculator adds up to +5.5 GB for late-wipe growth and recommends higher `gc.buffer` tiers."
+      },
+      {
+        "q": "What does gc.buffer 2048/4096 do for lag spikes?",
+        "a": "`gc.buffer` reserves memory for Rust’s garbage collector before it triggers a collection. 2048 MB suits hosts up to 16 GB RAM; larger 24 GB+ servers with many persistent entities should use 4096 MB to avoid frequent stop-the-world collections and frame-time spikes. Pair it with `gc.incremental_milliseconds 3`, `server.saveinterval 600`, and `fps.limit 30`."
+      },
+      {
+        "q": "Why does single-core CPU clock matter more than core count in Rust?",
+        "a": "Rust’s server update loop and physics run primarily on one main thread. Per-tick simulation speed depends on clock speed and IPC, not the number of cores. A fast Ryzen 9 or modern Intel Core with fewer, high-clock cores usually produces better tick rate and lower lag than a many-core server with low clock speeds."
+      }
+    ]
+  },
+  "valheimRamCalculator": {
+    "meta": {
+      "title": "Valheim RAM & Bandwidth Calculator — SrvCraft",
+      "description": "Calculate Valheim dedicated server RAM, minimum upload bandwidth (Mbps), and vCPU for co-op, BepInEx modpacks, and high-instance bases."
+    },
+    "title": "Valheim RAM & Bandwidth Calculator",
+    "description": "Pick concurrent players, modding setup, and world density to size RAM, upload bandwidth, and vCPU and generate ready launch snippets.",
+    "presets": {
+      "label": "Quick presets",
+      "smallCoop": "Small Co-op (2–4)",
+      "bepinexFriends": "Friends + BepInEx (6–8)",
+      "heavyMegabase": "Heavy Modpack / Megabases (10+)",
+      "crossplay": "Crossplay Server (6)"
+    },
+    "controls": {
+      "heading": "Server inputs",
+      "players": "Concurrent players",
+      "modding": "Modding setup",
+      "moddingOptions": {
+        "vanilla": "Vanilla",
+        "light": "BepInEx (Light < 25 mods)",
+        "heavy": "Heavy Modpack (25+ mods / Valheim Plus)"
+      },
+      "world": "World & build density",
+      "worldOptions": {
+        "fresh": "Fresh / Compact",
+        "mid": "Mid-Game (Multiple Biomes)",
+        "late": "Late-Game Megabases (High Instance Count)"
+      },
+      "crossplay": "Crossplay (-crossplay / PlayFab relay)",
+      "crossplayHint": "Routes Xbox and Microsoft Store players through PlayFab relay. Leave it off for Steam-only groups to avoid extra relay overhead."
+    },
+    "results": {
+      "title": "Recommended server profile",
+      "recommendedRam": "Recommended Server RAM",
+      "uploadBandwidth": "Min Upload Bandwidth",
+      "vcpu": "Recommended vCPU",
+      "gb": "GB",
+      "mbps": "Mbps",
+      "vcpuValue": "{count} vCPU",
+      "bandwidthTip": "Valheim’s default per-client send limit is around 64 KB/s. At {players}+ players, low upload or untuned Better Networking causes ZDO desync and rubber-banding — keep 10 Mbps+ dedicated upload."
+    },
+    "output": {
+      "title": "Server launch output",
+      "tabsLabel": "Output format",
+      "tabs": {
+        "headless": "start_headless_server.sh",
+        "docker": "Docker (memory & args)"
+      },
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download",
+      "headlessNote": "Save as start_headless_server.sh beside valheim_server.x86_64 and chmod +x it. Keep -crossplay only when console players need to join.",
+      "dockerNote": "Use with lloesche/valheim-server. mem_limit matches the recommended RAM; SERVER_ARGS carries -crossplay when enabled."
+    },
+    "faq": [
+      {
+        "q": "Why does Valheim lag with 6+ players even when RAM is free?",
+        "a": "Valheim streams world state (ZDOs) over a rate-limited per-client send budget, and the server’s network thread can saturate before RAM does. When upload bandwidth is tight or the default per-client send limit is hit, state updates queue up and players see rubber-banding, delayed building and portal desync. Check your VPS uplink, keep the recommended 10 Mbps+ headroom, and tune Valheim network settings or Better Networking before adding more RAM."
+      },
+      {
+        "q": "How much RAM do BepInEx mods add to a Valheim server?",
+        "a": "The vanilla dedicated server starts around 2 GB, while BepInEx itself and light modpacks add roughly 1–2 GB for plugin assemblies, config files and patched Unity objects. Heavy modpacks (25+ mods, Valheim Plus, custom content) routinely need 4.8 GB+ before player load, so this calculator raises the base to 3.2 GB for light BepInEx and 4.8 GB for heavy modpacks, then adds per-player memory, world growth and a 1.5 GB OS buffer."
+      },
+      {
+        "q": "How do large bases and high instance counts affect performance?",
+        "a": "Every placed piece, crafting station, chest, item stand and tamed creature is a persistent ZDO that must be loaded and synced to nearby players. Late-game megabases with thousands of instances raise both RAM use and CPU work per tick, especially when players are online in the same area. That is why the late-game multiplier raises per-player RAM to 1.45× and adds a higher vCPU tier, while lowering client draw distance helps far more than adding server RAM."
+      },
+      {
+        "q": "How does -crossplay change Valheim server traffic?",
+        "a": "With -crossplay enabled, Valheim relays multiplayer traffic through PlayFab backend services so Xbox and Microsoft Store players can join Steam worlds. The server still listens on UDP 2456–2457, but crossplay adds relay overhead and can increase latency or bandwidth use depending on player locations. Leave -crossplay off for Steam-only groups, and keep 10 Mbps+ upload even on a Crossplay server."
+      }
+    ]
+  },
+  "palworldRamCalculator": {
+    "meta": {
+      "title": "Palworld RAM & Auto-Restart Calculator — SrvCraft",
+      "description": "Estimate Palworld server RAM by player count, guild bases, and working Pals, plus generate anti-leak auto-restart schedules for Docker and Linux cron."
+    },
+    "title": "Palworld RAM & Auto-Restart Calculator",
+    "description": "Pick active players, guild bases, working Pals and restart cadence to size server RAM, vCPU and anti-leak restart automation.",
+    "presets": {
+      "label": "Quick presets",
+      "smallCoop": "Small Co-op (4–6)",
+      "friendsServer": "Friends Server (8–12)",
+      "activeCommunity": "Active Community (16–24)",
+      "maxCap": "Max Cap (32 Players)"
+    },
+    "controls": {
+      "heading": "Server inputs",
+      "players": "Active players",
+      "bases": "Total active guild bases",
+      "palsPerBase": "Max working Pals per Base",
+      "palsOptions": {
+        "p15": "15 Pals",
+        "p20": "20 Pals",
+        "p25": "25 Pals"
+      },
+      "cadence": "Auto-Restart Cadence (Leak Buffer)",
+      "cadenceOptions": {
+        "h6": "Every 6 hours (0 */6 * * *)",
+        "h12": "Every 12 hours (0 */12 * * *)",
+        "h24": "Every 24 hours (0 4 * * *)"
+      }
+    },
+    "results": {
+      "title": "Recommended server profile",
+      "recommendedRam": "Recommended Server RAM",
+      "restartSchedule": "Suggested Restart Schedule",
+      "vcpu": "Recommended vCPU",
+      "gb": "GB",
+      "vcpuTiers": {
+        "low": "4 vCPU",
+        "mid": "6–8 vCPU",
+        "high": "8–12 vCPU"
+      },
+      "swapNote": "Add 8 GB swap as OOM safety net"
+    },
+    "output": {
+      "title": "Restart automation output",
+      "tabsLabel": "Output format",
+      "tabs": {
+        "docker": "Docker Auto-Reboot ENV",
+        "script": "Linux Cron + REST Restart (restart.sh)"
+      },
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download",
+      "dockerNote": "Paste these variables into your thijsvanloef/palworld-server-docker environment block. The image warns players before rebooting.",
+      "scriptNote": "Enable RESTAPIEnabled=True and set a strong AdminPassword first. Install curl and base64, save as /home/palworld/restart.sh and chmod +x it."
+    },
+    "faq": [
+      {
+        "q": "Why does Palworld consume 16–32 GB RAM over time?",
+        "a": "Palworld is an Unreal Engine 5 server that keeps the open world, active bases, Pal pathfinding grids and items in memory. Over long uptimes, world partitions, base AI state and camp simulation accumulate without being fully released — the well-known Palworld memory leak. A server that starts near 8–12 GB can creep to 16–24 GB or more with active guild bases and 15+ worker Pals. This calculator combines base 6.5 GB, per-player cost, base/Pal cost and 2.5–8 GB of leak headroom based on restart cadence."
+      },
+      {
+        "q": "How often should I auto-restart a 24/7 Palworld server?",
+        "a": "Restart every 6–12 hours for a 24/7 server: 6 hours suits 20+ players, 12+ bases or 20+ Pals per base; 12 hours fits most 6–12 player guild servers; 24 hours is only realistic for small co-op groups. Use graceful REST or Docker auto-reboot with a 5-minute warning, schedule restarts during low population, and always save before restarting to avoid lost progress."
+      },
+      {
+        "q": "How does BaseCampWorkerMaxNum affect CPU and RAM load?",
+        "a": "BaseCampWorkerMaxNum controls how many working Pals each base simulates. Raising it from 15 to 20 or 25 multiplies pathfinding, hunger, work-task and collision updates per base, increasing both CPU load and memory use. This calculator adds bases × (palsPerBase / 15) × 0.45 GB for Pal AI, so keep 15 for large communities and raise it only on small private servers with a fast CPU."
+      },
+      {
+        "q": "Why add an 8 GB Linux swap file to prevent OOM kills?",
+        "a": "When memory runs out during a raid, big base build or save, the Linux OOM killer terminates Palworld immediately, which can corrupt or roll back the latest save. An 8 GB swap file gives the kernel breathing room to finish saving and shut down cleanly. Swap is slow for live gameplay, so use it as an emergency cushion: size RAM to the recommended tier and restart on schedule before swap is heavily used."
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import MinecraftStartGenerator from '../../../components/MinecraftStartGenerator';
+import FaqSection from '../../../components/FaqSection.astro';
+import InfraRecommendation from '../../../components/InfraRecommendation.astro';
+import { getTranslations, type Lang } from '../../../i18n';
+
+const lang: Lang = 'ru';
+const t = getTranslations(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  isTool={true}
+  title={t.startGenerator.meta.title}
+  description={t.startGenerator.meta.description}
+>
+  <MinecraftStartGenerator client:load translations={t.startGenerator} />
+  <div class="mt-8">
+    <InfraRecommendation gameSlug="minecraft" lang={lang} placement="tool_footer" />
+  </div>
+  <FaqSection title={t.faq.title} items={t.startGenerator.faq} />
+</BaseLayout>

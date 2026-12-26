@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PalworldDockerGenerator from '../../../components/PalworldDockerGenerator';
+import FaqSection from '../../../components/FaqSection.astro';
+import { getTranslations, type Lang } from '../../../i18n';
+
+const lang: Lang = 'en';
+const t = getTranslations(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  isTool={true}
+  gameSlug="palworld"
+  title={t.palworldDockerGenerator.meta.title}
+  description={t.palworldDockerGenerator.meta.description}
+>
+  <PalworldDockerGenerator client:load lang={lang} translations={t.palworldDockerGenerator} />
+  <FaqSection title={t.faq.title} items={t.palworldDockerGenerator.faq} />
+</BaseLayout>

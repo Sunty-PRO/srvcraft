@@ -1,0 +1,25 @@
+---
+import type { GetStaticPaths } from 'astro';
+import GameHubPage from '../../../components/GameHubPage.astro';
+import { GAMES, type Game } from '../../../data/games';
+import type { Lang } from '../../../i18n';
+
+export const getStaticPaths = (() => {
+  const langs: Lang[] = ['en', 'ru'];
+  return langs.flatMap((lang) =>
+    GAMES.map((game) => ({
+      params: { lang, game: game.slug },
+      props: { lang, game },
+    }))
+  );
+}) satisfies GetStaticPaths;
+
+interface Props {
+  lang: Lang;
+  game: Game;
+}
+
+const { lang, game } = Astro.props;
+---
+
+<GameHubPage lang={lang} game={game} />

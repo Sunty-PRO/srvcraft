@@ -1,0 +1,362 @@
+{
+  "id": "minecraft-server-properties",
+  "filename": "server.properties",
+  "format": "properties",
+  "headerComment": "Minecraft Java Edition server.properties — generated with SrvCraft (srvcraft.pro)",
+  "categories": [
+    {
+      "id": "general",
+      "label": {
+        "en": "General",
+        "ru": "Общие"
+      }
+    },
+    {
+      "id": "gameplay",
+      "label": {
+        "en": "Gameplay",
+        "ru": "Геймплей"
+      }
+    },
+    {
+      "id": "network",
+      "label": {
+        "en": "Network",
+        "ru": "Сеть"
+      }
+    },
+    {
+      "id": "performance",
+      "label": {
+        "en": "Performance",
+        "ru": "Производительность"
+      }
+    }
+  ],
+  "fields": [
+    {
+      "key": "motd",
+      "type": "string",
+      "default": "A Minecraft Server",
+      "category": "general",
+      "label": {
+        "en": "Message of the Day",
+        "ru": "Сообщение дня (MOTD)"
+      },
+      "description": {
+        "en": "The message shown under the server name in the Minecraft multiplayer list.",
+        "ru": "Сообщение, которое отображается под названием сервера в списке сетевых игр Minecraft."
+      }
+    },
+    {
+      "key": "max-players",
+      "type": "number",
+      "default": 20,
+      "category": "general",
+      "min": 1,
+      "max": 10000,
+      "label": {
+        "en": "Max Players",
+        "ru": "Максимум игроков"
+      },
+      "description": {
+        "en": "Maximum number of players allowed on the server at the same time.",
+        "ru": "Максимальное количество игроков, которые могут одновременно находиться на сервере."
+      }
+    },
+    {
+      "key": "level-name",
+      "type": "string",
+      "default": "world",
+      "category": "general",
+      "label": {
+        "en": "World Name",
+        "ru": "Название мира"
+      },
+      "description": {
+        "en": "Name of the world folder that the server loads and saves.",
+        "ru": "Имя папки мира, которую сервер загружает и сохраняет."
+      }
+    },
+    {
+      "key": "level-seed",
+      "type": "string",
+      "default": "",
+      "category": "general",
+      "label": {
+        "en": "Level Seed",
+        "ru": "Сид мира"
+      },
+      "description": {
+        "en": "Seed used to generate a new world. Leave empty to generate a random seed.",
+        "ru": "Сид для генерации нового мира. Оставьте пустым, чтобы мир создавался со случайным сидом."
+      }
+    },
+    {
+      "key": "gamemode",
+      "type": "select",
+      "default": "survival",
+      "category": "gameplay",
+      "label": {
+        "en": "Default Game Mode",
+        "ru": "Режим игры по умолчанию"
+      },
+      "description": {
+        "en": "Game mode new players start in when they join the server for the first time.",
+        "ru": "Режим игры, в котором новые игроки начинают при первом входе на сервер."
+      },
+      "options": [
+        {
+          "value": "survival",
+          "label": {
+            "en": "Survival",
+            "ru": "Выживание"
+          }
+        },
+        {
+          "value": "creative",
+          "label": {
+            "en": "Creative",
+            "ru": "Творческий"
+          }
+        },
+        {
+          "value": "adventure",
+          "label": {
+            "en": "Adventure",
+            "ru": "Приключение"
+          }
+        },
+        {
+          "value": "spectator",
+          "label": {
+            "en": "Spectator",
+            "ru": "Наблюдатель"
+          }
+        }
+      ]
+    },
+    {
+      "key": "difficulty",
+      "type": "select",
+      "default": "easy",
+      "category": "gameplay",
+      "label": {
+        "en": "Difficulty",
+        "ru": "Сложность"
+      },
+      "description": {
+        "en": "Controls mob damage, hunger, and how dangerous the world is.",
+        "ru": "Определяет урон от мобов, голод и общую опасность мира."
+      },
+      "options": [
+        {
+          "value": "peaceful",
+          "label": {
+            "en": "Peaceful",
+            "ru": "Мирный"
+          }
+        },
+        {
+          "value": "easy",
+          "label": {
+            "en": "Easy",
+            "ru": "Лёгкий"
+          }
+        },
+        {
+          "value": "normal",
+          "label": {
+            "en": "Normal",
+            "ru": "Обычный"
+          }
+        },
+        {
+          "value": "hard",
+          "label": {
+            "en": "Hard",
+            "ru": "Сложный"
+          }
+        }
+      ]
+    },
+    {
+      "key": "hardcore",
+      "type": "boolean",
+      "default": false,
+      "category": "gameplay",
+      "label": {
+        "en": "Hardcore",
+        "ru": "Хардкор"
+      },
+      "description": {
+        "en": "Locks the difficulty to Hard and bans players from the server when they die.",
+        "ru": "Фиксирует сложность на «Сложный» и блокирует игроку вход на сервер после смерти."
+      }
+    },
+    {
+      "key": "pvp",
+      "type": "boolean",
+      "default": true,
+      "category": "gameplay",
+      "label": {
+        "en": "PvP",
+        "ru": "PvP"
+      },
+      "description": {
+        "en": "Allows players to damage each other.",
+        "ru": "Разрешает игрокам наносить урон друг другу."
+      }
+    },
+    {
+      "key": "allow-flight",
+      "type": "boolean",
+      "default": false,
+      "category": "gameplay",
+      "label": {
+        "en": "Allow Flight",
+        "ru": "Разрешить полёт"
+      },
+      "description": {
+        "en": "Prevents the server from kicking players who fly. Enable this for modded servers or flying plugins.",
+        "ru": "Не позволяет серверу кикать игроков, которые летают. Включайте для серверов с модами и плагинами полёта."
+      }
+    },
+    {
+      "key": "spawn-protection",
+      "type": "number",
+      "default": 16,
+      "category": "gameplay",
+      "min": 0,
+      "max": 1000,
+      "label": {
+        "en": "Spawn Protection Radius",
+        "ru": "Радиус защиты спавна"
+      },
+      "description": {
+        "en": "Radius in blocks around the world spawn where only server operators can build. Set to 0 to disable.",
+        "ru": "Радиус в блоках вокруг точки спавна, где строить могут только операторы. Значение 0 отключает защиту."
+      }
+    },
+    {
+      "key": "server-port",
+      "type": "number",
+      "default": 25565,
+      "category": "network",
+      "min": 1,
+      "max": 65535,
+      "label": {
+        "en": "Server Port",
+        "ru": "Порт сервера"
+      },
+      "description": {
+        "en": "TCP port the server listens on. Players connect to this port (default 25565).",
+        "ru": "TCP-порт, который слушает сервер. Игроки подключаются по этому порту (по умолчанию 25565)."
+      }
+    },
+    {
+      "key": "online-mode",
+      "type": "boolean",
+      "default": true,
+      "category": "network",
+      "label": {
+        "en": "Online Mode",
+        "ru": "Онлайн-режим"
+      },
+      "description": {
+        "en": "Verifies accounts through Mojang/Microsoft authentication. Disable only for proxy setups or offline servers.",
+        "ru": "Проверяет аккаунты через авторизацию Mojang/Microsoft. Отключайте только для связки с прокси или офлайн-серверов."
+      }
+    },
+    {
+      "key": "white-list",
+      "type": "boolean",
+      "default": false,
+      "category": "network",
+      "label": {
+        "en": "Whitelist",
+        "ru": "Белый список"
+      },
+      "description": {
+        "en": "When enabled, only players listed in whitelist.json are allowed to join.",
+        "ru": "Если включено, заходить на сервер могут только игроки из whitelist.json."
+      }
+    },
+    {
+      "key": "enforce-whitelist",
+      "type": "boolean",
+      "default": false,
+      "category": "network",
+      "label": {
+        "en": "Enforce Whitelist",
+        "ru": "Строгий белый список"
+      },
+      "description": {
+        "en": "Immediately disconnects players who are removed from whitelist.json while the server is running.",
+        "ru": "Сразу отключает игроков, удалённых из whitelist.json во время работы сервера."
+      }
+    },
+    {
+      "key": "network-compression-threshold",
+      "type": "number",
+      "default": 256,
+      "category": "network",
+      "min": -1,
+      "label": {
+        "en": "Network Compression Threshold",
+        "ru": "Порог сжатия сети"
+      },
+      "description": {
+        "en": "Packets larger than this many bytes are compressed. Set to -1 to disable compression.",
+        "ru": "Пакеты больше указанного числа байт сжимаются. Значение -1 отключает сжатие."
+      }
+    },
+    {
+      "key": "view-distance",
+      "type": "number",
+      "default": 10,
+      "category": "performance",
+      "min": 3,
+      "max": 32,
+      "label": {
+        "en": "View Distance",
+        "ru": "Дальность прорисовки"
+      },
+      "description": {
+        "en": "Radius in chunks of world data sent to clients. Lower values reduce bandwidth and CPU load.",
+        "ru": "Радиус в чанках данных мира, отправляемых клиентам. Меньшие значения снижают нагрузку на сеть и CPU."
+      }
+    },
+    {
+      "key": "simulation-distance",
+      "type": "number",
+      "default": 10,
+      "category": "performance",
+      "min": 3,
+      "max": 32,
+      "label": {
+        "en": "Simulation Distance",
+        "ru": "Дальность симуляции"
+      },
+      "description": {
+        "en": "Radius in chunks where entities and blocks are ticked. Lower values improve performance on busy servers.",
+        "ru": "Радиус в чанках, в котором обрабатываются сущности и блоки. Меньшие значения повышают производительность на нагруженных серверах."
+      }
+    },
+    {
+      "key": "max-tick-time",
+      "type": "number",
+      "default": 60000,
+      "category": "performance",
+      "min": -1,
+      "label": {
+        "en": "Max Tick Time (ms)",
+        "ru": "Макс. время тика (мс)"
+      },
+      "description": {
+        "en": "Watchdog timeout in milliseconds: the server stops if a single tick takes longer. Set to -1 to disable the watchdog.",
+        "ru": "Таймаут вотчдога в миллисекундах: сервер останавливается, если один тик длится дольше. Значение -1 отключает вотчдог."
+      }
+    }
+  ]
+}

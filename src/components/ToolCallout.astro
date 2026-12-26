@@ -1,0 +1,93 @@
+---
+import { getToolCopy, type Game, type GameTool } from '../data/games';
+import type { Translations } from '../i18n';
+
+interface Props {
+  lang: 'en' | 'ru';
+  game: Game;
+  tool: GameTool;
+  t: Translations;
+}
+
+const { lang, game, tool, t } = Astro.props;
+const copy = getToolCopy(t, game, tool);
+const href = `/${lang}/${game.slug}/${tool.path}/`;
+---
+
+<a
+  href={href}
+  aria-label={`${copy.title} — ${t.guides.openTool}`}
+  class:list={[
+    'group my-6 flex flex-col gap-4 rounded-xl border border-white/[0.10] bg-panel p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-white/[0.18] hover:bg-surface/70 motion-reduce:transform-none sm:flex-row sm:items-center sm:justify-between',
+    game.hoverBorder,
+  ]}
+>
+  <span class="flex min-w-0 items-start gap-3">
+    <span
+      class:list={[
+        'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.10] bg-white/[0.03] transition-colors',
+        game.text,
+        game.iconBorderHover,
+      ]}
+      aria-hidden="true"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="h-4 w-4"
+      >
+        <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path>
+        <circle cx="15" cy="6" r="2"></circle>
+        <circle cx="9" cy="12" r="2"></circle>
+        <circle cx="17" cy="18" r="2"></circle>
+      </svg>
+    </span>
+    <span class="min-w-0">
+      <span class="flex flex-wrap items-center gap-2">
+        <span class="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-gray-500">
+          {t.guides.toolCard}
+        </span>
+        <code
+          class="max-w-full truncate rounded border border-white/[0.10] bg-recessed px-1.5 py-0.5 font-mono text-[10px] text-gray-400"
+        >
+          {copy.output}
+        </code>
+      </span>
+      <span
+        class="mt-1 block font-display text-base font-semibold leading-snug tracking-tight text-gray-100 transition-colors group-hover:text-white"
+      >
+        {copy.title}
+      </span>
+      <span class="mt-1 block text-xs leading-relaxed text-gray-400 sm:text-sm">
+        {copy.description}
+      </span>
+    </span>
+  </span>
+  <span
+    class:list={[
+      'inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-white/[0.10] bg-white/[0.03] px-3 py-2 text-xs font-medium text-gray-300 transition-colors group-hover:border-white/[0.18] group-hover:text-gray-100 sm:self-center',
+      game.hoverText,
+    ]}
+  >
+    {t.guides.openTool}
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none"
+      aria-hidden="true"
+    >
+      <path d="M5 12h14"></path>
+      <path d="m13 6 6 6-6 6"></path>
+    </svg>
+  </span>
+</a>

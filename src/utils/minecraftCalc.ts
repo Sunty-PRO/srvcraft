@@ -1,0 +1,89 @@
+export type MinecraftSoftware = 'vanilla' | 'paper' | 'fabric' | 'forge';
+
+export type CpuRecommendation = '2 vCPU' | '3–4 vCPU' | '4–6+ vCPU';
+
+export interface MinecraftSpecsInput {
+  software: MinecraftSoftware;
+  players: number;
+  mods: number;
+}
+
+export interface MinecraftSpecs {
+  minRamGb: number;
+  recommendedRamGb: number;
+  cpuCores: CpuRecommendation;
+  storageGb: number;
+  jvmXmsXmx: string;
+}
+
+const SOFTWARE_BASE_RAM_GB: Record<MinecraftSoftware, number> = {
+  vanilla: 2.0,
+  paper: 1.5,
+  fabric: 2.0,
+  forge: 2.5,
+};
+
+const RAM_PER_PLAYER_GB: Record<MinecraftSoftware, number> = {
+  vanilla: 0.15,
+  paper: 0.1,
+  fabric: 0.12,
+  forge: 0.15,
+};
+
+const RAM_PER_MOD_GB: Record<MinecraftSoftware, number> = {
+  vanilla: 0,
+  paper: 0.04,
+  fabric: 0.03,
+  forge: 0.06,
+};
+
+const MIN_RAM_GB = 2;
+const BASE_STORAGE_GB = 10;
+const STORAGE_PER_PLAYER_GB = 0.5;
+const STORAGE_PER_MOD_GB = 0.1;
+
+function clampNonNegative(value: number): number {
+  if (!Number.isFinite(value) || value < 0) return 0;
+  return value;
+}
+
+function roundUpSafe(value: number): number {
+  return Math.ceil(Number(value.toFixed(6)));
+}
+
+export function calculateMinecraftSpecs(input: MinecraftSpecsInput): MinecraftSpecs {
+  const players = clampNonNegative(input.players);
+  const mods = input.software === 'vanilla' ? 0 : clampNonNegative(input.mods);
+
+  const rawRam =
+    SOFTWARE_BASE_RAM_GB[input.software] +
+    RAM_PER_PLAYER_GB[input.software] * players +
+    RAM_PER_MOD_GB[input.software] * mods;
+
+  const minRamGb = Math.max(MIN_RAM_GB, roundUpSafe(rawRam));
+
+  const isSmallVanillaOrPaper =
+    (input.software === 'vanilla' || input.software === 'paper') && players <= 10;
+  const recommendedRamGb = minRamGb + (isSmallVanillaOrPaper ? 1 : 2);
+
+  let cpuCores: CpuRecommendation;
+  if (players <= 10 && mods <= 20) {
+    cpuCores = '2 vCPU';
+  } else if (players <= 30 && mods <= 80) {
+    cpuCores = '3–4 vCPU';
+  } else {
+    cpuCores = '4–6+ vCPU';
+  }
+
+  const rawStorage =
+    BASE_STORAGE_GB + STORAGE_PER_PLAYER_GB * players + STORAGE_PER_MOD_GB * mods;
+  const storageGb = Math.round(rawStorage / 5) * 5;
+
+  return {
+    minRamGb,
+    recommendedRamGb,
+    cpuCores,
+    storageGb,
+    jvmXmsXmx: `-Xms${minRamGb}G -Xmx${minRamGb}G`,
+  };
+}

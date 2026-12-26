@@ -1,0 +1,435 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BreadcrumbPill from './BreadcrumbPill.astro';
+import { getTranslations, type Lang } from '../i18n';
+import { getToolCopy, getToolCountLabel, type Game } from '../data/games';
+import { getGuidesByGame, getStageKey } from '../data/guides';
+
+interface Props {
+  lang: Lang;
+  game: Game;
+}
+
+const { lang, game } = Astro.props;
+const t = getTranslations(lang);
+const hub = t.hub.games[game.slug];
+const gameCopy = t.tools[game.i18nKey];
+const openLabel = gameCopy.open;
+const searchPlaceholder = t.search.gamePlaceholder.replace('{game}', game.name);
+
+/* Crisp 1.5px-stroke inline SVG paths (24x24 viewBox) */
+const icons: Record<string, string> = {
+  cpu: '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="0.5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+  fileCode:
+    '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m10.5 13-2 2 2 2"/><path d="m13.5 17 2-2-2-2"/>',
+  terminal: '<path d="m5 17 6-6-6-6"/><path d="M12 19h7"/>',
+  activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  motd: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/>',
+  sliders:
+    '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  flame:
+    '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  color:
+    '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',
+  shield:
+    '<path d="M12 3 5 6v6c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  tellraw:
+    '<rect x="3" y="4" width="18" height="7" rx="1.5"/><path d="M7 7.5h10"/><path d="M6 15h12"/><path d="M9 19h6"/>',
+  hammer:
+    '<path d="m15 12-8.5 8.5a2.12 2.12 0 1 1-3-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/>',
+  crosshair:
+    '<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+};
+
+const toolIcons: Record<string, keyof typeof icons> = {
+  'ram-calculator': 'cpu',
+  'server-properties': 'fileCode',
+  'start-script': 'terminal',
+  'server-status': 'activity',
+  'motd-generator': 'motd',
+  'color-codes': 'color',
+  'whitelist-generator': 'shield',
+  'paper-optimizer': 'sliders',
+  'tellraw-generator': 'tellraw',
+  'start-generator': 'hammer',
+  'server-ini': 'crosshair',
+  'server-settings': 'sliders',
+  'server-cfg': 'flame',
+  'docker-compose': 'terminal',
+};
+
+function iconPath(name: string): string {
+  return icons[name] ?? icons.sliders;
+}
+
+const tools = game.tools.map((tool) => ({
+  ...tool,
+  copy: getToolCopy(t, game, tool),
+  icon: iconPath(toolIcons[tool.slug] ?? 'sliders'),
+}));
+
+const gameGuides = getGuidesByGame(game.slug);
+const toolCountLabel = getToolCountLabel(t, game.tools.length);
+const toolGridClass = tools.length === 1 ? 'grid-cols-1' : 'sm:grid-cols-2 lg:grid-cols-3';
+---
+
+<BaseLayout lang={lang} title={hub.metaTitle} description={hub.metaDescription} ogImage={game.banner}>
+  <section class="relative left-1/2 -mt-6 w-screen -translate-x-1/2 overflow-hidden sm:-mt-8">
+    <div class="relative isolate h-72 sm:h-80">
+      <img
+        src={game.banner}
+        alt=""
+        class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center opacity-75"
+        decoding="async"
+        loading="eager"
+        fetchpriority="high"
+        aria-hidden="true"
+      />
+      <div
+        class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#16181d]/35 via-[#16181d]/55 to-[#16181d]"
+        aria-hidden="true"
+      ></div>
+
+      <div
+        class="relative z-10 mx-auto flex h-full max-w-6xl flex-col items-center justify-center px-4 pb-5 pt-4 text-center"
+      >
+        <BreadcrumbPill lang={lang} items={[{ label: game.name }]} />
+
+        <h1
+          class="mt-3 text-balance font-display text-3xl font-bold tracking-[-0.03em] text-gray-100 drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)] sm:text-5xl"
+        >
+          {game.name}
+        </h1>
+        <p class="mt-2 max-w-2xl text-pretty text-sm leading-relaxed text-gray-300 sm:text-base">
+          {hub.short}
+        </p>
+
+        <button
+          type="button"
+          data-search-open
+          data-search-game={game.slug}
+          data-search-scope="game"
+          data-search-placeholder={searchPlaceholder}
+          aria-label={searchPlaceholder}
+          class="mt-5 flex w-full max-w-xl items-center gap-3 rounded-xl border border-white/[0.14] bg-[#16181d]/80 px-4 py-3 text-left text-sm text-gray-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-md transition-colors hover:border-white/[0.22] hover:bg-[#16181d]/95 hover:text-gray-200"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="h-4 w-4 shrink-0 text-gray-500"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <span class="min-w-0 flex-1 truncate">{searchPlaceholder}</span>
+          <kbd
+            class="hidden shrink-0 items-center rounded border border-white/[0.10] bg-recessed px-1.5 py-0.5 font-mono text-[10px] leading-none text-gray-500 sm:inline-flex"
+          >
+            {t.search.shortcut}
+          </kbd>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="mt-8 space-y-12">
+    <section id="tools" class="scroll-mt-24" aria-labelledby="game-tools-heading">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class:list={['h-2 w-2 rounded-full', game.dot]} aria-hidden="true" />
+          <h2
+            id="game-tools-heading"
+            class="font-display text-lg font-semibold tracking-tight text-gray-100 sm:text-xl"
+          >
+            {t.hub.toolsLabel}
+          </h2>
+          <span
+            class="rounded-md border border-white/[0.10] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] tabular-nums text-gray-500"
+          >
+            {toolCountLabel}
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+          <span
+            class="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-gray-500"
+          >
+            {game.tag}
+          </span>
+          <a
+            href={`/${lang}/${game.slug}/tools/`}
+            class="inline-flex items-center gap-1.5 text-xs font-medium text-gray-400 transition-colors hover:text-gray-100"
+          >
+            {t.hub.viewAllTools}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="h-3.5 w-3.5"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14"></path>
+              <path d="m13 6 6 6-6 6"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div
+        class:list={['mt-4 grid gap-3', toolGridClass]}
+        data-grid="hub-tools"
+        data-page-size="9"
+      >
+        {
+          tools.map((tool) => (
+            <a
+              href={`/${lang}/${game.slug}/${tool.path}/`}
+              data-grid-item
+              class:list={[
+                'group flex items-start gap-3 rounded-xl border border-white/[0.10] bg-[#1e2128] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition duration-200 hover:-translate-y-0.5 hover:bg-surface/70 motion-reduce:transform-none',
+                game.hoverBorder,
+              ]}
+            >
+              <span
+                class:list={[
+                  'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.10] bg-white/[0.03] text-gray-300 transition-colors',
+                  game.iconHover,
+                  game.iconBorderHover,
+                ]}
+                aria-hidden="true"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="h-4 w-4"
+                  set:html={tool.icon}
+                />
+              </span>
+
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-display text-sm font-semibold tracking-tight text-gray-100 transition-colors group-hover:text-white">
+                  {tool.copy.title}
+                </span>
+                <span class="mt-0.5 block truncate text-xs text-gray-400">
+                  {tool.copy.description}
+                </span>
+                <span class="mt-2 flex items-center justify-between gap-2">
+                  <code class="min-w-0 truncate rounded-md border border-white/[0.10] bg-recessed px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums text-gray-400">
+                    {tool.copy.output}
+                  </code>
+                  <span class="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-gray-500 transition-colors group-hover:text-gray-200">
+                    {openLabel}
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12h14"></path>
+                      <path d="m13 6 6 6-6 6"></path>
+                    </svg>
+                  </span>
+                </span>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+
+      <div
+        class="mt-4 hidden items-center justify-end gap-2"
+        data-pagination="hub-tools"
+        role="group"
+        aria-label={t.pagination.label}
+      >
+        <button
+          type="button"
+          data-page-prev
+          aria-label={t.pagination.prev}
+          class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.10] bg-white/[0.03] text-sm text-gray-300 transition-colors hover:border-white/[0.18] hover:bg-surface hover:text-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          ←
+        </button>
+        <span
+          data-page-counter
+          class="min-w-[2.5rem] text-center font-mono text-[11px] tabular-nums text-gray-400"
+        >
+          1 / 1
+        </span>
+        <button
+          type="button"
+          data-page-next
+          aria-label={t.pagination.next}
+          class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.10] bg-white/[0.03] text-sm text-gray-300 transition-colors hover:border-white/[0.18] hover:bg-surface hover:text-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          →
+        </button>
+      </div>
+    </section>
+
+    <section id="guides" class="scroll-mt-24" aria-labelledby="game-guides-heading">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class:list={['h-2 w-2 rounded-full', game.dot]} aria-hidden="true" />
+          <h2
+            id="game-guides-heading"
+            class="font-display text-lg font-semibold tracking-tight text-gray-100 sm:text-xl"
+          >
+            {t.hub.guidesLabel}
+          </h2>
+          <span
+            class="rounded-md border border-white/[0.10] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-gray-500"
+          >
+            {t.guides.roadmapBadge}
+          </span>
+        </div>
+        <a
+          href={`/${lang}/${game.slug}/guides/`}
+          class="inline-flex items-center gap-1.5 text-xs font-medium text-gray-400 transition-colors hover:text-gray-100"
+        >
+          {t.guides.viewAll}
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="h-3.5 w-3.5"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14"></path>
+            <path d="m13 6 6 6-6 6"></path>
+          </svg>
+        </a>
+      </div>
+
+      {
+        gameGuides.length > 0 ? (
+          <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-grid="hub-guides" data-page-size="9">
+            {gameGuides.map((guide) => {
+              const stage = t.guides.stages[getStageKey(guide.stage)];
+              const isPublished = guide.status === 'published';
+              return (
+                <a
+                  id={`hub-${guide.slug}`}
+                  data-grid-item
+                  href={
+                    isPublished
+                      ? `/${lang}/${game.slug}/guides/${guide.slug}/`
+                      : `/${lang}/${game.slug}/guides/#${guide.slug}`
+                  }
+                  class:list={[
+                    'group flex flex-col rounded-xl border p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition duration-200 motion-reduce:transform-none',
+                    isPublished
+                      ? 'border-white/[0.10] bg-[#1e2128] hover:-translate-y-0.5 hover:border-white/[0.18] hover:bg-surface/70'
+                      : 'border-dashed border-white/[0.10] bg-[#1e2128]/60',
+                    isPublished && game.hoverBorder,
+                  ]}
+                >
+                  <span class="flex items-center justify-between gap-2">
+                    <span class="truncate font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-gray-500">
+                      {stage.number} · {stage.name}
+                    </span>
+                    <span
+                      class:list={[
+                        'shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium',
+                        isPublished
+                          ? game.badge
+                          : 'border-white/[0.10] bg-white/[0.03] text-gray-500',
+                      ]}
+                    >
+                      {isPublished ? t.guides.published : t.guides.soon}
+                    </span>
+                  </span>
+                  <span class="mt-2.5 block font-display text-sm font-semibold leading-snug tracking-tight text-gray-100 transition-colors group-hover:text-white">
+                    {guide.title[lang]}
+                  </span>
+                  <span class="mt-1.5 line-clamp-2 block flex-1 text-xs leading-relaxed text-gray-400">
+                    {guide.summary[lang]}
+                  </span>
+                  <span class="mt-3.5 flex items-center justify-between gap-2 border-t border-white/[0.08] pt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-gray-500">
+                    <span class="truncate">{guide.tag[lang]}</span>
+                    {isPublished ? (
+                      <span class:list={['inline-flex shrink-0 items-center gap-1', game.text]}>
+                        {t.guides.readTimeShort.replace('{min}', String(guide.readTimeMin))}
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          class="h-3 w-3 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none"
+                          aria-hidden="true"
+                        >
+                          <path d="M5 12h14"></path>
+                          <path d="m13 6 6 6-6 6"></path>
+                        </svg>
+                      </span>
+                    ) : (
+                      <span class="shrink-0">{t.guides.soon}</span>
+                    )}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        ) : (
+          <p class="mt-4 text-sm text-gray-400">{t.guides.empty}</p>
+        )
+      }
+
+      <div
+        class="mt-4 hidden items-center justify-end gap-2"
+        data-pagination="hub-guides"
+        role="group"
+        aria-label={t.pagination.label}
+      >
+        <button
+          type="button"
+          data-page-prev
+          aria-label={t.pagination.prev}
+          class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.10] bg-white/[0.03] text-sm text-gray-300 transition-colors hover:border-white/[0.18] hover:bg-surface hover:text-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          ←
+        </button>
+        <span
+          data-page-counter
+          class="min-w-[2.5rem] text-center font-mono text-[11px] tabular-nums text-gray-400"
+        >
+          1 / 1
+        </span>
+        <button
+          type="button"
+          data-page-next
+          aria-label={t.pagination.next}
+          class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.10] bg-white/[0.03] text-sm text-gray-300 transition-colors hover:border-white/[0.18] hover:bg-surface hover:text-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          →
+        </button>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

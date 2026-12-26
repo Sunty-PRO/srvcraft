@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import MinecraftRamCalculator from '../../../components/MinecraftRamCalculator';
+import FaqSection from '../../../components/FaqSection.astro';
+import { getTranslations, type Lang } from '../../../i18n';
+
+const lang: Lang = 'en';
+const t = getTranslations(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  isTool={true}
+  title={t.calculator.meta.title}
+  description={t.calculator.meta.description}
+>
+  <MinecraftRamCalculator client:load lang={lang} translations={t.calculator} />
+  <FaqSection title={t.faq.title} items={t.calculator.faq} />
+</BaseLayout>

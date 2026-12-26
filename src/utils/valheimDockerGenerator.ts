@@ -1,0 +1,222 @@
+export type ValheimDockerLang = 'en' | 'ru';
+
+export interface ValheimDockerConfig {
+  serverName: string;
+  worldName: string;
+  serverPass: string;
+  serverPublic: boolean;
+  serverArgs: string;
+  bepinex: boolean;
+  valheimPlus: boolean;
+  backups: boolean;
+  backupsCron: string;
+  backupsMaxAge: number;
+  updateCron: string;
+  restartCron: string;
+  tz: string;
+  webhookUrl: string;
+  adminIds: string;
+  permittedIds: string;
+}
+
+export type ValheimDockerPresetId = 'vanilla' | 'bepinex' | 'crossplay';
+
+export interface ValheimDockerPreset {
+  id: ValheimDockerPresetId;
+  values: Partial<ValheimDockerConfig>;
+}
+
+export const VALHEIM_DOCKER_LIMITS = {
+  backupsMaxAge: { min: 1, max: 365 },
+} as const;
+
+export function getValheimDockerDefaults(lang: ValheimDockerLang): ValheimDockerConfig {
+  return {
+    serverName: 'SrvCraft Valheim',
+    worldName: 'Midgard',
+    serverPass: 'viking123',
+    serverPublic: true,
+    serverArgs: '',
+    bepinex: false,
+    valheimPlus: false,
+    backups: true,
+    backupsCron: '0 */6 * * *',
+    backupsMaxAge: 3,
+    updateCron: '*/15 * * * *',
+    restartCron: '',
+    tz: lang === 'ru' ? 'Europe/Moscow' : 'UTC',
+    webhookUrl: '',
+    adminIds: '',
+    permittedIds: '',
+  };
+}
+
+export const VALHEIM_DOCKER_PRESETS: readonly ValheimDockerPreset[] = [
+  {
+    id: 'vanilla',
+    values: {
+      serverPublic: true,
+      serverArgs: '',
+      bepinex: false,
+      valheimPlus: false,
+      backups: true,
+      backupsCron: '0 */6 * * *',
+      backupsMaxAge: 3,
+      updateCron: '*/15 * * * *',
+      restartCron: '',
+    },
+  },
+  {
+    id: 'bepinex',
+    values: {
+      serverPublic: false,
+      serverArgs: '',
+      bepinex: true,
+      valheimPlus: false,
+      backups: true,
+      backupsCron: '0 */6 * * *',
+      backupsMaxAge: 7,
+      updateCron: '*/30 * * * *',
+      restartCron: '',
+    },
+  },
+  {
+    id: 'crossplay',
+    values: {
+      serverPublic: true,
+      serverArgs: '-crossplay -modifier portals casual -modifier resources more',
+      bepinex: false,
+      valheimPlus: false,
+      backups: true,
+      backupsCron: '0 */6 * * *',
+      backupsMaxAge: 7,
+      updateCron: '*/15 * * * *',
+      restartCron: '0 5 * * *',
+    },
+  },
+];
+
+export function isValheimDockerPresetActive(
+  config: ValheimDockerConfig,
+  preset: ValheimDockerPreset,
+): boolean {
+  return Object.entries(preset.values).every(([key, value]) => {
+    return config[key as keyof ValheimDockerConfig] === value;
+  });
+}
+
+export function findActiveValheimDockerPreset(
+  config: ValheimDockerConfig,
+): ValheimDockerPresetId | null {
+  const active = VALHEIM_DOCKER_PRESETS.find((preset) =>
+    isValheimDockerPresetActive(config, preset),
+  );
+  return active ? active.id : null;
+}
+
+export interface ValheimDockerValidation {
+  passwordTooShort: boolean;
+  passwordInServerName: boolean;
+}
+
+export function validateValheimDockerConfig(
+  config: ValheimDockerConfig,
+): ValheimDockerValidation {
+  const serverName = config.serverName.trim();
+  const serverPass = config.serverPass;
+  const passwordTooShort = serverPass.length < 5;
+  const passwordInServerName =
+    serverPass.length > 0 &&
+    serverName.length > 0 &&
+    serverName.toLowerCase().includes(serverPass.toLowerCase());
+
+  return { passwordTooShort, passwordInServerName };
+}
+
+function clampInt(value: number, min: number, max: number, fallback: number): number {
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(value)));
+}
+
+function quoteYaml(value: string): string {
+  return JSON.stringify(value);
+}
+
+export function generateValheimDockerCompose(config: ValheimDockerConfig): string {
+  const backupsMaxAge = clampInt(
+    config.backupsMaxAge,
+    VALHEIM_DOCKER_LIMITS.backupsMaxAge.min,
+    VALHEIM_DOCKER_LIMITS.backupsMaxAge.max,
+    3,
+  );
+
+  const environment: Array<[string, string]> = [
+    ['SERVER_NAME', config.serverName],
+    ['WORLD_NAME', config.worldName],
+    ['SERVER_PASS', config.serverPass],
+    ['SERVER_PUBLIC', config.serverPublic ? 'true' : 'false'],
+    ['SERVER_ARGS', config.serverArgs.trim()],
+    ['BEPINEX', config.bepinex ? 'true' : 'false'],
+    ['VALHEIM_PLUS', config.valheimPlus ? 'true' : 'false'],
+    ['BACKUPS', config.backups ? 'true' : 'false'],
+  ];
+
+  if (config.backups) {
+    environment.push(['BACKUPS_CRON', config.backupsCron.trim() || '0 */6 * * *']);
+    environment.push(['BACKUPS_MAX_AGE', String(backupsMaxAge)]);
+  }
+
+  if (config.updateCron.trim() !== '') {
+    environment.push(['UPDATE_CRON', config.updateCron.trim()]);
+  }
+
+  if (config.restartCron.trim() !== '') {
+    environment.push(['RESTART_CRON', config.restartCron.trim()]);
+  }
+
+  if (config.tz.trim() !== '') {
+    environment.push(['TZ', config.tz.trim()]);
+  }
+
+  if (config.webhookUrl.trim() !== '') {
+    environment.push(['ON_VALHEIM_STARTED_HOOK', config.webhookUrl.trim()]);
+  }
+
+  const lines: string[] = [
+    'services:',
+    '  valheim:',
+    '    image: lloesche/valheim-server:latest',
+    '    container_name: valheim',
+    '    ports:',
+    '      - "2456-2457:2456-2457/udp"',
+    '    environment:',
+    ...environment.map(([key, value]) => `      ${key}: ${quoteYaml(value)}`),
+    '    volumes:',
+    '      - ./config:/config',
+    '      - ./data:/opt/valheim',
+    '    restart: unless-stopped',
+    '    stop_grace_period: 2m',
+  ];
+
+  return `${lines.join('\n')}\n`;
+}
+
+export function normalizeValheimIdList(input: string): string[] {
+  const seen = new Set<string>();
+  const ids: string[] = [];
+
+  for (const rawLine of input.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (line === '' || seen.has(line)) continue;
+    seen.add(line);
+    ids.push(line);
+  }
+
+  return ids;
+}
+
+export function generateValheimListFile(input: string, emptyComment: string): string {
+  const ids = normalizeValheimIdList(input);
+  if (ids.length === 0) return `${emptyComment}\n`;
+  return `${ids.join('\n')}\n`;
+}

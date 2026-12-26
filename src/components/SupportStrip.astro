@@ -1,0 +1,45 @@
+---
+import { SUPPORT_CONFIG } from '../data/support';
+import type { Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const copy = SUPPORT_CONFIG.copy[lang];
+---
+
+<aside
+  aria-label={copy.footerLabel}
+  class="mt-8 flex flex-col gap-3 rounded-xl border border-[#272b34] bg-[#1e2128]/60 px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:flex-row sm:items-center sm:justify-between"
+>
+  <p class="flex items-center gap-2 text-xs leading-relaxed text-gray-400 sm:text-sm">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="h-4 w-4 shrink-0 text-gray-500"
+      aria-hidden="true"
+    >
+      <path d="M12 20.5s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10.5c0 5.65-7 10-7 10Z"></path>
+    </svg>
+    <span>{copy.toolPrompt}</span>
+  </p>
+  <a
+    href={SUPPORT_CONFIG.boostyUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    data-support-cta="true"
+    data-provider="boosty"
+    data-placement="tool_footer"
+    data-lang={lang}
+    class="inline-flex shrink-0 items-center justify-center self-start whitespace-nowrap rounded-lg border border-white/[0.12] bg-transparent px-3 py-1.5 text-xs font-medium text-gray-300 transition-colors hover:border-white/[0.20] hover:bg-white/[0.04] hover:text-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#16181d] motion-reduce:transition-none sm:self-center"
+  >
+    {copy.buttonLabel}
+  </a>
+</aside>

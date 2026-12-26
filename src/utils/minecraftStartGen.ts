@@ -1,0 +1,205 @@
+export type StartMode = 'jvm' | 'docker';
+export type StartOs = 'linux' | 'windows';
+export type DockerServerType = 'VANILLA' | 'PAPER' | 'FABRIC' | 'FORGE';
+
+export interface StartConfig {
+  mode: StartMode;
+  ramGb: number;
+  useAikar: boolean;
+  os: StartOs;
+  jarFile: string;
+  noGui: boolean;
+  serverType: DockerServerType;
+  mcVersion: string;
+  port: number;
+}
+
+export const MIN_RAM_GB = 2;
+export const MAX_RAM_GB = 32;
+export const AIKAR_TUNING_THRESHOLD_GB = 12;
+
+export const START_CONFIG_DEFAULTS: StartConfig = {
+  mode: 'jvm',
+  ramGb: 4,
+  useAikar: true,
+  os: 'linux',
+  jarFile: 'server.jar',
+  noGui: true,
+  serverType: 'PAPER',
+  mcVersion: 'LATEST',
+  port: 25565,
+};
+
+const SERVER_TYPES: readonly DockerServerType[] = ['VANILLA', 'PAPER', 'FABRIC', 'FORGE'];
+
+function clampRam(ramGb: number): number {
+  if (!Number.isFinite(ramGb)) return START_CONFIG_DEFAULTS.ramGb;
+  return Math.min(MAX_RAM_GB, Math.max(MIN_RAM_GB, Math.round(ramGb)));
+}
+
+function clampPort(port: number): number {
+  if (!Number.isFinite(port)) return START_CONFIG_DEFAULTS.port;
+  return Math.min(65535, Math.max(1, Math.round(port)));
+}
+
+function parseBoolean(raw: string | null): boolean | null {
+  if (raw === 'true' || raw === '1') return true;
+  if (raw === 'false' || raw === '0') return false;
+  return null;
+}
+
+export function normalizeStartConfig(input: StartConfig): StartConfig {
+  return {
+    mode: input.mode === 'docker' ? 'docker' : 'jvm',
+    ramGb: clampRam(input.ramGb),
+    useAikar: Boolean(input.useAikar),
+    os: input.os === 'windows' ? 'windows' : 'linux',
+    jarFile: input.jarFile.trim() || START_CONFIG_DEFAULTS.jarFile,
+    noGui: Boolean(input.noGui),
+    serverType: SERVER_TYPES.includes(input.serverType)
+      ? input.serverType
+      : START_CONFIG_DEFAULTS.serverType,
+    mcVersion: input.mcVersion.trim() || START_CONFIG_DEFAULTS.mcVersion,
+    port: clampPort(input.port),
+  };
+}
+
+function getAikarFlags(ramGb: number): string[] {
+  const highMemory = ramGb >= AIKAR_TUNING_THRESHOLD_GB;
+
+  return [
+    '-XX:+UseG1GC',
+    '-XX:+ParallelRefProcEnabled',
+    '-XX:MaxGCPauseMillis=200',
+    '-XX:+UnlockExperimentalVMOptions',
+    '-XX:+DisableExplicitGC',
+    '-XX:+AlwaysPreTouch',
+    `-XX:G1NewSizePercent=${highMemory ? 40 : 30}`,
+    `-XX:G1MaxNewSizePercent=${highMemory ? 50 : 40}`,
+    `-XX:G1HeapRegionSize=${highMemory ? '16M' : '8M'}`,
+    `-XX:G1ReservePercent=${highMemory ? 15 : 20}`,
+    '-XX:G1HeapWastePercent=5',
+    '-XX:G1MixedGCCountTarget=4',
+    `-XX:InitiatingHeapOccupancyPercent=${highMemory ? 20 : 15}`,
+    '-XX:G1MixedGCLiveThresholdPercent=90',
+    '-XX:G1RSetUpdatingPauseTimePercent=5',
+    '-XX:SurvivorRatio=32',
+    '-XX:+PerfDisableSharedMem',
+    '-XX:MaxTenuringThreshold=1',
+    '-Dusing.aikars.flags=https://mcflags.emc.gs',
+    '-Daikars.new.flags=true',
+  ];
+}
+
+export function generateJvmScript(config: StartConfig): string {
+  const normalized = normalizeStartConfig(config);
+  const args = [
+    `-Xms${normalized.ramGb}G`,
+    `-Xmx${normalized.ramGb}G`,
+  ];
+
+  if (normalized.useAikar) {
+    args.push(...getAikarFlags(normalized.ramGb));
+  }
+
+  args.push('-jar', normalized.jarFile);
+
+  if (normalized.noGui) {
+    args.push('--nogui');
+  }
+
+  const command = `java ${args.join(' ')}`;
+
+  if (normalized.os === 'windows') {
+    return `@echo off\n${command}\npause\n`;
+  }
+
+  return `#!/usr/bin/env bash\n${command}\n`;
+}
+
+export function generateDockerCompose(config: StartConfig): string {
+  const normalized = normalizeStartConfig(config);
+  const environment: Array<[string, string]> = [
+    ['EULA', 'TRUE'],
+    ['TYPE', normalized.serverType],
+    ['VERSION', normalized.mcVersion],
+    ['MEMORY', `${normalized.ramGb}G`],
+  ];
+
+  if (normalized.useAikar) {
+    environment.push(['USE_AIKAR_FLAGS', 'true']);
+  }
+
+  const lines = [
+    'services:',
+    '  minecraft:',
+    '    image: itzg/minecraft-server',
+    '    tty: true',
+    '    stdin_open: true',
+    `    ports: ["${normalized.port}:25565"]`,
+    '    environment:',
+    ...environment.map(([key, value]) => `      ${key}: "${value}"`),
+    '    volumes: ["./data:/data"]',
+    '    restart: unless-stopped',
+  ];
+
+  return `${lines.join('\n')}\n`;
+}
+
+export function encodeStartConfigToQuery(config: StartConfig): string {
+  const normalized = normalizeStartConfig(config);
+  const defaults = START_CONFIG_DEFAULTS;
+  const params = new URLSearchParams();
+
+  if (normalized.mode !== defaults.mode) params.set('mode', normalized.mode);
+  if (normalized.ramGb !== defaults.ramGb) params.set('ram', String(normalized.ramGb));
+  if (normalized.useAikar !== defaults.useAikar) params.set('aikar', String(normalized.useAikar));
+  if (normalized.os !== defaults.os) params.set('os', normalized.os);
+  if (normalized.jarFile !== defaults.jarFile) params.set('jar', normalized.jarFile);
+  if (normalized.noGui !== defaults.noGui) params.set('nogui', String(normalized.noGui));
+  if (normalized.serverType !== defaults.serverType) params.set('type', normalized.serverType);
+  if (normalized.mcVersion !== defaults.mcVersion) params.set('version', normalized.mcVersion);
+  if (normalized.port !== defaults.port) params.set('port', String(normalized.port));
+
+  return params.toString();
+}
+
+export function decodeStartConfigFromQuery(search: string): StartConfig {
+  const params = new URLSearchParams(search);
+  const config: StartConfig = { ...START_CONFIG_DEFAULTS };
+
+  const mode = params.get('mode');
+  if (mode === 'jvm' || mode === 'docker') config.mode = mode;
+
+  if (params.has('ram')) {
+    const ram = Number(params.get('ram'));
+    if (Number.isFinite(ram)) config.ramGb = clampRam(ram);
+  }
+
+  const useAikar = parseBoolean(params.get('aikar'));
+  if (useAikar !== null) config.useAikar = useAikar;
+
+  const os = params.get('os');
+  if (os === 'linux' || os === 'windows') config.os = os;
+
+  const jar = params.get('jar');
+  if (jar !== null && jar.trim() !== '') config.jarFile = jar.trim();
+
+  const noGui = parseBoolean(params.get('nogui'));
+  if (noGui !== null) config.noGui = noGui;
+
+  const type = params.get('type');
+  if (type === 'VANILLA' || type === 'PAPER' || type === 'FABRIC' || type === 'FORGE') {
+    config.serverType = type;
+  }
+
+  const version = params.get('version');
+  if (version !== null && version.trim() !== '') config.mcVersion = version.trim();
+
+  if (params.has('port')) {
+    const port = Number(params.get('port'));
+    if (Number.isFinite(port)) config.port = clampPort(port);
+  }
+
+  return normalizeStartConfig(config);
+}

@@ -1,0 +1,1039 @@
+import type { GameSlug } from './games';
+
+export type GuideStage = 1 | 2 | 3;
+export type GuideStatus = 'published' | 'soon';
+export type GuideLang = 'en' | 'ru';
+
+export interface LocalizedText {
+  en: string;
+  ru: string;
+}
+
+export interface GuideOfficialLink {
+  label: string;
+  url: string;
+  note?: LocalizedText;
+}
+
+export interface GuideMeta {
+  slug: string;
+  gameSlug: GameSlug;
+  stage: GuideStage;
+  status: GuideStatus;
+  readTimeMin: number;
+  updatedAt: '2026-12-25';
+  title: LocalizedText;
+  summary: LocalizedText;
+  tag: LocalizedText;
+  keywords: string[];
+  relatedTools: string[];
+  officialLinks: GuideOfficialLink[];
+}
+
+export type GuideBlock =
+  | { type: 'heading'; id: string; text: string }
+  | { type: 'paragraph'; text: string }
+  | { type: 'list'; ordered?: boolean; items: string[] }
+  | { type: 'code'; filename?: string; lang: string; code: string }
+  | { type: 'callout'; variant: 'tip' | 'warning'; title?: string; text: string }
+  | { type: 'toolCard'; toolSlug: string };
+
+export interface GuideContent {
+  en: GuideBlock[];
+  ru: GuideBlock[];
+}
+
+export const GUIDE_STAGES: readonly GuideStage[] = [1, 2, 3];
+
+const UPDATED_AT = '2026-12-25' as const;
+
+export const GUIDES: GuideMeta[] = [
+  /* ------------------------------------------------------------------ */
+  /* Minecraft                                                           */
+  /* ------------------------------------------------------------------ */
+  {
+    slug: 'minecraft-linux-docker-deploy',
+    gameSlug: 'minecraft',
+    stage: 1,
+    status: 'published',
+    readTimeMin: 11,
+    updatedAt: UPDATED_AT,
+    title: {
+      en: 'Deploying a Minecraft Server on Linux (systemd & Docker) from Scratch',
+      ru: 'Запуск сервера Minecraft на Linux (systemd и Docker) с нуля',
+    },
+    summary: {
+      en: 'Size RAM and CPU, install Temurin 21, run Paper as a non-root minecraft user with systemd or itzg/minecraft-server Docker Compose, open TCP 25565 and verify players can connect.',
+      ru: 'Рассчитайте RAM и CPU, установите Temurin 21, запустите Paper от непривилегированного пользователя minecraft через systemd или Docker Compose (itzg/minecraft-server), откройте TCP 25565 и проверьте подключение игроков.',
+    },
+    tag: { en: 'Launch', ru: 'Запуск' },
+    keywords: [
+      'minecraft',
+      'linux',
+      'docker',
+      'systemd',
+      'java 21',
+      'temurin',
+      'paper',
+      'itzg',
+      'docker compose',
+      'ufw',
+      '25565',
+      'non-root',
+      'запуск',
+      'установка',
+      'сервер',
+      'linux',
+      'докер',
+      'порт',
+      'память',
+    ],
+    relatedTools: ['ram-calculator', 'start-script', 'server-status'],
+    officialLinks: [
+      {
+        label: 'Eclipse Temurin (Adoptium)',
+        url: 'https://adoptium.net/',
+        note: {
+          en: 'Official Java 21 LTS downloads and Ubuntu/Debian repository instructions.',
+          ru: 'Официальные сборки Java 21 LTS и инструкция по репозиторию для Ubuntu/Debian.',
+        },
+      },
+      {
+        label: 'itzg/docker-minecraft-server',
+        url: 'https://github.com/itzg/docker-minecraft-server',
+        note: {
+          en: 'Docker image with EULA handling, automatic Paper downloads and environment variables.',
+          ru: 'Docker-образ с обработкой EULA, автоматической загрузкой Paper и переменными окружения.',
+        },
+      },
+      {
+        label: 'PaperMC',
+        url: 'https://papermc.io/',
+        note: {
+          en: 'Download the latest Paper JAR and read the official server docs.',
+          ru: 'Скачайте свежий JAR Paper и изучите официальную документацию сервера.',
+        },
+      },
+    ],
+  },
+  {
+    slug: 'paper-1-21-optimization',
+    gameSlug: 'minecraft',
+    stage: 2,
+    status: 'published',
+    readTimeMin: 12,
+    updatedAt: UPDATED_AT,
+    title: {
+      en: 'Paper 1.21+ Server Optimization Without Breaking Farms',
+      ru: 'Оптимизация сервера Minecraft Paper 1.21+ без порезки ферм',
+    },
+    summary: {
+      en: 'Tune view-distance vs simulation-distance, paper-world-defaults.yml, Java 21 and Aikar’s flags to cut lag while keeping mob, iron and redstone farms working.',
+      ru: 'Настройте view-distance и simulation-distance, paper-world-defaults.yml, Java 21 и флаги Aikar, чтобы убрать лаги и сохранить моб-фермы, железные фермы и редстоун.',
+    },
+    tag: { en: 'Performance', ru: 'Производительность' },
+    keywords: [
+      'minecraft',
+      'paper',
+      '1.21',
+      'optimization',
+      'tps',
+      'mspt',
+      'view-distance',
+      'simulation-distance',
+      'paper-world-defaults',
+      'aikar',
+      'aikar flags',
+      'spark',
+      'redstone',
+      'farms',
+      'java 21',
+      'оптимизация',
+      'производительность',
+      'лаги',
+      'фермы',
+      'флаги',
+      'память',
+    ],
+    relatedTools: ['paper-optimizer', 'ram-calculator', 'start-script', 'server-properties'],
+    officialLinks: [
+      {
+        label: 'Paper Downloads',
+        url: 'https://papermc.io/downloads/paper',
+        note: {
+          en: 'Latest Paper 1.21+ builds and changelogs.',
+          ru: 'Свежие сборки Paper 1.21+ и список изменений.',
+        },
+      },
+      {
+        label: 'Paper World Configuration',
+        url: 'https://docs.papermc.io/paper/reference/world-configuration',
+        note: {
+          en: 'Reference for config/paper-world-defaults.yml keys and defaults.',
+          ru: 'Справочник по ключам и значениям по умолчанию config/paper-world-defaults.yml.',
+        },
+      },
+      {
+        label: 'Eclipse Temurin (Adoptium)',
+        url: 'https://adoptium.net/',
+        note: {
+          en: 'Download or install Java 21 LTS for Paper 1.21+.',
+          ru: 'Скачайте или установите Java 21 LTS для Paper 1.21+.',
+        },
+      },
+      {
+        label: 'spark Profiler',
+        url: 'https://spark.lucko.me/',
+        note: {
+          en: 'Profile tick time, lag spikes and GC pauses in production.',
+          ru: 'Профилируйте время тиков, лаги и паузы GC на живом сервере.',
+        },
+      },
+    ],
+  },
+  {
+    slug: 'minecraft-motd-whitelist-announcements',
+    gameSlug: 'minecraft',
+    stage: 3,
+    status: 'published',
+    readTimeMin: 12,
+    updatedAt: UPDATED_AT,
+    title: {
+      en: 'Customizing Your Minecraft Server: MOTD, HEX Gradients, Whitelist & /tellraw',
+      ru: 'Доработка сервера Minecraft: MOTD, HEX-градиенты, Whitelist и объявления /tellraw',
+    },
+    summary: {
+      en: 'Avoid online-mode UUID traps, apply whitelist.json and ops.json safely, build two-line MOTDs with section-sign codes or MiniMessage, add HEX gradients and send clickable Discord announcements with /tellraw and /title.',
+      ru: 'Избегите ловушек UUID в online-mode, безопасно применяйте whitelist.json и ops.json, соберите двухстрочный MOTD на § или MiniMessage, добавьте HEX-градиенты и кликабельные объявления Discord через /tellraw и /title.',
+    },
+    tag: { en: 'Customize', ru: 'Кастомизация' },
+    keywords: [
+      'minecraft',
+      'motd',
+      'hex',
+      'gradient',
+      'minimessage',
+      'whitelist',
+      'ops',
+      'uuid',
+      'online-mode',
+      'tellraw',
+      'title',
+      'luckperms',
+      'tab',
+      'essentialsx',
+      'кастомизация',
+      'градиент',
+      'вайтлист',
+      'объявления',
+    ],
+    relatedTools: ['motd-generator', 'color-codes', 'whitelist-generator', 'tellraw-generator'],
+    officialLinks: [
+      {
+        label: 'Adventure — MiniMessage Format',
+        url: 'https://docs.advntr.dev/minimessage/format.html',
+        note: {
+          en: 'Reference for gradient, color and style tags used by modern Paper plugins.',
+          ru: 'Справочник по тегам градиентов, цветов и стилей для современных плагинов Paper.',
+        },
+      },
+      {
+        label: 'LuckPerms',
+        url: 'https://luckperms.net/',
+        note: {
+          en: 'Permissions, prefixes and suffixes with legacy and HEX color support.',
+          ru: 'Права, префиксы и суффиксы с поддержкой legacy- и HEX-цветов.',
+        },
+      },
+      {
+        label: 'Modrinth — Plugins',
+        url: 'https://modrinth.com/plugins',
+        note: {
+          en: 'Find maintained Paper and proxy plugins for MOTD, chat and announcements.',
+          ru: 'Найдите поддерживаемые плагины Paper и прокси для MOTD, чата и объявлений.',
+        },
+      },
+    ],
+  },
+
+  /* ------------------------------------------------------------------ */
+  /* Valheim                                                             */
+  /* ------------------------------------------------------------------ */
+  {
+    slug: 'valheim-linux-docker-modifiers',
+    gameSlug: 'valheim',
+    stage: 1,
+    status: 'published',
+    readTimeMin: 11,
+    updatedAt: UPDATED_AT,
+    title: {
+      en: 'Valheim Dedicated Server Setup: Linux, Docker & World Modifiers',
+      ru: 'Запуск сервера Valheim на Linux и Docker + модификаторы мира и порталы',
+    },
+    summary: {
+      en: 'Deploy a Valheim dedicated server with SteamCMD or lloesche/valheim-server Docker Compose, open UDP 2456–2457 and configure world modifiers like casual portals and 2x resources.',
+      ru: 'Разверните выделенный сервер Valheim через SteamCMD или Docker Compose (lloesche/valheim-server), откройте UDP 2456–2457 и настройте модификаторы мира: порталы casual и ресурсы more.',
+    },
+    tag: { en: 'Setup', ru: 'Запуск' },
+    keywords: [
+      'valheim',
+      'dedicated',
+      'linux',
+      'docker',
+      'docker compose',
+      'steamcmd',
+      'world modifiers',
+      'modifiers',
+      'portals',
+      'resources',
+      'crossplay',
+      'ufw',
+      '2456',
+      '2457',
+      'password',
+      'запуск',
+      'сервер',
+      'модификаторы',
+      'порталы',
+      'кроссплей',
+      'файрвол',
+    ],
+    relatedTools: ['start-generator', 'docker-compose', 'world-modifiers', 'ram-calculator'],
+    officialLinks: [
+      {
+        label: 'lloesche/valheim-server',
+        url: 'https://github.com/lloesche/valheim-server',
+        note: {
+          en: 'Docker image with SteamCMD updates, scheduled backups and BepInEx mod support.',
+          ru: 'Docker-образ с обновлениями через SteamCMD, бэкапами по расписанию и поддержкой модов BepInEx.',
+        },
+      },
+      {
+        label: 'SteamDB — Valheim Dedicated Server',
+        url: 'https://steamdb.info/app/896660/',
+        note: {
+          en: 'Steam App ID 896660, build history and update tracking.',
+          ru: 'Steam App ID 896660, история сборок и обновлений.',
+        },
+      },
+      {
+        label: 'Valve Developer Wiki — SteamCMD',
+        url: 'https://developer.valvesoftware.com/wiki/SteamCMD',
+        note: {
+          en: 'Official SteamCMD installation and command reference.',
+          ru: 'Официальная инструкция по установке и командам SteamCMD.',
+        },
+      },
+    ],
+  },
+  {
+    slug: 'valheim-backups-admin-crossplay',
+    gameSlug: 'valheim',
+    stage: 2,
+    status: 'published',
+    readTimeMin: 11,
+    updatedAt: UPDATED_AT,
+    title: {
+      en: 'Valheim Server Administration: Admin Lists, Automated Backups & Crossplay',
+      ru: 'Настройка сервера Valheim: права админа, автобэкапы и кроссплей PlayFab',
+    },
+    summary: {
+      en: 'Manage adminlist.txt, bannedlist.txt and permittedlist.txt, tune -saveinterval and -backups flags, restore .db and .fwl world saves safely and fix crossplay join codes.',
+      ru: 'Управляйте adminlist.txt, bannedlist.txt и permittedlist.txt, настройте флаги -saveinterval и -backups, безопасно восстанавливайте .db/.fwl и исправьте коды подключения кроссплея.',
+    },
+    tag: { en: 'Administration', ru: 'Администрирование' },
+    keywords: [
+      'valheim',
+      'adminlist',
+      'bannedlist',
+      'permittedlist',
+      'steamid64',
+      'playfab',
+      'crossplay',
+      'backups',
+      'saveinterval',
+      'restore',
+      'админ',
+      'кроссплей',
+      'бэкапы',
+      'восстановление',
+      'whitelist',
+    ],
+    relatedTools: ['start-generator', 'docker-compose'],
+    officialLinks: [
+      {
+        label: 'lloesche/valheim-server',
+        url: 'https://github.com/lloesche/valheim-server',
+        note: {
+          en: 'Docker image with scheduled backups, update checks and crossplay configuration.',
+          ru: 'Docker-образ с бэкапами по расписанию, проверкой обновлений и настройкой кроссплея.',
+        },
+      },
+      {
+        label: 'Valheim Wiki — Dedicated Servers',
+        url: 'https://valheim.fandom.com/wiki/Dedicated_servers',
+        note: {
+          en: 'Community reference for server arguments, save files and player lists.',
+          ru: 'Справочник сообщества по аргументам сервера, файлам сохранений и спискам игроков.',
+        },
+      },
+    ],
+  },
+  {
+    slug: 'valheim-bepinex-valheim-plus-modding',
+    gameSlug: 'valheim',
+    stage: 3,
+    status: 'published',
+    readTimeMin: 12,
+    updatedAt: UPDATED_AT,
+    title: {
+      en: 'Modding a Valheim Server: BepInEx, Thunderstore & Syncing Configs',
+      ru: 'Моды на сервер Valheim: установка BepInEx, Thunderstore и синхронизация конфигов',
+    },
+    summary: {
+      en: 'Install BepInExPack_Valheim on Linux or Docker with BEPINEX=true, separate server-side and client-side mods, enforce settings with ServerSync and update after Valheim patches without corrupting saves.',
+      ru: 'Установите BepInExPack_Valheim на Linux или в Docker с BEPINEX=true, разделите серверные и клиентские моды, закрепите настройки через ServerSync и безопасно обновляйтесь после патчей Valheim.',
+    },
+    tag: { en: 'Mods', ru: 'Моды' },
+    keywords: [
+      'valheim',
+      'mods',
+      'bepinex',
+      'thunderstore',
+      'serversync',
+      'bepinexpack',
+      'config',
+      'update',
+      'моды',
+      'конфиги',
+      'синхронизация',
+      'обновление',
+    ],
+    relatedTools: ['start-generator'],
+    officialLinks: [
+      {
+        label: 'Thunderstore — Valheim',
+        url: 'https://thunderstore.io/c/valheim/',
+        note: {
+          en: 'Valheim mod catalogue with dependencies, changelogs and manual downloads.',
+          ru: 'Каталог модов Valheim с зависимостями, изменениями и ручной загрузкой.',
+        },
+      },
+      {
+        label: 'BepInEx',
+        url: 'https://github.com/BepInEx/BepInEx',
+        note: {
+          en: 'Unity plugin framework used by BepInExPack_Valheim.',
+          ru: 'Фреймворк плагинов Unity, используемый в BepInExPack_Valheim.',
+        },
+      },
+    ],
+  },
+
+  /* ------------------------------------------------------------------ */
+  /* Project Zomboid                                                     */
+  /* ------------------------------------------------------------------ */
+  {
+    slug: 'zomboid-linux-steamcmd-deploy',
+    gameSlug: 'project-zomboid',
+    stage: 1,
+    status: 'published',
+    readTimeMin: 11,
+    updatedAt: UPDATED_AT,
+    title: {
+      en: 'Installing a Project Zomboid Dedicated Server on Linux via SteamCMD',
+      ru: 'Установка выделенного сервера Project Zomboid на Linux через SteamCMD',
+    },
+    summary: {
+      en: 'Size RAM with the 2 GB baseline plus per-player formula, install app 380870 with SteamCMD, set -Xmx in ProjectZomboid64.json, open UDP 16261–16262, create the admin password and run the server under systemd.',
+      ru: 'Рассчитайте RAM по формуле 2 ГБ + память на игрока, установите app 380870 через SteamCMD, задайте -Xmx в ProjectZomboid64.json, откройте UDP 16261–16262, создайте пароль админа и запустите сервер через systemd.',
+    },
+    tag: { en: 'Launch', ru: 'Запуск' },
+    keywords: [
+      'zomboid',
+      'project zomboid',
+      'linux',
+      'steamcmd',
+      '380870',
+      'systemd',
+      '16261',
+      '16262',
+      'xmx',
+      'admin password',
+      'запуск',
+      'установка',
+      'сервер',
+      'память',
+    ],
+    relatedTools: ['ram-calculator', 'server-ini'],
+    officialLinks: [
+      {
+        label: 'PZ Wiki — Dedicated Server',
+        url: 'https://pzwiki.net/wiki/Dedicated_server',
+        note: {
+          en: 'Official community guide for Linux and Windows dedicated servers.',
+          ru: 'Официальное руководство сообщества по выделенному серверу для Linux и Windows.',
+        },
+      },
+      {
+        label: 'SteamDB — Project Zomboid',
+        url: 'https://steamdb.info/app/380870/',
+        note: {
+          en: 'App 380870 page with branches, build history and file updates.',
+          ru: 'Страница приложения 380870 с ветками, историей сборок и обновлениями файлов.',
+        },
+      },
+      {
+        label: 'Valve Developer Wiki — SteamCMD',
+        url: 'https://developer.valvesoftware.com/wiki/SteamCMD',
+        note: {
+          en: 'Official SteamCMD installation and command reference.',
+          ru: 'Официальная инструкция по установке и командам SteamCMD.',
+        },
+      },
+    ],
+  },
+  {
+    slug: 'zomboid-servertest-ini-workshop-mods',
+    gameSlug: 'project-zomboid',
+    stage: 2,
+    status: 'published',
+    readTimeMin: 12,
+    updatedAt: UPDATED_AT,
+    title: {
+      en: 'Project Zomboid servertest.ini & Steam Workshop Mods Setup',
+      ru: 'Настройка servertest.ini и модов Steam Workshop в Project Zomboid',
+    },
+    summary: {
+      en: 'Locate servertest.ini on Linux or Windows, open UDP 16261–16262 and configure WorkshopItems, Mods, Map order, PvP and safehouse rules without breaking mod loading.',
+      ru: 'Найдите servertest.ini в Linux или Windows, откройте UDP 16261–16262 и настройте WorkshopItems, Mods, порядок Map, PvP и убежища без поломки загрузки модов.',
+    },
+    tag: { en: 'Mods & Config', ru: 'Моды и конфиг' },
+    keywords: [
+      'zomboid',
+      'project zomboid',
+      'servertest.ini',
+      'workshop',
+      'steam workshop',
+      'mods',
+      'mod ids',
+      'workshopitems',
+      'map',
+      'muldraugh',
+      'pvp',
+      'safehouse',
+      'build 41',
+      'build 42',
+      'моды',
+      'мастерская',
+      'конфиг',
+      'сервер',
+      'убежища',
+      'карта',
+      'порядок загрузки',
+    ],
+    relatedTools: ['ram-calculator', 'server-ini'],
+    officialLinks: [
+      {
+        label: 'PZ Wiki — Dedicated Server',
+        url: 'https://pzwiki.net/wiki/Dedicated_server',
+        note: {
+          en: 'Official community reference for server setup, INI options and admin commands.',
+          ru: 'Справочник сообщества по настройке сервера, параметрам INI и админ-командам.',
+        },
+      },
+      {
+        label: 'SteamDB — Project Zomboid',
+        url: 'https://steamdb.info/app/380870/',
+        note: {
+          en: 'Client app page; the dedicated server files ship with the same game install.',
+          ru: 'Страница клиента; файлы выделенного сервера поставляются в той же установке игры.',
+        },
+      },
+      {
+        label: 'Valve Developer Wiki — SteamCMD',
+        url: 'https://developer.valvesoftware.com/wiki/SteamCMD',
+        note: {
+          en: 'Install and update the dedicated server with SteamCMD.',
+          ru: 'Установка и обновление выделенного сервера через SteamCMD.',
+        },
+      },
+    ],
+  },
+  {
+    slug: 'zomboid-sandboxvars-admin-rcon',
+    gameSlug: 'project-zomboid',
+    stage: 3,
+    status: 'published',
+    readTimeMin: 12,
+    updatedAt: UPDATED_AT,
+    title: {
+      en: 'Project Zomboid Server Customization: SandboxVars.lua, Admin Commands & RCON',
+      ru: 'Доработка сервера Project Zomboid: SandboxVars.lua, админ-команды и RCON',
+    },
+    summary: {
+      en: 'Tune servertest_SandboxVars.lua for zombie population, transmission, loot rarity and day length, run essential admin commands like /save, /quit, /setaccesslevel and /checkModsNeedUpdate, and manage RCON and mod-update restarts.',
+      ru: 'Настройте servertest_SandboxVars.lua: популяция зомби, передача вируса, редкость лута и длина дня; освоите /save, /quit, /setaccesslevel и /checkModsNeedUpdate, а также RCON и перезапуски после обновления модов.',
+    },
+    tag: { en: 'Administration', ru: 'Администрирование' },
+    keywords: [
+      'zomboid',
+      'project zomboid',
+      'sandboxvars',
+      'sandboxvars.lua',
+      'admin commands',
+      'rcon',
+      'setaccesslevel',
+      'checkmodsneedupdate',
+      'transmission',
+      'loot',
+      'population',
+      'админ-команды',
+      'настройка',
+      'моды',
+      'обновления',
+    ],
+    relatedTools: ['server-ini', 'sandbox-vars'],
+    officialLinks: [
+      {
+        label: 'PZ Wiki — Server Settings',
+        url: 'https://pzwiki.net/wiki/Server_settings',
+        note: {
+          en: 'Full servertest.ini and SandboxVars.lua option reference.',
+          ru: 'Полный справочник параметров servertest.ini и SandboxVars.lua.',
+        },
+      },
+      {
+        label: 'PZ Wiki — Admin Commands',
+        url: 'https://pzwiki.net/wiki/Admin_commands',
+        note: {
+          en: 'In-game, console and RCON commands with arguments and access levels.',
+          ru: 'Команды в игре, консоли и RCON с аргументами и уровнями доступа.',
+        },
+      },
+    ],
+  },
+
+  /* ------------------------------------------------------------------ */
+  /* Palworld                                                            */
+  /* ------------------------------------------------------------------ */
+  {
+    slug: 'palworld-linux-steamcmd-docker-deploy',
+    gameSlug: 'palworld',
+    stage: 1,
+    status: 'published',
+    readTimeMin: 12,
+    updatedAt: UPDATED_AT,
+    title: {
+      en: 'Deploying a Palworld Dedicated Server on Linux (SteamCMD & Docker)',
+      ru: 'Запуск выделенного сервера Palworld на Linux через SteamCMD и Docker',
+    },
+    summary: {
+      en: 'Size a 16 GB+ host for 8–16 players, install app 2394010 with SteamCMD, fix the steamclient.so symlink, open UDP 8211 and 27015, deploy native systemd or thijsvanloef/palworld-server-docker and schedule automatic backups.',
+      ru: 'Подберите хост от 16 ГБ на 8–16 игроков, установите app 2394010 через SteamCMD, исправьте симлинк steamclient.so, откройте UDP 8211 и 27015, разверните systemd или thijsvanloef/palworld-server-docker и настройте автобэкапы.',
+    },
+    tag: { en: 'Launch', ru: 'Запуск' },
+    keywords: [
+      'palworld',
+      'linux',
+      'steamcmd',
+      '2394010',
+      'steamclient.so',
+      'docker',
+      'docker compose',
+      'thijsvanloef',
+      'palworld-server-docker',
+      'ufw',
+      '8211',
+      '27015',
+      'backups',
+      'ram',
+      'launch',
+      'запуск',
+      'установка',
+      'сервер',
+      'docker',
+      'порты',
+      'бэкапы',
+      'память',
+    ],
+    relatedTools: ['server-settings', 'docker-compose', 'ram-calculator'],
+    officialLinks: [
+      {
+        label: 'Palworld — Deploy Dedicated Server',
+        url: 'https://docs.palworldgame.com/getting-started/deploy-dedicated-server/',
+        note: {
+          en: 'Official Linux and Windows dedicated server deployment and startup instructions.',
+          ru: 'Официальная инструкция по развёртыванию и запуску выделенного сервера на Linux и Windows.',
+        },
+      },
+      {
+        label: 'thijsvanloef/palworld-server-docker',
+        url: 'https://github.com/thijsvanloef/palworld-server-docker',
+        note: {
+          en: 'Docker image with SteamCMD updates, environment configuration and backup helpers.',
+          ru: 'Docker-образ с обновлениями через SteamCMD, настройкой через переменные окружения и помощниками для бэкапов.',
+        },
+      },
+      {
+        label: 'SteamDB — Palworld Dedicated Server',
+        url: 'https://steamdb.info/app/2394010/',
+        note: {
+          en: 'Dedicated server App ID 2394010, branches and update history.',
+          ru: 'App ID выделенного сервера 2394010, ветки и история обновлений.',
+        },
+      },
+    ],
+  },
+  {
+    slug: 'palworld-settings-ini-performance',
+    gameSlug: 'palworld',
+    stage: 2,
+    status: 'published',
+    readTimeMin: 12,
+    updatedAt: UPDATED_AT,
+    title: {
+      en: 'PalWorldSettings.ini Guide: Rates, Base Limits & RAM Stability',
+      ru: 'Настройка PalWorldSettings.ini: рейты, лимиты баз и стабильность RAM',
+    },
+    summary: {
+      en: 'Edit PalWorldSettings.ini at the right path, keep OptionSettings on one line, set safe BaseCampMaxNum and BaseCampWorkerMaxNum limits and keep RAM stable with scheduled restarts.',
+      ru: 'Редактируйте PalWorldSettings.ini по правильному пути, держите OptionSettings в одной строке, задайте безопасные BaseCampMaxNum и BaseCampWorkerMaxNum и стабилизируйте RAM перезапусками по расписанию.',
+    },
+    tag: { en: 'Performance', ru: 'Производительность' },
+    keywords: [
+      'palworld',
+      'palworldsettings.ini',
+      'dedicated server',
+      'settings',
+      'rates',
+      'basecampmaxnum',
+      'basecampworkermaxnum',
+      'ram',
+      'memory leak',
+      'restart',
+      'rcon',
+      'ports',
+      '8211',
+      '27015',
+      'настройка',
+      'рейты',
+      'лимиты',
+      'базы',
+      'память',
+      'перезапуск',
+    ],
+    relatedTools: ['server-settings'],
+    officialLinks: [
+      {
+        label: 'Palworld — Deploy Dedicated Server',
+        url: 'https://docs.palworldgame.com/getting-started/deploy-dedicated-server/',
+        note: {
+          en: 'Official dedicated server deployment and configuration docs.',
+          ru: 'Официальная документация по развёртыванию и настройке выделенного сервера.',
+        },
+      },
+      {
+        label: 'SteamDB — Palworld Dedicated Server',
+        url: 'https://steamdb.info/app/2394010/',
+        note: {
+          en: 'Dedicated server App ID 2394010, branches and update history.',
+          ru: 'App ID выделенного сервера 2394010, ветки и история обновлений.',
+        },
+      },
+      {
+        label: 'Valve Developer Wiki — SteamCMD',
+        url: 'https://developer.valvesoftware.com/wiki/SteamCMD',
+        note: {
+          en: 'Install and update the server with SteamCMD.',
+          ru: 'Установка и обновление сервера через SteamCMD.',
+        },
+      },
+    ],
+  },
+  {
+    slug: 'palworld-rcon-rest-api-admin',
+    gameSlug: 'palworld',
+    stage: 3,
+    status: 'published',
+    readTimeMin: 12,
+    updatedAt: UPDATED_AT,
+    title: {
+      en: 'Palworld Server Administration: RCON, REST API & Automated Maintenance',
+      ru: 'Администрирование сервера Palworld: RCON, REST API и авторестарты',
+    },
+    summary: {
+      en: 'Enable RCONEnabled and RESTAPIEnabled safely, keep RCONPort and RESTAPIPort behind firewall or SSH tunnel, run ShowPlayers, Save, Broadcast and Shutdown, and schedule graceful restarts to prevent RAM creep.',
+      ru: 'Безопасно включите RCONEnabled и RESTAPIEnabled, закройте RCONPort и RESTAPIPort файрволом или SSH-туннелем, освоите ShowPlayers, Save, Broadcast и Shutdown и настройте корректные автоперезапуски против роста памяти.',
+    },
+    tag: { en: 'Administration', ru: 'Администрирование' },
+    keywords: [
+      'palworld',
+      'rcon',
+      'rest api',
+      'restapi',
+      'rconenabled',
+      'restapienabled',
+      'admin',
+      'commands',
+      'broadcast',
+      'shutdown',
+      'showplayers',
+      'restart',
+      'ram leak',
+      'ssh tunnel',
+      'администрирование',
+      'админ-команды',
+      'перезапуск',
+      'память',
+      'rest api',
+    ],
+    relatedTools: ['server-settings', 'docker-compose', 'rcon-rest-builder'],
+    officialLinks: [
+      {
+        label: 'Palworld — Commands',
+        url: 'https://docs.palworldgame.com/settings-and-operation/commands/',
+        note: {
+          en: 'Official admin commands for RCON and the server console.',
+          ru: 'Официальные админ-команды для RCON и консоли сервера.',
+        },
+      },
+      {
+        label: 'Palworld — REST API',
+        url: 'https://docs.palworldgame.com/api/rest-api/palworld-rest-api/',
+        note: {
+          en: 'Official REST API authentication, endpoints and request bodies.',
+          ru: 'Официальная документация REST API: авторизация, методы и тела запросов.',
+        },
+      },
+    ],
+  },
+
+  /* ------------------------------------------------------------------ */
+  /* Rust                                                                */
+  /* ------------------------------------------------------------------ */
+  {
+    slug: 'rust-linux-steamcmd-deploy',
+    gameSlug: 'rust',
+    stage: 1,
+    status: 'published',
+    readTimeMin: 12,
+    updatedAt: UPDATED_AT,
+    title: {
+      en: 'Deploying a Rust Dedicated Server on Linux with SteamCMD & systemd',
+      ru: 'Запуск выделенного сервера Rust на Linux через SteamCMD и systemd',
+    },
+    summary: {
+      en: 'Size single-thread CPU and 10–16 GB RAM for 3500–4500 maps, install app 258550 with SteamCMD, run a complete start_rust.sh with worldsize, seed, identity and WebRCON, open 28015/udp, 28016/tcp and 28082/tcp, and add an auto-update wrapper.',
+      ru: 'Подберите быстрый CPU и 10–16 ГБ RAM под карты 3500–4500, установите app 258550 через SteamCMD, запустите полный start_rust.sh с worldsize, seed, identity и WebRCON, откройте 28015/udp, 28016/tcp и 28082/tcp и добавьте автообновление.',
+    },
+    tag: { en: 'Launch', ru: 'Запуск' },
+    keywords: [
+      'rust',
+      'linux',
+      'steamcmd',
+      '258550',
+      'systemd',
+      'worldsize',
+      'seed',
+      'identity',
+      'rcon.web',
+      'webrcon',
+      '28015',
+      '28016',
+      '28082',
+      'auto update',
+      'launch',
+      'запуск',
+      'установка',
+      'сервер',
+      'память',
+      'автообновление',
+    ],
+    relatedTools: ['server-cfg', 'start-generator'],
+    officialLinks: [
+      {
+        label: 'Facepunch Wiki — Creating a Server',
+        url: 'https://wiki.facepunch.com/rust/Creating-a-server',
+        note: {
+          en: 'Official startup arguments, convars and save file reference.',
+          ru: 'Официальные аргументы запуска, конвары и описание файлов сохранений.',
+        },
+      },
+      {
+        label: 'SteamDB — Rust Dedicated Server',
+        url: 'https://steamdb.info/app/258550/',
+        note: {
+          en: 'Dedicated server App ID 258550, branches and update history.',
+          ru: 'App ID выделенного сервера 258550, ветки и история обновлений.',
+        },
+      },
+      {
+        label: 'Valve Developer Wiki — SteamCMD',
+        url: 'https://developer.valvesoftware.com/wiki/SteamCMD',
+        note: {
+          en: 'Official SteamCMD installation and command reference.',
+          ru: 'Официальная инструкция по установке и командам SteamCMD.',
+        },
+      },
+    ],
+  },
+  {
+    slug: 'rust-server-cfg-rcon-wipes',
+    gameSlug: 'rust',
+    stage: 2,
+    status: 'published',
+    readTimeMin: 13,
+    updatedAt: UPDATED_AT,
+    title: {
+      en: 'Rust Dedicated Server Config: server.cfg, WebRCON & Wipe Schedule',
+      ru: 'Настройка сервера Rust: server.cfg, WebRCON и расписание вайпов',
+    },
+    summary: {
+      en: 'Manage server/<identity>/cfg/server.cfg, open 28015/udp, 28016/tcp and 28082/tcp, secure WebRCON, tune decay and upkeep, and plan map vs blueprint wipes.',
+      ru: 'Управляйте server/<identity>/cfg/server.cfg, откройте 28015/udp, 28016/tcp и 28082/tcp, защитите WebRCON, настройте decay и upkeep и спланируйте вайпы карты и чертежей.',
+    },
+    tag: { en: 'Config', ru: 'Конфиг' },
+    keywords: [
+      'rust',
+      'server.cfg',
+      'rcon',
+      'webrcon',
+      'wipe',
+      'blueprint wipe',
+      'map wipe',
+      'decay',
+      'upkeep',
+      'oxide',
+      'umod',
+      '28015',
+      '28016',
+      '28082',
+      'rustplus',
+      'настройка',
+      'вайпы',
+      'чертежи',
+      'конфиг',
+      'сервер',
+      'расписание',
+    ],
+    relatedTools: ['server-cfg', 'ram-calculator'],
+    officialLinks: [
+      {
+        label: 'Facepunch Wiki — Creating a Server',
+        url: 'https://wiki.facepunch.com/rust/Creating-a-server',
+        note: {
+          en: 'Official server startup arguments, convars and save file reference.',
+          ru: 'Официальные аргументы запуска, конвары и описание файлов сохранений.',
+        },
+      },
+      {
+        label: 'SteamDB — Rust Dedicated Server',
+        url: 'https://steamdb.info/app/258550/',
+        note: {
+          en: 'Dedicated server App ID 258550, branches and update history.',
+          ru: 'App ID выделенного сервера 258550, ветки и история обновлений.',
+        },
+      },
+      {
+        label: 'uMod — Rust',
+        url: 'https://umod.org/games/rust',
+        note: {
+          en: 'Oxide/uMod plugins and documentation for modded Rust servers.',
+          ru: 'Плагины Oxide/uMod и документация для модифицированных серверов Rust.',
+        },
+      },
+    ],
+  },
+  {
+    slug: 'rust-oxide-umod-carbon-plugins',
+    gameSlug: 'rust',
+    stage: 3,
+    status: 'published',
+    readTimeMin: 13,
+    updatedAt: UPDATED_AT,
+    title: {
+      en: 'Modding a Rust Server: Oxide (uMod) vs Carbon, Plugins & Permissions',
+      ru: 'Моды и плагины на сервер Rust: Oxide (uMod) vs Carbon и права доступа',
+    },
+    summary: {
+      en: 'Compare Oxide (uMod) and Carbon, install Oxide.Rust-linux.zip, organize oxide/plugins, oxide/config and oxide/data, manage groups with oxide.grant and update plugins safely after monthly forced wipes.',
+      ru: 'Сравните Oxide (uMod) и Carbon, установите Oxide.Rust-linux.zip, разберитесь в oxide/plugins, oxide/config и oxide/data, настройте группы через oxide.grant и безопасно обновляйте плагины после ежемесячных force wipe.',
+    },
+    tag: { en: 'Mods', ru: 'Моды' },
+    keywords: [
+      'rust',
+      'oxide',
+      'umod',
+      'carbon',
+      'plugins',
+      'permissions',
+      'oxide.grant',
+      'oxide/plugins',
+      'oxide/config',
+      'oxide/data',
+      'forced wipe',
+      'mods',
+      'моды',
+      'плагины',
+      'права',
+      'обновления',
+      'вайп',
+    ],
+    relatedTools: ['server-cfg', 'ram-calculator'],
+    officialLinks: [
+      {
+        label: 'uMod — Rust',
+        url: 'https://umod.org/games/rust',
+        note: {
+          en: 'Oxide downloads and the official Rust plugin catalogue.',
+          ru: 'Загрузки Oxide и официальный каталог плагинов для Rust.',
+        },
+      },
+      {
+        label: 'Carbon Community — GitHub',
+        url: 'https://github.com/CarbonCommunity/Carbon',
+        note: {
+          en: 'Carbon releases, documentation and Linux server packages.',
+          ru: 'Релизы Carbon, документация и пакеты для Linux-серверов.',
+        },
+      },
+      {
+        label: 'Facepunch Wiki — Rust',
+        url: 'https://wiki.facepunch.com/rust/',
+        note: {
+          en: 'Official Rust server documentation, updates and patch notes.',
+          ru: 'Официальная документация сервера Rust, обновления и патчноуты.',
+        },
+      },
+    ],
+  },
+];
+
+export function getGuideBySlug(slug: string): GuideMeta | undefined {
+  return GUIDES.find((guide) => guide.slug === slug);
+}
+
+export function getGuidesByGame(gameSlug: GameSlug): GuideMeta[] {
+  return GUIDES.filter((guide) => guide.gameSlug === gameSlug).sort(
+    (a, b) => a.stage - b.stage,
+  );
+}
+
+export function getPublishedGuides(): GuideMeta[] {
+  return GUIDES.filter((guide) => guide.status === 'published');
+}
+
+export function getPublishedGuidesByGame(gameSlug: GameSlug): GuideMeta[] {
+  return getGuidesByGame(gameSlug).filter((guide) => guide.status === 'published');
+}
+
+export function getStageKey(stage: GuideStage): '1' | '2' | '3' {
+  return String(stage) as '1' | '2' | '3';
+}
+
+export function getGuideUrl(lang: GuideLang, gameSlug: GameSlug, guide: GuideMeta): string {
+  return guide.status === 'published'
+    ? `/${lang}/${gameSlug}/guides/${guide.slug}/`
+    : `/${lang}/${gameSlug}/guides/`;
+}

@@ -1,0 +1,16 @@
+{
+  "name": "srvcraft-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SrvCraft micro-backend for Minecraft server status and port checks",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.0.0",
+    "@fastify/rate-limit": "^10.0.0",
+    "fastify": "^5.0.0"
+  }
+}

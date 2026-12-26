@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import RustRamCalculator from '../../../components/RustRamCalculator';
+import FaqSection from '../../../components/FaqSection.astro';
+import { getTranslations, type Lang } from '../../../i18n';
+
+const lang: Lang = 'en';
+const t = getTranslations(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  isTool={true}
+  gameSlug="rust"
+  title={t.rustRamCalculator.meta.title}
+  description={t.rustRamCalculator.meta.description}
+>
+  <RustRamCalculator client:load lang={lang} translations={t.rustRamCalculator} />
+  <FaqSection title={t.faq.title} items={t.rustRamCalculator.faq} />
+</BaseLayout>
