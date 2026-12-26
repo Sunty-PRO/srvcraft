@@ -279,7 +279,7 @@ function RuleRow({ rule, color, copy, onUpdate, onRemove }: RuleRowProps) {
             />
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-[minmax(0,10rem)_minmax(0,9rem)]">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label
                 htmlFor={portId}
@@ -550,9 +550,8 @@ export default function FirewallPortGenerator({ lang }: FirewallPortGeneratorPro
 
   return (
     <div lang={lang} className="mt-6 w-full">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-start">
-        <div className="space-y-5">
-          <section
+      <div className="space-y-6">
+        <section
             aria-labelledby="firewall-setup-heading"
             className="rounded-xl border border-white/[0.10] bg-[#1e2128] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-6"
           >
@@ -670,9 +669,9 @@ export default function FirewallPortGenerator({ lang }: FirewallPortGeneratorPro
             </h2>
             <p className="mt-2 text-xs leading-relaxed text-gray-400">{t.ui.rulesHint}</p>
 
-            <div className="mt-4 space-y-3">
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
               {rules.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-white/[0.10] bg-[#16181d] p-6 text-center text-sm text-gray-400">
+                <p className="rounded-lg border border-dashed border-white/[0.10] bg-[#16181d] p-6 text-center text-sm text-gray-400 md:col-span-2">
                   {t.ui.noRulesYet}
                 </p>
               ) : (
@@ -697,16 +696,15 @@ export default function FirewallPortGenerator({ lang }: FirewallPortGeneratorPro
               <PlusIcon />
               {t.ui.addRule}
             </button>
-          </section>
-        </div>
+        </section>
 
-        <aside
+        <section
           aria-labelledby="firewall-output-heading"
-          className="lg:sticky lg:top-20 lg:self-start"
+          className="rounded-xl border border-white/[0.10] bg-[#1e2128] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-6"
         >
           <h2
             id="firewall-output-heading"
-            className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-400"
+            className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-400"
           >
             <span
               className="h-1.5 w-1.5 rounded-full"
@@ -716,7 +714,7 @@ export default function FirewallPortGenerator({ lang }: FirewallPortGeneratorPro
             {t.ui.outputTitle}
           </h2>
 
-          <div className="overflow-hidden rounded-xl border border-white/[0.10] bg-[#111317] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+          <div className="mt-4 overflow-hidden rounded-xl border border-white/[0.10] bg-[#111317] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
             <div
               role="tablist"
               aria-label={t.ui.outputTitle}
@@ -867,7 +865,7 @@ export default function FirewallPortGenerator({ lang }: FirewallPortGeneratorPro
               {statusText}
             </p>
           </div>
-        </aside>
+        </section>
       </div>
 
       <div className="mt-6">

@@ -35,6 +35,7 @@
     "enshrouded": "Enshrouded",
     "vRising": "V Rising",
     "sevenDays": "7 Days to Die",
+    "tools": "Tools",
     "firewall": "Firewall"
   },
   "lang": {
@@ -3813,6 +3814,26 @@
         "sevenDays": "Choose 3.5 GHz+ cores: zombie AI and horde ticks are sensitive to single-thread speed."
       }
     }
+  },
+  "toolsDirectory": {
+    "meta": {
+      "title": "Game Server Tools Directory — SrvCraft",
+      "description": "Browse every SrvCraft tool in one place: the cross-game firewall and port forwarding generator plus config generators and calculators for 8 games."
+    },
+    "eyebrow": "Tool directory",
+    "title": "All game server tools",
+    "subtitle": "Cross-game network utilities and every config generator, calculator and helper — grouped by game and ready to use.",
+    "universal": {
+      "title": "Universal Tools",
+      "subtitle": "Cross-game utilities that work for any server, whichever game you run."
+    },
+    "games": {
+      "title": "Game-Specific Tools",
+      "subtitle": "Config generators, calculators and server helpers grouped by game."
+    },
+    "filterLabel": "Filter tools by game",
+    "allGames": "All games",
+    "openTool": "Open tool"
   },
   "firewallPortGenerator": {
     "title": "Firewall & Port Forwarding Generator",

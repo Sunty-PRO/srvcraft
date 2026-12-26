@@ -69,7 +69,7 @@ const activeSection =
     ? (currentPath.slice(gamePrefix.length).split('/')[0] ?? '')
     : '';
 const isGuidesPage = activeSection === 'guides';
-const isFirewallPage = currentPath.startsWith(`/${lang}/tools/firewall-port-generator`);
+const isToolsPage = normalizedPath.startsWith(`/${lang}/tools/`);
 const guidesHref = currentGame ? `/${lang}/${currentGame.slug}/guides/` : `/${lang}/#guides`;
 
 const enHref = lang === 'en' ? currentPath : getSwitchLangUrl(currentPath, 'en');
@@ -452,8 +452,8 @@ const navLinkInactive = 'text-gray-400 hover:bg-white/[0.04] hover:text-gray-100
                       }
                       <li class="mt-1 border-t border-white/[0.08] pt-1 sm:hidden">
                         <a
-                          href={`/${lang}/tools/firewall-port-generator/`}
-                          aria-current={isFirewallPage ? 'page' : undefined}
+                          href={`/${lang}/tools/`}
+                          aria-current={isToolsPage ? 'page' : undefined}
                           class="flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-sm text-gray-300 transition-colors hover:bg-white/[0.04] hover:text-gray-100"
                         >
                           <span class="flex min-w-0 items-center gap-2.5">
@@ -461,7 +461,7 @@ const navLinkInactive = 'text-gray-400 hover:bg-white/[0.04] hover:text-gray-100
                               class="h-2 w-2 shrink-0 rounded-full bg-zinc-400"
                               aria-hidden="true"
                             />
-                            <span class="truncate">{t.nav.firewall}</span>
+                            <span class="truncate">{t.nav.tools}</span>
                           </span>
                         </a>
                       </li>
@@ -478,14 +478,14 @@ const navLinkInactive = 'text-gray-400 hover:bg-white/[0.04] hover:text-gray-100
                 {t.nav.guides}
               </a>
               <a
-                href={`/${lang}/tools/firewall-port-generator/`}
-                aria-current={isFirewallPage ? 'page' : undefined}
+                href={`/${lang}/tools/`}
+                aria-current={isToolsPage ? 'page' : undefined}
                 class:list={[
                   'hidden shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium transition-colors sm:inline-flex sm:px-2.5',
-                  isFirewallPage ? navLinkActive : navLinkInactive,
+                  isToolsPage ? navLinkActive : navLinkInactive,
                 ]}
               >
-                {t.nav.firewall}
+                {t.nav.tools}
               </a>
             </nav>
           </div>
@@ -647,6 +647,11 @@ const navLinkInactive = 'text-gray-400 hover:bg-white/[0.04] hover:text-gray-100
               <li>
                 <a href={`/${lang}/`} class="transition-colors hover:text-zinc-100">
                   {t.nav.allGames}
+                </a>
+              </li>
+              <li>
+                <a href={`/${lang}/tools/`} class="transition-colors hover:text-zinc-100">
+                  {t.nav.tools}
                 </a>
               </li>
               <li>
