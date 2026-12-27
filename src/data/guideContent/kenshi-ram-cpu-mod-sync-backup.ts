@@ -3,7 +3,10 @@ import type { GuideContent } from '../guides';
 const pluginManifestCode = [
   '/data/plugins/MyServerPlugin/meitou.json',
   '{',
+  '  "id": "myserverplugin",',
   '  "apiVersion": 11,',
+  '  "assemblies": ["MyServerPlugin.dll"],',
+  '  "entry": "MyServerPlugin.Plugin",',
   '  "serverOnly": true',
   '}',
 ].join('\n');
@@ -13,7 +16,12 @@ const backupScriptCode = [
   'set -euo pipefail',
   'STAMP=$(date -u +%Y%m%d-%H%M%S)',
   'mkdir -p /backups/kenshi',
-  '# Save cleanly first: RCON "save" then "stop", or use the web dashboard Server tab.',
+  '# WARNING: plain `docker compose stop` sends SIGTERM (exit 143) without saving,',
+  '# losing progress since the last autosave (autosave0-autosave2).',
+  '# Save and shut down gracefully first via RCON or the web dashboard Server tab:',
+  '#   mcrcon -H 127.0.0.1 -P 27020 -p "$RCON_PASSWORD" "save"',
+  '#   mcrcon -H 127.0.0.1 -P 27020 -p "$RCON_PASSWORD" "stop"',
+  '# (or keep the server running and run "save" before archiving.)',
   'docker compose -f /opt/kenshi/docker-compose.yml stop',
   'tar -czf "/backups/kenshi/data-${STAMP}.tar.gz" -C /opt/kenshi data',
   'docker compose -f /opt/kenshi/docker-compose.yml up -d',
@@ -81,17 +89,21 @@ const content: GuideContent = {
       ],
     },
     {
+      type: 'paragraph',
+      text: '**Queue and performance flags:** `--join-rate`, `--max-queue`, `--pause-when-empty` and `--slowshift` control login pacing and simulation speed; `--adaptive-send-rate` and `--send-rate` tune replication bandwidth; `--sim-threads`, `--pin-cores`, `--huge-pages`, `--nav-prebake`, `--nav-prebake-radius`, `--nav-background-rebuild`, `--ragdoll-proxy` and `--animation-proxy` adjust CPU threading, navigation baking and replication proxies.',
+    },
+    {
       type: 'heading',
       id: 'mod-sync',
       text: 'Mod sync with Meitou Launcher and server-only plugins',
     },
     {
       type: 'paragraph',
-      text: 'The server reads its load order from `/kenshi/data/mods.cfg`. Mod parity is enforced: a client whose mods differ from the server manifest is refused. On clients, install and update the game build and mods through **Meitou Launcher** (releases on the MeitouClient GitHub page), keep exactly the same mod versions and load order as the server, and update both sides on the same day. After a MeitouClient update, check the release notes — multiplayer protocol changes usually require both client and server to update.',
+      text: 'The server reads its load order from `/kenshi/data/mods.cfg`. On upstream `v0.53.0` mod parity is enforced against the same mod manifest on both sides: a client whose mod list differs from the server manifest is refused, while plugins marked `"serverOnly": true` are excluded from parity. On clients, install and update the game build and mods through **Meitou Launcher** (releases on the MeitouClient GitHub page), keep exactly the same mod versions and load order as the server, and update both sides on the same day. After a MeitouClient update, check the release notes — multiplayer protocol changes usually require both client and server to update; pin the server image to a release tag such as `:0.53.0` until every client matches.',
     },
     {
       type: 'paragraph',
-      text: 'If a feature only needs to run on the server (economy helpers, moderation tools, bots), ship it as a **server-only code plugin** under `/data/plugins/<PluginName>/` with a `meitou.json` manifest. Server-only plugins are omitted from client mod parity, so installing or updating them needs only a server restart and no client changes.',
+      text: 'If a feature only needs to run on the server (economy helpers, moderation tools, bots), ship it as a **server-only code plugin** under `/data/plugins/<PluginName>/` with a `meitou.json` manifest declaring `id`, `apiVersion`, `assemblies`, `entry` and `serverOnly`:',
     },
     {
       type: 'code',
@@ -106,7 +118,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The server autosaves every 10 minutes of unpaused play as `autosave0`–`autosave2` under `/data/save/`. A plain `docker stop` sends SIGTERM and the server exits at once without saving, so anything since the last autosave is lost. Before maintenance, run `save` and then `stop` through Source RCON or the web dashboard Server tab; `stop` saves as `shutdown` and exits cleanly. Back up the whole `/data` folder (`save/`, `meitou.server.json`, `plugins/`, settings) so restores keep config and mods.',
+      text: 'The server autosaves every 10 minutes of unpaused play as `autosave0`–`autosave2` under `/data/save/`. A plain `docker stop` or `docker compose stop` sends SIGTERM and the server exits at once with code 143 without saving, so anything since the last autosave is lost. Before maintenance, run `save` and then `stop` through Source RCON or the web dashboard Server tab; `stop` saves the world as `shutdown` and exits cleanly. Back up the whole `/data` folder (`save/`, `meitou.server.json`, `plugins/`, settings) so restores keep config and mods.',
     },
     {
       type: 'code',
@@ -130,7 +142,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Save before stopping',
-      text: 'The container entrypoint does not add a graceful save on SIGTERM. Always trigger `save` followed by `stop` via RCON or the web dashboard, wait for the process to exit, and only then archive or stop the container for updates.',
+      text: 'The container entrypoint does not add a graceful save on SIGTERM. A plain `docker compose stop` exits with code 143 and loses progress since the last autosave (`autosave0`–`autosave2`). Always trigger `save` followed by `stop` via RCON or the web dashboard, wait for the process to exit, and only then archive or stop the container for updates.',
     },
     {
       type: 'toolCard',
@@ -195,17 +207,21 @@ const content: GuideContent = {
       ],
     },
     {
+      type: 'paragraph',
+      text: '**Флаги очереди и производительности:** `--join-rate`, `--max-queue`, `--pause-when-empty` и `--slowshift` управляют темпом входа и скоростью симуляции; `--adaptive-send-rate` и `--send-rate` настраивают полосу репликации; `--sim-threads`, `--pin-cores`, `--huge-pages`, `--nav-prebake`, `--nav-prebake-radius`, `--nav-background-rebuild`, `--ragdoll-proxy` и `--animation-proxy` управляют потоками CPU, предрасчётом навигации и прокси репликации.',
+    },
+    {
       type: 'heading',
       id: 'mod-sync',
       text: 'Синхронизация модов через Meitou Launcher и серверные плагины',
     },
     {
       type: 'paragraph',
-      text: 'Сервер читает порядок загрузки из `/kenshi/data/mods.cfg`. Совпадение модов проверяется: клиент, чьи моды отличаются от манифеста сервера, получает отказ. На клиентах устанавливайте и обновляйте сборку игры и моды через **Meitou Launcher** (релизы на GitHub-странице MeitouClient), держите те же версии модов и порядок загрузки, что и на сервере, и обновляйте обе стороны в один день. После обновления MeitouClient читайте примечания к релизу — изменения сетевого протокола обычно требуют обновить и клиент, и сервер.',
+      text: 'Сервер читает порядок загрузки из `/kenshi/data/mods.cfg`. В upstream `v0.53.0` проверка модов (parity) сравнивает одинаковый манифест модов на обеих сторонах: клиент, чей список модов отличается от манифеста сервера, получает отказ, а плагины с `"serverOnly": true` исключены из parity. На клиентах устанавливайте и обновляйте сборку игры и моды через **Meitou Launcher** (релизы на GitHub-странице MeitouClient), держите те же версии модов и порядок загрузки, что и на сервере, и обновляйте обе стороны в один день. После обновления MeitouClient читайте примечания к релизу — изменения сетевого протокола обычно требуют обновить и клиент, и сервер; фиксируйте образ сервера на релизном теге вроде `:0.53.0`, пока все клиенты не обновятся.',
     },
     {
       type: 'paragraph',
-      text: 'Если функция нужна только серверу (экономические помощники, инструменты модерации, боты), оформите её как **серверный код-плагин** в `/data/plugins/<PluginName>/` с манифестом `meitou.json`. Серверные плагины не входят в проверку совпадения модов клиента, поэтому их установка и обновление требуют только перезапуска сервера без изменений на клиентах.',
+      text: 'Если функция нужна только серверу (экономические помощники, инструменты модерации, боты), оформите её как **серверный код-плагин** в `/data/plugins/<PluginName>/` с манифестом `meitou.json`, где обязательны `id`, `apiVersion`, `assemblies`, `entry` и `serverOnly`:',
     },
     {
       type: 'code',
@@ -220,7 +236,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Сервер автосохраняется каждые 10 минут непаузной игры в `autosave0`–`autosave2` в `/data/save/`. Обычный `docker stop` посылает SIGTERM, и сервер завершается сразу без сохранения, так что прогресс с последнего автосохранения теряется. Перед обслуживанием выполните `save`, затем `stop` через Source RCON или вкладку Server веб-дашборда; `stop` сохраняет мир как `shutdown` и корректно завершает работу. Копируйте всю папку `/data` (`save/`, `meitou.server.json`, `plugins/`, настройки), чтобы при восстановлении сохранились конфиг и моды.',
+      text: 'Сервер автосохраняется каждые 10 минут непаузной игры в `autosave0`–`autosave2` в `/data/save/`. Обычный `docker stop` или `docker compose stop` посылает SIGTERM, и сервер завершается сразу с кодом 143 без сохранения, так что прогресс с последнего автосохранения теряется. Перед обслуживанием выполните `save`, затем `stop` через Source RCON или вкладку Server веб-дашборда; `stop` сохраняет мир как `shutdown` и корректно завершает работу. Копируйте всю папку `/data` (`save/`, `meitou.server.json`, `plugins/`, настройки), чтобы при восстановлении сохранились конфиг и моды.',
     },
     {
       type: 'code',
@@ -244,7 +260,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Сохраняйтесь перед остановкой',
-      text: 'Entrypoint контейнера не делает корректное сохранение при SIGTERM. Всегда вызывайте `save`, затем `stop` через RCON или веб-дашборд, дожидайтесь завершения процесса и только потом архивируйте или останавливайте контейнер для обновления.',
+      text: 'Entrypoint контейнера не делает корректное сохранение при SIGTERM. Обычный `docker compose stop` завершается с кодом 143 и теряет прогресс с последнего автосохранения (`autosave0`–`autosave2`). Всегда вызывайте `save`, затем `stop` через RCON или веб-дашборд, дожидайтесь завершения процесса и только потом архивируйте или останавливайте контейнер для обновления.',
     },
     {
       type: 'toolCard',

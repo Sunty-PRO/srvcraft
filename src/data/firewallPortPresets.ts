@@ -16,14 +16,17 @@ export type FirewallRuleNameKey =
   | 'java'
   | 'bedrock'
   | 'rcon'
+  | 'kenshiRcon'
   | 'query'
   | 'valheimGame'
   | 'game'
+  | 'gameTcp'
   | 'directSteam'
   | 'rustPlus'
   | 'restApi'
   | 'telnet'
   | 'webDashboard'
+  | 'kenshiWebAdmin'
   | 'custom';
 
 export interface FirewallPresetRule {
@@ -104,8 +107,9 @@ export const FIREWALL_PORT_PRESETS: readonly FirewallGamePreset[] = [
     id: 'kenshi',
     rules: [
       { key: 'game', ports: '27015', protocol: 'udp', enabled: true },
-      { key: 'rcon', ports: '27020', protocol: 'tcp', enabled: false },
-      { key: 'webDashboard', ports: '8080', protocol: 'tcp', enabled: false },
+      { key: 'gameTcp', ports: '27015', protocol: 'tcp', enabled: false },
+      { key: 'kenshiRcon', ports: '27020', protocol: 'tcp', enabled: false },
+      { key: 'kenshiWebAdmin', ports: '8080', protocol: 'tcp', enabled: false },
     ],
   },
   {

@@ -3405,9 +3405,9 @@
         "label": "Видимость сервера",
         "description": "Определяет, кто может найти и подключиться к серверу в списке серверов.",
         "options": {
-          "2": "2 — Публичный",
+          "0": "0 — Скрытый",
           "1": "1 — Только друзья",
-          "0": "0 — Скрытый"
+          "2": "2 — Публичный"
         }
       },
       "EACEnabled": {
@@ -3930,7 +3930,10 @@
       "restApi": "REST API",
       "telnet": "Telnet",
       "webDashboard": "Веб-панель",
-      "custom": "Своё правило"
+      "custom": "Своё правило",
+      "gameTcp": "Игра — TCP (--transport tcp)",
+      "kenshiRcon": "RCON — пример порта (у Meitou нет порта по умолчанию)",
+      "kenshiWebAdmin": "Веб-админка — пример порта (у Meitou нет порта по умолчанию)"
     },
     "ui": {
       "setupHeading": "Пресет игры и сеть",
@@ -4014,7 +4017,7 @@
       "description": "Соберите валидный meitou.server.json для выделенного сервера Kenshi на MeitouClient: сеть, порты, spawnTowns, noOfflineBreakIns, RCON и пароль админа."
     },
     "title": "Генератор meitou.server.json для Kenshi",
-    "description": "Настройте выделенный сервер Kenshi на MeitouClient. Сгенерированный meitou.server.json использует проверенные camelCase-ключи; флаги командной строки всё ещё перекрывают одноимённые ключи, а непустые переменные окружения MEITOU_* перекрывают пароли и токены.",
+    "description": "Настройте выделенный сервер Kenshi на MeitouClient. Сгенерированный meitou.server.json использует валидные camelCase-ключи, включая адреса привязки, pluginsDir и секреты только из файла; флаги командной строки всё ещё перекрывают одноимённые ключи, а непустые переменные окружения MEITOU_* перекрывают пароли и токены.",
     "sections": {
       "server": "Сервер и сеть",
       "gameplay": "Геймплей и мир",
@@ -4029,6 +4032,11 @@
       "listen": {
         "label": "Игровой порт",
         "description": "UDP-порт из --listen (по умолчанию 27015). Docker-образ всегда передаёт --listen 27015, поэтому внутри ghcr.io/vlcekm/meitou-server этот ключ пропускается."
+      },
+      "listenBind": {
+        "label": "Адрес привязки listen",
+        "placeholder": "Пусто = все интерфейсы",
+        "description": "Интерфейс, к которому привязывается игровой слушатель (listenBind). Пусто — автоматическая привязка ко всем интерфейсам (например, 0.0.0.0); 127.0.0.1 ограничит доступ локальными туннелями."
       },
       "transport": {
         "label": "Транспорт",
@@ -4052,11 +4060,12 @@
       },
       "public": {
         "label": "Публичный список серверов",
-        "hint": "Попросить список серверов Meitou опубликовать этот сервер (--public). Требует UDP и доступный игровой порт; укажите порт публикации, если внешний порт отличается."
+        "hint": "Попросить список серверов Meitou опубликовать этот сервер (--public). Требует UDP и доступный игровой порт; укажите порт публикации, если внешний порт отличается.",
+        "tcpHint": "Недоступно при транспорте TCP: публикация в списке серверов (--public) работает только с UDP. Переключите транспорт на UDP, чтобы включить её."
       },
       "publicPort": {
         "label": "Порт публикации",
-        "description": "Публичный UDP-порт, по которому игроки подключаются к серверу, если он отличается от локального порта listen, например порт хоста Docker. Записывается только при включённом публичном списке."
+        "description": "Публичный UDP-порт, по которому игроки подключаются к серверу, если он отличается от локального порта listen, например порт хоста Docker. Записывается только при включённом публичном списке и транспорте UDP."
       },
       "pauseWhenEmpty": {
         "label": "Пауза без игроков",
@@ -4070,7 +4079,7 @@
       "spawnTowns": {
         "label": "Дополнительные стартовые города",
         "placeholder": "Heft,Shark",
-        "description": "Названия городов или ID записей TOWN через запятую, например Heft,Shark. The Hub доступен всегда; оставьте пустым, чтобы оставить только The Hub (ключ не записывается)."
+        "description": "Названия городов или ID записей TOWN через запятую, например Heft,Shark. The Hub гарантирован для стандартного старта Wanderer; перечисленные города добавляются к старту выбранного сценария (пустой ключ не записывается)."
       },
       "noOfflineBreakIns": {
         "label": "Блокировать взломы оффлайн-баз",
@@ -4103,7 +4112,12 @@
       },
       "adminPort": {
         "label": "Порт веб-админки",
-        "description": "Порт встроенного веб-дашборда (--admin-port), например 8080. По умолчанию слушает 127.0.0.1; записывается только вместе с adminPassword. В Docker также передайте --admin-bind 0.0.0.0 и публикуйте 127.0.0.1:8080:8080."
+        "description": "TCP-порт веб-дашборда (--admin-port), например 8080. Всегда записывается в meitou.server.json, даже если поле пароля пустое, чтобы работать вместе с MEITOU_ADMIN_PASSWORD. Без adminPassword в JSON или MEITOU_ADMIN_PASSWORD дашборд не запускается. По умолчанию слушает 127.0.0.1."
+      },
+      "adminBind": {
+        "label": "Адрес привязки веб-админки",
+        "placeholder": "Пусто = 127.0.0.1",
+        "description": "Интерфейс, к которому привязывается веб-дашборд (adminBind). Пусто — 127.0.0.1. В Docker укажите 0.0.0.0, если публикуете порт на хост, а публикуйте его только на 127.0.0.1."
       },
       "rconPassword": {
         "label": "Пароль RCON",
@@ -4112,7 +4126,12 @@
       },
       "rconPort": {
         "label": "Порт RCON",
-        "description": "TCP-порт Source RCON (--rcon-port), например 27020. По умолчанию слушает 127.0.0.1; записывается только вместе с rconPassword."
+        "description": "TCP-порт Source RCON (--rcon-port), например 27020 (порта по умолчанию у Meitou нет). Всегда записывается, даже если rconPassword пуст, чтобы работать с MEITOU_RCON_PASSWORD. Без rconPassword в JSON или MEITOU_RCON_PASSWORD RCON не запускается. По умолчанию слушает 127.0.0.1."
+      },
+      "rconBind": {
+        "label": "Адрес привязки RCON",
+        "placeholder": "Пусто = 127.0.0.1",
+        "description": "Интерфейс, к которому привязывается Source RCON (rconBind). Пусто — 127.0.0.1. В Docker укажите 0.0.0.0, если публикуете порт на хост, а публикуйте его только на 127.0.0.1."
       },
       "hostToken": {
         "label": "Токен хоста",
@@ -4122,7 +4141,12 @@
       "serverPassword": {
         "label": "Пароль входа на сервер",
         "placeholder": "Необязательный пароль входа",
-        "description": "Необязательный пароль, который игроки вводят для входа (serverPassword). Непустой MEITOU_SERVER_PASSWORD перекрывает его. Оставьте пустым для открытого сервера."
+        "description": "Необязательный пароль, который игроки вводят для входа (serverPassword); в 0.53.0 он заменил старый allowlist. Непустой MEITOU_SERVER_PASSWORD перекрывает его. Оставьте пустым для открытого сервера."
+      },
+      "pluginsDir": {
+        "label": "Папка плагинов",
+        "placeholder": "Пусто = <data>/plugins или off",
+        "description": "Путь к папке серверных плагинов (pluginsDir). Пусто — <data>/plugins, off отключает серверные плагины."
       }
     },
     "output": {
@@ -4148,22 +4172,34 @@
       },
       {
         "q": "Как включить RCON и веб-админку?",
-        "a": "Source RCON запускается, когда заданы и rconPort, и rconPassword (или MEITOU_RCON_PASSWORD), а сервер слушает с --server --listen. Веб-дашборд запускается, когда заданы adminPort и adminPassword (или MEITOU_ADMIN_PASSWORD); вход выполняется как admin. Оба по умолчанию слушают 127.0.0.1, так как HTTP Basic и пароль RCON передаются открытым текстом — используйте SSH-туннель или VPN либо в Docker передайте --rcon-bind / --admin-bind 0.0.0.0 и публикуйте только на 127.0.0.1."
+        "a": "Source RCON запускается, когда заданы rconPort и пароль (rconPassword в JSON или MEITOU_RCON_PASSWORD), а сервер слушает с --server --listen. Генератор всегда записывает adminPort и rconPort, даже если соответствующие поля паролей пусты, чтобы порты работали при секрете из переменной окружения; без пароля сервис не запускается. Веб-дашборд запускается, когда заданы adminPort и adminPassword или MEITOU_ADMIN_PASSWORD; вход выполняется как admin. Оба по умолчанию слушают 127.0.0.1, так как HTTP Basic и пароль RCON передаются открытым текстом — используйте SSH-туннель или VPN либо задайте rconBind/adminBind = 0.0.0.0 в meitou.server.json (или --rcon-bind/--admin-bind в Docker) и публикуйте только на 127.0.0.1."
       }
-    ]
+    ],
+    "placementNotice": {
+      "ariaLabel": "Куда положить meitou.server.json и как запустить сервер",
+      "beforePath": "Для запуска положите этот файл в",
+      "path": "<MEITOU_DATA_DIR>/meitou.server.json",
+      "docker": "(в Docker — ./data/meitou.server.json).",
+      "beforeLink": "Флаги скрипта запуска из",
+      "linkLabel": "генератора скриптов запуска и Docker",
+      "afterLink": "не будут перезаписывать параметры отсюда."
+    }
   },
   "kenshiStartGenerator": {
     "meta": {
       "title": "Генератор скриптов запуска и Docker Compose для Kenshi (MeitouClient) — SrvCraft",
-      "description": "Сгенерируйте docker-compose.yml с ghcr.io/vlcekm/meitou-server или скрипты .bat для Windows и .sh для Linux для выделенного сервера Kenshi на MeitouClient."
+      "description": "Сгенерируйте docker-compose.yml с ghcr.io/vlcekm/meitou-server:0.53.0 или скрипты .bat для Windows и .sh для Linux для выделенного сервера Kenshi на MeitouClient."
     },
     "title": "Генератор скриптов запуска и Docker для Kenshi",
-    "description": "Сгенерируйте готовый docker-compose.yml для ghcr.io/vlcekm/meitou-server:latest или лаунчеры .bat и .sh для выделенного сервера Kenshi. Порты соответствуют MeitouClient, с опциональными RCON и веб-админкой.",
+    "description": "Сгенерируйте обвязку запуска для выделенного сервера Kenshi на MeitouClient: docker-compose.yml с зафиксированным ghcr.io/vlcekm/meitou-server:0.53.0 или скрипты .bat для Windows и .sh для Linux. Название сервера, слоты, правила, пароли, порты и bind задаются в meitou.server.json.",
+    "configNotice": {
+      "prefix": "Название сервера, режим (coop/clans), слоты, публичность, правила мира, пароли и порты/bind для RCON и админки настраиваются в",
+      "linkLabel": "meitou.server.json",
+      "suffix": "— здесь генерируется только обвязка запуска без перезаписи вашего конфига."
+    },
     "sections": {
-      "server": "Сервер и порты",
-      "runtime": "Запуск и обновления",
-      "docker": "Ресурсы Docker",
-      "script": "Параметры скрипта"
+      "docker": "Docker Compose",
+      "script": "Скрипт Windows / Linux"
     },
     "format": {
       "heading": "Формат запуска",
@@ -4184,58 +4220,109 @@
       }
     },
     "fields": {
-      "serverName": {
-        "label": "Название сервера",
-        "placeholder": "SrvCraft Kenshi",
-        "hint": "Передаётся как --server-name и показывается в списке серверов (до 48 символов)."
-      },
-      "playerMode": {
-        "label": "Режим игроков",
-        "hint": "--player-mode clans даёт каждому игроку фракцию; coop объединяет всех в одну общую фракцию.",
+      "dockerTag": {
+        "label": "Тег Docker-образа",
+        "hint": "Зафиксируйте 0.53.0 (рекомендуется), чтобы протокол сервера совпадал с клиентами. latest и nightly следуют за upstream и могут сменить сетевой протокол без предупреждения.",
         "options": {
-          "clans": "Clans — отдельные фракции",
-          "coop": "Co-op — общая фракция"
+          "0.53.0": "0.53.0 — зафиксирован (рекомендуется)",
+          "latest": "latest — свежий релизный тег",
+          "nightly": "nightly — экспериментальная сборка"
+        },
+        "warning": "Внимание: latest и nightly могут в любой момент сменить сетевой протокол. Обновите всех клиентов до той же версии или зафиксируйте 0.53.0, чтобы избежать несовпадения протокола при входе."
+      },
+      "pullAlways": {
+        "label": "Скачивать образ при каждом запуске (pull_policy: always)",
+        "hint": "Добавляет pull_policy: always в docker-compose.yml, чтобы docker compose up всегда скачивал образ. По умолчанию выключено при фиксированном теге 0.53.0, чтобы сервер и клиенты оставались в одной версии."
+      },
+      "dockerTransport": {
+        "label": "Протокол из meitou.server.json",
+        "hint": "Должен совпадать с transport в meitou.server.json. Меняет только суффикс проброса порта между /udp и /tcp; публичный список --public работает только с UDP.",
+        "options": {
+          "udp": "UDP (по умолчанию)",
+          "tcp": "TCP (--transport tcp)"
         }
       },
-      "gamePort": {
-        "label": "Игровой порт (UDP)",
-        "hint": "Порт --listen в Windows и Linux (по умолчанию 27015). В Docker это UDP-порт хоста, публикуемый на порт контейнера 27015/udp, где образ всегда слушает."
+      "hostGamePort": {
+        "label": "Игровой порт хоста",
+        "hint": "Порт хоста, пробрасываемый на фиксированный порт контейнера 27015. По умолчанию 27015; откройте этот порт с выбранным протоколом в файрволе."
       },
-      "maxPlayers": {
-        "label": "Максимум игроков",
-        "hint": "--max-players от 0 до 200; 0 — без лимита. Согласуйте с расчётом RAM."
+      "publicOnCustomPort": {
+        "label": "Публичный сервер на нестандартном внешнем порту",
+        "hint": "Добавляет --public-port <hostGamePort> в command:. Включите также \"public\": true в meitou.server.json; доступно только для UDP и когда игровой порт хоста отличается от 27015.",
+        "disabledHint": "Доступно только при протоколе UDP и игровом порте хоста, отличном от 27015. Включите \"public\": true в meitou.server.json; --public работает только с UDP."
+      },
+      "publishRcon": {
+        "label": "Опубликовать RCON на 127.0.0.1",
+        "hint": "Добавляет только проброс в ports (127.0.0.1:<port>:<port>/tcp); флаги CLI не добавляются. Задайте тот же rconPort и \"rconBind\": \"0.0.0.0\" в meitou.server.json, а также rconPassword или MEITOU_RCON_PASSWORD. 27020 — только пример: у Meitou нет порта по умолчанию для RCON."
       },
       "rconPort": {
-        "label": "Порт RCON (TCP, 0 = выкл.)",
-        "hint": "Необязательный --rcon-port для Source RCON (например, 27020; порта по умолчанию нет). Требует MEITOU_RCON_PASSWORD или rconPassword в meitou.server.json. Docker-файл публикует его только на 127.0.0.1."
+        "label": "Порт RCON (пример 27020)",
+        "hint": "Оставьте тем же, что rconPort в meitou.server.json, и привяжите RCON к 0.0.0.0 внутри контейнера. На хосте публикуется только на 127.0.0.1."
+      },
+      "publishAdmin": {
+        "label": "Опубликовать веб-админку на 127.0.0.1",
+        "hint": "Добавляет только проброс в ports (127.0.0.1:<port>:<port>/tcp); флаги CLI не добавляются. Задайте тот же adminPort и \"adminBind\": \"0.0.0.0\" в meitou.server.json, а также adminPassword или MEITOU_ADMIN_PASSWORD. 8080 — только пример: у Meitou нет порта по умолчанию для веб-админки."
       },
       "adminPort": {
-        "label": "Порт веб-админки (TCP, 0 = выкл.)",
-        "hint": "Необязательный --admin-port для встроенного дашборда (пример из документации — 8080). Требует MEITOU_ADMIN_PASSWORD или adminPassword. Docker-файл публикует его только на 127.0.0.1."
-      },
-      "public": {
-        "label": "Публичный список серверов",
-        "hint": "Добавляет --public, чтобы сервер попал в список Meitou. Требует UDP и открытый игровой UDP-порт; Docker добавляет --public-port, если порт хоста отличается от 27015."
-      },
-      "autoUpdate": {
-        "label": "Скачивать свежий Docker-образ",
-        "hint": "Добавляет pull_policy: always, чтобы docker compose up тянул свежий образ ghcr.io/vlcekm/meitou-server. Сборки Windows и Linux обновляются через Meitou Launcher."
-      },
-      "restartOnCrash": {
-        "label": "Перезапуск после выхода или сбоя",
-        "hint": "Docker использует restart: unless-stopped; скрипты Windows и Linux перезапускают сервер через 5 секунд после выхода."
+        "label": "Порт веб-админки (пример 8080)",
+        "hint": "Оставьте тем же, что adminPort в meitou.server.json, и привяжите админку к 0.0.0.0 внутри контейнера. На хосте публикуется только на 127.0.0.1."
       },
       "memoryLimit": {
         "label": "Лимит памяти Docker",
         "placeholder": "12g",
-        "hint": "Лимит памяти контейнера в compose deploy. Согласуйте с RAM, рекомендованной калькулятором Kenshi."
+        "hint": "Лимит памяти контейнера записывается в mem_limit и deploy.resources.limits.memory. Согласуйте с RAM, рекомендованной калькулятором Kenshi."
       },
       "timezone": {
         "label": "Часовой пояс контейнера",
         "placeholder": "UTC",
         "hint": "Переменная окружения TZ для логов в docker-compose.yml, например UTC или Europe/Moscow."
+      },
+      "windowsKenshiPath": {
+        "label": "KENSHI_PATH (Windows)",
+        "hint": "Путь к установленной копии Kenshi. Скрипт задаёт это значение по умолчанию, только если KENSHI_PATH ещё не определена."
+      },
+      "windowsDataDir": {
+        "label": "MEITOU_DATA_DIR (Windows)",
+        "hint": "Папка данных для сохранений, логов и meitou.server.json. %~dp0data — папка data рядом со скриптом; скрипт задаёт её, только если MEITOU_DATA_DIR ещё не определена."
+      },
+      "linuxKenshiPath": {
+        "label": "KENSHI_PATH (Linux)",
+        "hint": "Путь к установленной копии Kenshi; используется по умолчанию, если KENSHI_PATH не задана."
+      },
+      "linuxDataDir": {
+        "label": "MEITOU_DATA_DIR (Linux)",
+        "hint": "Папка данных для сохранений, логов и meitou.server.json; используется по умолчанию, если MEITOU_DATA_DIR не задана."
+      },
+      "listenPort": {
+        "label": "Порт прослушивания (--listen)",
+        "hint": "Обязателен для хаба репликации (--listen <port>) и перекрывает listen в meitou.server.json. По умолчанию 27015."
+      },
+      "worldMode": {
+        "label": "Выбор мира",
+        "hint": "Выделенному серверу нужен --new-game, --continue или --load <folder>; без него процесс слушает порт, но остаётся в главном меню с 0 тиков. Авто повторяет поведение Docker entrypoint.",
+        "options": {
+          "auto": "Авто (как в Docker) — --continue при наличии сохранения, иначе --new-game",
+          "continue": "Продолжить последнее (--continue)",
+          "new": "Новая игра (--new-game [start])",
+          "load": "Загрузить сейв (--load <folder>)"
+        }
+      },
+      "newGameStart": {
+        "label": "Старт новой игры (необязательно)",
+        "placeholder": "Wanderer",
+        "hint": "Необязательное название сценария/старта после --new-game. Пусто — стандартный старт Wanderer."
+      },
+      "loadSaveFolder": {
+        "label": "Папка сохранения для загрузки",
+        "placeholder": "autosave0",
+        "hint": "Имя папки внутри каталога сохранений данных, передаётся как --load <folder>."
+      },
+      "restartOnCrash": {
+        "label": "Перезапуск после выхода или сбоя",
+        "hint": "Docker использует restart: unless-stopped; скрипты Windows и Linux перезапускают сервер через 5 секунд после выхода."
       }
     },
+    "dockerEntrypointNote": "entrypoint.sh в Docker-образе уже запускает сервер с --server --no-gpu --listen 27015 и сам добавляет --continue, если в /data/save есть сохранение, иначе --new-game.",
     "output": {
       "title": "Сгенерированные файлы",
       "tabs": {
@@ -4251,19 +4338,19 @@
     "faq": [
       {
         "q": "Как запустить Docker-сервер Kenshi?",
-        "a": "Сохраните docker-compose.yml, создайте ./kenshi с вашей установленной Kenshi (монтируется только для чтения в /kenshi) и ./data для сохранений, логов и meitou.server.json (должна быть доступна на запись uid 1000, так как контейнер работает от ubuntu). Запустите docker compose up -d и смотрите docker compose logs -f kenshi. Образ ghcr.io/vlcekm/meitou-server всегда стартует с --server --no-gpu --listen 27015 внутри контейнера."
+        "a": "Сохраните docker-compose.yml, создайте ./kenshi с вашей установленной Kenshi (монтируется только для чтения в /kenshi) и ./data для сохранений, логов и meitou.server.json (должна быть доступна на запись uid 1000, так как контейнер работает от ubuntu). Генератор по умолчанию фиксирует ghcr.io/vlcekm/meitou-server:0.53.0, чтобы сервер и клиенты совпадали; запустите docker compose up -d и смотрите docker compose logs -f kenshi. entrypoint.sh уже запускает сервер с --server --no-gpu --listen 27015 и добавляет --continue, если в /data/save есть сохранение, иначе --new-game."
       },
       {
         "q": "Какие порты нужно открыть для Kenshi?",
-        "a": "Откройте UDP 27015 (или выбранный порт хоста) для игрового трафика. RCON (пример TCP 27020) и веб-админка (пример TCP 8080) опциональны и должны оставаться на loopback или в VPN/SSH-туннеле. Сгенерированный Docker-файл публикует их только на 127.0.0.1. Точные правила соберите в генераторе правил файрвола."
+        "a": "Откройте UDP 27015 (или выбранный порт хоста) для игрового трафика либо TCP 27015, если в meitou.server.json выбран транспорт tcp. RCON (tcp 27020) и веб-админка (tcp 8080) — необязательные примеры портов: портов по умолчанию у Meitou для них нет — и должны оставаться на loopback или в VPN/SSH-туннеле. Сгенерированный Docker-файл публикует их только на 127.0.0.1. Точные правила соберите в генераторе правил файрвола."
       },
       {
         "q": "Куда задать секреты для скриптов Windows и Linux?",
-        "a": "Задайте MEITOU_ADMIN_PASSWORD, MEITOU_RCON_PASSWORD и MEITOU_HOST_TOKEN в окружении перед запуском сервера или положите meitou.server.json в папку данных (MEITOU_DATA_DIR). Непустые переменные окружения перекрывают секреты из JSON; секреты никогда не передаются флагами командной строки."
+        "a": "Задайте MEITOU_ADMIN_PASSWORD, MEITOU_RCON_PASSWORD, MEITOU_SERVER_PASSWORD, MEITOU_HOST_TOKEN или MEITOU_CHAT_TRANSLATION_KEY в окружении перед запуском сервера или положите meitou.server.json в папку данных (MEITOU_DATA_DIR). Непустые переменные окружения перекрывают секреты из JSON; секреты никогда не передаются флагами командной строки."
       },
       {
         "q": "Как клиенты подключаются и остаются в синхроне?",
-        "a": "Запустите одинаковую версию MeitouClient на клиенте и сервере: обновления сетевого протокола часто требуют обновить обе стороны. Обе стороны должны загружать одинаковые моды из data/mods.cfg. В Windows скрипт задаёт KENSHI_PATH на стандартный путь Steam, если переменная не задана, и хранит данные в ./data."
+        "a": "Запустите одинаковую версию MeitouClient на клиенте и сервере: обновления сетевого протокола часто требуют обновить обе стороны, поэтому фиксируйте образ сервера на :0.53.0 до обновления клиентов. Обе стороны должны загружать одинаковые моды из data/mods.cfg; серверные плагины исключены из проверки parity. В Windows скрипт задаёт KENSHI_PATH на стандартный путь Steam, если переменная не задана, и хранит данные в ./data."
       }
     ]
   }

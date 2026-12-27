@@ -1,9 +1,11 @@
 import type { GuideContent } from '../guides';
 
 const dockerComposeCode = [
+  '# entrypoint.sh already starts --server --no-gpu --listen 27015 and adds',
+  '# --continue (existing save in /data/save) or --new-game automatically.',
   'services:',
   '  kenshi:',
-  '    image: ghcr.io/vlcekm/meitou-server:latest',
+  '    image: ghcr.io/vlcekm/meitou-server:0.53.0',
   '    container_name: kenshi',
   '    restart: unless-stopped',
   '    ports:',
@@ -13,13 +15,6 @@ const dockerComposeCode = [
   '    volumes:',
   '      - ./kenshi:/kenshi:ro',
   '      - ./data:/data',
-  '    command:',
-  '      - "--server-name"',
-  '      - "SrvCraft Kenshi"',
-  '      - "--player-mode"',
-  '      - "clans"',
-  '      - "--max-players"',
-  '      - "8"',
 ].join('\n');
 
 const dockerRunCode = [
@@ -35,7 +30,10 @@ const windowsCode = [
   'set "KENSHI_PATH=C:\\Program Files (x86)\\Steam\\steamapps\\common\\Kenshi"',
   'set "MEITOU_DATA_DIR=%~dp0data"',
   'set "MEITOU_ADMIN_PASSWORD=change-me"',
-  'MeitouClient.exe --server --no-gpu --listen 27015 --server-name "SrvCraft Kenshi" --player-mode clans --max-players 8',
+  'REM World selection: --new-game, --continue or --load <folder>. Auto: continue if a save exists.',
+  'set "WORLD_ARGS=--new-game"',
+  'for /f "delims=" %%A in (\'dir /b /a "%MEITOU_DATA_DIR%\\save" 2^>nul\') do set "WORLD_ARGS=--continue"',
+  'MeitouClient.exe --server --no-gpu --listen 27015 %WORLD_ARGS% --server-name "SrvCraft Kenshi" --player-mode clans --max-players 8',
   'pause',
 ].join('\n');
 
@@ -47,8 +45,14 @@ const linuxCode = [
   'export KENSHI_PATH=/opt/kenshi',
   'export MEITOU_DATA_DIR=/opt/kenshi-server/data',
   'export MEITOU_ADMIN_PASSWORD=change-me',
+  '# World selection: --new-game, --continue or --load <folder>. Auto: continue if a save exists.',
+  'WORLD_ARGS=(--new-game)',
+  'if [ -d "$MEITOU_DATA_DIR/save" ] && [ -n "$(ls -A "$MEITOU_DATA_DIR/save" 2>/dev/null)" ]; then',
+  '  WORLD_ARGS=(--continue)',
+  'fi',
   './MeitouClient --server --no-gpu --listen 27015 \\',
-  '  --server-name "SrvCraft Kenshi" --player-mode clans --max-players 8',
+  '  --server-name "SrvCraft Kenshi" --player-mode clans --max-players 8 \\',
+  '  "${WORLD_ARGS[@]}"',
 ].join('\n');
 
 const ufwCode = [
@@ -60,14 +64,14 @@ const ufwCode = [
 
 const checkCode = [
   "sudo ss -lunp | grep 27015",
-  'docker compose logs -f kenshi | grep -E "hub|listening|rcon|admin"',
+  'docker compose logs -f kenshi | grep -E "listening on|rcon|admin"',
 ].join('\n');
 
 const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'Kenshi has no official multiplayer, so community servers run on `MeitouClient` — an open-source reimplementation of the Kenshi engine in C#/.NET. Its dedicated server starts as `MeitouClient --server --no-gpu --listen 27015` and listens on UDP `27015` by default. MeitouClient ships no game assets: you need your own installed copy of Kenshi on the server. This guide gets a clean first boot on Docker, Windows or Linux.',
+      text: 'Kenshi has no official multiplayer, so community servers run on `MeitouClient` — an open-source reimplementation of the Kenshi engine in C#/.NET. Its dedicated server starts as `MeitouClient --server --no-gpu --listen 27015` and listens on UDP `27015` by default. MeitouClient ships no game assets: you need your own installed copy of Kenshi on the server. This guide gets a clean first boot on Docker, Windows or Linux and is verified on release `v0.53.0`; pin the same build on server and clients.',
     },
     {
       type: 'heading',
@@ -91,7 +95,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Every release publishes a headless Linux image to GHCR as `ghcr.io/vlcekm/meitou-server:<version>`, with moving tags `:latest` and `:nightly`. The image always starts with `--server --no-gpu --listen 27015`; extra flags go after the image name. It keeps saves, logs, plugins and `meitou.server.json` in the `/data` volume and reads Kenshi from `/kenshi` read-only.',
+      text: 'Every release publishes a headless Linux image to GHCR as `ghcr.io/vlcekm/meitou-server:<version>`, with moving tags `:latest` and `:nightly`. Pin a release tag such as `:0.53.0` so server and clients match. The image `entrypoint.sh` always starts with `--server --no-gpu --listen 27015` and automatically adds `--continue` when `/data/save` contains a save, otherwise `--new-game`; extra flags go after the image name. Saves, logs, plugins and `meitou.server.json` live in the `/data` volume and Kenshi is read from `/kenshi` read-only; configure server name, slots, world rules and admin ports in `meitou.server.json`.',
     },
     {
       type: 'code',
@@ -118,7 +122,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'On Windows, download the Windows build from the MeitouClient releases page, unzip it into `C:\\Servers\\Kenshi` and keep `MeitouClient.exe` there with a writable `data` subfolder. `KENSHI_PATH` points at your installed Kenshi folder (for example `C:\\Program Files (x86)\\Steam\\steamapps\\common\\Kenshi`); if it is unset, MeitouClient also detects Steam installs. The server reads `meitou.server.json` from the data folder (`C:\\Servers\\Kenshi\\data\\meitou.server.json`) and stores saves in `C:\\Servers\\Kenshi\\data\\save\\`. MeitouClient is a C#/.NET 11 application: release zips are self-contained, but framework-dependent builds and the web admin dashboard require the .NET 11 / ASP.NET Core 11 runtime. Generate a ready `.bat` with `--listen`, `--server-name`, `--player-mode` and restart loop from the [Kenshi Start Script & Docker Generator](/en/kenshi/start-script-generator/) (choose the Windows `.bat` tab).',
+      text: 'On Windows, download the Windows build from the MeitouClient releases page, unzip it into `C:\\Servers\\Kenshi` and keep `MeitouClient.exe` there with a writable `data` subfolder. `KENSHI_PATH` points at your installed Kenshi folder (for example `C:\\Program Files (x86)\\Steam\\steamapps\\common\\Kenshi`); if it is unset, MeitouClient also detects Steam installs. The server reads `meitou.server.json` from the data folder (`C:\\Servers\\Kenshi\\data\\meitou.server.json`) and stores saves in `C:\\Servers\\Kenshi\\data\\save\\`. MeitouClient is a C#/.NET 11 application: release zips are self-contained and already include ASP.NET Core 11 (the web admin dashboard works without installing a runtime); only framework-dependent builds need the .NET 11 / ASP.NET Core 11 runtime. A dedicated server also needs a world selection: `--new-game` (optionally with a start name), `--continue` or `--load <folder>`; without it the server listens on the port but stays in the title menu with 0 ticks. The example below picks `--continue` when `data\\save` already has a save and `--new-game` otherwise, matching the Docker entrypoint. Generate a ready `.bat` with `--listen`, paths, world selection and restart loop from the [Kenshi Start Script & Docker Generator](/en/kenshi/start-script-generator/) (choose the Windows `.bat` tab); server options live in the [meitou.server.json Generator](/en/kenshi/config-generator/).',
     },
     {
       type: 'code',
@@ -173,7 +177,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'On a Linux host without Docker, unpack the Linux x64 release, set `KENSHI_PATH` to the Kenshi install folder and `MEITOU_DATA_DIR` to a persistent data folder, then run the server binary with `--server --no-gpu --listen 27015`. Use the generated `.sh` script if you want a crash-restart loop and consistent paths.',
+      text: 'On a Linux host without Docker, unpack the Linux x64 release, set `KENSHI_PATH` to the Kenshi install folder and `MEITOU_DATA_DIR` to a persistent data folder, then run the server binary with `--server --no-gpu --listen 27015` plus `--new-game`, `--continue` or `--load <folder>`. Without a world selection the server listens on the port but stays in the title menu with 0 ticks. The example below auto-selects `--continue` when `$MEITOU_DATA_DIR/save` has a save and `--new-game` otherwise, like the Docker entrypoint. Use the generated `.sh` script if you want a crash-restart loop and consistent paths.',
     },
     {
       type: 'code',
@@ -209,7 +213,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The dedicated server reads `meitou.server.json` from the data folder (`MEITOU_DATA_DIR`), then the working directory, then the executable folder. In Docker that is `/data/meitou.server.json` (`./data/meitou.server.json` on the host). Any flag passed on the command line overrides the matching JSON key, and non-empty `MEITOU_ADMIN_PASSWORD`, `MEITOU_RCON_PASSWORD` or `MEITOU_HOST_TOKEN` environment variables override the file secrets. Generate both files without typos:',
+      text: 'The dedicated server reads `meitou.server.json` from the data folder (`MEITOU_DATA_DIR`), then the working directory, then the executable folder. In Docker that is `/data/meitou.server.json` (`./data/meitou.server.json` on the host). Any flag passed on the command line overrides the matching JSON key (except world-selection flags, which are CLI-only), and non-empty `MEITOU_ADMIN_PASSWORD`, `MEITOU_RCON_PASSWORD`, `MEITOU_SERVER_PASSWORD`, `MEITOU_HOST_TOKEN` or `MEITOU_CHAT_TRANSLATION_KEY` environment variables override the file secrets. Do not put CLI-only flags such as `--server`, `--no-gpu`, `--new-game`, `--load`, `--continue`, `--mods-cfg` or `--stop-with-host` in the JSON: unknown keys stop startup with exit code 2. Generate both files without typos:',
     },
     {
       type: 'toolCard',
@@ -229,12 +233,33 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
+      id: 'rules',
+      text: 'Server password, join rules and safe shutdown',
+    },
+    {
+      type: 'paragraph',
+      text: 'In `v0.53.0` the join password is set by `serverPassword` in `meitou.server.json` or by the non-empty `MEITOU_SERVER_PASSWORD` environment variable; it replaced the old allowlist. Leave it empty for an open server, otherwise share the password with your players.',
+    },
+    {
+      type: 'paragraph',
+      text: 'Join rules live in `<data>/multiplayer/rules.txt` — in Docker `/data/multiplayer/rules.txt` (`./data/multiplayer/rules.txt` on the host). The file accepts up to 50 rules of up to 400 characters each; lines starting with `#` are comments. MeitouClient re-reads the file on the fly without a restart, shows the rules on join and lets players list them with `/rules` in chat.',
+    },
+    {
+      type: 'paragraph',
+      text: 'The server autosaves every 10 minutes of unpaused play as `autosave0`–`autosave2` in `<data>/save/`. Before maintenance, stop it gracefully with `save` and then `stop` through Source RCON or the web dashboard Server tab; do not rely on `docker stop` or `docker compose stop`. Those send SIGTERM and the process exits with code 143 without a final save, losing progress since the last autosave.',
+    },
+    {
+      type: 'paragraph',
+      text: 'RCON and the web admin dashboard bind `127.0.0.1` by default. Reach the dashboard without exposing it with an SSH tunnel: run `ssh -L 8080:127.0.0.1:8080 user@server` on your PC, then open `http://127.0.0.1:8080/` and sign in as `admin`. Use the same forwarding pattern for RCON port `27020` (and your own ports if you changed them).',
+    },
+    {
+      type: 'heading',
       id: 'versions',
       text: 'Match versions and mods between server and clients',
     },
     {
       type: 'paragraph',
-      text: 'MeitouClient changes its multiplayer protocol frequently, so a server and its players must run the same release — check the release notes before updating. Mod parity is enforced too: the server loads mods from `/kenshi/data/mods.cfg` and refuses clients whose mod list differs. Install and update both game builds and mods with **Meitou Launcher** on clients and keep the server files identical.',
+      text: 'MeitouClient changes its multiplayer protocol frequently, so the server and its players must run the same release — this guide is verified on `v0.53.0`, while the upstream `master` branch already changes Co-op defaults and the `--boss-attack-slots` range. Pin the image tag (for example `:0.53.0`) until every client updates. Mod parity is enforced too: the server loads mods from `/kenshi/data/mods.cfg` and refuses clients whose mod list differs, while plugins marked `"serverOnly": true` are excluded from parity. Install and update both game builds and mods with **Meitou Launcher** on clients and keep the server files identical.',
     },
     {
       type: 'heading',
@@ -245,7 +270,7 @@ const content: GuideContent = {
       type: 'list',
       ordered: true,
       items: [
-        'Check the logs for the hub listening line (`hub listening on udp:...:27015`) and make sure no `cannot listen` error appears.',
+        'Check the logs for `listening on` (there are alignment spaces after `hub`, so search for `listening on`) and make sure no `cannot listen` error appears.',
         'Confirm the UDP listener is open on the host and reachable from outside on UDP `27015`.',
         'Join with a matching MeitouClient build and confirm the server name and world load; bots can be tested with `--connect <host:27015> --bots 3`.',
         'Save once, restart the container or process and confirm the world in `/data/save/` loads again.',
@@ -261,7 +286,7 @@ const content: GuideContent = {
   ru: [
     {
       type: 'paragraph',
-      text: 'У Kenshi нет официального мультиплеера, поэтому серверы сообщества работают на `MeitouClient` — открытой реализации движка Kenshi на C#/.NET. Выделенный сервер запускается как `MeitouClient --server --no-gpu --listen 27015` и по умолчанию слушает UDP `27015`. MeitouClient не поставляет игровые файлы: на сервере нужна ваша установленная копия Kenshi. Этот гайд поможет чисто запустить сервер в Docker, Windows или Linux.',
+      text: 'У Kenshi нет официального мультиплеера, поэтому серверы сообщества работают на `MeitouClient` — открытой реализации движка Kenshi на C#/.NET. Выделенный сервер запускается как `MeitouClient --server --no-gpu --listen 27015` и по умолчанию слушает UDP `27015`. MeitouClient не поставляет игровые файлы: на сервере нужна ваша установленная копия Kenshi. Этот гайд поможет чисто запустить сервер в Docker, Windows или Linux и проверен на релизе `v0.53.0`; зафиксируйте ту же сборку на сервере и клиентах.',
     },
     {
       type: 'heading',
@@ -285,7 +310,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Каждый релиз публикует headless Linux-образ в GHCR как `ghcr.io/vlcekm/meitou-server:<версия>` с плавающими тегами `:latest` и `:nightly`. Образ всегда стартует с `--server --no-gpu --listen 27015`; дополнительные флаги указываются после имени образа. Сохранения, логи, плагины и `meitou.server.json` хранятся в томе `/data`, а Kenshi читается из `/kenshi` только для чтения.',
+      text: 'Каждый релиз публикует headless Linux-образ в GHCR как `ghcr.io/vlcekm/meitou-server:<версия>` с плавающими тегами `:latest` и `:nightly`. Зафиксируйте релизный тег, например `:0.53.0`, чтобы сервер и клиенты совпадали. `entrypoint.sh` образа всегда стартует с `--server --no-gpu --listen 27015` и сам добавляет `--continue`, если в `/data/save` есть сохранение, иначе `--new-game`; дополнительные флаги указываются после имени образа. Сохранения, логи, плагины и `meitou.server.json` хранятся в томе `/data`, а Kenshi читается из `/kenshi` только для чтения; название сервера, слоты, правила мира и админ-порты задавайте в `meitou.server.json`.',
     },
     {
       type: 'code',
@@ -312,7 +337,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'В Windows скачайте сборку для Windows со страницы релизов MeitouClient, распакуйте в `C:\\Servers\\Kenshi` и положите туда `MeitouClient.exe` с доступной на запись подпапкой `data`. `KENSHI_PATH` указывает на установленную папку Kenshi (например, `C:\\Program Files (x86)\\Steam\\steamapps\\common\\Kenshi`); если переменная не задана, MeitouClient также находит установки Steam. Сервер читает `meitou.server.json` из папки данных (`C:\\Servers\\Kenshi\\data\\meitou.server.json`) и хранит сохранения в `C:\\Servers\\Kenshi\\data\\save\\`. MeitouClient — приложение на C#/.NET 11: релизные архивы самодостаточны, но framework-dependent сборкам и веб-админке требуется runtime .NET 11 / ASP.NET Core 11. Готовый `.bat` с `--listen`, `--server-name`, `--player-mode` и перезапуском сгенерируйте в [генераторе скриптов запуска и Docker для Kenshi](/ru/kenshi/start-script-generator/) (вкладка Windows `.bat`).',
+      text: 'В Windows скачайте сборку для Windows со страницы релизов MeitouClient, распакуйте в `C:\\Servers\\Kenshi` и положите туда `MeitouClient.exe` с доступной на запись подпапкой `data`. `KENSHI_PATH` указывает на установленную папку Kenshi (например, `C:\\Program Files (x86)\\Steam\\steamapps\\common\\Kenshi`); если переменная не задана, MeitouClient также находит установки Steam. Сервер читает `meitou.server.json` из папки данных (`C:\\Servers\\Kenshi\\data\\meitou.server.json`) и хранит сохранения в `C:\\Servers\\Kenshi\\data\\save\\`. MeitouClient — приложение на C#/.NET 11: релизные архивы самодостаточны и уже включают ASP.NET Core 11 (веб-админка работает без установки runtime); внешний runtime .NET 11 / ASP.NET Core 11 нужен только framework-dependent сборкам. Выделенному серверу также нужен выбор мира: `--new-game` (необязательно с названием старта), `--continue` или `--load <folder>`; без него сервер слушает порт, но остаётся в титульном меню с 0 тиков. Пример ниже выбирает `--continue`, если в `data\\save` уже есть сохранение, иначе `--new-game` — как Docker entrypoint. Готовый `.bat` с `--listen`, путями, выбором мира и перезапуском сгенерируйте в [генераторе скриптов запуска и Docker для Kenshi](/ru/kenshi/start-script-generator/) (вкладка Windows `.bat`); параметры сервера задаются в [генераторе meitou.server.json](/ru/kenshi/config-generator/).',
     },
     {
       type: 'code',
@@ -367,7 +392,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'На Linux-хосте без Docker распакуйте сборку Linux x64, задайте `KENSHI_PATH` на папку Kenshi и `MEITOU_DATA_DIR` на постоянную папку данных, затем запустите бинарник с `--server --no-gpu --listen 27015`. Используйте сгенерированный `.sh`-скрипт, если нужен цикл перезапуска после сбоя и единые пути.',
+      text: 'На Linux-хосте без Docker распакуйте сборку Linux x64, задайте `KENSHI_PATH` на папку Kenshi и `MEITOU_DATA_DIR` на постоянную папку данных, затем запустите бинарник с `--server --no-gpu --listen 27015` и `--new-game`, `--continue` или `--load <folder>`. Без выбора мира сервер слушает порт, но остаётся в титульном меню с 0 тиков. Пример ниже автоматически выбирает `--continue`, если в `$MEITOU_DATA_DIR/save` есть сохранение, иначе `--new-game`, как Docker entrypoint. Используйте сгенерированный `.sh`-скрипт, если нужен цикл перезапуска после сбоя и единые пути.',
     },
     {
       type: 'code',
@@ -403,7 +428,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Выделенный сервер ищет `meitou.server.json` в папке данных (`MEITOU_DATA_DIR`), затем в рабочей папке, затем рядом с исполняемым файлом. В Docker это `/data/meitou.server.json` (`./data/meitou.server.json` на хосте). Флаг командной строки перекрывает одноимённый ключ JSON, а непустые переменные окружения `MEITOU_ADMIN_PASSWORD`, `MEITOU_RCON_PASSWORD` или `MEITOU_HOST_TOKEN` перекрывают секреты из файла. Сгенерируйте оба файла без опечаток:',
+      text: 'Выделенный сервер ищет `meitou.server.json` в папке данных (`MEITOU_DATA_DIR`), затем в рабочей папке, затем рядом с исполняемым файлом. В Docker это `/data/meitou.server.json` (`./data/meitou.server.json` на хосте). Флаг командной строки перекрывает одноимённый ключ JSON (кроме флагов выбора мира — они только CLI), а непустые переменные окружения `MEITOU_ADMIN_PASSWORD`, `MEITOU_RCON_PASSWORD`, `MEITOU_SERVER_PASSWORD`, `MEITOU_HOST_TOKEN` или `MEITOU_CHAT_TRANSLATION_KEY` перекрывают секреты из файла. Не записывайте в JSON CLI-only флаги `--server`, `--no-gpu`, `--new-game`, `--load`, `--continue`, `--mods-cfg` или `--stop-with-host`: неизвестные ключи останавливают запуск с кодом 2. Сгенерируйте оба файла без опечаток:',
     },
     {
       type: 'toolCard',
@@ -423,12 +448,33 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
+      id: 'rules',
+      text: 'Пароль сервера, правила входа и безопасная остановка',
+    },
+    {
+      type: 'paragraph',
+      text: 'В `v0.53.0` пароль для входа задаётся ключом `serverPassword` в `meitou.server.json` или непустой переменной окружения `MEITOU_SERVER_PASSWORD`; он заменил старый allowlist. Оставьте его пустым для открытого сервера, иначе сообщите пароль игрокам.',
+    },
+    {
+      type: 'paragraph',
+      text: 'Правила входа лежат в `<data>/multiplayer/rules.txt` — в Docker `/data/multiplayer/rules.txt` (`./data/multiplayer/rules.txt` на хосте). Файл принимает до 50 правил по 400 символов; строки, начинающиеся с `#`, — комментарии. MeitouClient перечитывает файл на лету без перезапуска, показывает правила при входе и позволяет игрокам вывести их командой `/rules` в чате.',
+    },
+    {
+      type: 'paragraph',
+      text: 'Сервер автосохраняется каждые 10 минут непаузной игры в `autosave0`–`autosave2` в `<data>/save/`. Перед обслуживанием корректно остановите его: выполните `save`, затем `stop` через Source RCON или вкладку Server веб-дашборда; не полагайтесь на `docker stop` или `docker compose stop`. Они посылают SIGTERM, и процесс завершается с кодом 143 без финального сохранения, теряя прогресс с последнего автосохранения.',
+    },
+    {
+      type: 'paragraph',
+      text: 'RCON и веб-админка по умолчанию слушают `127.0.0.1`. Откройте дашборд без публикации порта через SSH-туннель: выполните на своём ПК `ssh -L 8080:127.0.0.1:8080 user@server`, затем откройте `http://127.0.0.1:8080/` и войдите как `admin`. Для RCON на порту `27020` (и ваших изменённых портов) используйте тот же приём проброса.',
+    },
+    {
+      type: 'heading',
       id: 'versions',
       text: 'Совпадение версий и модов сервера и клиентов',
     },
     {
       type: 'paragraph',
-      text: 'MeitouClient часто меняет сетевой протокол, поэтому сервер и игроки должны работать на одной версии — проверяйте примечания к релизу перед обновлением. Также проверяется совпадение модов: сервер загружает моды из `/kenshi/data/mods.cfg` и отклоняет клиентов с другим списком модов. Устанавливайте и обновляйте сборки игры и моды через **Meitou Launcher** на клиентах и держите файлы сервера идентичными.',
+      text: 'MeitouClient часто меняет сетевой протокол, поэтому сервер и игроки должны работать на одной версии — этот гайд проверен на `v0.53.0`, а в ветке upstream `master` уже меняются дефолты Co-op и диапазон `--boss-attack-slots`. Фиксируйте тег образа (например, `:0.53.0`), пока все клиенты не обновятся. Также проверяется совпадение модов: сервер загружает моды из `/kenshi/data/mods.cfg` и отклоняет клиентов с другим списком модов, а плагины с `"serverOnly": true` исключены из parity. Устанавливайте и обновляйте сборки игры и моды через **Meitou Launcher** на клиентах и держите файлы сервера идентичными.',
     },
     {
       type: 'heading',
@@ -439,7 +485,7 @@ const content: GuideContent = {
       type: 'list',
       ordered: true,
       items: [
-        'Проверьте логи: должна появиться строка `hub listening on udp:...:27015`, и не должно быть ошибки `cannot listen`.',
+        'Проверьте логи: должна появиться строка `listening on` (после `hub` идут пробелы выравнивания, поэтому ищите `listening on`), и не должно быть ошибки `cannot listen`.',
         'Убедитесь, что UDP-слушатель открыт на хосте и доступен извне по UDP `27015`.',
         'Подключитесь клиентом той же версии MeitouClient и проверьте имя сервера и загрузку мира; ботов можно проверить через `--connect <host:27015> --bots 3`.',
         'Сделайте сохранение, перезапустите контейнер или процесс и убедитесь, что мир из `/data/save/` снова загружается.',

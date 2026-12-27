@@ -3,16 +3,21 @@ import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
 import FirewallPortLink from './FirewallPortLink';
 import {
+  KENSHI_DOCKER_TAGS,
+  KENSHI_DOCKER_TRANSPORT_OPTIONS,
+  KENSHI_WORLD_MODE_OPTIONS,
   KENSHI_START_LIMITS,
   buildKenshiStartToolUrl,
   generateKenshiDockerCompose,
   generateKenshiLinuxScript,
   generateKenshiWindowsScript,
   getDefaultKenshiStartConfig,
+  type KenshiDockerTag,
+  type KenshiDockerTransport,
   type KenshiStartConfig,
   type KenshiStartFormat,
+  type KenshiWorldMode,
 } from '../utils/kenshiStartGenerator';
-import type { KenshiPlayerMode } from '../utils/kenshiConfigGenerator';
 
 export interface KenshiStartGeneratorProps {
   lang: 'en' | 'ru';
@@ -127,11 +132,13 @@ function ToggleSwitch({
   id,
   checked,
   describedBy,
+  disabled = false,
   onToggle,
 }: {
   id: string;
   checked: boolean;
   describedBy?: string;
+  disabled?: boolean;
   onToggle: () => void;
 }) {
   return (
@@ -141,9 +148,11 @@ function ToggleSwitch({
       role="switch"
       aria-checked={checked}
       aria-describedby={describedBy}
+      disabled={disabled}
       onClick={onToggle}
       className={[
         'relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#16181d] motion-reduce:transition-none',
+        disabled ? 'cursor-not-allowed opacity-40' : '',
         checked ? 'bg-amber-400' : 'bg-[#272b34]',
       ].join(' ')}
     >
@@ -163,26 +172,43 @@ function ToggleCard({
   label,
   hint,
   checked,
+  disabled = false,
   onToggle,
 }: {
   id: string;
   label: string;
   hint: string;
   checked: boolean;
+  disabled?: boolean;
   onToggle: () => void;
 }) {
   return (
-    <div className="rounded-lg border border-white/[0.10] bg-[#16181d] p-4">
+    <div
+      className={`rounded-lg border border-white/[0.10] bg-[#16181d] p-4 ${
+        disabled ? 'opacity-70' : ''
+      }`}
+    >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <label htmlFor={id} className="cursor-pointer text-sm font-semibold text-gray-100">
+          <label
+            htmlFor={id}
+            className={`block text-sm font-semibold text-gray-100 ${
+              disabled ? 'cursor-not-allowed' : 'cursor-pointer'
+            }`}
+          >
             {label}
           </label>
           <p id={`${id}-hint`} className="mt-1.5 text-xs leading-relaxed text-gray-400">
             {hint}
           </p>
         </div>
-        <ToggleSwitch id={id} checked={checked} describedBy={`${id}-hint`} onToggle={onToggle} />
+        <ToggleSwitch
+          id={id}
+          checked={checked}
+          disabled={disabled}
+          describedBy={`${id}-hint`}
+          onToggle={onToggle}
+        />
       </div>
     </div>
   );
@@ -327,6 +353,48 @@ function NumberField({
   );
 }
 
+function SelectField<T extends string>({
+  id,
+  label,
+  hint,
+  value,
+  options,
+  optionLabels,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  hint: string;
+  value: T;
+  options: readonly T[];
+  optionLabels: Record<string, string>;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="block text-sm font-semibold text-gray-100">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        aria-describedby={`${id}-hint`}
+        onChange={(event) => onChange(event.target.value as T)}
+        className={fieldControlClassName}
+      >
+        {options.map((option) => (
+          <option key={option} value={option} className="bg-[#1e2128] text-gray-100">
+            {optionLabels[option] ?? option}
+          </option>
+        ))}
+      </select>
+      <p id={`${id}-hint`} className="text-xs leading-relaxed text-gray-400">
+        {hint}
+      </p>
+    </div>
+  );
+}
+
 export default function KenshiStartGenerator({
   lang,
   translations,
@@ -350,6 +418,22 @@ export default function KenshiStartGenerator({
     value: KenshiStartConfig[K],
   ) => {
     setConfig((previous) => ({ ...previous, [key]: value }));
+  };
+
+  const updateDockerTransport = (value: KenshiDockerTransport) => {
+    setConfig((previous) => ({
+      ...previous,
+      dockerTransport: value,
+      publicOnCustomPort: value === 'udp' ? previous.publicOnCustomPort : false,
+    }));
+  };
+
+  const updateHostGamePort = (value: number) => {
+    setConfig((previous) => ({
+      ...previous,
+      hostGamePort: value,
+      publicOnCustomPort: value === 27015 ? false : previous.publicOnCustomPort,
+    }));
   };
 
   const toolUrl = buildKenshiStartToolUrl(lang);
@@ -411,9 +495,32 @@ export default function KenshiStartGenerator({
         : 'border-white/[0.10] bg-[#16181d] text-gray-300 hover:border-white/[0.18] hover:bg-[#272b34] hover:text-gray-100',
     ].join(' ');
 
+  const f = t.fields;
+  const publicPortEligible =
+    config.dockerTransport === 'udp' && config.hostGamePort !== 27015;
+
   return (
     <div lang={lang} className="w-full">
       <div className="space-y-6">
+        <div className="rounded-xl border border-amber-300/25 bg-[#1e2128] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-5">
+          <div className="flex items-start gap-3">
+            <span
+              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400"
+              aria-hidden="true"
+            />
+            <p className="text-sm leading-relaxed text-gray-300">
+              {t.configNotice.prefix}{' '}
+              <a
+                href={`/${lang}/kenshi/config-generator/`}
+                className="font-medium text-amber-300 underline decoration-amber-300/30 underline-offset-4 transition-colors hover:text-amber-200 hover:decoration-amber-200/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60 motion-reduce:transition-none"
+              >
+                {t.configNotice.linkLabel}
+              </a>{' '}
+              {t.configNotice.suffix}
+            </p>
+          </div>
+        </div>
+
         <section aria-labelledby="kenshi-start-format-heading" className={sectionCardClassName}>
           <div className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
@@ -459,111 +566,6 @@ export default function KenshiStartGenerator({
           </div>
         </section>
 
-        <section aria-labelledby="kenshi-start-server-heading" className={sectionCardClassName}>
-          <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
-            <h2 id="kenshi-start-server-heading" className={sectionHeadingClassName}>
-              {t.sections.server}
-            </h2>
-          </div>
-
-          <div className="mt-5 space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <TextField
-                id="kenshi-start-server-name"
-                label={t.fields.serverName.label}
-                hint={t.fields.serverName.hint}
-                value={config.serverName}
-                placeholder={t.fields.serverName.placeholder}
-                onChange={(value) => updateConfig('serverName', value)}
-              />
-
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="kenshi-start-player-mode"
-                  className="block text-sm font-semibold text-gray-100"
-                >
-                  {t.fields.playerMode.label}
-                </label>
-                <select
-                  id="kenshi-start-player-mode"
-                  value={config.playerMode}
-                  aria-describedby="kenshi-start-player-mode-hint"
-                  onChange={(event) =>
-                    updateConfig('playerMode', event.target.value as KenshiPlayerMode)
-                  }
-                  className={fieldControlClassName}
-                >
-                  <option value="clans" className="bg-[#1e2128] text-gray-100">
-                    {t.fields.playerMode.options.clans}
-                  </option>
-                  <option value="coop" className="bg-[#1e2128] text-gray-100">
-                    {t.fields.playerMode.options.coop}
-                  </option>
-                </select>
-                <p
-                  id="kenshi-start-player-mode-hint"
-                  className="text-xs leading-relaxed text-gray-400"
-                >
-                  {t.fields.playerMode.hint}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-3">
-              <NumberField
-                id="kenshi-start-game-port"
-                label={t.fields.gamePort.label}
-                hint={t.fields.gamePort.hint}
-                value={config.gamePort}
-                min={KENSHI_START_LIMITS.port.min}
-                max={KENSHI_START_LIMITS.port.max}
-                onChange={(value) => updateConfig('gamePort', value)}
-              />
-              <NumberField
-                id="kenshi-start-rcon-port"
-                label={t.fields.rconPort.label}
-                hint={t.fields.rconPort.hint}
-                value={config.rconPort}
-                min={KENSHI_START_LIMITS.optionalPort.min}
-                max={KENSHI_START_LIMITS.optionalPort.max}
-                onChange={(value) => updateConfig('rconPort', value)}
-              />
-              <NumberField
-                id="kenshi-start-admin-port"
-                label={t.fields.adminPort.label}
-                hint={t.fields.adminPort.hint}
-                value={config.adminPort}
-                min={KENSHI_START_LIMITS.optionalPort.min}
-                max={KENSHI_START_LIMITS.optionalPort.max}
-                onChange={(value) => updateConfig('adminPort', value)}
-              />
-            </div>
-
-            <FirewallPortLink lang={lang} gameSlug="kenshi" />
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <NumberField
-                id="kenshi-start-max-players"
-                label={t.fields.maxPlayers.label}
-                hint={t.fields.maxPlayers.hint}
-                value={config.maxPlayers}
-                min={KENSHI_START_LIMITS.maxPlayers.min}
-                max={KENSHI_START_LIMITS.maxPlayers.max}
-                onChange={(value) => updateConfig('maxPlayers', value)}
-              />
-
-              <ToggleCard
-                id="kenshi-start-public"
-                label={t.fields.public.label}
-                hint={t.fields.public.hint}
-                checked={config.public}
-                onToggle={() => updateConfig('public', !config.public)}
-              />
-            </div>
-          </div>
-        </section>
-
         {format === 'docker' && (
           <section
             aria-labelledby="kenshi-start-docker-heading"
@@ -577,34 +579,135 @@ export default function KenshiStartGenerator({
             </div>
 
             <div className="mt-5 space-y-4">
-              <ToggleCard
-                id="kenshi-start-auto-update"
-                label={t.fields.autoUpdate.label}
-                hint={t.fields.autoUpdate.hint}
-                checked={config.autoUpdate}
-                onToggle={() => updateConfig('autoUpdate', !config.autoUpdate)}
+              <SelectField<KenshiDockerTag>
+                id="kenshi-start-docker-tag"
+                label={f.dockerTag.label}
+                hint={f.dockerTag.hint}
+                value={config.dockerTag}
+                options={KENSHI_DOCKER_TAGS}
+                optionLabels={f.dockerTag.options}
+                onChange={(value) => updateConfig('dockerTag', value)}
               />
+
+              {config.dockerTag !== '0.53.0' && (
+                <p
+                  role="status"
+                  className="rounded-lg border border-amber-300/25 bg-amber-300/[0.06] px-4 py-3 text-xs leading-relaxed text-amber-200"
+                >
+                  {f.dockerTag.warning}
+                </p>
+              )}
+
+              <ToggleCard
+                id="kenshi-start-pull-always"
+                label={f.pullAlways.label}
+                hint={f.pullAlways.hint}
+                checked={config.pullAlways}
+                onToggle={() => updateConfig('pullAlways', !config.pullAlways)}
+              />
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <SelectField<KenshiDockerTransport>
+                  id="kenshi-start-docker-transport"
+                  label={f.dockerTransport.label}
+                  hint={f.dockerTransport.hint}
+                  value={config.dockerTransport}
+                  options={KENSHI_DOCKER_TRANSPORT_OPTIONS}
+                  optionLabels={f.dockerTransport.options}
+                  onChange={updateDockerTransport}
+                />
+                <NumberField
+                  id="kenshi-start-host-game-port"
+                  label={f.hostGamePort.label}
+                  hint={f.hostGamePort.hint}
+                  value={config.hostGamePort}
+                  min={KENSHI_START_LIMITS.port.min}
+                  max={KENSHI_START_LIMITS.port.max}
+                  onChange={updateHostGamePort}
+                />
+              </div>
+
+              <ToggleCard
+                id="kenshi-start-public-custom-port"
+                label={f.publicOnCustomPort.label}
+                hint={
+                  publicPortEligible
+                    ? f.publicOnCustomPort.hint
+                    : f.publicOnCustomPort.disabledHint
+                }
+                checked={publicPortEligible && config.publicOnCustomPort}
+                disabled={!publicPortEligible}
+                onToggle={() => {
+                  if (publicPortEligible) {
+                    updateConfig('publicOnCustomPort', !config.publicOnCustomPort);
+                  }
+                }}
+              />
+
+              <ToggleCard
+                id="kenshi-start-publish-rcon"
+                label={f.publishRcon.label}
+                hint={f.publishRcon.hint}
+                checked={config.publishRcon}
+                onToggle={() => updateConfig('publishRcon', !config.publishRcon)}
+              />
+              {config.publishRcon && (
+                <NumberField
+                  id="kenshi-start-rcon-port"
+                  label={f.rconPort.label}
+                  hint={f.rconPort.hint}
+                  value={config.rconPort}
+                  min={KENSHI_START_LIMITS.port.min}
+                  max={KENSHI_START_LIMITS.port.max}
+                  onChange={(value) => updateConfig('rconPort', value)}
+                />
+              )}
+
+              <ToggleCard
+                id="kenshi-start-publish-admin"
+                label={f.publishAdmin.label}
+                hint={f.publishAdmin.hint}
+                checked={config.publishAdmin}
+                onToggle={() => updateConfig('publishAdmin', !config.publishAdmin)}
+              />
+              {config.publishAdmin && (
+                <NumberField
+                  id="kenshi-start-admin-port"
+                  label={f.adminPort.label}
+                  hint={f.adminPort.hint}
+                  value={config.adminPort}
+                  min={KENSHI_START_LIMITS.port.min}
+                  max={KENSHI_START_LIMITS.port.max}
+                  onChange={(value) => updateConfig('adminPort', value)}
+                />
+              )}
+
+              <FirewallPortLink lang={lang} gameSlug="kenshi" />
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <TextField
                   id="kenshi-start-memory"
-                  label={t.fields.memoryLimit.label}
-                  hint={t.fields.memoryLimit.hint}
+                  label={f.memoryLimit.label}
+                  hint={f.memoryLimit.hint}
                   value={config.memoryLimit}
-                  placeholder={t.fields.memoryLimit.placeholder}
+                  placeholder={f.memoryLimit.placeholder}
                   mono
                   onChange={(value) => updateConfig('memoryLimit', value)}
                 />
                 <TextField
                   id="kenshi-start-timezone"
-                  label={t.fields.timezone.label}
-                  hint={t.fields.timezone.hint}
+                  label={f.timezone.label}
+                  hint={f.timezone.hint}
                   value={config.timezone}
-                  placeholder={t.fields.timezone.placeholder}
+                  placeholder={f.timezone.placeholder}
                   mono
                   onChange={(value) => updateConfig('timezone', value)}
                 />
               </div>
+
+              <p className="rounded-lg border border-white/[0.10] bg-[#16181d] px-4 py-3 text-xs leading-relaxed text-gray-400">
+                {t.dockerEntrypointNote}
+              </p>
             </div>
           </section>
         )}
@@ -622,10 +725,96 @@ export default function KenshiStartGenerator({
             </div>
 
             <div className="mt-5 space-y-4">
+              {format === 'windows' ? (
+                <>
+                  <TextField
+                    id="kenshi-start-windows-kenshi-path"
+                    label={f.windowsKenshiPath.label}
+                    hint={f.windowsKenshiPath.hint}
+                    value={config.windowsKenshiPath}
+                    mono
+                    onChange={(value) => updateConfig('windowsKenshiPath', value)}
+                  />
+                  <TextField
+                    id="kenshi-start-windows-data-dir"
+                    label={f.windowsDataDir.label}
+                    hint={f.windowsDataDir.hint}
+                    value={config.windowsDataDir}
+                    mono
+                    onChange={(value) => updateConfig('windowsDataDir', value)}
+                  />
+                </>
+              ) : (
+                <>
+                  <TextField
+                    id="kenshi-start-linux-kenshi-path"
+                    label={f.linuxKenshiPath.label}
+                    hint={f.linuxKenshiPath.hint}
+                    value={config.linuxKenshiPath}
+                    mono
+                    onChange={(value) => updateConfig('linuxKenshiPath', value)}
+                  />
+                  <TextField
+                    id="kenshi-start-linux-data-dir"
+                    label={f.linuxDataDir.label}
+                    hint={f.linuxDataDir.hint}
+                    value={config.linuxDataDir}
+                    mono
+                    onChange={(value) => updateConfig('linuxDataDir', value)}
+                  />
+                </>
+              )}
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <NumberField
+                  id="kenshi-start-listen-port"
+                  label={f.listenPort.label}
+                  hint={f.listenPort.hint}
+                  value={config.listenPort}
+                  min={KENSHI_START_LIMITS.port.min}
+                  max={KENSHI_START_LIMITS.port.max}
+                  onChange={(value) => updateConfig('listenPort', value)}
+                />
+                <SelectField<KenshiWorldMode>
+                  id="kenshi-start-world-mode"
+                  label={f.worldMode.label}
+                  hint={f.worldMode.hint}
+                  value={config.worldMode}
+                  options={KENSHI_WORLD_MODE_OPTIONS}
+                  optionLabels={f.worldMode.options}
+                  onChange={(value) => updateConfig('worldMode', value)}
+                />
+              </div>
+
+              {config.worldMode === 'new' && (
+                <TextField
+                  id="kenshi-start-new-game-start"
+                  label={f.newGameStart.label}
+                  hint={f.newGameStart.hint}
+                  value={config.newGameStart}
+                  placeholder={f.newGameStart.placeholder}
+                  onChange={(value) => updateConfig('newGameStart', value)}
+                />
+              )}
+
+              {config.worldMode === 'load' && (
+                <TextField
+                  id="kenshi-start-load-save"
+                  label={f.loadSaveFolder.label}
+                  hint={f.loadSaveFolder.hint}
+                  value={config.loadSaveFolder}
+                  placeholder={f.loadSaveFolder.placeholder}
+                  mono
+                  onChange={(value) => updateConfig('loadSaveFolder', value)}
+                />
+              )}
+
+              <FirewallPortLink lang={lang} gameSlug="kenshi" />
+
               <ToggleCard
                 id="kenshi-start-restart"
-                label={t.fields.restartOnCrash.label}
-                hint={t.fields.restartOnCrash.hint}
+                label={f.restartOnCrash.label}
+                hint={f.restartOnCrash.hint}
                 checked={config.restartOnCrash}
                 onToggle={() => updateConfig('restartOnCrash', !config.restartOnCrash)}
               />

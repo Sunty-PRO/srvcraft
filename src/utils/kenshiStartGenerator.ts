@@ -1,42 +1,78 @@
 import { addBatchAttribution, addHashAttribution, addShellAttribution } from './attribution';
-import type { KenshiPlayerMode } from './kenshiConfigGenerator';
 
 export type KenshiStartLang = 'en' | 'ru';
 export type KenshiStartFormat = 'docker' | 'windows' | 'linux';
+export type KenshiDockerTag = '0.53.0' | 'latest' | 'nightly';
+export type KenshiDockerTransport = 'udp' | 'tcp';
+export type KenshiWorldMode = 'auto' | 'continue' | 'new' | 'load';
+
+export const KENSHI_DOCKER_TAGS: readonly KenshiDockerTag[] = ['0.53.0', 'latest', 'nightly'];
+export const KENSHI_DOCKER_TRANSPORT_OPTIONS: readonly KenshiDockerTransport[] = ['udp', 'tcp'];
+export const KENSHI_WORLD_MODE_OPTIONS: readonly KenshiWorldMode[] = [
+  'auto',
+  'continue',
+  'new',
+  'load',
+];
 
 export interface KenshiStartConfig {
-  serverName: string;
-  playerMode: KenshiPlayerMode;
-  gamePort: number;
-  maxPlayers: number;
+  /* Docker */
+  dockerTag: KenshiDockerTag;
+  pullAlways: boolean;
+  dockerTransport: KenshiDockerTransport;
+  hostGamePort: number;
+  publicOnCustomPort: boolean;
+  publishRcon: boolean;
   rconPort: number;
+  publishAdmin: boolean;
   adminPort: number;
-  public: boolean;
-  autoUpdate: boolean;
-  restartOnCrash: boolean;
   memoryLimit: string;
   timezone: string;
+  restartOnCrash: boolean;
+
+  /* Native Windows / Linux */
+  windowsKenshiPath: string;
+  windowsDataDir: string;
+  linuxKenshiPath: string;
+  linuxDataDir: string;
+  listenPort: number;
+  worldMode: KenshiWorldMode;
+  newGameStart: string;
+  loadSaveFolder: string;
 }
 
 export const KENSHI_START_LIMITS = {
   port: { min: 1, max: 65535 },
-  optionalPort: { min: 0, max: 65535 },
-  maxPlayers: { min: 0, max: 200 },
 } as const;
+
+export const KENSHI_WINDOWS_DEFAULT_KENSHI_PATH =
+  'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Kenshi';
+export const KENSHI_WINDOWS_DEFAULT_DATA_DIR = '%~dp0data';
+export const KENSHI_LINUX_DEFAULT_KENSHI_PATH = '/opt/kenshi';
+export const KENSHI_LINUX_DEFAULT_DATA_DIR = '/opt/meitou/data';
 
 export function getDefaultKenshiStartConfig(lang: KenshiStartLang = 'en'): KenshiStartConfig {
   return {
-    serverName: 'SrvCraft Kenshi',
-    playerMode: 'clans',
-    gamePort: 27015,
-    maxPlayers: 8,
+    dockerTag: '0.53.0',
+    pullAlways: false,
+    dockerTransport: 'udp',
+    hostGamePort: 27015,
+    publicOnCustomPort: false,
+    publishRcon: false,
     rconPort: 27020,
+    publishAdmin: false,
     adminPort: 8080,
-    public: false,
-    autoUpdate: true,
-    restartOnCrash: true,
     memoryLimit: '12g',
     timezone: lang === 'ru' ? 'Europe/Moscow' : 'UTC',
+    restartOnCrash: true,
+    windowsKenshiPath: KENSHI_WINDOWS_DEFAULT_KENSHI_PATH,
+    windowsDataDir: KENSHI_WINDOWS_DEFAULT_DATA_DIR,
+    linuxKenshiPath: KENSHI_LINUX_DEFAULT_KENSHI_PATH,
+    linuxDataDir: KENSHI_LINUX_DEFAULT_DATA_DIR,
+    listenPort: 27015,
+    worldMode: 'auto',
+    newGameStart: '',
+    loadSaveFolder: 'autosave0',
   };
 }
 
@@ -57,6 +93,20 @@ function sanitizeBatchValue(value: string): string {
   return sanitizeText(value).replace(/%/g, '%%').replace(/"/g, "'");
 }
 
+function sanitizeBatchPath(value: string, fallback: string): string {
+  const cleaned = value.replace(/[\r\n\t]+/g, ' ').replace(/"/g, "'").trim();
+  if (!cleaned) return fallback;
+  return cleaned.replace(/%~dp0/g, '\u0000').replace(/%/g, '%%').replace(/\u0000/g, '%~dp0');
+}
+
+function sanitizeShellValue(value: string): string {
+  return sanitizeText(value)
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
+    .replace(/\$/g, '\\$')
+    .replace(/`/g, '\\`');
+}
+
 function sanitizeYamlValue(value: string): string {
   return sanitizeText(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 }
@@ -72,100 +122,84 @@ function sanitizeTimezone(value: string): string {
 }
 
 interface ResolvedStartConfig {
-  serverName: string;
-  playerMode: KenshiPlayerMode;
-  gamePort: number;
-  maxPlayers: number;
+  dockerTag: KenshiDockerTag;
+  pullAlways: boolean;
+  dockerTransport: KenshiDockerTransport;
+  hostGamePort: number;
+  publicOnCustomPort: boolean;
+  publishRcon: boolean;
   rconPort: number;
+  publishAdmin: boolean;
   adminPort: number;
-  public: boolean;
-  autoUpdate: boolean;
-  restartOnCrash: boolean;
   memoryLimit: string;
   timezone: string;
+  restartOnCrash: boolean;
+  windowsKenshiPath: string;
+  windowsDataDir: string;
+  linuxKenshiPath: string;
+  linuxDataDir: string;
+  listenPort: number;
+  worldMode: KenshiWorldMode;
+  newGameStart: string;
+  loadSaveFolder: string;
 }
 
 function resolveStartConfig(config: KenshiStartConfig): ResolvedStartConfig {
+  const dockerTag = KENSHI_DOCKER_TAGS.includes(config.dockerTag) ? config.dockerTag : '0.53.0';
+  const dockerTransport = KENSHI_DOCKER_TRANSPORT_OPTIONS.includes(config.dockerTransport)
+    ? config.dockerTransport
+    : 'udp';
+  const hostGamePort = clampInt(
+    config.hostGamePort,
+    KENSHI_START_LIMITS.port.min,
+    KENSHI_START_LIMITS.port.max,
+    27015,
+  );
+  const worldMode = KENSHI_WORLD_MODE_OPTIONS.includes(config.worldMode)
+    ? config.worldMode
+    : 'auto';
+
   return {
-    serverName: sanitizeText(config.serverName) || 'SrvCraft Kenshi',
-    playerMode: config.playerMode === 'coop' ? 'coop' : 'clans',
-    gamePort: clampInt(
-      config.gamePort,
+    dockerTag,
+    pullAlways: Boolean(config.pullAlways),
+    dockerTransport,
+    hostGamePort,
+    publicOnCustomPort:
+      Boolean(config.publicOnCustomPort) && dockerTransport === 'udp' && hostGamePort !== 27015,
+    publishRcon: Boolean(config.publishRcon),
+    rconPort: clampInt(
+      config.rconPort,
+      KENSHI_START_LIMITS.port.min,
+      KENSHI_START_LIMITS.port.max,
+      27020,
+    ),
+    publishAdmin: Boolean(config.publishAdmin),
+    adminPort: clampInt(
+      config.adminPort,
+      KENSHI_START_LIMITS.port.min,
+      KENSHI_START_LIMITS.port.max,
+      8080,
+    ),
+    memoryLimit: sanitizeMemoryLimit(config.memoryLimit),
+    timezone: sanitizeTimezone(config.timezone),
+    restartOnCrash: Boolean(config.restartOnCrash),
+    windowsKenshiPath: sanitizeBatchPath(
+      config.windowsKenshiPath,
+      KENSHI_WINDOWS_DEFAULT_KENSHI_PATH,
+    ),
+    windowsDataDir: sanitizeBatchPath(config.windowsDataDir, KENSHI_WINDOWS_DEFAULT_DATA_DIR),
+    linuxKenshiPath: sanitizeShellValue(config.linuxKenshiPath) || KENSHI_LINUX_DEFAULT_KENSHI_PATH,
+    linuxDataDir: sanitizeShellValue(config.linuxDataDir) || KENSHI_LINUX_DEFAULT_DATA_DIR,
+    listenPort: clampInt(
+      config.listenPort,
       KENSHI_START_LIMITS.port.min,
       KENSHI_START_LIMITS.port.max,
       27015,
     ),
-    maxPlayers: clampInt(
-      config.maxPlayers,
-      KENSHI_START_LIMITS.maxPlayers.min,
-      KENSHI_START_LIMITS.maxPlayers.max,
-      8,
-    ),
-    rconPort: clampInt(
-      config.rconPort,
-      KENSHI_START_LIMITS.optionalPort.min,
-      KENSHI_START_LIMITS.optionalPort.max,
-      27020,
-    ),
-    adminPort: clampInt(
-      config.adminPort,
-      KENSHI_START_LIMITS.optionalPort.min,
-      KENSHI_START_LIMITS.optionalPort.max,
-      8080,
-    ),
-    public: Boolean(config.public),
-    autoUpdate: Boolean(config.autoUpdate),
-    restartOnCrash: Boolean(config.restartOnCrash),
-    memoryLimit: sanitizeMemoryLimit(config.memoryLimit),
-    timezone: sanitizeTimezone(config.timezone),
+    worldMode,
+    newGameStart: sanitizeText(config.newGameStart),
+    loadSaveFolder: sanitizeText(config.loadSaveFolder) || 'autosave0',
   };
-}
-
-function dockerArgs(config: ResolvedStartConfig): string[] {
-  const args = [
-    '--server-name',
-    config.serverName,
-    '--player-mode',
-    config.playerMode,
-    '--max-players',
-    String(config.maxPlayers),
-  ];
-
-  if (config.public) {
-    args.push('--public');
-    if (config.gamePort !== 27015) {
-      args.push('--public-port', String(config.gamePort));
-    }
-  }
-  if (config.rconPort > 0) {
-    args.push('--rcon-port', String(config.rconPort), '--rcon-bind', '0.0.0.0');
-  }
-  if (config.adminPort > 0) {
-    args.push('--admin-port', String(config.adminPort), '--admin-bind', '0.0.0.0');
-  }
-
-  return args;
-}
-
-function nativeArgs(config: ResolvedStartConfig): string[] {
-  const args = [
-    '--server',
-    '--no-gpu',
-    '--listen',
-    String(config.gamePort),
-    '--server-name',
-    config.serverName,
-    '--player-mode',
-    config.playerMode,
-    '--max-players',
-    String(config.maxPlayers),
-  ];
-
-  if (config.public) args.push('--public');
-  if (config.rconPort > 0) args.push('--rcon-port', String(config.rconPort));
-  if (config.adminPort > 0) args.push('--admin-port', String(config.adminPort));
-
-  return args;
 }
 
 export function generateKenshiDockerCompose(
@@ -174,43 +208,57 @@ export function generateKenshiDockerCompose(
   toolUrl?: string,
 ): string {
   const config = resolveStartConfig(input);
-  const serverName = sanitizeYamlValue(config.serverName);
   const timezone = sanitizeYamlValue(config.timezone);
   const lines: string[] = [
     'services:',
     '  kenshi:',
-    '    image: ghcr.io/vlcekm/meitou-server:latest',
+    `    image: ghcr.io/vlcekm/meitou-server:${config.dockerTag}`,
     '    container_name: kenshi',
   ];
 
   if (config.restartOnCrash) lines.push('    restart: unless-stopped');
   else lines.push('    restart: "no"');
 
-  if (config.autoUpdate) lines.push('    pull_policy: always');
+  if (config.pullAlways) lines.push('    pull_policy: always');
 
-  lines.push('    ports:', `      - "${config.gamePort}:27015/udp"`);
+  lines.push(
+    '    ports:',
+    `      - "${config.hostGamePort}:27015/${config.dockerTransport}"`,
+  );
 
-  if (config.rconPort > 0) {
+  if (config.publishRcon) {
     lines.push(`      - "127.0.0.1:${config.rconPort}:${config.rconPort}/tcp"`);
   }
-  if (config.adminPort > 0) {
+  if (config.publishAdmin) {
     lines.push(`      - "127.0.0.1:${config.adminPort}:${config.adminPort}/tcp"`);
   }
 
   lines.push(
     '    environment:',
     `      TZ: "${timezone}"`,
+    '      # Optional secrets: set them in meitou.server.json or uncomment here (or use a .env file):',
+    '      # MEITOU_ADMIN_PASSWORD: "change-me"',
+    '      # MEITOU_RCON_PASSWORD: "change-me"',
+    '      # MEITOU_SERVER_PASSWORD: "change-me"',
+    '      # MEITOU_HOST_TOKEN: "change-me"',
+    '      # MEITOU_CHAT_TRANSLATION_KEY: "change-me"',
     '    volumes:',
     '      - ./kenshi:/kenshi:ro',
     '      - ./data:/data',
-    '    command:',
+    '    # entrypoint.sh already runs: --server --no-gpu --listen 27015 and adds',
+    '    # --continue (existing save in /data/save) or --new-game automatically.',
   );
 
-  for (const arg of dockerArgs({ ...config, serverName })) {
-    lines.push(`      - "${arg}"`);
+  if (config.publicOnCustomPort) {
+    lines.push(
+      '    command:',
+      '      - "--public-port"',
+      `      - "${config.hostGamePort}"`,
+    );
   }
 
   lines.push(
+    `    mem_limit: "${config.memoryLimit}"`,
     '    deploy:',
     '      resources:',
     '        limits:',
@@ -227,30 +275,12 @@ export function generateKenshiWindowsScript(
   toolUrl?: string,
 ): string {
   const config = resolveStartConfig(input);
-  const serverName = sanitizeBatchValue(config.serverName);
   const configUrl = `https://srvcraft.pro/${lang}/kenshi/config-generator/`;
-  const args = nativeArgs({ ...config, serverName }).map((arg) => {
-    if (arg === serverName) return '"%SERVER_NAME%"';
-    if (arg === String(config.gamePort)) return '%GAME_PORT%';
-    if (arg === config.playerMode) return '%PLAYER_MODE%';
-    if (arg === String(config.maxPlayers)) return '%MAX_PLAYERS%';
-    if (arg === String(config.rconPort)) return '%RCON_PORT%';
-    if (arg === String(config.adminPort)) return '%ADMIN_PORT%';
-    return arg;
-  });
-
   const lines: string[] = [
     '@echo off',
     'setlocal',
     'title Kenshi Dedicated Server (MeitouClient)',
-    `set "SERVER_NAME=${serverName}"`,
-    `set "PLAYER_MODE=${config.playerMode}"`,
-    `set "GAME_PORT=${config.gamePort}"`,
-    `set "MAX_PLAYERS=${config.maxPlayers}"`,
-    `set "RCON_PORT=${config.rconPort}"`,
-    `set "ADMIN_PORT=${config.adminPort}"`,
     'set "SERVER_DIR=%~dp0"',
-    'set "DATA_DIR=%SERVER_DIR%data"',
     'cd /d "%SERVER_DIR%"',
     '',
     'if not exist "%SERVER_DIR%MeitouClient.exe" (',
@@ -259,33 +289,64 @@ export function generateKenshiWindowsScript(
     '  pause',
     '  exit /b 1',
     ')',
-    'if not defined KENSHI_PATH set "KENSHI_PATH=C:\\Program Files (x86)\\Steam\\steamapps\\common\\Kenshi"',
-    'if not exist "%DATA_DIR%" mkdir "%DATA_DIR%"',
-    'set "MEITOU_DATA_DIR=%DATA_DIR%"',
-    `if not exist "%DATA_DIR%\\meitou.server.json" echo Tip: create "%DATA_DIR%\\meitou.server.json" at ${configUrl} or set MEITOU_ADMIN_PASSWORD and MEITOU_RCON_PASSWORD.`,
+    '',
+    `if not defined KENSHI_PATH set "KENSHI_PATH=${config.windowsKenshiPath}"`,
+    `if not defined MEITOU_DATA_DIR set "MEITOU_DATA_DIR=${config.windowsDataDir}"`,
+    'if not exist "%MEITOU_DATA_DIR%" mkdir "%MEITOU_DATA_DIR%"',
+    `set "LISTEN_PORT=${config.listenPort}"`,
+    '',
+    'REM Optional secrets - better set them in %MEITOU_DATA_DIR%\\meitou.server.json (never CLI flags):',
+    'REM set "MEITOU_ADMIN_PASSWORD=change-me"',
+    'REM set "MEITOU_RCON_PASSWORD=change-me"',
+    'REM set "MEITOU_SERVER_PASSWORD=change-me"',
+    'REM set "MEITOU_HOST_TOKEN=change-me"',
     '',
   ];
 
-  if (config.restartOnCrash) lines.push(':loop');
+  if (config.worldMode === 'auto') {
+    lines.push(
+      'REM World selection: auto -- --continue when the save folder is non-empty, otherwise --new-game.',
+      'set "WORLD_ARGS=--new-game"',
+      'for /f "delims=" %%A in (\'dir /b /a "%MEITOU_DATA_DIR%\\save" 2^>nul\') do set "WORLD_ARGS=--continue"',
+    );
+  } else if (config.worldMode === 'continue') {
+    lines.push('set "WORLD_ARGS=--continue"');
+  } else if (config.worldMode === 'new') {
+    if (config.newGameStart) {
+      lines.push(`set WORLD_ARGS=--new-game "${sanitizeBatchValue(config.newGameStart)}"`);
+    } else {
+      lines.push('set "WORLD_ARGS=--new-game"');
+    }
+  } else {
+    lines.push(`set WORLD_ARGS=--load "${sanitizeBatchValue(config.loadSaveFolder)}"`);
+  }
 
   lines.push(
-    'echo Starting Kenshi server "%SERVER_NAME%" on UDP port %GAME_PORT%...',
-    'echo Open UDP %GAME_PORT% in Windows Firewall. Keep optional RCON and admin ports on 127.0.0.1.',
-    `"MeitouClient.exe" ${args.join(' ')}`,
-    'if errorlevel 1 echo Kenshi server exited with code %errorlevel%.',
+    '',
+    `if not exist "%MEITOU_DATA_DIR%\\meitou.server.json" echo Tip: create "%MEITOU_DATA_DIR%\\meitou.server.json" at ${configUrl}.`,
+    'echo Starting Kenshi server on port %LISTEN_PORT%. Settings come from meitou.server.json.',
   );
 
   if (config.restartOnCrash) {
     lines.push(
+      ':loop',
+      '"MeitouClient.exe" --server --no-gpu --listen %LISTEN_PORT% %WORLD_ARGS%',
+      'if errorlevel 1 echo Kenshi server exited with code %errorlevel%.',
       'echo Server stopped. Restarting in 5 seconds...',
       'timeout /t 5 /nobreak >nul',
       'goto loop',
     );
   } else {
-    lines.push('echo Server stopped.', 'pause');
+    lines.push(
+      '"MeitouClient.exe" --server --no-gpu --listen %LISTEN_PORT% %WORLD_ARGS%',
+      'if errorlevel 1 echo Kenshi server exited with code %errorlevel%.',
+      'echo Server stopped.',
+      'pause',
+      'endlocal',
+    );
   }
 
-  lines.push('endlocal', '');
+  lines.push('');
 
   return addBatchAttribution(lines.join('\n'), toolUrl ?? buildKenshiStartToolUrl(lang));
 }
@@ -301,13 +362,6 @@ export function generateKenshiLinuxScript(
     '#!/usr/bin/env bash',
     'set -euo pipefail',
     'SERVER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"',
-    `SERVER_NAME="${config.serverName.replace(/["\\$`]/g, '')}"`,
-    `PLAYER_MODE="${config.playerMode}"`,
-    `GAME_PORT=${config.gamePort}`,
-    `MAX_PLAYERS=${config.maxPlayers}`,
-    `RCON_PORT=${config.rconPort}`,
-    `ADMIN_PORT=${config.adminPort}`,
-    'DATA_DIR="${SERVER_DIR}/data"',
     'cd "$SERVER_DIR"',
     '',
     'if [ ! -x "./MeitouClient" ]; then',
@@ -315,27 +369,59 @@ export function generateKenshiLinuxScript(
     '  echo "Download the matching Linux build from https://github.com/VlcekM/MeitouClient/releases and place MeitouClient here."',
     '  exit 1',
     'fi',
-    'mkdir -p "$DATA_DIR"',
-    'export MEITOU_DATA_DIR="$DATA_DIR"',
-    'export KENSHI_PATH="${KENSHI_PATH:-/opt/kenshi}"',
-    `echo "Tip: place meitou.server.json in \${DATA_DIR} or generate one at ${configUrl}."`,
-    'echo "Starting Kenshi server \\"${SERVER_NAME}\\" on UDP port ${GAME_PORT}..."',
-    'echo "Open UDP ${GAME_PORT} in your firewall. Keep optional RCON and admin ports on 127.0.0.1."',
     '',
-    'run_server() {',
+    `export KENSHI_PATH="\${KENSHI_PATH:-${config.linuxKenshiPath}}"`,
+    `export MEITOU_DATA_DIR="\${MEITOU_DATA_DIR:-${config.linuxDataDir}}"`,
+    'mkdir -p "$MEITOU_DATA_DIR"',
+    `LISTEN_PORT=${config.listenPort}`,
+    '',
+    '# Optional secrets - better set them in "$MEITOU_DATA_DIR/meitou.server.json" (never CLI flags):',
+    '# export MEITOU_ADMIN_PASSWORD="change-me"',
+    '# export MEITOU_RCON_PASSWORD="change-me"',
+    '# export MEITOU_SERVER_PASSWORD="change-me"',
+    '# export MEITOU_HOST_TOKEN="change-me"',
+    '',
   ];
 
-  const args = nativeArgs(config).map((arg) => {
-    if (arg === config.serverName) return '"$SERVER_NAME"';
-    if (arg === String(config.gamePort)) return '"$GAME_PORT"';
-    if (arg === config.playerMode) return '"$PLAYER_MODE"';
-    if (arg === String(config.maxPlayers)) return '"$MAX_PLAYERS"';
-    if (arg === String(config.rconPort)) return '"$RCON_PORT"';
-    if (arg === String(config.adminPort)) return '"$ADMIN_PORT"';
-    return arg;
-  });
+  if (config.worldMode === 'auto') {
+    lines.push(
+      '# World selection: auto -- --continue when the save folder is non-empty, otherwise --new-game.',
+      'if [ -d "$MEITOU_DATA_DIR/save" ] && [ -n "$(ls -A "$MEITOU_DATA_DIR/save" 2>/dev/null)" ]; then',
+      '  WORLD_ARGS=(--continue)',
+      'else',
+      '  WORLD_ARGS=(--new-game)',
+      'fi',
+    );
+  } else if (config.worldMode === 'continue') {
+    lines.push('WORLD_ARGS=(--continue)');
+  } else if (config.worldMode === 'new') {
+    if (config.newGameStart) {
+      lines.push(
+        `NEW_GAME_START="${sanitizeShellValue(config.newGameStart)}"`,
+        'WORLD_ARGS=(--new-game "$NEW_GAME_START")',
+      );
+    } else {
+      lines.push('WORLD_ARGS=(--new-game)');
+    }
+  } else {
+    lines.push(
+      `LOAD_SAVE="${sanitizeShellValue(config.loadSaveFolder)}"`,
+      'WORLD_ARGS=(--load "$LOAD_SAVE")',
+    );
+  }
 
-  lines.push(`  ./MeitouClient ${args.join(' ')}`, '}', '');
+  lines.push(
+    '',
+    'if [ ! -f "$MEITOU_DATA_DIR/meitou.server.json" ]; then',
+    `  echo "Tip: create $MEITOU_DATA_DIR/meitou.server.json at ${configUrl}."`,
+    'fi',
+    '',
+    'echo "Starting Kenshi server on port $LISTEN_PORT. Settings come from meitou.server.json."',
+    'run_server() {',
+    '  ./MeitouClient --server --no-gpu --listen "$LISTEN_PORT" "${WORLD_ARGS[@]}"',
+    '}',
+    '',
+  );
 
   if (config.restartOnCrash) {
     lines.push(

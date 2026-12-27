@@ -137,11 +137,13 @@ function ToggleSwitch({
   id,
   checked,
   describedBy,
+  disabled = false,
   onToggle,
 }: {
   id: string;
   checked: boolean;
   describedBy?: string;
+  disabled?: boolean;
   onToggle: () => void;
 }) {
   return (
@@ -151,9 +153,11 @@ function ToggleSwitch({
       role="switch"
       aria-checked={checked}
       aria-describedby={describedBy}
+      disabled={disabled}
       onClick={onToggle}
       className={[
         'relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#16181d] motion-reduce:transition-none',
+        disabled ? 'cursor-not-allowed opacity-40' : '',
         checked ? 'bg-amber-400' : 'bg-[#272b34]',
       ].join(' ')}
     >
@@ -173,26 +177,43 @@ function ToggleCard({
   label,
   hint,
   checked,
+  disabled = false,
   onToggle,
 }: {
   id: string;
   label: string;
   hint: string;
   checked: boolean;
+  disabled?: boolean;
   onToggle: () => void;
 }) {
   return (
-    <div className="rounded-lg border border-white/[0.10] bg-[#16181d] p-4">
+    <div
+      className={`rounded-lg border border-white/[0.10] bg-[#16181d] p-4 ${
+        disabled ? 'opacity-70' : ''
+      }`}
+    >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <label htmlFor={id} className="cursor-pointer text-sm font-semibold text-gray-100">
+          <label
+            htmlFor={id}
+            className={`text-sm font-semibold text-gray-100 ${
+              disabled ? 'cursor-not-allowed' : 'cursor-pointer'
+            }`}
+          >
             {label}
           </label>
           <p id={`${id}-hint`} className="mt-1.5 text-xs leading-relaxed text-gray-400">
             {hint}
           </p>
         </div>
-        <ToggleSwitch id={id} checked={checked} describedBy={`${id}-hint`} onToggle={onToggle} />
+        <ToggleSwitch
+          id={id}
+          checked={checked}
+          disabled={disabled}
+          describedBy={`${id}-hint`}
+          onToggle={onToggle}
+        />
       </div>
     </div>
   );
@@ -400,6 +421,14 @@ export default function KenshiConfigGenerator({
     setConfig((previous) => ({ ...previous, [key]: value }));
   };
 
+  const updateTransport = (value: KenshiTransport) => {
+    setConfig((previous) => ({
+      ...previous,
+      transport: value,
+      public: value === 'tcp' ? false : previous.public,
+    }));
+  };
+
   const output = useMemo(() => serializeKenshiServerConfig(config), [config]);
 
   const flashCopyStatus = useCallback((next: Exclude<CopyStatus, null>) => {
@@ -490,9 +519,19 @@ export default function KenshiConfigGenerator({
                   value={config.transport}
                   options={KENSHI_TRANSPORT_OPTIONS}
                   optionLabels={f.transport.options}
-                  onChange={(value) => update('transport', value)}
+                  onChange={updateTransport}
                 />
               </div>
+
+              <TextFieldCard
+                id="kenshi-listenBind"
+                label={f.listenBind.label}
+                placeholder={f.listenBind.placeholder}
+                description={f.listenBind.description}
+                value={config.listenBind}
+                mono
+                onChange={(value) => update('listenBind', value)}
+              />
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <SelectCard<KenshiPlayerMode>
@@ -518,12 +557,15 @@ export default function KenshiConfigGenerator({
               <ToggleCard
                 id="kenshi-public"
                 label={f.public.label}
-                hint={f.public.hint}
+                hint={config.transport === 'tcp' ? f.public.tcpHint : f.public.hint}
                 checked={config.public}
-                onToggle={() => update('public', !config.public)}
+                disabled={config.transport === 'tcp'}
+                onToggle={() => {
+                  if (config.transport !== 'tcp') update('public', !config.public);
+                }}
               />
 
-              {config.public && (
+              {config.public && config.transport === 'udp' && (
                 <NumberCard
                   id="kenshi-publicPort"
                   label={f.publicPort.label}
@@ -656,6 +698,16 @@ export default function KenshiConfigGenerator({
                 />
               </div>
 
+              <TextFieldCard
+                id="kenshi-adminBind"
+                label={f.adminBind.label}
+                placeholder={f.adminBind.placeholder}
+                description={f.adminBind.description}
+                value={config.adminBind}
+                mono
+                onChange={(value) => update('adminBind', value)}
+              />
+
               <div className="grid gap-3 sm:grid-cols-2">
                 <TextFieldCard
                   id="kenshi-rconPassword"
@@ -677,6 +729,16 @@ export default function KenshiConfigGenerator({
               </div>
 
               <TextFieldCard
+                id="kenshi-rconBind"
+                label={f.rconBind.label}
+                placeholder={f.rconBind.placeholder}
+                description={f.rconBind.description}
+                value={config.rconBind}
+                mono
+                onChange={(value) => update('rconBind', value)}
+              />
+
+              <TextFieldCard
                 id="kenshi-hostToken"
                 label={f.hostToken.label}
                 placeholder={f.hostToken.placeholder}
@@ -693,8 +755,39 @@ export default function KenshiConfigGenerator({
                 value={config.serverPassword}
                 onChange={(value) => update('serverPassword', value)}
               />
+
+              <TextFieldCard
+                id="kenshi-pluginsDir"
+                label={f.pluginsDir.label}
+                placeholder={f.pluginsDir.placeholder}
+                description={f.pluginsDir.description}
+                value={config.pluginsDir}
+                mono
+                onChange={(value) => update('pluginsDir', value)}
+              />
             </div>
           </section>
+
+          <aside
+            aria-label={t.placementNotice.ariaLabel}
+            className="rounded-xl border border-amber-300/25 bg-[#1e2128] p-4 text-xs leading-relaxed text-gray-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-5"
+          >
+            <p>
+              {t.placementNotice.beforePath}{' '}
+              <code className="rounded border border-white/[0.10] bg-[#111317] px-1.5 py-0.5 font-mono text-[11px] text-gray-300">
+                {t.placementNotice.path}
+              </code>{' '}
+              {t.placementNotice.docker}{' '}
+              {t.placementNotice.beforeLink}{' '}
+              <a
+                href={`/${lang}/kenshi/start-script-generator/`}
+                className="font-medium text-amber-300 underline decoration-amber-300/30 underline-offset-4 transition-colors hover:text-amber-200 hover:decoration-amber-200/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60 motion-reduce:transition-none"
+              >
+                {t.placementNotice.linkLabel}
+              </a>{' '}
+              {t.placementNotice.afterLink}
+            </p>
+          </aside>
         </div>
 
         <aside

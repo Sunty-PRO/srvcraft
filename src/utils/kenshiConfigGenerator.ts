@@ -5,6 +5,7 @@ export interface KenshiServerConfig {
   /* Server & Network */
   serverName: string;
   listen: number;
+  listenBind: string;
   transport: KenshiTransport;
   playerMode: KenshiPlayerMode;
   maxPlayers: number;
@@ -25,10 +26,13 @@ export interface KenshiServerConfig {
   /* Admin, RCON & Web Dashboard (file-only secrets) */
   adminPassword: string;
   adminPort: number;
+  adminBind: string;
   rconPassword: string;
   rconPort: number;
+  rconBind: string;
   hostToken: string;
   serverPassword: string;
+  pluginsDir: string;
 }
 
 export const KENSHI_CONFIG_LIMITS = {
@@ -46,6 +50,7 @@ export function getDefaultKenshiServerConfig(): KenshiServerConfig {
   return {
     serverName: 'SrvCraft Kenshi',
     listen: 27015,
+    listenBind: '',
     transport: 'udp',
     playerMode: 'clans',
     maxPlayers: 8,
@@ -62,10 +67,13 @@ export function getDefaultKenshiServerConfig(): KenshiServerConfig {
     maxHousesPerTown: 1,
     adminPassword: '',
     adminPort: 8080,
+    adminBind: '',
     rconPassword: '',
     rconPort: 27020,
+    rconBind: '',
     hostToken: '',
     serverPassword: '',
+    pluginsDir: '',
   };
 }
 
@@ -86,7 +94,10 @@ function sanitizeSecret(value: string): string {
  * Serializes a strict `meitou.server.json` using only keys accepted by
  * `ServerConfigFile.Options` (camelCase of the server launch options) and the
  * file-only secret keys (`adminPassword`, `rconPassword`, `hostToken`,
- * `serverPassword`). Empty secrets and optional keys are omitted.
+ * `serverPassword`). Empty secrets and optional keys are omitted; `adminPort`
+ * and `rconPort` are always written so they still apply when the password is
+ * supplied through `MEITOU_ADMIN_PASSWORD` / `MEITOU_RCON_PASSWORD`.
+ * `--public` only works with UDP, so `public` is forced off for TCP transport.
  */
 export function serializeKenshiServerConfig(config: KenshiServerConfig): string {
   const serverName = sanitizeText(config.serverName).slice(0, 48) || 'SrvCraft Kenshi';
@@ -96,21 +107,31 @@ export function serializeKenshiServerConfig(config: KenshiServerConfig): string 
     KENSHI_CONFIG_LIMITS.port.max,
     27015,
   );
+  const transport = KENSHI_TRANSPORT_OPTIONS.includes(config.transport)
+    ? config.transport
+    : 'udp';
   const output: Record<string, string | number | boolean> = {
     serverName,
     listen,
-    transport: KENSHI_TRANSPORT_OPTIONS.includes(config.transport) ? config.transport : 'udp',
-    playerMode: KENSHI_PLAYER_MODE_OPTIONS.includes(config.playerMode) ? config.playerMode : 'clans',
-    maxPlayers: clampInt(
-      config.maxPlayers,
-      KENSHI_CONFIG_LIMITS.maxPlayers.min,
-      KENSHI_CONFIG_LIMITS.maxPlayers.max,
-      8,
-    ),
-    public: Boolean(config.public),
   };
 
-  if (config.public) {
+  const listenBind = sanitizeText(config.listenBind);
+  if (listenBind) output.listenBind = listenBind;
+
+  output.transport = transport;
+  output.playerMode = KENSHI_PLAYER_MODE_OPTIONS.includes(config.playerMode)
+    ? config.playerMode
+    : 'clans';
+  output.maxPlayers = clampInt(
+    config.maxPlayers,
+    KENSHI_CONFIG_LIMITS.maxPlayers.min,
+    KENSHI_CONFIG_LIMITS.maxPlayers.max,
+    8,
+  );
+  const isPublic = transport === 'udp' && Boolean(config.public);
+  output.public = isPublic;
+
+  if (isPublic) {
     output.publicPort = clampInt(
       config.publicPort,
       KENSHI_CONFIG_LIMITS.port.min,
@@ -143,32 +164,35 @@ export function serializeKenshiServerConfig(config: KenshiServerConfig): string 
   );
 
   const adminPassword = sanitizeSecret(config.adminPassword);
-  if (adminPassword) {
-    output.adminPassword = adminPassword;
-    output.adminPort = clampInt(
-      config.adminPort,
-      KENSHI_CONFIG_LIMITS.port.min,
-      KENSHI_CONFIG_LIMITS.port.max,
-      8080,
-    );
-  }
+  if (adminPassword) output.adminPassword = adminPassword;
+  output.adminPort = clampInt(
+    config.adminPort,
+    KENSHI_CONFIG_LIMITS.port.min,
+    KENSHI_CONFIG_LIMITS.port.max,
+    8080,
+  );
+  const adminBind = sanitizeText(config.adminBind);
+  if (adminBind) output.adminBind = adminBind;
 
   const rconPassword = sanitizeSecret(config.rconPassword);
-  if (rconPassword) {
-    output.rconPassword = rconPassword;
-    output.rconPort = clampInt(
-      config.rconPort,
-      KENSHI_CONFIG_LIMITS.port.min,
-      KENSHI_CONFIG_LIMITS.port.max,
-      27020,
-    );
-  }
+  if (rconPassword) output.rconPassword = rconPassword;
+  output.rconPort = clampInt(
+    config.rconPort,
+    KENSHI_CONFIG_LIMITS.port.min,
+    KENSHI_CONFIG_LIMITS.port.max,
+    27020,
+  );
+  const rconBind = sanitizeText(config.rconBind);
+  if (rconBind) output.rconBind = rconBind;
 
   const hostToken = sanitizeSecret(config.hostToken);
   if (hostToken) output.hostToken = hostToken;
 
   const serverPassword = sanitizeSecret(config.serverPassword);
   if (serverPassword) output.serverPassword = serverPassword;
+
+  const pluginsDir = sanitizeText(config.pluginsDir);
+  if (pluginsDir) output.pluginsDir = pluginsDir;
 
   return JSON.stringify(output, null, 2);
 }
