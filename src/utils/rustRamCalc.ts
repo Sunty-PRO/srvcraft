@@ -33,8 +33,8 @@ const MAP_BASE_COEFFICIENT = 0.44;
 const MAP_BASE_OFFSET_GB = 0.5;
 const PLAYER_RAM_GB = 0.035;
 const OS_BUFFER_GB = 2;
-const RAM_TIERS: readonly number[] = [8, 12, 16, 24, 32, 48, 64];
-const MIN_WORLDSIZE = 3000;
+const RAM_TIERS: readonly number[] = [12, 16, 24, 32, 48, 64];
+const MIN_WORLDSIZE = 1000;
 const MAX_WORLDSIZE = 6000;
 const MIN_PLAYERS = 20;
 const MAX_PLAYERS = 500;
@@ -73,7 +73,7 @@ export const RUST_RAM_DEFAULTS: RustRamInput = {
 export const RUST_RAM_PRESETS: readonly RustRamPreset[] = [
   {
     id: 'smallFastWipe',
-    values: { worldsize: 3000, maxPlayers: 50, modding: 'vanilla', wipeStage: 'fresh' },
+    values: { worldsize: 2000, maxPlayers: 50, modding: 'vanilla', wipeStage: 'fresh' },
   },
   {
     id: 'vanillaMonthly',
@@ -106,6 +106,9 @@ function snapRamGb(rawRamGb: number): number {
   return Math.ceil(rawRamGb / 8) * 8;
 }
 
+export const RUST_MIN_HOST_RAM_GB = 12;
+export const RUST_MIN_HOST_DISK_GB = 15;
+
 export function isRustRamPresetActive(input: RustRamInput, preset: RustRamPreset): boolean {
   return (
     input.worldsize === preset.values.worldsize &&
@@ -124,6 +127,8 @@ export function generateRustStartupFlags(
   return [
     buildAttributionLine('#', toolUrl),
     `# SrvCraft Rust startup flags (recommended host RAM: ${recommendedRamGb} GB)`,
+    `# Facepunch minimum: ${RUST_MIN_HOST_RAM_GB} GB free RAM and ${RUST_MIN_HOST_DISK_GB} GB free SSD/NVMe (6k maps need more RAM).`,
+    '# Verify +server.identity and all ports (28015/28017/28016/28082) with the Rust Start Script Generator.',
     './RustDedicated -batchmode \\',
     '  +server.identity "my-rust" \\',
     '  +server.hostname "SrvCraft Rust" \\',
@@ -131,6 +136,7 @@ export function generateRustStartupFlags(
     `  +server.maxplayers ${input.maxPlayers} \\`,
     '  +server.seed 12345 \\',
     '  +server.port 28015 \\',
+    '  +server.queryport 28017 \\',
     '  +rcon.web 1 \\',
     '  +rcon.port 28016 \\',
     '  +rcon.password "CHANGE_ME_LONG_RANDOM_PASSWORD" \\',

@@ -163,7 +163,7 @@
         "badge": "RAM & Entities",
         "title": "RAM, Worldsize & Entities Calculator",
         "output": "Startup flags / server.cfg",
-        "description": "Estimate Rust server RAM, peak entity count, and optimal gc.buffer by worldsize (3000–6000), player slots, Oxide/Carbon plugins, and wipe age."
+        "description": "Estimate Rust server RAM (12 GB minimum), peak entity count, and optimal gc.buffer by worldsize (1000–6000), player slots, Oxide/Carbon plugins, and wipe age."
       }
     },
     "valheim": {
@@ -594,10 +594,11 @@
   "rustGenerator": {
     "meta": {
       "title": "Rust server.cfg Generator — SrvCraft",
-      "description": "Build a clean Rust dedicated server server.cfg with accurate defaults and a live preview. Copy it, download it, or share your setup with a link."
+      "description": "Build a clean server.cfg for a Rust dedicated server with accurate defaults and a live preview. Copy, download or share via link."
     },
     "title": "Rust server.cfg Generator",
     "description": "Tune the essential Rust dedicated server settings below. The generated server.cfg updates live — then copy it, download server.cfg, or share your setup via URL.",
+    "notice": "server.cfg lives at server/<identity>/cfg/server.cfg and is read at startup. It takes priority over command-line arguments for most convars, so set ports and RCON in the start script and do not duplicate them here with different values.",
     "ui": {
       "search": "Search",
       "searchPlaceholder": "Search by key or name…",
@@ -616,7 +617,7 @@
     "faq": [
       {
         "q": "Where do I place server.cfg on Linux and Windows?",
-        "a": "Put server.cfg in the root directory of your Rust dedicated server, next to the RustDedicated executable (RustDedicated.exe on Windows or RustDedicated on Linux). If the file does not exist yet, create it there and back up any existing server.cfg before replacing it."
+        "a": "Put server.cfg inside the per-identity config folder: server/<identity>/cfg/server.cfg (for example server/my_server/cfg/server.cfg), where <identity> matches +server.identity in your start script. On Linux that is /path/to/server/server/<identity>/cfg/server.cfg, and on Windows C:\\rustserver\\server\\<identity>\\cfg\\server.cfg. Do not place it next to RustDedicated — the server will not read it there. Create the cfg folder if needed and back up any existing server.cfg before replacing it. Note that server.cfg is read at startup and takes priority over command-line arguments for most convars."
       },
       {
         "q": "How do I reload server.cfg without restarting the server?",
@@ -624,14 +625,14 @@
       },
       {
         "q": "What worldsize should I use, and how much RAM does it need?",
-        "a": "The default worldsize of 3500 is a good balance for most community servers, while 1000–2000 suits small test or private servers and 4000–6000 makes much larger maps. Bigger worlds use more RAM and CPU and take longer to generate: plan on at least 8 GB RAM for a small 2000–3000 map, 16 GB or more for 3500–4000, and 32 GB for 6000 with many players."
+        "a": "server.worldsize accepts 1000–6000 (4000 is a standard community size). 1000–2000 suits small test or private servers, while 4000–6000 makes much larger maps. Facepunch’s official minimum host is 12 GB free RAM (6k maps use more) and 15 GB free disk (SSD/NVMe recommended). Bigger worlds use more RAM and CPU and take longer to generate: plan on at least 12 GB RAM for a small map, 16 GB+ for 3500–4500, and 32 GB for 6000 with many players or heavy plugins."
       }
     ]
   },
   "rustStartGenerator": {
     "meta": {
       "title": "Rust Start Script & SteamCMD Generator — SrvCraft",
-      "description": "Generate ready-to-run start.sh, start.bat and rust.service for a Rust dedicated server with worldsize, seed, WebRCON, query port and SteamCMD auto-update."
+      "description": "Generate Rust start.sh, start.bat and rust.service with WebRCON, query port 28017, 12 GB RAM guidance and optional SteamCMD auto-update."
     },
     "title": "Rust Start Script & SteamCMD Generator",
     "description": "Configure worldsize, seed, ports, WebRCON and auto-updates, then copy or download start.sh, start.bat and a systemd rust.service unit.",
@@ -640,7 +641,8 @@
       "vanillaMonthly": "Vanilla Monthly",
       "smallFastWipe": "Small / Fast Wipe",
       "highPopMain": "High Pop Main",
-      "pveFriends": "PVE / Friends"
+      "pveFriends": "PVE / Friends",
+      "moddedNoAutoUpdate": "Modded (no auto-update)"
     },
     "sections": {
       "world": "Identity & World",
@@ -655,7 +657,7 @@
       "worldsize": "World size",
       "worldsizeHint": "1000–6000 metres. Larger maps use more RAM and CPU.",
       "seed": "Map seed",
-      "seedHint": "1–2147483647. Keep it to reproduce a map; change it for a new layout.",
+      "seedHint": "0–2147483647. Keep it to reproduce a map; change it for a new layout.",
       "randomSeed": "Random Seed",
       "maxplayers": "Max players",
       "maxplayersHint": "Maximum concurrent players. Default 100.",
@@ -668,18 +670,23 @@
       "port": "Game port",
       "portHint": "UDP game traffic. Default 28015.",
       "queryport": "Query port",
-      "queryportHint": "UDP server browser query port. Default 28017.",
+      "queryportHint": "UDP server browser query port. Default 28017; if omitted Rust uses 1 + max(port, rcon port). Cannot match the game port or any other port.",
+      "useRecommendedQueryport": "Use recommended query port {port} (1 + max of game and RCON ports)",
+      "portConflictError": "Ports must be unique: game, query, RCON and Rust+ ports cannot repeat. Duplicate value(s): {ports}.",
       "appPort": "Rust+ app port",
-      "appPortHint": "TCP port for the Rust+ companion app. Default 28082.",
+      "appPortHint": "TCP port for the Rust+ mobile companion app. Default 28082 — needed only when players use the mobile app.",
       "rconWeb": "WebRCON (rcon.web)",
-      "rconWebHint": "Recommended. Adds +rcon.web 1 so WebRCON clients can connect on TCP 28016.",
+      "rconWebHint": "Recommended. Adds +rcon.web 1 (WebRCON on TCP 28016); turning it off uses legacy +rcon.web 0, which keeps RCON enabled on the legacy protocol.",
       "rconPort": "RCON port",
       "rconPortHint": "TCP admin port. Default 28016 — restrict it to your admin IP.",
       "rconPassword": "RCON password",
       "rconPasswordHint": "Long random value. Anyone with it has full console access.",
       "generatePassword": "Generate",
       "autoUpdate": "Include SteamCMD auto-update before start",
-      "autoUpdateHint": "Runs +app_update 258550 validate before launching RustDedicated.",
+      "autoUpdateHint": "Runs +app_update 258550 validate before launching RustDedicated. Warning: this overwrites Oxide/Carbon back to vanilla on every start — disable it on modded servers.",
+      "autoUpdateOxideTitle": "Oxide / Carbon warning",
+      "autoUpdateOxideWarning": "Running SteamCMD (+app_update 258550 validate) inside the start script/recreate loop reverts Oxide or Carbon files back to vanilla. For a modded server, turn auto-update off (or apply the Modded preset) and update Rust, then Oxide/Carbon, then plugins manually in a maintenance window.",
+      "autoUpdateGuideLink": "Open the manual Oxide/Carbon update guide →",
       "autoRestart": "Auto-restart loop on crash",
       "autoRestartHint": "Wraps the server in a restart loop so it comes back after a crash.",
       "installPathLinux": "Linux install path",
@@ -690,8 +697,8 @@
       "exportLdLibraryPathHint": "Adds the RustDedicated_Data plugin directory for Linux plugin compatibility.",
       "memoryLimit": {
         "label": "Docker memory limit",
-        "placeholder": "8g",
-        "hint": "Container memory limit such as 4g, 8g or 16g. Used by the generated docker-compose.yml."
+        "placeholder": "12g",
+        "hint": "Container memory limit such as 12g, 16g or 32g. Minimum host is 12 GB RAM and 15 GB SSD/NVMe (Facepunch); used by the generated docker-compose.yml."
       }
     },
     "levels": {
@@ -711,7 +718,8 @@
       "copy": "Copy",
       "copied": "Copied!",
       "copyFailed": "Copy failed",
-      "download": "Download"
+      "download": "Download",
+      "dockerNote": "Uses didstopia/rust-server env vars from its README: RUST_SERVER_QUERYPORT sets the query port and RUST_RCON_WEB=0 selects legacy +rcon.web 0 (RCON stays enabled). The image installs/updates on startup in RUST_START_MODE=0; set auto-update off (RUST_START_MODE=2) for Oxide/Carbon servers."
     },
     "firewall": {
       "label": "UFW firewall hint"
@@ -2712,7 +2720,7 @@
   "rustRamCalculator": {
     "meta": {
       "title": "Rust RAM, Worldsize & Entities Calculator — SrvCraft",
-      "description": "Estimate Rust server RAM, peak entity count, and optimal gc.buffer by worldsize (3000–6000), player slots, Oxide/Carbon plugins, and wipe age."
+      "description": "Estimate Rust server RAM, peak entity count and optimal gc.buffer by worldsize (1000–6000), player slots, Oxide/Carbon plugins and wipe age."
     },
     "title": "Rust RAM, Worldsize & Entities Calculator",
     "description": "Pick worldsize, max players, modding framework, and wipe stage to estimate server RAM, peak entities, gc.buffer, and performance flags.",
@@ -2726,7 +2734,7 @@
     "controls": {
       "heading": "Server inputs",
       "worldsize": "Map size (server.worldsize)",
-      "worldsizeHint": "Map area scales quadratically: worldsize 6000 covers 4× the area of 3000 and needs much more base RAM.",
+      "worldsizeHint": "1000–6000. Facepunch minimum host: 12 GB free RAM and 15 GB free SSD/NVMe (6k maps need more). Area scales quadratically: worldsize 6000 covers 4× the area of 3000 and needs much more base RAM.",
       "maxPlayers": "Max players",
       "modding": "Modding framework",
       "moddingOptions": {

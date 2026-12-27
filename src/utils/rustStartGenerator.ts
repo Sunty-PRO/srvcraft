@@ -15,7 +15,7 @@ export const RUST_MAP_LEVELS: readonly RustMapLevel[] = [
 
 export const RUST_START_LIMITS = {
   worldsize: { min: 1000, max: 6000 },
-  seed: { min: 1, max: 2147483647 },
+  seed: { min: 0, max: 2147483647 },
   maxplayers: { min: 1, max: 500 },
   saveinterval: { min: 60, max: 86400 },
   tickrate: { min: 10, max: 60 },
@@ -71,14 +71,15 @@ export const RUST_START_DEFAULTS: RustStartConfig = {
   steamcmdPathLinux: '/usr/games/steamcmd',
   steamcmdPathWindows: 'C:\\steamcmd\\steamcmd.exe',
   exportLdLibraryPath: false,
-  memoryLimit: '8g',
+  memoryLimit: '12g',
 };
 
 export type RustStartPresetId =
   | 'vanillaMonthly'
   | 'smallFastWipe'
   | 'highPopMain'
-  | 'pveFriends';
+  | 'pveFriends'
+  | 'moddedNoAutoUpdate';
 
 export interface RustStartPreset {
   id: RustStartPresetId;
@@ -102,6 +103,10 @@ export const RUST_START_PRESETS: readonly RustStartPreset[] = [
     id: 'pveFriends',
     values: { worldsize: 3500, maxplayers: 20, pve: true },
   },
+  {
+    id: 'moddedNoAutoUpdate',
+    values: { autoUpdate: false, exportLdLibraryPath: true },
+  },
 ];
 
 export function isPresetActive(config: RustStartConfig, preset: RustStartPreset): boolean {
@@ -119,7 +124,42 @@ function randomUint32(): number {
 }
 
 export function generateRandomSeed(): number {
-  return (randomUint32() % RUST_START_LIMITS.seed.max) + 1;
+  return randomUint32() % (RUST_START_LIMITS.seed.max + 1);
+}
+
+export function getRecommendedRustQueryPort(port: number, rconPort: number): number | null {
+  const highest = Math.max(port, rconPort);
+  if (!Number.isFinite(highest) || highest >= RUST_START_LIMITS.port.max) return null;
+  return Math.max(RUST_START_LIMITS.port.min, Math.round(highest) + 1);
+}
+
+export type RustPortKey = 'port' | 'queryport' | 'rconPort' | 'appPort';
+
+export function findRustPortConflicts(
+  config: Pick<RustStartConfig, RustPortKey>,
+): RustPortKey[] {
+  const entries: [RustPortKey, number][] = [
+    ['port', config.port],
+    ['queryport', config.queryport],
+    ['rconPort', config.rconPort],
+    ['appPort', config.appPort],
+  ];
+  const counts = new Map<number, number>();
+  for (const [, value] of entries) {
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  return entries.filter(([, value]) => (counts.get(value) ?? 0) > 1).map(([key]) => key);
+}
+
+function findAvailablePort(start: number, used: Set<number>): number {
+  const min = RUST_START_LIMITS.port.min;
+  const max = RUST_START_LIMITS.port.max;
+  let candidate = Math.min(max, Math.max(min, start));
+  for (let i = 0; i <= max - min; i += 1) {
+    if (!used.has(candidate)) return candidate;
+    candidate = candidate >= max ? min : candidate + 1;
+  }
+  return candidate;
 }
 
 const PASSWORD_ALPHABET =
@@ -178,6 +218,52 @@ interface NormalizedConfig {
 }
 
 function normalizeConfig(cfg: RustStartConfig): NormalizedConfig {
+  const port = clampInt(
+    cfg.port,
+    RUST_START_DEFAULTS.port,
+    RUST_START_LIMITS.port.min,
+    RUST_START_LIMITS.port.max,
+  );
+  let rconPort = clampInt(
+    cfg.rconPort,
+    RUST_START_DEFAULTS.rconPort,
+    RUST_START_LIMITS.port.min,
+    RUST_START_LIMITS.port.max,
+  );
+  const appPortRaw = clampInt(
+    cfg.appPort,
+    RUST_START_DEFAULTS.appPort,
+    RUST_START_LIMITS.port.min,
+    RUST_START_LIMITS.port.max,
+  );
+  let queryport = clampInt(
+    cfg.queryport,
+    RUST_START_DEFAULTS.queryport,
+    RUST_START_LIMITS.port.min,
+    RUST_START_LIMITS.port.max,
+  );
+
+  // server.queryport cannot equal server.port. Keep all four ports unique in generated files.
+  const usedPorts = new Set<number>([port]);
+  if (rconPort === port) {
+    rconPort = findAvailablePort(port + 1, usedPorts);
+  }
+  usedPorts.add(rconPort);
+
+  if (queryport === port || queryport === rconPort) {
+    const recommended = getRecommendedRustQueryPort(port, rconPort);
+    queryport = findAvailablePort(
+      recommended ?? rconPort + 1,
+      usedPorts,
+    );
+  }
+  usedPorts.add(queryport);
+
+  let appPort = appPortRaw;
+  if (usedPorts.has(appPort)) {
+    appPort = findAvailablePort(appPort + 1, usedPorts);
+  }
+
   return {
     hostname: cleanLine(cfg.hostname) || RUST_START_DEFAULTS.hostname,
     identity: normalizeIdentity(cfg.identity),
@@ -213,32 +299,12 @@ function normalizeConfig(cfg: RustStartConfig): NormalizedConfig {
       RUST_START_LIMITS.tickrate.max,
     ),
     pve: cfg.pve,
-    port: clampInt(
-      cfg.port,
-      RUST_START_DEFAULTS.port,
-      RUST_START_LIMITS.port.min,
-      RUST_START_LIMITS.port.max,
-    ),
-    queryport: clampInt(
-      cfg.queryport,
-      RUST_START_DEFAULTS.queryport,
-      RUST_START_LIMITS.port.min,
-      RUST_START_LIMITS.port.max,
-    ),
+    port,
+    queryport,
     rconWeb: cfg.rconWeb,
-    rconPort: clampInt(
-      cfg.rconPort,
-      RUST_START_DEFAULTS.rconPort,
-      RUST_START_LIMITS.port.min,
-      RUST_START_LIMITS.port.max,
-    ),
+    rconPort,
     rconPassword: cleanLine(cfg.rconPassword) || RUST_START_DEFAULTS.rconPassword,
-    appPort: clampInt(
-      cfg.appPort,
-      RUST_START_DEFAULTS.appPort,
-      RUST_START_LIMITS.port.min,
-      RUST_START_LIMITS.port.max,
-    ),
+    appPort,
     autoUpdate: cfg.autoUpdate,
     autoRestart: cfg.autoRestart,
     installPathLinux: cleanLine(cfg.installPathLinux) || RUST_START_DEFAULTS.installPathLinux,
@@ -332,6 +398,8 @@ export function generateLinuxStartScript(
   }
 
   const updateLines = [
+    '# WARNING: +app_update 258550 validate overwrites Oxide/Carbon back to vanilla.',
+    '# On modded servers disable autoUpdate and update Rust, Oxide/Carbon, then plugins manually.',
     'if ! "$STEAMCMD" +force_install_dir "$INSTALL_DIR" +login anonymous +app_update 258550 validate +quit; then',
     '  echo "[$(date -u +%FT%TZ)] SteamCMD update failed, starting existing build"',
     'fi',
@@ -396,6 +464,9 @@ export function generateWindowsStartScript(
   if (cfg.autoUpdate) {
     lines.push('');
     lines.push(
+      'rem WARNING: +app_update 258550 validate overwrites Oxide/Carbon back to vanilla. Disable autoUpdate for modded servers.',
+    );
+    lines.push(
       '"%STEAMCMD%" +force_install_dir "%INSTALL_DIR%" +login anonymous +app_update 258550 validate +quit',
     );
   }
@@ -458,13 +529,17 @@ export function generateSystemdUnit(
 
 export function generateUfwHint(rawConfig: RustStartConfig): string {
   const cfg = normalizeConfig(rawConfig);
-  return `ufw allow ${cfg.port}/udp && ufw allow ${cfg.queryport}/udp && ufw allow ${cfg.rconPort}/tcp && ufw allow ${cfg.appPort}/tcp`;
+  return [
+    `sudo ufw allow ${cfg.port}/udp && sudo ufw allow ${cfg.queryport}/udp`,
+    `sudo ufw allow from <ADMIN_IP> to any port ${cfg.rconPort} proto tcp  # WebRCON: admin IP, VPN or SSH tunnel only`,
+    `# sudo ufw allow ${cfg.appPort}/tcp  # Uncomment only if players use the Rust+ mobile app`,
+  ].join('\n');
 }
 
 function sanitizeMemoryLimit(value: string | undefined): string {
   const trimmed = cleanLine(value ?? '').toLowerCase();
-  if (trimmed === '') return '8g';
-  return /^\d+(?:\.\d+)?[kmg]?$/.test(trimmed) ? trimmed : '8g';
+  if (trimmed === '') return '12g';
+  return /^\d+(?:\.\d+)?[kmg]?$/.test(trimmed) ? trimmed : '12g';
 }
 
 function quoteYaml(value: string): string {
@@ -478,6 +553,16 @@ export function generateDockerCompose(
   const cfg = normalizeConfig(rawConfig);
   const memoryLimit = sanitizeMemoryLimit(rawConfig.memoryLimit);
 
+  const startupArgs = [
+    '-batchmode',
+    '-load',
+    '-nographics',
+    '+server.secure 1',
+    `+server.level "${cfg.level}"`,
+    `+server.tickrate ${cfg.tickrate}`,
+    ...(cfg.pve ? ['+server.pve true'] : []),
+  ].join(' ');
+
   const lines: string[] = [
     'services:',
     '  rust:',
@@ -490,20 +575,22 @@ export function generateDockerCompose(
     `      - "${cfg.rconPort}:${cfg.rconPort}/tcp"`,
     `      - "${cfg.appPort}:${cfg.appPort}/tcp"`,
     '    environment:',
-    '      STEAMCMD_APP_ID: "258550"',
-    `      SERVER_HOSTNAME: ${quoteYaml(cfg.hostname)}`,
-    `      SERVER_IDENTITY: ${quoteYaml(cfg.identity)}`,
-    `      SERVER_LEVEL: ${quoteYaml(cfg.level)}`,
-    `      SERVER_WORLDSIZE: "${cfg.worldsize}"`,
-    `      SERVER_SEED: "${cfg.seed}"`,
-    `      SERVER_MAXPLAYERS: "${cfg.maxplayers}"`,
-    `      SERVER_PORT: "${cfg.port}"`,
-    `      SERVER_QUERYPORT: "${cfg.queryport}"`,
-    `      RCON_ENABLED: "${cfg.rconWeb ? 'true' : 'false'}"`,
-    `      RCON_PORT: "${cfg.rconPort}"`,
-    `      RCON_PASSWORD: ${quoteYaml(cfg.rconPassword)}`,
-    `      APP_PORT: "${cfg.appPort}"`,
-    `      AUTO_UPDATE: "${cfg.autoUpdate ? 'true' : 'false'}"`,
+    '      # Variable names follow the didstopia/rust-server README.',
+    '      # WARNING: autoUpdate (RUST_START_MODE=0) runs +app_update 258550 validate and overwrites Oxide/Carbon to vanilla.',
+    `      RUST_SERVER_NAME: ${quoteYaml(cfg.hostname)}`,
+    `      RUST_SERVER_IDENTITY: ${quoteYaml(cfg.identity)}`,
+    `      RUST_SERVER_SEED: "${cfg.seed}"`,
+    `      RUST_SERVER_WORLDSIZE: "${cfg.worldsize}"`,
+    `      RUST_SERVER_MAXPLAYERS: "${cfg.maxplayers}"`,
+    `      RUST_SERVER_PORT: "${cfg.port}"`,
+    `      RUST_SERVER_QUERYPORT: "${cfg.queryport}"`,
+    `      RUST_SERVER_SAVE_INTERVAL: "${cfg.saveinterval}"`,
+    `      RUST_RCON_WEB: "${cfg.rconWeb ? '1' : '0'}"`,
+    `      RUST_RCON_PORT: "${cfg.rconPort}"`,
+    `      RUST_RCON_PASSWORD: ${quoteYaml(cfg.rconPassword)}`,
+    `      RUST_APP_PORT: "${cfg.appPort}"`,
+    `      RUST_SERVER_STARTUP_ARGUMENTS: ${quoteYaml(startupArgs)}`,
+    `      RUST_START_MODE: "${cfg.autoUpdate ? '0' : '2'}"`,
     '    volumes:',
     '      - ./rust:/steamcmd/rust',
     '    deploy:',

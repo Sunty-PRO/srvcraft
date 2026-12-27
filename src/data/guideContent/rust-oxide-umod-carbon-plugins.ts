@@ -269,7 +269,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Rust’s monthly force wipe lands on the first Thursday of each month, when Facepunch publishes a new server build and many servers wipe the map. Modded servers have an extra dependency chain: the Rust server build, the Oxide or Carbon framework build and every plugin must match. Plan a short maintenance window after the Rust update instead of letting an automatic SteamCMD update restart a modded server before the framework is ready.',
+      text: 'Rust’s monthly force wipe lands on the first Thursday of each month, when Facepunch publishes a new server build and many servers wipe the map. Modded servers have an extra dependency chain: the Rust server build, the Oxide or Carbon framework build and every plugin must match. Running `+app_update 258550 validate` from the startup script overwrites Oxide/Carbon back to vanilla, so disable startup auto-update on modded servers and plan a short maintenance window after the Rust update instead of letting an automatic SteamCMD update restart a modded server before the framework is ready.',
     },
     {
       type: 'list',
@@ -478,7 +478,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Ежемесячный принудительный вайп Rust происходит в первый четверг месяца, когда Facepunch выпускает новую серверную сборку и многие серверы сбрасывают карту. У модовых серверов появляется дополнительная цепочка зависимостей: сборка сервера Rust, сборка фреймворка Oxide или Carbon и каждый плагин должны совпадать. Планируйте короткое окно обслуживания после обновления Rust, а не позволяйте автоматическому SteamCMD перезапускать модовый сервер раньше готовности фреймворка.',
+      text: 'Ежемесячный принудительный вайп Rust происходит в первый четверг месяца, когда Facepunch выпускает новую серверную сборку и многие серверы сбрасывают карту. У модовых серверов появляется дополнительная цепочка зависимостей: сборка сервера Rust, сборка фреймворка Oxide или Carbon и каждый плагин должны совпадать. Запуск `+app_update 258550 validate` в стартовом скрипте перезаписывает Oxide/Carbon обратно на vanilla, поэтому отключите автообновление при старте на модовых серверах и планируйте короткое окно обслуживания после обновления Rust, а не позволяйте автоматическому SteamCMD перезапускать модовый сервер раньше готовности фреймворка.',
     },
     {
       type: 'list',

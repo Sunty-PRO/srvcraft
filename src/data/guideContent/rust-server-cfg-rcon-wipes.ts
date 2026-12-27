@@ -14,10 +14,11 @@ const layoutCode = [
 ].join('\n');
 
 const ufwCode = [
-  '# Ports: 28015/udp (game), 28016/tcp (WebRCON, admin IP only), 28082/tcp (Rust+)',
+  '# Ports: 28015/udp (game), 28017/udp (query), 28016/tcp (WebRCON, admin IP only), 28082/tcp (Rust+ mobile app, optional)',
   "sudo ufw allow 28015/udp comment 'Rust game port'",
-  "sudo ufw allow 28082/tcp comment 'Rust+ companion app'",
+  "sudo ufw allow 28017/udp comment 'Rust query port'",
   "sudo ufw allow from 203.0.113.10 to any port 28016 proto tcp comment 'Rust RCON admin IP'",
+  "# sudo ufw allow 28082/tcp comment 'Rust+ mobile app (optional)'",
   'sudo ufw allow OpenSSH',
   'sudo ufw enable',
   'sudo ufw status numbered',
@@ -31,18 +32,19 @@ cd "$(dirname "$0")"
   +server.hostname "SrvCraft Rust" \
   +server.maxplayers 100 \
   +server.port 28015 \
+  +server.queryport 28017 \
   +rcon.web 1 \
   +rcon.port 28016 \
   +rcon.password "CHANGE_ME_LONG_RANDOM_PASSWORD" \
   +app.port 28082 \
-  +server.worldsize 3500 \
+  +server.worldsize 4000 \
   +server.seed 12345`;
 
 const serverCfgCode = [
   'server.hostname "SrvCraft Rust"',
   'server.description "Community server | Map wipe monthly"',
   'server.maxplayers 100',
-  'server.saveinterval 300',
+  'server.saveinterval 600',
   'server.pve false',
   'server.stability true',
   'server.radiation true',
@@ -63,7 +65,7 @@ rm -f server/my-rust/proceduralmap.*.map server/my-rust/proceduralmap.*.sav
 # Blueprint wipe: reset researched blueprints
 rm -f server/my-rust/player.blueprints.*.db`;
 
-const checkPortsCode = "sudo ss -tulpn | grep -E '28015|28016|28082'";
+const checkPortsCode = "sudo ss -tulpn | grep -E '28015|28017|28016|28082'";
 
 const content: GuideContent = {
   en: [
@@ -78,7 +80,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'A Rust dedicated server stores per-server configuration under `server/<identity>/`, where `<identity>` is the value passed with `+server.identity` on the command line (for example `server/my-rust/cfg/server.cfg`). Start-up settings such as `server.hostname`, `server.maxplayers`, `server.worldsize`, `server.seed` and RCON options normally live in the launch script, while `server.cfg` holds runtime convars executed at boot — and can be re-read later with the `server.readcfg` command.',
+      text: 'A Rust dedicated server stores per-server configuration under `server/<identity>/`, where `<identity>` is the value passed with `+server.identity` on the command line (for example `server/my-rust/cfg/server.cfg`). Start-up settings such as `server.hostname`, `server.maxplayers`, `server.worldsize`, `server.seed`, ports and RCON options normally live in the launch script, while `server.cfg` holds runtime convars executed at boot — and can be re-read later with the `server.readcfg` command. Important: `server.cfg` is read at startup and takes priority over command-line arguments for most convars, so avoid duplicating ports or RCON settings there with different values; keep them in the start script.',
     },
     {
       type: 'code',
@@ -99,11 +101,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'ports',
-      text: 'Required ports: 28015/udp, 28016/tcp and 28082/tcp',
+      text: 'Required ports: 28015/udp, 28017/udp, 28016/tcp and 28082/tcp',
     },
     {
       type: 'paragraph',
-      text: 'Rust uses UDP `28015` for game traffic (configurable with `+server.port`), TCP `28016` for WebRCON (`+rcon.port`) and TCP `28082` for Rust+ companion app pairing (`+app.port`). Open the game port to players; keep RCON and Rust+ restricted to trusted IPs or a VPN whenever possible.',
+      text: 'Rust uses UDP `28015` for game traffic (`+server.port`), UDP `28017` for server-browser queries (`+server.queryport`), TCP `28016` for WebRCON (`+rcon.port`) and TCP `28082` for Rust+ mobile app pairing (`+app.port`). `server.queryport` must not equal `server.port`; if omitted, Rust defaults it to `1 + max(server.port, rcon.port)`. Open the game and query ports to players; keep RCON restricted to trusted IPs, a VPN or an SSH tunnel, and open Rust+ only if players use the mobile app.',
     },
     {
       type: 'code',
@@ -160,7 +162,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: '`server.cfg` is a plain-text list of console commands, one per line, executed on boot for that server identity. Use it for gameplay convars you want to tune without editing the launch command. After editing, run `server.readcfg` from WebRCON to apply commands that support runtime reload, or restart the server.',
+      text: '`server.cfg` is a plain-text list of console commands, one per line, executed on boot for that server identity. It takes priority over command-line arguments for most convars, so use it for gameplay convars you want to tune without editing the launch command, and keep ports/RCON in the launch script instead of duplicating them here with different values. After editing, run `server.readcfg` from WebRCON to apply commands that support runtime reload, or restart the server.',
     },
     {
       type: 'code',
@@ -178,7 +180,7 @@ const content: GuideContent = {
         '`decay.upkeep true` — upkeep resources are consumed from the tool cupboard; when they run out, the base decays.',
         '`decay.upkeep false` — disables the upkeep mechanic entirely. Test this on a staging server first because it changes the whole economy.',
         '`decay.scale 1.0` — standard decay speed. `0.5` halves decay, `2.0` doubles it, `0` disables decay damage.',
-        '`server.saveinterval 300` — save the world every 300 seconds. Lower values reduce progress loss on crashes; very low values add disk I/O.',
+        '`server.saveinterval 600` — save the world every 600 seconds (default). Lower values reduce progress loss on crashes; very low values add disk I/O.',
       ],
     },
     {
@@ -226,9 +228,9 @@ const content: GuideContent = {
       type: 'list',
       ordered: true,
       items: [
-        'Check the startup console for `server.cfg` errors and confirm the ports are listening with `sudo ss -tulpn | grep -E \'28015|28016|28082\'`.',
+        'Check the startup console for `server.cfg` errors and confirm the ports are listening with `sudo ss -tulpn | grep -E \'28015|28017|28016|28082\'`.',
         'Connect with a WebRCON client using `rcon.web 1` and run `server.readcfg` after editing `server.cfg`.',
-        'Confirm `decay.upkeep` and `decay.scale` in game with a test tool cupboard, and join via Rust+ only if TCP 28082 is intentionally open.',
+        'Confirm `decay.upkeep` and `decay.scale` in game with a test tool cupboard, and join via Rust+ only if TCP 28082 is intentionally open for the mobile app.',
         'Announce the wipe schedule in your server description and Discord so map and blueprint wipes are never a surprise.',
       ],
     },
@@ -251,7 +253,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Выделенный сервер Rust хранит конфигурацию каждого сервера в `server/<identity>/`, где `<identity>` — значение, переданное через `+server.identity` в командной строке (например, `server/my-rust/cfg/server.cfg`). Параметры запуска вроде `server.hostname`, `server.maxplayers`, `server.worldsize`, `server.seed` и опции RCON обычно живут в скрипте запуска, а `server.cfg` содержит конвары, выполняемые при старте, — и его можно перечитать командой `server.readcfg`.',
+      text: 'Выделенный сервер Rust хранит конфигурацию каждого сервера в `server/<identity>/`, где `<identity>` — значение, переданное через `+server.identity` в командной строке (например, `server/my-rust/cfg/server.cfg`). Параметры запуска вроде `server.hostname`, `server.maxplayers`, `server.worldsize`, `server.seed`, портов и опций RCON обычно живут в скрипте запуска, а `server.cfg` содержит конвары, выполняемые при старте, — и его можно перечитать командой `server.readcfg`. Важно: `server.cfg` читается при запуске и имеет приоритет над аргументами командной строки для большинства конваров, поэтому не дублируйте в нём порты и RCON с другими значениями — задавайте их в скрипте запуска.',
     },
     {
       type: 'code',
@@ -272,11 +274,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'ports',
-      text: 'Нужные порты: 28015/udp, 28016/tcp и 28082/tcp',
+      text: 'Нужные порты: 28015/udp, 28017/udp, 28016/tcp и 28082/tcp',
     },
     {
       type: 'paragraph',
-      text: 'Rust использует UDP `28015` для игрового трафика (настраивается через `+server.port`), TCP `28016` для WebRCON (`+rcon.port`) и TCP `28082` для сопряжения с приложением Rust+ (`+app.port`). Игровой порт открывайте игрокам; RCON и Rust+ по возможности ограничивайте доверенными IP или VPN.',
+      text: 'Rust использует UDP `28015` для игрового трафика (`+server.port`), UDP `28017` для запросов из браузера серверов (`+server.queryport`), TCP `28016` для WebRCON (`+rcon.port`) и TCP `28082` для сопряжения с мобильным приложением Rust+ (`+app.port`). `server.queryport` не должен совпадать с `server.port`; если его не задать, Rust берёт `1 + max(server.port, rcon.port)`. Игровой и query-порты открывайте игрокам; RCON ограничивайте доверенными IP, VPN или SSH-туннелем, а Rust+ открывайте только если игроки пользуются приложением.',
     },
     {
       type: 'code',
@@ -333,7 +335,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: '`server.cfg` — простой текстовый список консольных команд, по одной на строку, выполняемых при запуске для данного identity. Используйте его для игровых конваров, которые хотите менять без правки команды запуска. После правки выполните `server.readcfg` через WebRCON, чтобы применить команды с поддержкой перезагрузки на лету, или перезапустите сервер.',
+      text: '`server.cfg` — простой текстовый список консольных команд, по одной на строку, выполняемых при запуске для данного identity. Он имеет приоритет над аргументами командной строки для большинства конваров, поэтому используйте его для игровых параметров, которые хотите менять без правки команды запуска, а порты и RCON держите в скрипте запуска и не дублируйте здесь с другими значениями. После правки выполните `server.readcfg` через WebRCON, чтобы применить команды с поддержкой перезагрузки на лету, или перезапустите сервер.',
     },
     {
       type: 'code',
@@ -351,7 +353,7 @@ const content: GuideContent = {
         '`decay.upkeep true` — ресурсы содержания списываются из шкафа; когда они заканчиваются, база разрушается.',
         '`decay.upkeep false` — полностью отключает механику содержания. Сначала проверьте это на тестовом сервере, так как меняется вся экономика.',
         '`decay.scale 1.0` — стандартная скорость разрушения. `0.5` замедляет вдвое, `2.0` ускоряет вдвое, `0` отключает урон от разрушения.',
-        '`server.saveinterval 300` — сохранять мир каждые 300 секунд. Меньшие значения уменьшают потерю прогресса при падении, но слишком частые сохранения увеличивают нагрузку на диск.',
+        '`server.saveinterval 600` — сохранять мир каждые 600 секунд (по умолчанию). Меньшие значения уменьшают потерю прогресса при падении, но слишком частые сохранения увеличивают нагрузку на диск.',
       ],
     },
     {
@@ -399,9 +401,9 @@ const content: GuideContent = {
       type: 'list',
       ordered: true,
       items: [
-        'Проверьте консоль запуска на ошибки `server.cfg` и убедитесь, что порты слушаются: `sudo ss -tulpn | grep -E \'28015|28016|28082\'`.',
+        'Проверьте консоль запуска на ошибки `server.cfg` и убедитесь, что порты слушаются: `sudo ss -tulpn | grep -E \'28015|28017|28016|28082\'`.',
         'Подключитесь WebRCON-клиентом с `rcon.web 1` и выполните `server.readcfg` после правки `server.cfg`.',
-        'Проверьте `decay.upkeep` и `decay.scale` в игре на тестовом шкафу, а к Rust+ подключайтесь только если TCP 28082 открыт намеренно.',
+        'Проверьте `decay.upkeep` и `decay.scale` в игре на тестовом шкафу, а к Rust+ подключайтесь только если TCP 28082 открыт намеренно для мобильного приложения.',
         'Опубликуйте расписание вайпов в описании сервера и Discord, чтобы вайпы карты и чертежей никогда не были сюрпризом.',
       ],
     },

@@ -109,7 +109,7 @@
     {
       "key": "server.saveinterval",
       "type": "number",
-      "default": 300,
+      "default": 600,
       "category": "general",
       "min": 10,
       "max": 3600,
@@ -118,8 +118,8 @@
         "ru": "Интервал сохранения (сек)"
       },
       "description": {
-        "en": "How often the server saves the world to disk, in seconds. Lower values reduce progress loss on crashes.",
-        "ru": "Как часто сервер сохраняет мир на диск, в секундах. Меньшие значения уменьшают потерю прогресса при сбоях."
+        "en": "How often the server saves the world to disk, in seconds (default 600). Lower values reduce progress loss on crashes but increase disk I/O.",
+        "ru": "Как часто сервер сохраняет мир на диск, в секундах (по умолчанию 600). Меньшие значения уменьшают потерю прогресса при сбоях, но повышают нагрузку на диск."
       }
     },
     {
@@ -169,7 +169,7 @@
     {
       "key": "server.worldsize",
       "type": "number",
-      "default": 3500,
+      "default": 4000,
       "category": "world",
       "min": 1000,
       "max": 6000,
@@ -178,8 +178,8 @@
         "ru": "Размер мира"
       },
       "description": {
-        "en": "World size in meters. Larger maps need more RAM and CPU and take longer to generate (default 3500).",
-        "ru": "Размер мира в метрах. Большие карты требуют больше RAM и CPU и дольше генерируются (по умолчанию 3500)."
+        "en": "World size in metres (range 1000–6000). Larger maps need more RAM and CPU and take longer to generate; Facepunch recommends at least 12 GB free RAM and 15 GB free SSD/NVMe, and 6k maps need more.",
+        "ru": "Размер мира в метрах (диапазон 1000–6000). Большие карты требуют больше RAM и CPU и дольше генерируются; Facepunch рекомендует минимум 12 ГБ свободной RAM и 15 ГБ свободного SSD/NVMe, а картам 6000 нужно больше."
       }
     },
     {
@@ -280,8 +280,24 @@
         "ru": "Порт сервера"
       },
       "description": {
-        "en": "UDP port players use to connect to the server (default 28015). Forward it on your router or firewall.",
-        "ru": "UDP-порт, по которому игроки подключаются к серверу (по умолчанию 28015). Пробросьте его на роутере или файрволе."
+        "en": "UDP game port players connect to (default 28015). Note: server.cfg is read at startup and takes priority over command-line arguments for most convars — set ports in the start script and avoid duplicating them here with different values.",
+        "ru": "UDP-игровой порт для подключения игроков (по умолчанию 28015). Важно: server.cfg читается при запуске и имеет приоритет над аргументами командной строки для большинства convar'ов — задавайте порты в скрипте запуска и не дублируйте их здесь с другими значениями."
+      }
+    },
+    {
+      "key": "server.queryport",
+      "type": "number",
+      "default": 28017,
+      "category": "network",
+      "min": 1,
+      "max": 65535,
+      "label": {
+        "en": "Query Port",
+        "ru": "Порт запросов (query)"
+      },
+      "description": {
+        "en": "UDP server-browser query port (default 28017; Rust defaults to 1 + max(server.port, rcon.port) if omitted). Must not equal server.port. Open 28017/udp; prefer setting +server.queryport in the start script rather than duplicating it here.",
+        "ru": "UDP-порт запросов из браузера серверов (по умолчанию 28017; если не задан, Rust берёт 1 + max(server.port, rcon.port)). Не должен совпадать с server.port. Откройте 28017/udp; лучше задавать +server.queryport в скрипте запуска, а не дублировать здесь."
       }
     },
     {
@@ -296,8 +312,8 @@
         "ru": "Порт RCON"
       },
       "description": {
-        "en": "TCP port used for RCON remote console access (default 28016). Restrict it with a firewall.",
-        "ru": "TCP-порт удалённой консоли RCON (по умолчанию 28016). Закройте его файрволом."
+        "en": "TCP port used for RCON remote console access (default 28016). Restrict it with a firewall. Because server.cfg overrides command-line convars, configure RCON ports consistently in one place — usually the start script.",
+        "ru": "TCP-порт удалённой консоли RCON (по умолчанию 28016). Закройте его файрволом. Так как server.cfg переопределяет convar'ы командной строки, задавайте порты RCON в одном месте — обычно в скрипте запуска."
       }
     },
     {

@@ -15,6 +15,8 @@ import {
   generateSystemdUnit,
   generateUfwHint,
   generateWindowsStartScript,
+  findRustPortConflicts,
+  getRecommendedRustQueryPort,
   isPresetActive,
   sanitizeIdentityInput,
   type RustMapLevel,
@@ -294,6 +296,25 @@ export default function RustStartGenerator({ lang, translations }: RustStartGene
     setConfig((previous) => ({ ...previous, [key]: value }));
   };
 
+  const updatePortOrRcon = (key: 'port' | 'rconPort', value: number) => {
+    setConfig((previous) => {
+      const previousRecommended = getRecommendedRustQueryPort(previous.port, previous.rconPort);
+      const next = { ...previous, [key]: value };
+      const nextRecommended = getRecommendedRustQueryPort(next.port, next.rconPort);
+      const queryWasRecommended =
+        previousRecommended !== null && previous.queryport === previousRecommended;
+      const queryCollides =
+        previous.queryport === next.port ||
+        previous.queryport === next.rconPort ||
+        previous.queryport === previous.port ||
+        previous.queryport === previous.rconPort;
+      if (nextRecommended !== null && (queryWasRecommended || queryCollides)) {
+        next.queryport = nextRecommended;
+      }
+      return next;
+    });
+  };
+
   const applyPreset = (preset: (typeof RUST_START_PRESETS)[number]) => {
     setConfig((previous) => ({ ...previous, ...preset.values }));
   };
@@ -312,6 +333,14 @@ export default function RustStartGenerator({ lang, translations }: RustStartGene
 
   const output = outputs[format];
   const ufwHint = useMemo(() => generateUfwHint(config), [config]);
+  const recommendedQueryPort = getRecommendedRustQueryPort(config.port, config.rconPort);
+  const portConflicts = findRustPortConflicts(config);
+  const hasPortConflicts = portConflicts.length > 0;
+  const duplicatePorts = Array.from(
+    new Set(
+      portConflicts.map((key) => config[key]),
+    ),
+  );
 
   const flashCopyStatus = useCallback((next: Exclude<CopyStatus, null>) => {
     setCopyStatus(next);
@@ -323,12 +352,14 @@ export default function RustStartGenerator({ lang, translations }: RustStartGene
   }, []);
 
   const handleCopy = async () => {
+    if (hasPortConflicts) return;
     const succeeded = await copyTextToClipboard(output);
     flashCopyStatus(succeeded ? 'copied' : 'error');
     if (succeeded) trackGoal('tool_copy', { tool: 'rust-start-generator' });
   };
 
   const handleDownload = () => {
+    if (hasPortConflicts) return;
     const blob = new Blob([output], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -627,7 +658,7 @@ export default function RustStartGenerator({ lang, translations }: RustStartGene
                       min={RUST_START_LIMITS.port.min}
                       max={RUST_START_LIMITS.port.max}
                       describedBy="rust-start-port-hint"
-                      onChange={(value) => updateConfig('port', value)}
+                      onChange={(value) => updatePortOrRcon('port', value)}
                     />
                   </div>
                   <FieldHint id="rust-start-port-hint">{t.fields.portHint}</FieldHint>
@@ -649,6 +680,19 @@ export default function RustStartGenerator({ lang, translations }: RustStartGene
                       onChange={(value) => updateConfig('queryport', value)}
                     />
                   </div>
+                  {recommendedQueryPort !== null &&
+                    recommendedQueryPort !== config.queryport && (
+                      <button
+                        type="button"
+                        onClick={() => updateConfig('queryport', recommendedQueryPort)}
+                        className={`${actionButtonClassName} mt-2`}
+                      >
+                        {t.fields.useRecommendedQueryport.replace(
+                          '{port}',
+                          String(recommendedQueryPort),
+                        )}
+                      </button>
+                    )}
                   <FieldHint id="rust-start-queryport-hint">{t.fields.queryportHint}</FieldHint>
                 </div>
                 <div>
@@ -665,7 +709,7 @@ export default function RustStartGenerator({ lang, translations }: RustStartGene
                       min={RUST_START_LIMITS.port.min}
                       max={RUST_START_LIMITS.port.max}
                       describedBy="rust-start-rcon-port-hint"
-                      onChange={(value) => updateConfig('rconPort', value)}
+                      onChange={(value) => updatePortOrRcon('rconPort', value)}
                     />
                   </div>
                   <FieldHint id="rust-start-rcon-port-hint">{t.fields.rconPortHint}</FieldHint>
@@ -690,6 +734,18 @@ export default function RustStartGenerator({ lang, translations }: RustStartGene
                   <FieldHint id="rust-start-app-port-hint">{t.fields.appPortHint}</FieldHint>
                 </div>
               </div>
+
+              {hasPortConflicts && (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-red-400/30 bg-red-400/[0.06] px-3.5 py-3 text-xs leading-relaxed text-red-200"
+                >
+                  {t.fields.portConflictError.replace(
+                    '{ports}',
+                    duplicatePorts.join(', '),
+                  )}
+                </p>
+              )}
 
               <FirewallPortLink lang={lang} gameSlug="rust" className="text-xs leading-relaxed text-gray-400" />
 
@@ -762,6 +818,21 @@ export default function RustStartGenerator({ lang, translations }: RustStartGene
                   onToggle={() => updateConfig('autoRestart', !config.autoRestart)}
                 />
               </div>
+
+              {config.autoUpdate && (
+                <aside className="rounded-lg border border-amber-400/30 bg-amber-400/[0.06] p-4 text-xs leading-relaxed text-amber-100">
+                  <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-amber-300">
+                    {t.fields.autoUpdateOxideTitle}
+                  </p>
+                  <p className="mt-1.5">{t.fields.autoUpdateOxideWarning}</p>
+                  <a
+                    href={`/${lang}/rust/guides/rust-oxide-umod-carbon-plugins/`}
+                    className="mt-2 inline-flex font-medium text-amber-200 underline decoration-amber-400/40 underline-offset-2 hover:text-amber-100"
+                  >
+                    {t.fields.autoUpdateGuideLink}
+                  </a>
+                </aside>
+              )}
 
               <ToggleCard
                 id="rust-start-ld-path"
@@ -900,8 +971,9 @@ export default function RustStartGenerator({ lang, translations }: RustStartGene
                 <button
                   type="button"
                   onClick={handleCopy}
+                  disabled={hasPortConflicts}
                   aria-label={copyLabel}
-                  className={`${actionButtonClassName} ${
+                  className={`${actionButtonClassName} disabled:cursor-not-allowed disabled:opacity-40 ${
                     copyStatus === 'copied'
                       ? 'border-orange-400/50 bg-orange-400/10 text-orange-300'
                       : ''
@@ -913,8 +985,9 @@ export default function RustStartGenerator({ lang, translations }: RustStartGene
                 <button
                   type="button"
                   onClick={handleDownload}
+                  disabled={hasPortConflicts}
                   aria-label={t.output.download}
-                  className={actionButtonClassName}
+                  className={`${actionButtonClassName} disabled:cursor-not-allowed disabled:opacity-40`}
                 >
                   <DownloadIcon />
                   <span>{t.output.download}</span>
@@ -939,11 +1012,17 @@ export default function RustStartGenerator({ lang, translations }: RustStartGene
             </p>
           </div>
 
+          {format === 'docker' && (
+            <p className="mt-3 rounded-lg border border-white/[0.10] bg-[#111317] px-3.5 py-3 text-xs leading-relaxed text-gray-400">
+              {t.output.dockerNote}
+            </p>
+          )}
+
           <div className="mt-3 rounded-lg border border-white/[0.10] bg-[#111317] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-gray-500">
               {t.firewall.label}
             </p>
-            <code className="mt-1.5 block overflow-x-auto whitespace-nowrap font-mono text-[11px] tabular-nums text-gray-300">
+            <code className="mt-1.5 block overflow-x-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed tabular-nums text-gray-300">
               {ufwHint}
             </code>
           </div>

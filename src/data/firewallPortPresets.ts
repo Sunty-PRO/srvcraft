@@ -72,6 +72,7 @@ export const FIREWALL_PORT_PRESETS: readonly FirewallGamePreset[] = [
     id: 'rust',
     rules: [
       { key: 'game', ports: '28015', protocol: 'udp', enabled: true },
+      { key: 'query', ports: '28017', protocol: 'udp', enabled: true },
       { key: 'rcon', ports: '28016', protocol: 'tcp', enabled: false },
       { key: 'rustPlus', ports: '28082', protocol: 'tcp', enabled: false },
     ],

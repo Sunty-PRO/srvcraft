@@ -268,7 +268,7 @@ export default function RustRamCalculator({ lang, translations }: RustRamCalcula
               <input
                 id="rust-ram-worldsize"
                 type="range"
-                min={3000}
+                min={1000}
                 max={6000}
                 step={250}
                 value={input.worldsize}
@@ -276,7 +276,7 @@ export default function RustRamCalculator({ lang, translations }: RustRamCalcula
                 className="mt-3 w-full"
               />
               <div className="mt-1 flex justify-between font-mono text-xs tabular-nums text-gray-500">
-                <span>3000</span>
+                <span>1000</span>
                 <span>6000</span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-gray-400">
