@@ -2,7 +2,7 @@ import type { GuideContent } from '../guides';
 
 const iniCode = [
   '[/Script/Pal.PalGameWorldSettings]',
-  'OptionSettings=(AdminPassword="CHANGE_ME_LONG_ADMIN_PASSWORD",ServerName="SrvCraft Palworld",ServerPlayerMaxNum=16,PublicPort=8211,RCONEnabled=True,RCONPort=25575,RESTAPIEnabled=True,RESTAPIPort=8212)',
+  'OptionSettings=(AdminPassword="CHANGE_ME_LONG_ADMIN_PASSWORD",ServerName="SrvCraft Palworld",ServerPlayerMaxNum=16,PublicPort=8211,RESTAPIEnabled=True,RESTAPIPort=8212,RCONEnabled=False,RCONPort=25575)',
 ].join('\n');
 
 const lineCheckCode = [
@@ -12,17 +12,17 @@ const lineCheckCode = [
 
 const firewallCode = [
   'sudo ufw allow OpenSSH',
-  'sudo ufw deny 25575/tcp',
   'sudo ufw deny 8212/tcp',
+  'sudo ufw deny 25575/tcp # legacy RCON, deprecated in 1.1',
   '# Or allow only your admin IP instead of denying everything:',
-  '# sudo ufw allow from 203.0.113.10 to any port 25575 proto tcp comment "Palworld RCON admin IP"',
   '# sudo ufw allow from 203.0.113.10 to any port 8212 proto tcp comment "Palworld REST API admin IP"',
+  '# sudo ufw allow from 203.0.113.10 to any port 25575 proto tcp comment "Palworld legacy RCON admin IP"',
   'sudo ufw status numbered',
 ].join('\n');
 
 const tunnelCode = [
-  '# From your admin workstation: forward both admin ports over SSH',
-  'ssh -N -L 25575:127.0.0.1:25575 -L 8212:127.0.0.1:8212 palworld@SERVER_IP',
+  '# From your admin workstation: forward the REST API (and legacy RCON port if enabled)',
+  'ssh -N -L 8212:127.0.0.1:8212 -L 25575:127.0.0.1:25575 palworld@SERVER_IP',
   '',
   '# Keep the tunnel open, then use localhost on your workstation',
 ].join('\n');
@@ -33,11 +33,13 @@ const dockerPortsCode = [
   '    ports:',
   '      - "8211:8211/udp"',
   '      - "27015:27015/udp"',
-  '      - "127.0.0.1:25575:25575/tcp"',
   '      - "127.0.0.1:8212:8212/tcp"',
+  '      # legacy RCON, deprecated in 1.1 — remove unless an old tool needs it',
+  '      - "127.0.0.1:25575:25575/tcp"',
 ].join('\n');
 
 const rconCode = [
+  '# Legacy only: RCON is deprecated in Palworld 1.1 and scheduled to stop functioning.',
   'export RCON_PASSWORD="CHANGE_ME_LONG_ADMIN_PASSWORD"',
   '',
   'rcon-cli --host 127.0.0.1 --port 25575 --password "$RCON_PASSWORD" "ShowPlayers"',
@@ -52,12 +54,19 @@ const apiCode = [
   '',
   'curl -fsS -u "admin:$PAL_ADMIN_PASSWORD" "$API/info"',
   'curl -fsS -u "admin:$PAL_ADMIN_PASSWORD" "$API/players"',
+  'curl -fsS -u "admin:$PAL_ADMIN_PASSWORD" "$API/settings"',
+  'curl -fsS -u "admin:$PAL_ADMIN_PASSWORD" "$API/metrics"',
+  '# /game-data requires the -enable-gamedata-api launch argument:',
+  'curl -fsS -u "admin:$PAL_ADMIN_PASSWORD" "$API/game-data"',
   'curl -fsS -u "admin:$PAL_ADMIN_PASSWORD" -H "Content-Type: application/json" \\',
   '  -X POST -d "{}" "$API/save"',
   'curl -fsS -u "admin:$PAL_ADMIN_PASSWORD" -H "Content-Type: application/json" \\',
-  '  -X POST -d \'{"message":"Server restart in 10 minutes"}\' "$API/broadcast"',
+  '  -X POST -d \'{"message":"Server restart in 10 minutes"}\' "$API/announce"',
   'curl -fsS -u "admin:$PAL_ADMIN_PASSWORD" -H "Content-Type: application/json" \\',
   '  -X POST -d \'{"waittime":60,"message":"Scheduled maintenance restart"}\' "$API/shutdown"',
+  '# Force stop immediately (no countdown; prefer /shutdown while players are online):',
+  'curl -fsS -u "admin:$PAL_ADMIN_PASSWORD" -H "Content-Type: application/json" \\',
+  '  -X POST -d "{}" "$API/stop"',
 ].join('\n');
 
 const restartScriptCode = [
@@ -73,7 +82,7 @@ const restartScriptCode = [
   'AUTH="admin:${PAL_ADMIN_PASSWORD:?set PAL_ADMIN_PASSWORD}"',
   '',
   'curl -fsS -u "$AUTH" -H "Content-Type: application/json" -X POST \\',
-  '  -d \'{"message":"Scheduled restart in 60 seconds — find a safe spot"}\' "$API/broadcast" >/dev/null',
+  '  -d \'{"message":"Scheduled restart in 60 seconds — find a safe spot"}\' "$API/announce" >/dev/null',
   'curl -fsS -u "$AUTH" -H "Content-Type: application/json" -X POST \\',
   '  -d "{}" "$API/save" >/dev/null',
   'curl -fsS -u "$AUTH" -H "Content-Type: application/json" -X POST \\',
@@ -102,16 +111,22 @@ const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'Once Palworld is running, daily administration happens through two optional interfaces: RCON for quick console commands and the HTTP REST API for scripts and dashboards. Both are disabled by default, both use the server’s admin password, and both listen on TCP ports that should never be exposed to the public internet. This guide enables them safely, covers the core admin commands and builds a graceful restart routine for Palworld’s long-uptime memory creep.',
+      text: 'Once Palworld is running, daily administration happens through the HTTP REST API — the primary interface for scripts, dashboards and admin actions. The older RCON console is officially deprecated in 1.1: Pocketpair’s docs say RCON is scheduled to stop functioning in an upcoming update, so enable it only for legacy tools. Both interfaces use the server’s admin password and listen on TCP ports that should never be exposed to the public internet. This guide enables the REST API safely, covers the core REST endpoints (plus legacy RCON commands) and builds a graceful restart routine for Palworld’s long-uptime memory creep.',
+    },
+    {
+      type: 'callout',
+      variant: 'warning',
+      title: 'RCON is deprecated in Palworld 1.1',
+      text: 'Official 1.1 docs mark RCON as **Deprecated** and state it is scheduled to stop functioning in an upcoming update. Use the REST API (`RESTAPIEnabled=True`, `RESTAPIPort=8212`) instead and keep `RCONEnabled=False` unless an old tool has no REST support.',
     },
     {
       type: 'heading',
       id: 'enable-admin-interfaces',
-      text: '1. Enable RCONEnabled and RESTAPIEnabled in PalWorldSettings.ini',
+      text: '1. Enable RESTAPIEnabled (and legacy RCONEnabled) in PalWorldSettings.ini',
     },
     {
       type: 'paragraph',
-      text: 'Stop the server, open `Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` inside the server directory (or `./palworld/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` for the Docker image) and add the RCON and REST API keys to the existing `OptionSettings=(...)` line. On Linux the default ports are TCP `25575` for RCON and TCP `8212` for the REST API. Keep `OptionSettings` on one physical line and choose a long random `AdminPassword` that is not reused anywhere else.',
+      text: 'Stop the server, open `Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` inside the server directory (or `./palworld/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` for the thijsvanloef Docker image, or `./Saved/Config/LinuxServer/PalWorldSettings.ini` for the official Pocketpair image) and add the REST API keys to the existing `OptionSettings=(...)` line. The REST API listens on TCP `8212` (`RESTAPIPort`) by default; legacy RCON uses TCP `25575`. Keep `OptionSettings` on one physical line and choose a long random `AdminPassword` that is not reused anywhere else.',
     },
     {
       type: 'code',
@@ -129,16 +144,16 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Changing admin ports requires a restart',
-      text: 'Both interfaces read their settings at startup. Restart the server after editing the INI, and verify the line count before starting so a wrapped `OptionSettings` line does not silently disable your changes. If you run Docker, also confirm the image reads the same `PalWorldSettings.ini` volume and that your compose environment does not override it.',
+      text: 'Both interfaces read their settings at startup. Restart the server after editing the INI, and verify the line count before starting so a wrapped `OptionSettings` line does not silently disable your changes. If you run thijsvanloef/palworld-server-docker, remember that Docker env vars override matching INI keys; with the official `ghcr.io/pocketpairjp/palserver` image, edit `./Saved/Config/LinuxServer/PalWorldSettings.ini`.',
     },
     {
       type: 'heading',
       id: 'network-isolation',
-      text: '2. Keep RCONPort and RESTAPIPort behind firewall or SSH tunnel',
+      text: '2. Keep RESTAPIPort (and legacy RCONPort) behind firewall or SSH tunnel',
     },
     {
       type: 'paragraph',
-      text: 'RCON can shut down, save and broadcast; the REST API exposes player lists and admin actions over HTTP Basic Auth. Treat both as full admin access. On a native install leave TCP `25575` and `8212` closed in ufw for the world and reach them through an SSH tunnel, or at minimum allow only your fixed admin IP. Never write a broad `ufw allow 25575/tcp` or `ufw allow 8212/tcp` rule.',
+      text: 'The REST API can save, shut down, announce, kick and ban; legacy RCON can do most of the same. Treat both as full admin access. On a native install leave TCP `8212` (and `25575` if legacy RCON is enabled) closed in ufw for the world and reach them through an SSH tunnel, or at minimum allow only your fixed admin IP. Never write a broad `ufw allow 8212/tcp` or `ufw allow 25575/tcp` rule.',
     },
     {
       type: 'code',
@@ -158,7 +173,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'For Docker, never publish admin ports as `25575:25575` or `8212:8212` on `0.0.0.0`. Bind them to host loopback only if you need local scripts, or keep them unpublished and run admin commands from inside the container network. Then use the SSH tunnel or firewall rules above for remote access.',
+      text: 'For Docker, never publish admin ports as `8212:8212` or `25575:25575` on `0.0.0.0`. Bind them to host loopback only if you need local scripts, or keep them unpublished and run admin commands from inside the container network. Then use the SSH tunnel or firewall rules above for remote access.',
     },
     {
       type: 'code',
@@ -170,16 +185,16 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Same password as the admin account',
-      text: 'Palworld RCON authenticates with `AdminPassword`, and the REST API uses Basic Auth with username `admin` and the same `AdminPassword`. A leaked password gives full control of the server. Rotate it if it ever appears in a log, screenshot or Discord message.',
+      text: 'The REST API uses Basic Auth with username `admin` and your `AdminPassword`; legacy RCON uses the same `AdminPassword`. A leaked password gives full control of the server. Rotate it if it ever appears in a log, screenshot or Discord message.',
     },
     {
       type: 'heading',
       id: 'rcon-commands',
-      text: '3. Essential admin commands over RCON',
+      text: '3. Legacy RCON commands (deprecated — prefer REST API)',
     },
     {
       type: 'paragraph',
-      text: 'Any RCON client that speaks the Source RCON protocol works; `rcon-cli` from the gorcon project is a small cross-platform option installed on your admin workstation or server host. Keep the password in an environment variable or local secret store instead of your shell history, and connect to `127.0.0.1` when using an SSH tunnel.',
+      text: 'RCON is deprecated in 1.1, but if you still have a legacy tool that requires it, any Source RCON client works; `rcon-cli` from the gorcon project is a small cross-platform option. Keep the password in an environment variable or local secret store instead of your shell history, connect to `127.0.0.1` through the SSH tunnel, and plan migration to the REST API endpoints in section 4 because RCON is scheduled to stop functioning.',
     },
     {
       type: 'code',
@@ -205,7 +220,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The official REST API runs on HTTP port `8212` by default and uses Basic Authentication with username `admin` and your `AdminPassword`. It is ideal for monitoring and automation because responses are structured JSON. The examples below assume you are on the server host or forwarding `8212` through the SSH tunnel; use `-k` only if you deliberately configured HTTPS with a self-signed certificate.',
+      text: 'The official REST API runs on HTTP port `8212` by default and uses Basic Authentication with username `admin` and your `AdminPassword`. It is the recommended admin interface because responses are structured JSON. The examples below assume you are on the server host or forwarding `8212` through the SSH tunnel; use `-k` only if you deliberately configured HTTPS with a self-signed certificate. In 1.1, `GET /v1/api/settings` returns the current server settings, `POST /v1/api/stop` force-stops the server and `GET /v1/api/game-data` returns a world actor snapshot (enable it with the `-enable-gamedata-api` launch argument).',
     },
     {
       type: 'code',
@@ -218,9 +233,13 @@ const content: GuideContent = {
       items: [
         '`GET /v1/api/info`: server name, description, version and player counts.',
         '`GET /v1/api/players`: connected player list with names and IDs.',
+        '`GET /v1/api/settings`: current server settings as JSON.',
+        '`GET /v1/api/metrics`: server FPS, player counts, uptime and base camp count.',
+        '`GET /v1/api/game-data`: world actor snapshot (requires `-enable-gamedata-api`).',
+        '`POST /v1/api/announce`: announces a chat message using a JSON body with a `message` field.',
         '`POST /v1/api/save`: saves the world; send an empty JSON object as the body.',
-        '`POST /v1/api/broadcast`: sends a chat message using a JSON body with a `message` field.',
         '`POST /v1/api/shutdown`: shuts down after `waittime` seconds and shows `message` to players.',
+        '`POST /v1/api/stop`: force-stops the server immediately without a countdown — avoid while players are online.',
         'Additional documented endpoints cover kicking, banning and unbanning players; check the official REST API reference before scripting them.',
       ],
     },
@@ -228,7 +247,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'tip',
       title: 'Test locally before opening a tunnel',
-      text: 'Run one `curl` against `127.0.0.1:8212` on the server first. If it fails, check that `RESTAPIEnabled=True` is inside the single `OptionSettings` line, the server was restarted, and the port matches `RESTAPIPort`.',
+      text: 'Run one `curl` against `127.0.0.1:8212` on the server first. If it fails, check that `RESTAPIEnabled=True` is inside the single `OptionSettings` line, the server was restarted, and the port matches `RESTAPIPort`. Use `/v1/api/announce` — not `/v1/api/broadcast` — for chat messages.',
     },
     {
       type: 'heading',
@@ -237,7 +256,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Palworld servers commonly show gradual RSS growth over long uptimes as bases, Pals and explored regions accumulate. A scheduled graceful restart during a low-population window resets memory without losing progress. Store the admin password in a root-only environment file, broadcast a warning, save, then ask the server to shut down after a countdown. With systemd `Restart=always` or Docker `restart: unless-stopped`, the service comes back automatically.',
+      text: 'Palworld servers commonly show gradual RSS growth over long uptimes as bases, Pals and explored regions accumulate. A scheduled graceful restart during a low-population window resets memory without losing progress. Store the admin password in a root-only environment file, announce a warning with `POST /v1/api/announce`, save with `POST /v1/api/save`, then ask the server to shut down after a countdown with `POST /v1/api/shutdown`. With systemd `Restart=always` or Docker `restart: unless-stopped`, the service comes back automatically.',
     },
     {
       type: 'code',
@@ -271,7 +290,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Never use kill -9 or docker kill for routine restarts',
-      text: 'A hard kill can interrupt a world save and corrupt the save. Always broadcast, save and use `Shutdown` first. Give the process enough time to exit and let systemd or Docker bring it back cleanly.',
+      text: 'A hard kill can interrupt a world save and corrupt the save. Always announce, save and use `/v1/api/shutdown` (or legacy RCON `Shutdown`) first. Give the process enough time to exit and let systemd or Docker bring it back cleanly.',
     },
     {
       type: 'toolCard',
@@ -290,9 +309,9 @@ const content: GuideContent = {
       type: 'list',
       ordered: true,
       items: [
-        'Add `RCONEnabled=True`, `RCONPort=25575`, `RESTAPIEnabled=True` and `RESTAPIPort=8212` to the single-line `OptionSettings` and restart.',
-        'Keep TCP `25575` and `8212` closed to the internet or restricted to your admin IP/SSH tunnel.',
-        'Test `ShowPlayers`, `Save`, `Broadcast` and `Shutdown` over RCON from localhost.',
+        'Add `RESTAPIEnabled=True` and `RESTAPIPort=8212` to the single-line `OptionSettings` and restart. Keep legacy `RCONEnabled=False` — RCON is deprecated in 1.1.',
+        'Keep TCP `8212` (and legacy `25575` if enabled) closed to the internet or restricted to your admin IP/SSH tunnel.',
+        'Use REST endpoints for daily admin work: `/v1/api/players`, `/v1/api/settings`, `/v1/api/save`, `/v1/api/announce` and `/v1/api/shutdown`.',
         'Test `/v1/api/info`, `/v1/api/players` and `/v1/api/save` with curl and Basic Auth `admin:<AdminPassword>`.',
         'Schedule a graceful restart during low population and monitor RSS so memory creep is caught early.',
         'Back up `Pal/Saved/SaveGames` and `Pal/Saved/Config` before major updates or settings changes.',
@@ -302,16 +321,22 @@ const content: GuideContent = {
   ru: [
     {
       type: 'paragraph',
-      text: 'После запуска Palworld повседневное администрирование идёт через два необязательных интерфейса: RCON для быстрых консольных команд и HTTP REST API для скриптов и панелей мониторинга. Оба по умолчанию выключены, оба используют пароль администратора сервера и слушают TCP-порты, которые нельзя открывать всему интернету. В этом руководстве безопасно включим их, разберём основные админ-команды и соберём корректный скрипт перезапуска против постепенного роста памяти Palworld.',
+      text: 'После запуска Palworld повседневное администрирование идёт через HTTP REST API — основной интерфейс для скриптов, панелей и админ-действий. Старая консоль RCON официально помечена как deprecated в 1.1: документация Pocketpair сообщает, что RCON перестанет работать в одном из будущих обновлений, поэтому включайте её только для устаревших инструментов. Оба интерфейса используют пароль администратора сервера и слушают TCP-порты, которые нельзя открывать всему интернету. В этом руководстве безопасно включим REST API, разберём основные REST-эндпоинты (и legacy-команды RCON) и соберём корректный скрипт перезапуска против постепенного роста памяти Palworld.',
+    },
+    {
+      type: 'callout',
+      variant: 'warning',
+      title: 'RCON устарел в Palworld 1.1',
+      text: 'Официальная документация 1.1 помечает RCON как **Deprecated** и сообщает, что он перестанет работать в одном из будущих обновлений. Используйте REST API (`RESTAPIEnabled=True`, `RESTAPIPort=8212`) и оставляйте `RCONEnabled=False`, если только старый инструмент не умеет работать с REST.',
     },
     {
       type: 'heading',
       id: 'enable-admin-interfaces',
-      text: '1. Включаем RCONEnabled и RESTAPIEnabled в PalWorldSettings.ini',
+      text: '1. Включаем RESTAPIEnabled (и legacy RCONEnabled) в PalWorldSettings.ini',
     },
     {
       type: 'paragraph',
-      text: 'Остановите сервер, откройте `Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` в каталоге сервера (или `./palworld/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` для Docker-образа) и добавьте ключи RCON и REST API в существующую строку `OptionSettings=(...)`. На Linux порты по умолчанию — TCP `25575` для RCON и TCP `8212` для REST API. Держите `OptionSettings` на одной физической строке и выберите длинный случайный `AdminPassword`, который нигде больше не используется.',
+      text: 'Остановите сервер, откройте `Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` в каталоге сервера (или `./palworld/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` для Docker-образа thijsvanloef, либо `./Saved/Config/LinuxServer/PalWorldSettings.ini` для официального образа Pocketpair) и добавьте ключи REST API в существующую строку `OptionSettings=(...)`. REST API по умолчанию слушает TCP `8212` (`RESTAPIPort`); устаревший RCON использует TCP `25575`. Держите `OptionSettings` на одной физической строке и выберите длинный случайный `AdminPassword`, который нигде больше не используется.',
     },
     {
       type: 'code',
@@ -329,16 +354,16 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Смена админ-портов требует перезапуска',
-      text: 'Оба интерфейса читают настройки при старте. Перезапустите сервер после правки INI и проверьте число строк до запуска, чтобы перенесённая строка `OptionSettings` не отключила изменения молча. Если используете Docker, убедитесь, что образ читает тот же том с `PalWorldSettings.ini` и переменные compose его не перекрывают.',
+      text: 'Оба интерфейса читают настройки при старте. Перезапустите сервер после правки INI и проверьте число строк до запуска, чтобы перенесённая строка `OptionSettings` не отключила изменения молча. В thijsvanloef/palworld-server-docker env-переменные Docker перекрывают одноимённые ключи INI; в официальном образе `ghcr.io/pocketpairjp/palserver` редактируйте `./Saved/Config/LinuxServer/PalWorldSettings.ini`.',
     },
     {
       type: 'heading',
       id: 'network-isolation',
-      text: '2. Прячем RCONPort и RESTAPIPort за файрвол или SSH-туннель',
+      text: '2. Прячем RESTAPIPort (и legacy RCONPort) за файрвол или SSH-туннель',
     },
     {
       type: 'paragraph',
-      text: 'RCON умеет сохранять, выключать сервер и рассылать сообщения; REST API отдаёт списки игроков и выполняет админ-действия по HTTP Basic Auth. Относитесь к обоим как к полному админскому доступу. При нативной установке держите TCP `25575` и `8212` закрытыми в ufw для интернета и подключайтесь через SSH-туннель, либо как минимум разрешите только свой постоянный админский IP. Никогда не пишите широкие правила `ufw allow 25575/tcp` или `ufw allow 8212/tcp`.',
+      text: 'REST API умеет сохранять, выключать сервер, объявлять сообщения, кикать и банить; устаревший RCON умеет почти то же самое. Относитесь к обоим как к полному админскому доступу. При нативной установке держите TCP `8212` (и `25575`, если включён legacy RCON) закрытыми в ufw для интернета и подключайтесь через SSH-туннель, либо как минимум разрешите только свой постоянный админский IP. Никогда не пишите широкие правила `ufw allow 8212/tcp` или `ufw allow 25575/tcp`.',
     },
     {
       type: 'code',
@@ -358,7 +383,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Для Docker никогда не публикуйте админ-порты как `25575:25575` или `8212:8212` на `0.0.0.0`. Привязывайте их только к loopback хоста, если нужны локальные скрипты, либо вообще не публикуйте и запускайте админ-команды из сети контейнера. Для удалённого доступа используйте SSH-туннель или правила файрвола выше.',
+      text: 'Для Docker никогда не публикуйте админ-порты как `8212:8212` или `25575:25575` на `0.0.0.0`. Привязывайте их только к loopback хоста, если нужны локальные скрипты, либо вообще не публикуйте и запускайте админ-команды из сети контейнера. Для удалённого доступа используйте SSH-туннель или правила файрвола выше.',
     },
     {
       type: 'code',
@@ -370,16 +395,16 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Тот же пароль, что у админ-аккаунта',
-      text: 'Palworld RCON авторизуется по `AdminPassword`, а REST API использует Basic Auth с логином `admin` и тем же `AdminPassword`. Утечка пароля даёт полный контроль над сервером. Меняйте его, если он когда-либо попал в лог, скриншот или сообщение Discord.',
+      text: 'REST API использует Basic Auth с логином `admin` и вашим `AdminPassword`; устаревший RCON использует тот же `AdminPassword`. Утечка пароля даёт полный контроль над сервером. Меняйте его, если он когда-либо попал в лог, скриншот или сообщение Discord.',
     },
     {
       type: 'heading',
       id: 'rcon-commands',
-      text: '3. Основные админ-команды через RCON',
+      text: '3. Устаревшие команды RCON (deprecated — используйте REST API)',
     },
     {
       type: 'paragraph',
-      text: 'Подойдёт любой RCON-клиент с протоколом Source RCON; `rcon-cli` из проекта gorcon — небольшой кроссплатформенный вариант для админской машины или самого сервера. Храните пароль в переменной окружения или локальном секрете, а не в истории команд, и подключайтесь к `127.0.0.1` при работе через SSH-туннель.',
+      text: 'RCON устарел в 1.1, но если у вас всё ещё есть старый инструмент, требующий его, подойдёт любой Source RCON-клиент; `rcon-cli` из проекта gorcon — небольшой кроссплатформенный вариант. Храните пароль в переменной окружения или локальном секрете, а не в истории команд, подключайтесь к `127.0.0.1` через SSH-туннель и планируйте миграцию на эндпоинты REST API из раздела 4, потому что RCON запланирован к отключению.',
     },
     {
       type: 'code',
@@ -405,7 +430,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Официальный REST API по умолчанию работает на HTTP-порту `8212` и использует Basic Authentication с логином `admin` и вашим `AdminPassword`. Он удобен для мониторинга и автоматизации, потому что возвращает структурированный JSON. Примеры ниже предполагают запуск на хосте сервера или проброс `8212` через SSH-туннель; используйте `-k` только если намеренно настроили HTTPS с самоподписанным сертификатом.',
+      text: 'Официальный REST API по умолчанию работает на HTTP-порту `8212` и использует Basic Authentication с логином `admin` и вашим `AdminPassword`. Это рекомендуемый интерфейс администрирования, потому что он возвращает структурированный JSON. Примеры ниже предполагают запуск на хосте сервера или проброс `8212` через SSH-туннель; используйте `-k` только если намеренно настроили HTTPS с самоподписанным сертификатом. В 1.1 `GET /v1/api/settings` возвращает текущие настройки сервера, `POST /v1/api/stop` принудительно останавливает сервер, а `GET /v1/api/game-data` отдаёт снимок акторов мира (включается аргументом запуска `-enable-gamedata-api`).',
     },
     {
       type: 'code',
@@ -418,9 +443,13 @@ const content: GuideContent = {
       items: [
         '`GET /v1/api/info`: имя сервера, описание, версия и число игроков.',
         '`GET /v1/api/players`: список подключённых игроков с именами и ID.',
+        '`GET /v1/api/settings`: текущие настройки сервера в JSON.',
+        '`GET /v1/api/metrics`: FPS сервера, число игроков, аптайм и число баз.',
+        '`GET /v1/api/game-data`: снимок акторов мира (нужен `-enable-gamedata-api`).',
+        '`POST /v1/api/announce`: объявляет сообщение в чате; тело JSON с полем `message`.',
         '`POST /v1/api/save`: сохраняет мир; в теле передаётся пустой JSON-объект.',
-        '`POST /v1/api/broadcast`: отправляет сообщение в чат; тело JSON с полем `message`.',
         '`POST /v1/api/shutdown`: выключает сервер через `waittime` секунд и показывает игрокам `message`.',
+        '`POST /v1/api/stop`: принудительно останавливает сервер сразу без отсчёта — избегайте при игроках онлайн.',
         'Другие документированные методы позволяют кикать, банить и разбанивать игроков; сверяйтесь с официальной справкой REST API перед автоматизацией.',
       ],
     },
@@ -428,7 +457,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'tip',
       title: 'Проверьте локально до открытия туннеля',
-      text: 'Сначала выполните один `curl` на `127.0.0.1:8212` прямо на сервере. Если не работает, проверьте, что `RESTAPIEnabled=True` находится внутри единственной строки `OptionSettings`, сервер перезапущен, а порт совпадает с `RESTAPIPort`.',
+      text: 'Сначала выполните один `curl` на `127.0.0.1:8212` прямо на сервере. Если не работает, проверьте, что `RESTAPIEnabled=True` находится внутри единственной строки `OptionSettings`, сервер перезапущен, а порт совпадает с `RESTAPIPort`. Для сообщений используйте `/v1/api/announce`, а не `/v1/api/broadcast`.',
     },
     {
       type: 'heading',
@@ -437,7 +466,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Серверы Palworld часто показывают постепенный рост RSS при долгом аптайме по мере накопления баз, палов и исследованных регионов. Плановый корректный перезапуск в часы низкого онлайна сбрасывает память без потери прогресса. Храните пароль администратора в env-файле, доступном только root, разошлите предупреждение, сохраните мир и попросите сервер выключиться после обратного отсчёта. С systemd `Restart=always` или Docker `restart: unless-stopped` сервис поднимется автоматически.',
+      text: 'Серверы Palworld часто показывают постепенный рост RSS при долгом аптайме по мере накопления баз, палов и исследованных регионов. Плановый корректный перезапуск в часы низкого онлайна сбрасывает память без потери прогресса. Храните пароль администратора в env-файле, доступном только root, отправьте предупреждение через `POST /v1/api/announce`, сохраните мир через `POST /v1/api/save` и попросите сервер выключиться после обратного отсчёта через `POST /v1/api/shutdown`. С systemd `Restart=always` или Docker `restart: unless-stopped` сервис поднимется автоматически.',
     },
     {
       type: 'code',
@@ -471,7 +500,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Никогда не используйте kill -9 или docker kill для плановых перезапусков',
-      text: 'Жёсткое убийство процесса может прервать сохранение мира и повредить сохранение. Всегда сначала объявляйте, сохраняйте и используйте `Shutdown`. Дайте процессу достаточно времени на выход и позвольте systemd или Docker поднять его корректно.',
+      text: 'Жёсткое убийство процесса может прервать сохранение мира и повредить сохранение. Всегда сначала объявляйте, сохраняйте и используйте `/v1/api/shutdown` (или legacy RCON `Shutdown`). Дайте процессу достаточно времени на выход и позвольте systemd или Docker поднять его корректно.',
     },
     {
       type: 'toolCard',
@@ -490,9 +519,9 @@ const content: GuideContent = {
       type: 'list',
       ordered: true,
       items: [
-        'Добавьте `RCONEnabled=True`, `RCONPort=25575`, `RESTAPIEnabled=True` и `RESTAPIPort=8212` в однострочный `OptionSettings` и перезапустите сервер.',
-        'Держите TCP `25575` и `8212` закрытыми для интернета или ограничьте админским IP/SSH-туннелем.',
-        'Проверьте `ShowPlayers`, `Save`, `Broadcast` и `Shutdown` через RCON с localhost.',
+        'Добавьте `RESTAPIEnabled=True` и `RESTAPIPort=8212` в однострочный `OptionSettings` и перезапустите сервер. Оставляйте `RCONEnabled=False` — RCON устарел в 1.1.',
+        'Держите TCP `8212` (и legacy `25575`, если включён) закрытыми для интернета или ограничьте админским IP/SSH-туннелем.',
+        'Используйте REST-эндпоинты для повседневного администрирования: `/v1/api/players`, `/v1/api/settings`, `/v1/api/save`, `/v1/api/announce` и `/v1/api/shutdown`.',
         'Проверьте `/v1/api/info`, `/v1/api/players` и `/v1/api/save` через curl с Basic Auth `admin:<AdminPassword>`.',
         'Запланируйте корректный перезапуск в часы низкого онлайна и следите за RSS, чтобы вовремя замечать рост памяти.',
         'Делайте бэкап `Pal/Saved/SaveGames` и `Pal/Saved/Config` перед крупными обновлениями или сменой настроек.',

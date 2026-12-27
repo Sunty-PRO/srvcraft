@@ -5,7 +5,7 @@ Windows: Pal\Saved\Config\WindowsServer\PalWorldSettings.ini`;
 
 const singleLineIni = [
   '[/Script/Pal.PalGameWorldSettings]',
-  'OptionSettings=(Difficulty=None,DayTimeSpeedRate=1.000000,NightTimeSpeedRate=1.000000,ExpRate=1.000000,PalCaptureRate=1.000000,PalSpawnNumRate=1.000000,PalEggDefaultHatchingTime=72.000000,BaseCampMaxNum=64,BaseCampWorkerMaxNum=15,ServerPlayerMaxNum=32,ServerName="SrvCraft Palworld",ServerDescription="Community server",AdminPassword="CHANGE_ME_ADMIN_PASSWORD",ServerPassword="",PublicPort=8211,RCONEnabled=False,RCONPort=25575,DeathPenalty=All,bEnableInvaderEnemy=True)',
+  'OptionSettings=(Difficulty=None,DayTimeSpeedRate=1.000000,NightTimeSpeedRate=1.000000,ExpRate=1.000000,PalCaptureRate=1.000000,PalSpawnNumRate=1.000000,PalEggDefaultHatchingTime=72.000000,BaseCampMaxNum=64,BaseCampMaxNumInGuild=4,BaseCampWorkerMaxNum=15,MaxBuildingLimitNum=0,ServerPlayerMaxNum=32,ServerName="SrvCraft Palworld",ServerDescription="Community server",AdminPassword="CHANGE_ME_ADMIN_PASSWORD",ServerPassword="",PublicPort=8211,RESTAPIEnabled=True,RESTAPIPort=8212,RCONEnabled=False,DeathPenalty=All,bEnableInvaderEnemy=True)',
 ].join('\n');
 
 const lineCheckCode = [
@@ -22,7 +22,7 @@ const ufwCode = [
 ].join('\n');
 
 const excerptCode =
-  'OptionSettings=(...,BaseCampMaxNum=64,BaseCampWorkerMaxNum=15,PalSpawnNumRate=1.000000,ServerPlayerMaxNum=32,...)';
+  'OptionSettings=(...,BaseCampMaxNum=64,BaseCampMaxNumInGuild=4,BaseCampWorkerMaxNum=15,MaxBuildingLimitNum=0,PalSpawnNumRate=1.000000,ServerPlayerMaxNum=32,...)';
 
 const ramScript = String.raw`ps -eo pid,rss,etime,cmd | grep -E '[P]alServer' | awk '{printf "pid=%s rss=%d MB uptime=%s\n", $1, $2/1024, $3}'`;
 
@@ -30,13 +30,14 @@ const restartScript = [
   '#!/usr/bin/env bash',
   'set -euo pipefail',
   '',
-  'RCON_HOST="127.0.0.1"',
-  'RCON_PORT="${RCON_PORT:-25575}"',
-  'RCON_PASS="${RCON_PASSWORD:?set RCON_PASSWORD}"',
+  '# REST API is the supported admin interface; RCON is deprecated in 1.1.',
+  'REST_API="http://127.0.0.1:8212/v1/api"',
+  'ADMIN_PASSWORD="${PAL_ADMIN_PASSWORD:?set PAL_ADMIN_PASSWORD}"',
   '',
-  '# Requires rcon-cli (gorcon/rcon-cli) or mcrcon on the host',
-  'rcon-cli --host "$RCON_HOST" --port "$RCON_PORT" --password "$RCON_PASS" "Save"',
-  'rcon-cli --host "$RCON_HOST" --port "$RCON_PORT" --password "$RCON_PASS" "Shutdown 30 Server restart in 30 seconds"',
+  'curl -fsS -u "admin:$ADMIN_PASSWORD" -H "Content-Type: application/json" \\',
+  '  -X POST -d "{}" "$REST_API/save"',
+  'curl -fsS -u "admin:$ADMIN_PASSWORD" -H "Content-Type: application/json" \\',
+  '  -X POST -d \'{"waittime":30,"message":"Server restart in 30 seconds"}\' "$REST_API/shutdown"',
   '',
   '# With systemd Restart=always the server comes back after the 30s countdown.',
 ].join('\n');
@@ -116,11 +117,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'ports',
-      text: 'Ports: 8211/udp for players, 27015/udp for queries',
+      text: 'Ports: 8211/udp for players, 27015/udp for Steam queries',
     },
     {
       type: 'paragraph',
-      text: 'Players connect to UDP port `8211` by default (`PublicPort=8211`). The server also uses UDP `27015` for the Steam query port so it shows up in the community server list with player counts. Both are UDP — opening TCP is not needed for gameplay.',
+      text: 'Players connect to UDP `8211` by default. The actual listening port is set with the `-port=8211` launch argument (or Docker `PORT`); `PublicPort=8211` only advertises the external port for a community server and does **not** change the port the server listens on. Steam/community images also use UDP `27015` (`-queryport=27015`) for the Steam query port, but `-queryport` and `27015/udp` are not listed on the official 1.1 Arguments/Requirements pages; the official Pocketpair Docker sample publishes only `8211/udp`. Both are UDP — opening TCP is not needed for gameplay.',
     },
     {
       type: 'code',
@@ -130,13 +131,13 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'If you change `PublicPort`, also pass `-port=<port>` on the server command line and update the firewall rule; if the query port is changed with `-queryport=<port>`, open that UDP port too. On Windows, create inbound UDP rules for 8211 and 27015 in Windows Defender Firewall. RCON, when enabled, uses TCP port `25575` by default — keep it closed to the internet or restricted to your admin IP.',
+      text: 'If you change the listening port, pass the matching `-port=<port>` (or Docker `PORT`) and update the firewall rule; only change `PublicPort` when an external proxy/NAT maps a different advertised port for a community server. If you use a Steam query port, open its UDP port too. On Windows, create inbound UDP rules for 8211 and 27015 in Windows Defender Firewall. For remote admin prefer the REST API (`RESTAPIEnabled=True`, TCP 8212) and keep it behind firewall or an SSH tunnel; RCON (TCP 25575) is officially deprecated in 1.1.',
     },
     {
       type: 'callout',
       variant: 'warning',
-      title: 'RCON exposure',
-      text: 'Never enable `RCONEnabled=True` with an empty or weak `AdminPassword` and leave TCP 25575 open to the world. Restrict it with firewall rules or a VPN and use a long random password.',
+      title: 'Remote admin exposure: REST API instead of deprecated RCON',
+      text: 'Official 1.1 docs mark RCON as deprecated and say it is scheduled to stop functioning in an upcoming update. Use `RESTAPIEnabled=True` with `RESTAPIPort=8212` and a long random `AdminPassword`. Never expose TCP 8212 or legacy RCON 25575 to the world without firewall rules or a VPN.',
     },
     {
       type: 'heading',
@@ -156,17 +157,19 @@ const content: GuideContent = {
     {
       type: 'list',
       items: [
-        '`BaseCampMaxNum=64` (vanilla max 128) — lower to 32–64 when many players are online or the host is tight on RAM. A server-wide cap of 64 bases is plenty for most communities.',
-        '`BaseCampWorkerMaxNum=15` — vanilla workers per base. Keep 15 or lower; raising it toward 50 stacks AI and pathfinding load and is the first thing to cut if tick rate drops.',
+        '`BaseCampMaxNum=64` (vanilla max 128) — server-wide cap. Lower to 32–64 when many players are online or the host is tight on RAM.',
+        '`BaseCampMaxNumInGuild=4` (default 4, official max 10) — bases per single guild. Raising it increases processing load; keep 4 or lower on 16 GB hosts.',
+        '`BaseCampWorkerMaxNum=15` — vanilla workers per base (official max 50). Keep 15 or lower; raising it toward 30–50 stacks AI and pathfinding load and is the first thing to cut if tick rate drops.',
+        '`MaxBuildingLimitNum=0` — per-player structure cap; 0 means unlimited. Set a finite value such as 1000–3000 on busy servers to limit save size and simulation load.',
         '`PalSpawnNumRate=1.0` — wild Pal density multiplier. Values above 1.5–2.0 dramatically increase entity and AI load, memory use and save size.',
-        '`ServerPlayerMaxNum=32` (or 16 on a 16 GB host) — every player loads nearby bases and Pals; do not set 128 on a VPS sized for 16.',
+        '`ServerPlayerMaxNum=32` (default 32; or 16 on a 16 GB host) — every player loads nearby bases and Pals; do not set 128 on a VPS sized for 16.',
       ],
     },
     {
       type: 'callout',
       variant: 'tip',
       title: 'Guild bases add up',
-      text: '`BaseCampMaxNum` is a server-wide cap, not a per-guild cap. On a small host, 32–64 bases and 15 workers is plenty; lowering `BaseCampWorkerMaxNum` to 12–15 is far less disruptive than cutting `PalSpawnNumRate`.',
+      text: '`BaseCampMaxNum` is a server-wide cap, while `BaseCampMaxNumInGuild` (default 4, max 10) is the per-guild limit. On a small host, 32–64 total bases, 4 guild bases and 15 workers is plenty; lowering `BaseCampWorkerMaxNum` to 12–15 is far less disruptive than cutting `PalSpawnNumRate`.',
     },
     {
       type: 'heading',
@@ -185,7 +188,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'With RCON enabled and an RCON client such as `rcon-cli` installed on the host, save the world and shut down gracefully so players get a countdown. The systemd unit restarts the server after shutdown.',
+      text: 'With the REST API enabled (`RESTAPIEnabled=True`, `RESTAPIPort=8212`) save the world and shut down gracefully so players get a countdown. RCON is deprecated in 1.1, so the script below uses `POST /v1/api/save` and `POST /v1/api/shutdown` with Basic Auth `admin:<AdminPassword>`. The systemd unit restarts the server after shutdown.',
     },
     {
       type: 'code',
@@ -201,7 +204,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Schedule the script once every 12–24 hours with cron or a systemd timer. For Docker, `docker compose restart` works too, but still send `Save` first via RCON if players are online.',
+      text: 'Schedule the script once every 12–24 hours with cron or a systemd timer. For Docker, `docker compose restart` works too, but still save first via the REST API `/v1/api/save` if players are online.',
     },
     {
       type: 'callout',
@@ -218,7 +221,7 @@ const content: GuideContent = {
       type: 'list',
       ordered: true,
       items: [
-        'Stop the server cleanly (RCON `Shutdown 10` or `systemctl stop palworld`).',
+        'Stop the server cleanly (REST API `/v1/api/shutdown` or `systemctl stop palworld`; RCON is deprecated).',
         'Back up `Pal/Saved/SaveGames/` and the current `PalWorldSettings.ini`.',
         'Edit the LinuxServer or WindowsServer file, keeping `OptionSettings=(...)` on one line.',
         'Start the server and check the log for settings parsing errors or fallback-to-default warnings.',
@@ -298,11 +301,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'ports',
-      text: 'Порты: 8211/udp для игроков, 27015/udp для запросов',
+      text: 'Порты: 8211/udp для игроков, 27015/udp для Steam query',
     },
     {
       type: 'paragraph',
-      text: 'Игроки подключаются по UDP-порту `8211` по умолчанию (`PublicPort=8211`). Сервер также использует UDP `27015` как Steam query, чтобы отображаться в списке серверов с числом игроков. Оба порта — UDP, открывать TCP для игры не нужно.',
+      text: 'Игроки подключаются по UDP `8211` по умолчанию. Реальный порт прослушивания задаётся аргументом запуска `-port=8211` (или Docker `PORT`); `PublicPort=8211` лишь объявляет внешний advertised-порт для community-сервера и **не** меняет порт прослушивания. Steam/community-образы также используют UDP `27015` (`-queryport=27015`) как Steam query, но `-queryport` и `27015/udp` не указаны на официальных страницах Arguments/Requirements 1.1; официальный пример Pocketpair Docker публикует только `8211/udp`. Оба порта — UDP, открывать TCP для игры не нужно.',
     },
     {
       type: 'code',
@@ -312,13 +315,13 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Если меняете `PublicPort`, также передайте `-port=<port>` в командной строке запуска и обновите правило файрвола; если query-порт изменён через `-queryport=<port>`, откройте и его по UDP. В Windows создайте входящие UDP-правила для 8211 и 27015 в брандмауэре Windows Defender. RCON при включении использует TCP-порт `25575` по умолчанию — держите его закрытым от интернета или ограничьте своим админским IP.',
+      text: 'Если меняете порт прослушивания, передайте соответствующий `-port=<port>` (или Docker `PORT`) и обновите правило файрвола; меняйте `PublicPort` только когда внешний прокси/NAT транслирует другой advertised-порт для community-сервера. Если используете Steam query-порт, откройте и его по UDP. В Windows создайте входящие UDP-правила для 8211 и 27015 в брандмауэре Windows Defender. Для удалённого администрирования предпочитайте REST API (`RESTAPIEnabled=True`, TCP 8212) и держите его за файрволом или SSH-туннелем; RCON (TCP 25575) официально устарел в 1.1.',
     },
     {
       type: 'callout',
       variant: 'warning',
-      title: 'Открытый RCON',
-      text: 'Никогда не включайте `RCONEnabled=True` с пустым или слабым `AdminPassword` и не оставляйте TCP 25575 открытым всему интернету. Ограничьте его правилами файрвола или VPN и используйте длинный случайный пароль.',
+      title: 'Доступ к админ-API: REST вместо устаревшего RCON',
+      text: 'Официальная документация 1.1 помечает RCON как deprecated и сообщает, что он перестанет работать в одном из будущих обновлений. Используйте `RESTAPIEnabled=True` с `RESTAPIPort=8212` и длинным случайным `AdminPassword`. Никогда не открывайте TCP 8212 или устаревший RCON 25575 всему интернету без правил файрвола или VPN.',
     },
     {
       type: 'heading',
@@ -338,17 +341,19 @@ const content: GuideContent = {
     {
       type: 'list',
       items: [
-        '`BaseCampMaxNum=64` (ванильный максимум 128) — снижайте до 32–64, если онлайн большой или хосту не хватает RAM. 64 баз на весь сервер достаточно для большинства сообществ.',
-        '`BaseCampWorkerMaxNum=15` — ванильное число рабочих на базе. Оставляйте 15 или меньше; повышение к 50 умножает нагрузку на ИИ и поиск пути, и это первое, что стоит урезать при падении тикрейта.',
+        '`BaseCampMaxNum=64` (ванильный максимум 128) — лимит на весь сервер. Снижайте до 32–64, если онлайн большой или хосту не хватает RAM.',
+        '`BaseCampMaxNumInGuild=4` (по умолчанию 4, официальный максимум 10) — баз на одну гильдию. Повышение увеличивает нагрузку; на хостах с 16 ГБ оставляйте 4 или меньше.',
+        '`BaseCampWorkerMaxNum=15` — ванильное число рабочих на базе (официальный максимум 50). Оставляйте 15 или меньше; повышение к 30–50 умножает нагрузку на ИИ и поиск пути, и это первое, что стоит урезать при падении тикрейта.',
+        '`MaxBuildingLimitNum=0` — лимит построек на игрока; 0 означает без ограничений. На нагруженных серверах задайте конечное значение вроде 1000–3000, чтобы ограничить размер сохранений и нагрузку симуляции.',
         '`PalSpawnNumRate=1.0` — множитель плотности диких палов. Значения выше 1,5–2,0 резко увеличивают число сущностей, нагрузку на ИИ, память и размер сохранений.',
-        '`ServerPlayerMaxNum=32` (или 16 на хосте с 16 ГБ) — каждый игрок загружает соседние базы и палов; не ставьте 128 на VPS, рассчитанный на 16.',
+        '`ServerPlayerMaxNum=32` (по умолчанию 32; или 16 на хосте с 16 ГБ) — каждый игрок загружает соседние базы и палов; не ставьте 128 на VPS, рассчитанный на 16.',
       ],
     },
     {
       type: 'callout',
       variant: 'tip',
       title: 'Базы гильдий суммируются',
-      text: '`BaseCampMaxNum` — лимит на весь сервер, а не на гильдию. На небольшом хосте 32–64 баз и 15 рабочих — достаточно; снижение `BaseCampWorkerMaxNum` до 12–15 гораздо менее болезненно, чем урезание `PalSpawnNumRate`.',
+      text: '`BaseCampMaxNum` — лимит на весь сервер, а `BaseCampMaxNumInGuild` (по умолчанию 4, максимум 10) — лимит на гильдию. На небольшом хосте 32–64 баз всего, 4 базы на гильдию и 15 рабочих — достаточно; снижение `BaseCampWorkerMaxNum` до 12–15 гораздо менее болезненно, чем урезание `PalSpawnNumRate`.',
     },
     {
       type: 'heading',
@@ -367,7 +372,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Если RCON включён и на хосте установлен RCON-клиент вроде `rcon-cli`, сохраните мир и завершите работу корректно, чтобы игроки получили обратный отсчёт. systemd-юнит перезапустит сервер после остановки.',
+      text: 'С включённым REST API (`RESTAPIEnabled=True`, `RESTAPIPort=8212`) сохраните мир и корректно завершите работу, чтобы игроки получили обратный отсчёт. RCON в 1.1 устарел, поэтому скрипт ниже использует `POST /v1/api/save` и `POST /v1/api/shutdown` с Basic Auth `admin:<AdminPassword>`. systemd-юнит перезапустит сервер после остановки.',
     },
     {
       type: 'code',
@@ -383,7 +388,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Запускайте скрипт раз в 12–24 часа через cron или systemd timer. Для Docker подойдёт и `docker compose restart`, но если игроки онлайн, всё равно сначала отправьте `Save` через RCON.',
+      text: 'Запускайте скрипт раз в 12–24 часа через cron или systemd timer. Для Docker подойдёт и `docker compose restart`, но если игроки онлайн, всё равно сначала сохраните мир через REST API `/v1/api/save`.',
     },
     {
       type: 'callout',
@@ -400,7 +405,7 @@ const content: GuideContent = {
       type: 'list',
       ordered: true,
       items: [
-        'Корректно остановите сервер (RCON `Shutdown 10` или `systemctl stop palworld`).',
+        'Корректно остановите сервер (REST API `/v1/api/shutdown` или `systemctl stop palworld`; RCON устарел).',
         'Сделайте бэкап `Pal/Saved/SaveGames/` и текущего `PalWorldSettings.ini`.',
         'Отредактируйте файл в LinuxServer или WindowsServer, оставив `OptionSettings=(...)` в одной строке.',
         'Запустите сервер и проверьте лог на ошибки парсинга настроек или предупреждения об откате к значениям по умолчанию.',

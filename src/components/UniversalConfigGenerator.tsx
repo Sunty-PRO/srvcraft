@@ -12,6 +12,7 @@ import { useCanonicalToolUrl } from './useCanonicalToolUrl';
 export interface UniversalConfigGeneratorTranslations {
   title: string;
   description: string;
+  notice?: string;
   ui: {
     search: string;
     searchPlaceholder: string;
@@ -514,6 +515,11 @@ export default function UniversalConfigGenerator({
           aria-label={t.title}
           className="rounded-xl border border-white/[0.10] bg-[#1e2128] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-6"
         >
+          {t.notice && (
+            <p className="mb-4 rounded-lg border border-white/[0.10] bg-white/[0.03] px-3 py-2.5 text-xs leading-relaxed text-gray-300">
+              {t.notice}
+            </p>
+          )}
           <div>
             <label htmlFor={`${baseId}-search`} className="sr-only">
               {ui.search}

@@ -50,10 +50,10 @@ export function getPalworldDockerDefaults(lang: PalworldDockerLang): PalworldDoc
     serverPassword: 'palsword',
     adminPassword: 'ChangeMeAdmin123',
     community: false,
-    multithreading: true,
+    multithreading: false,
     port: 8211,
     queryPort: 27015,
-    rconEnabled: true,
+    rconEnabled: false,
     rconPort: 25575,
     restApiEnabled: false,
     restApiPort: 8212,
@@ -76,7 +76,7 @@ export const PALWORLD_DOCKER_PRESETS: readonly PalworldDockerPreset[] = [
     values: {
       players: 8,
       community: false,
-      multithreading: true,
+      multithreading: false,
       rconEnabled: false,
       restApiEnabled: false,
       backupEnabled: true,
@@ -94,8 +94,8 @@ export const PALWORLD_DOCKER_PRESETS: readonly PalworldDockerPreset[] = [
     values: {
       players: 24,
       community: true,
-      multithreading: true,
-      rconEnabled: true,
+      multithreading: false,
+      rconEnabled: false,
       restApiEnabled: true,
       backupEnabled: true,
       backupCronExpression: '0 */4 * * *',
@@ -112,8 +112,8 @@ export const PALWORLD_DOCKER_PRESETS: readonly PalworldDockerPreset[] = [
     values: {
       players: 16,
       community: true,
-      multithreading: true,
-      rconEnabled: true,
+      multithreading: false,
+      rconEnabled: false,
       restApiEnabled: true,
       backupEnabled: true,
       backupCronExpression: '0 */2 * * *',
@@ -310,9 +310,23 @@ export function generatePalworldWindowsScript(
     );
   }
 
+  const serverArgs = [
+    `-port=${port}`,
+    `-queryport=${queryPort}`,
+    `-players=${players}`,
+  ];
+
+  if (config.community) {
+    serverArgs.push('-publiclobby');
+  }
+
+  if (config.multithreading) {
+    serverArgs.push('-useperfthreads', '-NoAsyncLoadingThread');
+  }
+
   lines.push(
     ':restart',
-    `"%INSTALL_DIR%\\PalServer.exe" -port=${port} -queryport=${queryPort} -players=${players} -publiclobby -useperfthreads -NoAsyncLoadingThread`,
+    `"%INSTALL_DIR%\\PalServer.exe" ${serverArgs.join(' ')}`,
     'echo Palworld server exited with code %ERRORLEVEL%. Restarting in 5 seconds...',
     'timeout /t 5 /nobreak >nul',
     'goto restart',

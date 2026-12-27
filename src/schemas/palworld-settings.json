@@ -101,8 +101,8 @@
         "ru": "Максимум игроков"
       },
       "description": {
-        "en": "Maximum number of players that can be connected to the server at the same time.",
-        "ru": "Максимальное количество игроков, одновременно подключённых к серверу."
+        "en": "Maximum number of players that can be connected to the server at the same time. Default: 32; the 1.1 docs do not list a hard upper bound (UI cap 128).",
+        "ru": "Максимальное количество игроков, одновременно подключённых к серверу. По умолчанию 32; в документации 1.1 жёсткий верхний предел не указан (ограничение UI — 128)."
       }
     },
     {
@@ -115,8 +115,8 @@
         "ru": "Сложность"
       },
       "description": {
-        "en": "World difficulty preset. None uses the default balance; Difficulty enables harder combat and survival.",
-        "ru": "Пресет сложности мира. None — стандартный баланс, Difficulty — более сложные бои и выживание."
+        "en": "Legacy key kept in DefaultPalWorldSettings.ini. Difficulty is not listed among the documented 1.1 parameters; None matches the adjusted 1.0+ Normal defaults. Tune individual rates instead of relying on this preset.",
+        "ru": "Устаревший ключ, оставшийся в DefaultPalWorldSettings.ini. Difficulty не значится среди документированных параметров 1.1; None соответствует обновлённым значениям Normal в 1.0+. Настраивайте отдельные множители вместо ставки на этот пресет."
       },
       "options": [
         {
@@ -131,6 +131,79 @@
           "label": {
             "en": "Difficulty",
             "ru": "Difficulty"
+          }
+        }
+      ]
+    },
+    {
+      "key": "CrossplayPlatforms",
+      "type": "string",
+      "raw": true,
+      "default": "(Steam,Xbox,PS5,Mac)",
+      "category": "general",
+      "label": {
+        "en": "Crossplay Platforms",
+        "ru": "Платформы кроссплея"
+      },
+      "description": {
+        "en": "Platforms allowed to connect. Keep the parentheses and comma-separated list, e.g. (Steam,Xbox,PS5,Mac). Replaces the old AllowConnectPlatform key.",
+        "ru": "Платформы, которым разрешено подключаться. Сохраняйте скобки и список через запятую, например (Steam,Xbox,PS5,Mac). Заменяет старый ключ AllowConnectPlatform."
+      }
+    },
+    {
+      "key": "bAllowClientMod",
+      "type": "boolean",
+      "default": true,
+      "category": "general",
+      "label": {
+        "en": "Allow Client Mods",
+        "ru": "Разрешить клиентские моды"
+      },
+      "description": {
+        "en": "Allow players with mods enabled to join the server.",
+        "ru": "Разрешает подключаться игрокам с включёнными модами."
+      }
+    },
+    {
+      "key": "bIsUseBackupSaveData",
+      "type": "boolean",
+      "default": true,
+      "category": "general",
+      "label": {
+        "en": "Backup Save Data",
+        "ru": "Резервные копии сохранений"
+      },
+      "description": {
+        "en": "Enable rolling world backups in the save backup directory (5 per 30 sec, 6 per 10 min, 12 per hour, 7 per day). Increases disk load.",
+        "ru": "Включает скользящие резервные копии мира в каталоге backup (5 за 30 сек, 6 за 10 мин, 12 в час, 7 в день). Повышает нагрузку на диск."
+      }
+    },
+    {
+      "key": "LogFormatType",
+      "type": "select",
+      "default": "Text",
+      "category": "general",
+      "label": {
+        "en": "Log Format",
+        "ru": "Формат логов"
+      },
+      "description": {
+        "en": "Server log format: Text or Json. The -logformat launch argument can also set this.",
+        "ru": "Формат логов сервера: Text или Json. Его также можно задать аргументом запуска -logformat."
+      },
+      "options": [
+        {
+          "value": "Text",
+          "label": {
+            "en": "Text",
+            "ru": "Text"
+          }
+        },
+        {
+          "value": "Json",
+          "label": {
+            "en": "Json",
+            "ru": "Json"
           }
         }
       ]
@@ -292,6 +365,66 @@
       }
     },
     {
+      "key": "SupplyDropSpan",
+      "type": "number",
+      "default": 180,
+      "category": "rates",
+      "min": 1,
+      "label": {
+        "en": "Supply Drop Interval (minutes)",
+        "ru": "Интервал метеоритов и дропов (мин)"
+      },
+      "description": {
+        "en": "Minutes between meteorite and supply drop events. Default: 180.",
+        "ru": "Интервал в минутах между событиями метеоритов и supply drop. По умолчанию 180."
+      }
+    },
+    {
+      "key": "RespawnPenaltyDurationThreshold",
+      "type": "number",
+      "default": 0,
+      "category": "rates",
+      "min": 0,
+      "label": {
+        "en": "Respawn Penalty Threshold (seconds)",
+        "ru": "Порог штрафа респавна (секунды)"
+      },
+      "description": {
+        "en": "Survival time in seconds before RespawnPenaltyTimeScale starts multiplying the next respawn cooldown. 0 applies the multiplier immediately.",
+        "ru": "Время выживания в секундах, после которого RespawnPenaltyTimeScale начинает умножать следующий кулдаун респавна. 0 — множитель применяется сразу."
+      }
+    },
+    {
+      "key": "RespawnPenaltyTimeScale",
+      "type": "number",
+      "default": 2,
+      "category": "rates",
+      "min": 0,
+      "label": {
+        "en": "Respawn Penalty Multiplier",
+        "ru": "Множитель штрафа респавна"
+      },
+      "description": {
+        "en": "Multiplier applied to the respawn cooldown after deaths past the threshold. Default: 2.",
+        "ru": "Множитель кулдауна респавна после смертей сверх порога. По умолчанию 2."
+      }
+    },
+    {
+      "key": "GuildRejoinCooldownMinutes",
+      "type": "number",
+      "default": 0,
+      "category": "rates",
+      "min": 0,
+      "label": {
+        "en": "Guild Rejoin Cooldown (minutes)",
+        "ru": "Кулдаун возврата в гильдию (мин)"
+      },
+      "description": {
+        "en": "Minutes a player must wait before rejoining a guild after leaving it. Default: 0.",
+        "ru": "Сколько минут игрок должен ждать перед повторным вступлением в гильдию после выхода. По умолчанию 0."
+      }
+    },
+    {
       "key": "BaseCampMaxNum",
       "type": "number",
       "default": 128,
@@ -305,6 +438,53 @@
       "description": {
         "en": "Maximum number of base camps allowed across the entire server.",
         "ru": "Максимальное количество баз, разрешённых на всём сервере."
+      }
+    },
+    {
+      "key": "BaseCampMaxNumInGuild",
+      "type": "number",
+      "default": 4,
+      "category": "gameplay",
+      "min": 1,
+      "max": 10,
+      "label": {
+        "en": "Max Bases per Guild",
+        "ru": "Максимум баз на гильдию"
+      },
+      "description": {
+        "en": "Maximum base camps owned by one guild. Default: 4, official maximum: 10. Raising it increases server processing load.",
+        "ru": "Максимум баз одной гильдии. По умолчанию 4, официальный максимум 10. Повышение увеличивает нагрузку на сервер."
+      }
+    },
+    {
+      "key": "MaxBuildingLimitNum",
+      "type": "number",
+      "default": 0,
+      "category": "gameplay",
+      "min": 0,
+      "label": {
+        "en": "Building Limit per Player",
+        "ru": "Лимит построек на игрока"
+      },
+      "description": {
+        "en": "Per-player structure cap. 0 means unlimited; use a finite value to reduce save size and server load.",
+        "ru": "Лимит построек на игрока. 0 — без ограничений; конечное значение снижает размер сохранений и нагрузку."
+      }
+    },
+    {
+      "key": "ServerReplicatePawnCullDistance",
+      "type": "number",
+      "default": 15000,
+      "category": "gameplay",
+      "min": 5000,
+      "max": 15000,
+      "label": {
+        "en": "Pal Replication Cull Distance (cm)",
+        "ru": "Дистанция синхронизации палов (см)"
+      },
+      "description": {
+        "en": "Distance from players in centimetres within which Pals stay replicated. Official range: 5000–15000, default 15000.",
+        "ru": "Дистанция в сантиметрах от игроков, в пределах которой палы синхронизируются. Официальный диапазон: 5000–15000, по умолчанию 15000."
       }
     },
     {
@@ -338,6 +518,138 @@
       }
     },
     {
+      "key": "bHardcore",
+      "type": "boolean",
+      "default": false,
+      "category": "gameplay",
+      "label": {
+        "en": "Hardcore Mode",
+        "ru": "Хардкорный режим"
+      },
+      "description": {
+        "en": "Enable Hardcore: players cannot respawn after death.",
+        "ru": "Включает хардкор: после смерти игрок не может возродиться."
+      }
+    },
+    {
+      "key": "bPalLost",
+      "type": "boolean",
+      "default": false,
+      "category": "gameplay",
+      "label": {
+        "en": "Lose Pals on Death",
+        "ru": "Терять палов при смерти"
+      },
+      "description": {
+        "en": "Permanently lose Pals on death. Works independently of bHardcore.",
+        "ru": "Палы из команды теряются при смерти навсегда. Работает независимо от bHardcore."
+      }
+    },
+    {
+      "key": "RandomizerType",
+      "type": "select",
+      "default": "None",
+      "category": "gameplay",
+      "label": {
+        "en": "Pal Spawn Randomizer",
+        "ru": "Рандомизация спавна палов"
+      },
+      "description": {
+        "en": "Pal spawn randomization mode: None = off, Region = randomized per region, All = fully randomized. Applies to a new world.",
+        "ru": "Режим рандомизации спавна палов: None — выкл., Region — случайно в каждом регионе, All — полностью случайно. Применяется к новому миру."
+      },
+      "options": [
+        { "value": "None", "label": { "en": "None (Default)", "ru": "None (по умолчанию)" } },
+        { "value": "Region", "label": { "en": "Region", "ru": "Region" } },
+        { "value": "All", "label": { "en": "All", "ru": "All" } }
+      ]
+    },
+    {
+      "key": "RandomizerSeed",
+      "type": "string",
+      "default": "",
+      "category": "gameplay",
+      "label": {
+        "en": "Randomizer Seed",
+        "ru": "Сид рандомизации"
+      },
+      "description": {
+        "en": "Seed used when RandomizerType is enabled. Leave empty for an automatic seed.",
+        "ru": "Сид для включённого RandomizerType. Оставьте пустым для автоматического выбора."
+      }
+    },
+    {
+      "key": "DenyTechnologyList",
+      "type": "string",
+      "raw": true,
+      "default": "",
+      "category": "gameplay",
+      "label": {
+        "en": "Denied Technologies",
+        "ru": "Запрещённые технологии"
+      },
+      "description": {
+        "en": "Technology IDs to disable, written verbatim, e.g. (\"GrapplingGun\",\"GuildChest\"). Leave empty for none. IDs are listed in the official technologyids page.",
+        "ru": "ID технологий для отключения, записываются как есть, например (\"GrapplingGun\",\"GuildChest\"). Пусто — ничего не запрещено. ID перечислены на официальной странице technologyids."
+      }
+    },
+    {
+      "key": "bIsPvP",
+      "type": "boolean",
+      "default": false,
+      "category": "gameplay",
+      "label": {
+        "en": "Enable PvP",
+        "ru": "Включить PvP"
+      },
+      "description": {
+        "en": "Enable PvP. The official PvP guide also sets bEnablePlayerToPlayerDamage=True and bEnableDefenseOtherGuildPlayer=True.",
+        "ru": "Включает PvP. Официальное руководство также требует bEnablePlayerToPlayerDamage=True и bEnableDefenseOtherGuildPlayer=True."
+      }
+    },
+    {
+      "key": "bShowPlayerList",
+      "type": "boolean",
+      "default": false,
+      "category": "gameplay",
+      "label": {
+        "en": "Show Player List",
+        "ru": "Показывать список игроков"
+      },
+      "description": {
+        "en": "Enable the player list in the ESC menu.",
+        "ru": "Включает список игроков в меню ESC."
+      }
+    },
+    {
+      "key": "bEnableVoiceChat",
+      "type": "boolean",
+      "default": false,
+      "category": "gameplay",
+      "label": {
+        "en": "Enable Voice Chat",
+        "ru": "Включить голосовой чат"
+      },
+      "description": {
+        "en": "Enable in-game voice chat on the dedicated server. Off by default.",
+        "ru": "Включает игровой голосовой чат на выделенном сервере. По умолчанию выключен."
+      }
+    },
+    {
+      "key": "PublicIP",
+      "type": "string",
+      "default": "",
+      "category": "network",
+      "label": {
+        "en": "Public IP",
+        "ru": "Публичный IP"
+      },
+      "description": {
+        "en": "Community server only: explicitly specify the external public IP. Leave empty for automatic detection.",
+        "ru": "Только для community-сервера: явно задаёт внешний публичный IP. Оставьте пустым для автоопределения."
+      }
+    },
+    {
       "key": "PublicPort",
       "type": "number",
       "default": 8211,
@@ -349,8 +661,38 @@
         "ru": "Публичный порт"
       },
       "description": {
-        "en": "UDP port players use to connect to the server. Forward this port on your router or firewall (default 8211).",
-        "ru": "UDP-порт, по которому игроки подключаются к серверу. Пробросьте его на роутере или файрволе (по умолчанию 8211)."
+        "en": "Community server only: externally advertised public port. It does NOT change the port the server listens on — set the listening port with -port=8211 or Docker PORT. Default: 8211.",
+        "ru": "Только для community-сервера: внешний advertised-порт. НЕ меняет порт прослушивания сервера — реальный порт задаётся через -port=8211 или Docker PORT. По умолчанию 8211."
+      }
+    },
+    {
+      "key": "RESTAPIEnabled",
+      "type": "boolean",
+      "default": false,
+      "category": "network",
+      "label": {
+        "en": "Enable REST API",
+        "ru": "Включить REST API"
+      },
+      "description": {
+        "en": "Enable the official HTTP REST API (Basic Auth admin:<AdminPassword>). This is the recommended replacement for deprecated RCON.",
+        "ru": "Включает официальный HTTP REST API (Basic Auth admin:<AdminPassword>). Рекомендуемая замена устаревшему RCON."
+      }
+    },
+    {
+      "key": "RESTAPIPort",
+      "type": "number",
+      "default": 8212,
+      "category": "network",
+      "min": 1,
+      "max": 65535,
+      "label": {
+        "en": "REST API Port",
+        "ru": "Порт REST API"
+      },
+      "description": {
+        "en": "TCP port the REST API listens on (default 8212). Keep it closed to the internet or restrict it with a firewall or SSH tunnel.",
+        "ru": "TCP-порт прослушивания REST API (по умолчанию 8212). Держите его закрытым от интернета или ограничьте файрволом либо SSH-туннелем."
       }
     },
     {
@@ -359,12 +701,12 @@
       "default": false,
       "category": "network",
       "label": {
-        "en": "Enable RCON",
-        "ru": "Включить RCON"
+        "en": "Enable RCON (deprecated)",
+        "ru": "Включить RCON (устаревший)"
       },
       "description": {
-        "en": "Enables the remote console so external tools can run server commands. Keep disabled unless you need it.",
-        "ru": "Включает удалённую консоль для выполнения команд сервера внешними инструментами. Включайте только при необходимости."
+        "en": "Enable the legacy remote console. Official 1.1 docs mark RCON as deprecated and say it is scheduled to stop functioning in an upcoming update — use RESTAPIEnabled instead.",
+        "ru": "Включает устаревшую удалённую консоль. В официальной документации 1.1 RCON помечен как deprecated и запланирован к отключению в одном из будущих обновлений — используйте RESTAPIEnabled."
       }
     },
     {
@@ -375,12 +717,12 @@
       "min": 1,
       "max": 65535,
       "label": {
-        "en": "RCON Port",
-        "ru": "Порт RCON"
+        "en": "RCON Port (deprecated)",
+        "ru": "Порт RCON (устаревший)"
       },
       "description": {
-        "en": "TCP port used by RCON when enabled. Restrict it with a firewall and never expose it publicly without need.",
-        "ru": "TCP-порт RCON при включённой удалённой консоли. Закройте его файрволом и не открывайте наружу без необходимости."
+        "en": "Legacy TCP port for RCON (default 25575). RCON is deprecated in 1.1; if you still enable it, restrict the port with a firewall.",
+        "ru": "Устаревший TCP-порт RCON (по умолчанию 25575). В 1.1 RCON помечен как deprecated; если всё же включаете, закройте порт файрволом."
       }
     }
   ]

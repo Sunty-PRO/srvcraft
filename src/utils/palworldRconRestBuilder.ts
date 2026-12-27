@@ -1,10 +1,13 @@
 export type PalworldAdminAction =
   | 'info'
   | 'players'
+  | 'settings'
   | 'metrics'
+  | 'gameData'
   | 'announce'
   | 'save'
   | 'shutdown'
+  | 'stop'
   | 'kick'
   | 'ban'
   | 'unban';
@@ -25,10 +28,13 @@ export interface PalworldActionParams {
 export const PALWORLD_ADMIN_ACTIONS: readonly PalworldAdminAction[] = [
   'info',
   'players',
+  'settings',
   'metrics',
+  'gameData',
   'announce',
   'save',
   'shutdown',
+  'stop',
   'kick',
   'ban',
   'unban',
@@ -113,8 +119,12 @@ function getRestSpec(action: PalworldAdminAction, params: PalworldActionParams):
       return { method: 'GET', path: '/v1/api/info' };
     case 'players':
       return { method: 'GET', path: '/v1/api/players' };
+    case 'settings':
+      return { method: 'GET', path: '/v1/api/settings' };
     case 'metrics':
       return { method: 'GET', path: '/v1/api/metrics' };
+    case 'gameData':
+      return { method: 'GET', path: '/v1/api/game-data' };
     case 'announce':
       return {
         method: 'POST',
@@ -123,6 +133,8 @@ function getRestSpec(action: PalworldAdminAction, params: PalworldActionParams):
       };
     case 'save':
       return { method: 'POST', path: '/v1/api/save', body: {} };
+    case 'stop':
+      return { method: 'POST', path: '/v1/api/stop', body: {} };
     case 'shutdown':
       return {
         method: 'POST',
@@ -243,7 +255,10 @@ export function getPalworldRconCommand(
       return `KickPlayer ${sanitizeUserId(params.userId)}`;
     case 'ban':
       return `BanPlayer ${sanitizeUserId(params.userId)}`;
+    case 'settings':
     case 'metrics':
+    case 'gameData':
+    case 'stop':
     case 'unban':
       return null;
   }

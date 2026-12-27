@@ -442,6 +442,9 @@ export default function PalworldDockerGenerator({
             </div>
 
             <div className="mt-5 space-y-4">
+              <p className="rounded-lg border border-white/[0.10] bg-[#16181d] px-3 py-2.5 text-xs leading-relaxed text-gray-400">
+                {t.notices.dockerEnvPriority}
+              </p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label
@@ -684,8 +687,40 @@ export default function PalworldDockerGenerator({
                   onToggle={() => updateConfig('restApiEnabled', !config.restApiEnabled)}
                 />
               </div>
+
+              <p className="rounded-lg border border-amber-400/30 bg-amber-400/[0.06] px-3 py-2.5 text-xs leading-relaxed text-amber-100">
+                {t.notices.rconDeprecated}
+              </p>
             </div>
           </section>
+
+          {platform === 'docker' && (
+            <section
+              aria-labelledby="palworld-official-image-heading"
+              className={sectionCardClassName}
+            >
+              <div className="flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-palworld" aria-hidden="true" />
+                <h2 id="palworld-official-image-heading" className={sectionHeadingClassName}>
+                  {t.sections.officialImage}
+                </h2>
+              </div>
+              <div className="mt-4 space-y-2.5 text-xs leading-relaxed text-gray-400">
+                <p>
+                  {t.notices.officialImage}{' '}
+                  <a
+                    href="https://github.com/pocketpairjp/palworld-dedicated-server-docker"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-gray-200 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-white/60"
+                  >
+                    {t.notices.officialImageLink}
+                  </a>
+                </p>
+                <p>{t.notices.dockerDesktopWarning}</p>
+              </div>
+            </section>
+          )}
 
           {platform === 'windows' && (
             <section
@@ -707,6 +742,9 @@ export default function PalworldDockerGenerator({
                   checked={config.autoUpdateEnabled}
                   onToggle={() => updateConfig('autoUpdateEnabled', !config.autoUpdateEnabled)}
                 />
+                <p className="rounded-lg border border-white/[0.10] bg-[#16181d] px-3 py-2.5 text-xs leading-relaxed text-gray-400">
+                  {t.windows.settingsNotice}
+                </p>
                 <p className="text-xs leading-relaxed text-gray-400">
                   {t.windows.restartLoopHint}
                 </p>

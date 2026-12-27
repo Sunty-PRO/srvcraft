@@ -556,10 +556,11 @@
   "palworldGenerator": {
     "meta": {
       "title": "Palworld PalWorldSettings.ini Generator — SrvCraft",
-      "description": "Build a clean Palworld dedicated server PalWorldSettings.ini with accurate defaults and a live preview. Copy it, download it, or share your setup with a link."
+      "description": "Build a Palworld 1.1 PalWorldSettings.ini with REST API keys, confirmed defaults and a live preview. Copy, download or share your setup with a link."
     },
     "title": "Palworld PalWorldSettings.ini Generator",
     "description": "Tune the essential Palworld dedicated server settings below. The generated OptionSettings line updates live — then copy it, download PalWorldSettings.ini, or share your setup via URL.",
+    "notice": "When you replace PalWorldSettings.ini completely, keys missing from the file fall back to their default values — the server does not keep your previous settings for them.",
     "ui": {
       "search": "Search",
       "searchPlaceholder": "Search by key or name…",
@@ -585,8 +586,8 @@
         "a": "Stop the Palworld server, replace or edit PalWorldSettings.ini, then start the server again. The OptionSettings line is read at startup, so changes made while the server is running are not applied."
       },
       {
-        "q": "How do I set up AdminPassword and RCON?",
-        "a": "Set a strong AdminPassword to use /AdminPassword in-game, or use the RCONEnabled and RCONPort settings to control the server remotely over RCON. RCON is disabled by default; enable it only if you need remote tools and restrict the RCON port with a firewall."
+        "q": "How do I set up AdminPassword and remote administration?",
+        "a": "Set a strong `AdminPassword` to use /AdminPassword in-game and for admin API auth. Prefer the REST API: set `RESTAPIEnabled=True` and `RESTAPIPort=8212` and keep TCP 8212 closed to the internet. RCON (`RCONEnabled`, `RCONPort`) is officially deprecated in 1.1 and scheduled to stop working in an upcoming update, so enable it only for legacy tools and restrict port 25575 with a firewall."
       }
     ]
   },
@@ -2177,7 +2178,7 @@
   "palworldDockerGenerator": {
     "meta": {
       "title": "Palworld Docker Compose & Auto-Restart Generator — SrvCraft",
-      "description": "Build a thijsvanloef/palworld-server-docker stack with RAM sizing, RCON/REST API, scheduled backups, and anti-leak auto-restarts."
+      "description": "Build a Palworld 1.1 Docker Compose stack with RAM sizing, REST API, backups and auto-restarts, plus notes on the official Pocketpair image."
     },
     "quickPresets": {
       "label": "Quick presets",
@@ -2194,7 +2195,15 @@
       "identity": "Server Identity",
       "network": "Ports & Admin API",
       "maintenance": "Anti-Leak Maintenance",
+      "officialImage": "Official Pocketpair Image & Docker Desktop",
       "webhook": "Discord Webhook"
+    },
+    "notices": {
+      "rconDeprecated": "RCON is officially deprecated in Palworld 1.1 and is scheduled to stop functioning in an upcoming update. Keep RCON_ENABLED off and use REST_API_ENABLED with a long AdminPassword; the generated stack binds admin ports to 127.0.0.1 only.",
+      "dockerEnvPriority": "For thijsvanloef/palworld-server-docker, Docker environment variables override matching keys in PalWorldSettings.ini (Docker env > PalWorldSettings.ini). Configure settings the image does not expose as env vars in PalWorldSettings.ini inside the mounted ./palworld volume.",
+      "officialImage": "Official image option: ghcr.io/pocketpairjp/palserver from Pocketpair. The sample Compose file mounts ./Saved to /pal/Package/Pal/Saved, passes runtime flags via command (-port, -useperfthreads, -NoAsyncLoadingThread, -UseMultithreadForDS) and edits ./Saved/Config/LinuxServer/PalWorldSettings.ini for game settings — there are no image environment variables for server name or passwords.",
+      "officialImageLink": "pocketpairjp/palworld-dedicated-server-docker",
+      "dockerDesktopWarning": "Do not run the official image on Docker Desktop (Windows/macOS) in production: disk I/O is limited, increasing the risk of save corruption and malfunction. Use a Linux host or the Steam-based Windows server instead."
     },
     "fields": {
       "players": {
@@ -2217,16 +2226,16 @@
       "adminPassword": {
         "label": "ADMIN_PASSWORD",
         "placeholder": "ChangeMeAdmin123",
-        "hint": "Long unique password for RCON, REST API and in-game admin commands."
+        "hint": "Long unique password for the REST API, legacy RCON and in-game admin commands."
       },
       "generatePassword": "Generate",
       "community": {
         "label": "COMMUNITY",
-        "hint": "Show the server in the community server browser (pair with SERVER_PASSWORD)."
+        "hint": "Setup server as a community server (COMMUNITY=true; adds -publiclobby to the Windows .bat). Pair with SERVER_PASSWORD."
       },
       "multithreading": {
         "label": "MULTITHREADING",
-        "hint": "Enable multithreaded server startup arguments for better CPU usage."
+        "hint": "Adds -useperfthreads and -NoAsyncLoadingThread on Windows (MULTITHREADING=true in Docker). Official 1.1 Arguments note that in v1.0 and later leaving these unset may improve performance — enable only if you test a benefit."
       },
       "port": {
         "label": "PORT",
@@ -2234,19 +2243,19 @@
       },
       "queryPort": {
         "label": "QUERY_PORT",
-        "hint": "Steam query UDP port, default 27015."
+        "hint": "Steam query UDP port, default 27015. -queryport / 27015/udp is not listed on the official 1.1 Arguments or Requirements pages and is kept for Steam/community images; the official ghcr.io/pocketpairjp/palserver sample publishes only 8211/udp."
       },
       "rconEnabled": {
-        "label": "RCON_ENABLED",
-        "hint": "Enable Source RCON. The generated stack binds it to 127.0.0.1 only."
+        "label": "RCON_ENABLED (deprecated)",
+        "hint": "Enable legacy Source RCON. Officially deprecated in 1.1 — use the REST API instead. The generated stack binds it to 127.0.0.1 only."
       },
       "rconPort": {
-        "label": "RCON_PORT",
-        "hint": "RCON TCP port, default 25575."
+        "label": "RCON_PORT (deprecated)",
+        "hint": "Legacy RCON TCP port, default 25575. Deprecated in 1.1; keep it firewalled and closed to the internet."
       },
       "restApiEnabled": {
         "label": "REST_API_ENABLED",
-        "hint": "Enable the HTTP REST API. The generated stack binds it to 127.0.0.1 only."
+        "hint": "Enable the HTTP REST API — the recommended replacement for RCON. The generated stack binds it to 127.0.0.1 only."
       },
       "restApiPort": {
         "label": "REST_API_PORT",
@@ -2303,6 +2312,7 @@
         "label": "SteamCMD auto-update (App ID 2394010)",
         "hint": "Runs SteamCMD +app_update 2394010 validate before each server start."
       },
+      "settingsNotice": "The .bat only passes -port, -queryport, -players and optional -publiclobby / multithreading flags. serverName, serverDescription, serverPassword, adminPassword and RCON/REST settings are NOT written to the script — configure them in PalWorldSettings.ini.",
       "restartLoopHint": "The generated start_palworld.bat restarts PalServer automatically after a crash or exit."
     },
     "output": {
@@ -2331,11 +2341,15 @@
       },
       {
         "q": "Which UDP ports must be open for Palworld?",
-        "a": "Players connect over UDP 8211 (`PORT`) and the server advertises via UDP 27015 (`QUERY_PORT`), which is required for the community server browser. The generated stack publishes both; open them in ufw and your provider firewall. RCON (25575/tcp) and the REST API (8212/tcp) are admin-only and are bound to 127.0.0.1, not exposed publicly."
+        "a": "Players connect over UDP 8211 (`PORT`). Steam/community images also use UDP 27015 (`QUERY_PORT`) for Steam queries, but `-queryport` / `27015/udp` is not listed on the official 1.1 Arguments/Requirements pages; the official Pocketpair image publishes only `8211/udp`. The generated stack publishes both 8211 and 27015 for thijsvanloef/palworld-server-docker; open them in ufw and your provider firewall. The REST API (8212/tcp) and legacy RCON (25575/tcp, deprecated) are admin-only and bound to 127.0.0.1, never exposed publicly."
       },
       {
         "q": "How do I keep RCON and the REST API off the public internet?",
-        "a": "The generated Compose file publishes admin ports only on `127.0.0.1`, so remote access requires an SSH tunnel such as `ssh -N -L 25575:127.0.0.1:25575 -L 8212:127.0.0.1:8212 user@server`. Do not change those mappings to `0.0.0.0` or open them in ufw; use a long unique `ADMIN_PASSWORD` and rotate it if it leaks, since both RCON and REST Basic Auth (`admin:<ADMIN_PASSWORD>`) grant full admin control."
+        "a": "The generated Compose file publishes admin ports only on `127.0.0.1`, so remote access requires an SSH tunnel such as `ssh -N -L 25575:127.0.0.1:25575 -L 8212:127.0.0.1:8212 user@server`. Do not change those mappings to `0.0.0.0` or open them in ufw; use a long unique `ADMIN_PASSWORD` and rotate it if it leaks, since both REST Basic Auth (`admin:<ADMIN_PASSWORD>`) and legacy RCON grant full admin control. RCON is deprecated in 1.1 — prefer the REST API."
+      },
+      {
+        "q": "Should I use RCON or the REST API in Palworld 1.1, and which Docker image?",
+        "a": "Use the REST API: official 1.1 docs mark RCON as deprecated and say it is scheduled to stop functioning in an upcoming update. Enable `RESTAPIEnabled=True` with `RESTAPIPort=8212` and keep it on loopback. `thijsvanloef/palworld-server-docker` configures the server through Docker env vars, which override matching keys in `PalWorldSettings.ini`. Pocketpair also ships an official image, `ghcr.io/pocketpairjp/palserver`, with a sample compose file that mounts `./Saved` and reads game settings from `./Saved/Config/LinuxServer/PalWorldSettings.ini`; avoid Docker Desktop in production because disk I/O is limited."
       }
     ]
   },
@@ -2497,7 +2511,7 @@
   "palworldRconRestBuilder": {
     "meta": {
       "title": "Palworld REST API & RCON Command Builder — SrvCraft",
-      "description": "Generate ready-to-run curl REST API requests (with Basic Auth) and RCON commands for Palworld server administration: broadcast, shutdown, kick, ban, and save."
+      "description": "Generate Palworld 1.1 REST API requests (curl and PowerShell, Basic Auth) for settings, announce, save, shutdown and stop; RCON is marked deprecated."
     },
     "sections": {
       "connection": "Connection Settings",
@@ -2509,20 +2523,24 @@
       "hostPlaceholder": "127.0.0.1",
       "restPort": "REST API Port",
       "restPortHint": "Default 8212 (RESTAPIPort).",
-      "rconPort": "RCON Port",
-      "rconPortHint": "Default 25575 (RCONPort).",
+      "rconPort": "RCON Port (deprecated)",
+      "rconPortHint": "Default 25575 (RCONPort). RCON is deprecated in 1.1 — prefer the REST API.",
       "adminPassword": "Admin Password",
       "adminPasswordPlaceholder": "YourAdminPassword",
       "adminPasswordHint": "Base64-encoded automatically as admin:<password> for the Basic Auth header.",
+      "rconDeprecatedNotice": "RCON is officially deprecated in Palworld 1.1 and is scheduled to stop functioning in an upcoming update. Use the REST API (RESTAPIEnabled=True, RESTAPIPort=8212) as the primary admin interface; the RCON tab is kept only for legacy setups.",
       "privacyNote": "Credentials never leave your browser — requests are generated locally."
     },
     "actions": {
       "info": "Server Info",
       "players": "List Players",
+      "settings": "Server Settings",
       "metrics": "Server Metrics",
-      "announce": "Broadcast Message",
+      "gameData": "World Actor Snapshot",
+      "announce": "Announce Message",
       "save": "Save World",
       "shutdown": "Graceful Shutdown",
+      "stop": "Force Stop",
       "kick": "Kick Player",
       "ban": "Ban Player",
       "unban": "Unban Player"
@@ -2530,10 +2548,13 @@
     "actionHints": {
       "info": "GET /v1/api/info",
       "players": "GET /v1/api/players",
+      "settings": "GET /v1/api/settings",
       "metrics": "GET /v1/api/metrics",
+      "gameData": "GET /v1/api/game-data (-enable-gamedata-api)",
       "announce": "POST /v1/api/announce",
       "save": "POST /v1/api/save",
       "shutdown": "POST /v1/api/shutdown",
+      "stop": "POST /v1/api/stop",
       "kick": "POST /v1/api/kick",
       "ban": "POST /v1/api/ban",
       "unban": "POST /v1/api/unban"
@@ -2557,14 +2578,15 @@
       "title": "Generated Command",
       "tabs": {
         "curl": "cURL (REST API)",
-        "rcon": "RCON Command",
+        "rcon": "RCON Command (deprecated)",
         "powershell": "PowerShell (Invoke-RestMethod)"
       },
       "rconComment": "RCON command",
+      "rconDeprecated": "DEPRECATED in 1.1 — scheduled to stop working in an upcoming update. Prefer the REST API tab.",
       "rconUnavailable": "# N/A — this action is available only through the REST API.",
       "hints": {
-        "curl": "Uses HTTP Basic Auth with username admin and your AdminPassword from PalWorldSettings.ini.",
-        "rcon": "Ready ARRCON one-liner (gorcon). Keep TCP 25575 closed to the public internet.",
+        "curl": "Uses HTTP Basic Auth with username admin and your AdminPassword from PalWorldSettings.ini. Get /game-data requires the -enable-gamedata-api launch argument.",
+        "rcon": "Ready ARRCON one-liner (gorcon). RCON is deprecated in 1.1 and scheduled to stop functioning; keep TCP 25575 closed to the public internet.",
         "powershell": "Run in Windows PowerShell 5.1+ on your admin workstation or through an SSH tunnel."
       },
       "copy": "Copy",
@@ -2582,11 +2604,15 @@
       },
       {
         "q": "Why must ports 8212 and 25575 stay private?",
-        "a": "RCON and the REST API can shut down, save, kick and ban players, so they grant full admin control. Keep TCP `8212` and `25575` closed in ufw and your provider firewall; bind them to `127.0.0.1` and reach them over an SSH tunnel such as `ssh -N -L 8212:127.0.0.1:8212 -L 25575:127.0.0.1:25575 user@server`."
+        "a": "The REST API and legacy RCON can shut down, save, kick and ban players, so they grant full admin control. Keep TCP `8212` and `25575` closed in ufw and your provider firewall; bind them to `127.0.0.1` and reach them over an SSH tunnel such as `ssh -N -L 8212:127.0.0.1:8212 -L 25575:127.0.0.1:25575 user@server`."
+      },
+      {
+        "q": "Which endpoints were added in Palworld 1.1 and is RCON deprecated?",
+        "a": "Yes: official 1.1 docs mark RCON as deprecated and say it is scheduled to stop working in an upcoming update. Confirmed REST API endpoints include `GET /v1/api/settings` (current server settings), `POST /v1/api/stop` (force stop), `GET /v1/api/game-data` (world actor snapshot; requires the `-enable-gamedata-api` launch argument) and `POST /v1/api/announce` for chat announcements."
       },
       {
         "q": "How do I find a player's steam_ UserID?",
-        "a": "Use List Players (`GET /v1/api/players`) or RCON `ShowPlayers` — both return each connected player's UserID such as `steam_76561198000000000`. Use that exact value for `userid` in kick, ban and unban requests, or as the `KickPlayer` / `BanPlayer` argument over RCON."
+        "a": "Use List Players (`GET /v1/api/players`) — or legacy RCON `ShowPlayers` — both return each connected player's UserID such as `steam_76561198000000000`. Use that exact value for `userid` in kick, ban and unban requests, or as the `KickPlayer` / `BanPlayer` argument over RCON."
       }
     ]
   },
@@ -2837,7 +2863,7 @@
   "palworldRamCalculator": {
     "meta": {
       "title": "Palworld RAM & Auto-Restart Calculator — SrvCraft",
-      "description": "Estimate Palworld server RAM by player count, guild bases, and working Pals, plus generate anti-leak auto-restart schedules for Docker and Linux cron."
+      "description": "Estimate Palworld 1.1 server RAM by players, guild bases and working Pals (up to 50), and generate anti-leak auto-restart schedules for Docker and cron."
     },
     "title": "Palworld RAM & Auto-Restart Calculator",
     "description": "Pick active players, guild bases, working Pals and restart cadence to size server RAM, vCPU and anti-leak restart automation.",
@@ -2854,9 +2880,11 @@
       "bases": "Total active guild bases",
       "palsPerBase": "Max working Pals per Base",
       "palsOptions": {
-        "p15": "15 Pals",
+        "p15": "15 Pals (default)",
         "p20": "20 Pals",
-        "p25": "25 Pals"
+        "p25": "25 Pals",
+        "p30": "30 Pals",
+        "p50": "50 Pals (BaseCampWorkerMaxNum max)"
       },
       "cadence": "Auto-Restart Cadence (Leak Buffer)",
       "cadenceOptions": {
@@ -2876,7 +2904,8 @@
         "mid": "6–8 vCPU",
         "high": "8–12 vCPU"
       },
-      "swapNote": "Add 8 GB swap as OOM safety net"
+      "swapNote": "Add 8 GB swap as OOM safety net",
+      "officialRamNote": "Official Palworld 1.1 requirements recommend 16 GB RAM or more. 12 GB is below that recommendation, and 8 GB is only bootable with a high risk of server crashes due to out-of-memory."
     },
     "output": {
       "title": "Restart automation output",
@@ -2895,7 +2924,7 @@
     "faq": [
       {
         "q": "Why does Palworld consume 16–32 GB RAM over time?",
-        "a": "Palworld is an Unreal Engine 5 server that keeps the open world, active bases, Pal pathfinding grids and items in memory. Over long uptimes, world partitions, base AI state and camp simulation accumulate without being fully released — the well-known Palworld memory leak. A server that starts near 8–12 GB can creep to 16–24 GB or more with active guild bases and 15+ worker Pals. This calculator combines base 6.5 GB, per-player cost, base/Pal cost and 2.5–8 GB of leak headroom based on restart cadence."
+        "a": "Palworld is an Unreal Engine 5 server that keeps the open world, active bases, Pal pathfinding grids and items in memory. Over long uptimes, world partitions, base AI state and camp simulation accumulate without being fully released — the well-known Palworld memory leak. Official 1.1 requirements recommend 16 GB RAM or more; 8 GB is only bootable with a high risk of out-of-memory crashes, and 12 GB is still below the official recommendation. This calculator combines base 6.5 GB, per-player cost, base/Pal cost and 2.5–8 GB of leak headroom based on restart cadence."
       },
       {
         "q": "How often should I auto-restart a 24/7 Palworld server?",
@@ -2903,7 +2932,7 @@
       },
       {
         "q": "How does BaseCampWorkerMaxNum affect CPU and RAM load?",
-        "a": "BaseCampWorkerMaxNum controls how many working Pals each base simulates. Raising it from 15 to 20 or 25 multiplies pathfinding, hunger, work-task and collision updates per base, increasing both CPU load and memory use. This calculator adds bases × (palsPerBase / 15) × 0.45 GB for Pal AI, so keep 15 for large communities and raise it only on small private servers with a fast CPU."
+        "a": "BaseCampWorkerMaxNum controls how many working Pals each base simulates (default 15, official max 50). Raising it from 15 to 20, 25, 30 or 50 multiplies pathfinding, hunger, work-task and collision updates per base, increasing both CPU load and memory use. This calculator adds bases × (palsPerBase / 15) × 0.45 GB for Pal AI, so keep 15 for large communities and raise it only on small private servers with a fast CPU."
       },
       {
         "q": "Why add an 8 GB Linux swap file to prevent OOM kills?",

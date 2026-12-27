@@ -21,6 +21,8 @@ export interface ConfigField {
   category: string;
   label: LocalizedText;
   description: LocalizedText;
+  /** Emit the value verbatim in INI output instead of wrapping it in quotes. */
+  raw?: boolean;
   min?: number;
   max?: number;
   options?: ConfigFieldOption[];

@@ -240,7 +240,7 @@ export default function PalworldRconRestBuilder({
 
   const rconOutput =
     rconCommand !== null && arrconLine !== null
-      ? `# ${t.output.rconComment}\n${rconCommand}\n\n${arrconLine}`
+      ? `# ${t.output.rconComment}\n# ${t.output.rconDeprecated}\n${rconCommand}\n\n${arrconLine}`
       : t.output.rconUnavailable;
 
   const output =
@@ -303,6 +303,11 @@ export default function PalworldRconRestBuilder({
                 {t.sections.connection}
               </h2>
             </div>
+
+            <p className="mt-3 flex items-start gap-2 rounded-lg border border-amber-400/30 bg-amber-400/[0.06] px-3 py-2.5 text-xs leading-relaxed text-amber-100">
+              <LockIcon />
+              <span>{t.connection.rconDeprecatedNotice}</span>
+            </p>
 
             <p className="mt-3 flex items-start gap-2 rounded-lg border border-palworld/25 bg-palworld/[0.06] px-3 py-2.5 text-xs leading-relaxed text-sky-200/90">
               <LockIcon />

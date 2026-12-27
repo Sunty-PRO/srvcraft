@@ -107,7 +107,7 @@ const backupScriptCode = [
   'STAMP="$(date -u +%Y%m%d-%H%M%S)"',
   '',
   'mkdir -p "$BACKUP_DIR"',
-  '# For a consistent copy on a busy server, send Save via RCON or pause briefly first.',
+  '# For a consistent copy on a busy server, send Save via REST API (/v1/api/save) or pause briefly first.',
   'tar -czf "$BACKUP_DIR/palworld-$STAMP.tar.gz" \\',
   '  -C "$SERVER_DIR/Pal/Saved" SaveGames Config',
   '',
@@ -129,6 +129,23 @@ const verifyCode = [
   '# Docker:',
   'docker compose ps',
   'docker compose logs --tail=100 palworld-server',
+].join('\n');
+
+const modsIniCode = [
+  '; Windows dedicated server only. Created after the first server launch.',
+  '; Path: PalServer\\Mods\\PalModSettings.ini (next to PalServer.exe)',
+  '[PalModSettings]',
+  'bGlobalEnableMod=true',
+  'ActiveModList=GamingCattiva',
+  'ActiveModList=FarmingQuivern',
+  '; Optional: load Workshop mods from an explicit folder',
+  '; WorkshopRootDir=C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\1623730',
+].join('\n');
+
+const modsTreeCode = [
+  'PalServer.exe',
+  'Mods\\PalModSettings.ini',
+  'Mods\\Workshop\\[any folder name]\\Info.json',
 ].join('\n');
 
 const windowsInstallCode = [
@@ -242,7 +259,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'For rates, base caps, worker limits and the full one-line syntax, use the PalWorldSettings.ini Generator. Do not paste pretty-printed multi-line settings into `PalWorldSettings.ini`: the server ignores malformed `OptionSettings` and silently falls back to defaults. Leave RCON disabled until you have read the administration guide and protected its port.',
+      text: 'For rates, base caps, worker limits and the full one-line syntax, use the PalWorldSettings.ini Generator. Do not paste pretty-printed multi-line settings into `PalWorldSettings.ini`: the server ignores malformed `OptionSettings` and silently falls back to defaults. Keep RCON disabled — it is officially deprecated in 1.1 — and use the REST API (`RESTAPIEnabled=True`, `RESTAPIPort=8212`) behind a firewall once you have read the administration guide. The launch flags `-useperfthreads -NoAsyncLoadingThread -UseMultithreadForDS` are optional: official 1.1 Arguments note that in v1.0+ leaving them unset may improve performance.',
     },
     {
       type: 'toolCard',
@@ -255,6 +272,35 @@ const content: GuideContent = {
     {
       type: 'toolCard',
       toolSlug: 'ram-calculator',
+    },
+    {
+      type: 'heading',
+      id: 'server-mods',
+      text: 'Server mods: PalModSettings.ini (Windows-only for now)',
+    },
+    {
+      type: 'paragraph',
+      text: 'Official 1.1 docs state that server-side mods work only on the Windows dedicated server edition. Mods are enabled through `Mods/PalModSettings.ini` next to `PalServer.exe`; the file is created automatically after the first server launch. Copy Workshop mods into `Mods/Workshop/<any folder name>/` with `Info.json` directly inside that folder, or point to a custom folder with `WorkshopRootDir=<absolute path>` in the INI or the `-workshopdir="<absolute path>"` launch argument.',
+    },
+    {
+      type: 'code',
+      filename: 'Mods/PalModSettings.ini',
+      lang: 'ini',
+      code: modsIniCode,
+    },
+    {
+      type: 'code',
+      filename: 'Server folder layout (Windows)',
+      lang: 'text',
+      code: modsTreeCode,
+    },
+    {
+      type: 'list',
+      items: [
+        'Set `bGlobalEnableMod=true` under `[PalModSettings]`, then add one `ActiveModList=<PackageName>` line per mod. `PackageName` comes from the mod’s `Info.json` — it is not the folder name.',
+        'Only mods built for servers work; check that `Info.json` marks `"IsServer": true` in its install rules. Restart the server to deploy mods to `Mods/ManagedMods/<PackageName>/`.',
+        'Add the `-NoMods` launch argument to forcibly disable all server mods. Back up `Pal/Saved/SaveGames` before installing or updating mods because they may cause crashes or save corruption.',
+      ],
     },
     {
       type: 'heading',
@@ -284,7 +330,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Players connect to UDP `8211` by default, and UDP `27015` is the Steam query port used for server listings and player counts. Allow SSH first so you do not lock yourself out, then open both UDP ports. Open the same ports in your VPS provider’s firewall or security group as well. Generate matching UFW, firewalld, iptables, Windows or router rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=palworld).',
+      text: 'Players connect to UDP `8211` by default (the listening port is set by `-port=8211` or Docker `PORT`; `PublicPort` only advertises the external port for community servers). Steam/community images also use UDP `27015` for Steam queries, but `-queryport` and `27015/udp` are not listed on the official 1.1 Arguments or Requirements pages, and the official Pocketpair image publishes only `8211/udp`. Allow SSH first so you do not lock yourself out, then open the needed UDP ports. Open the same ports in your VPS provider’s firewall or security group as well. Generate matching UFW, firewalld, iptables, Windows or router rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=palworld).',
     },
     {
       type: 'code',
@@ -294,7 +340,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'RCON (`25575/tcp`) and the REST API (`8212/tcp`) are not needed for players to join. Leave them closed in ufw, or restrict them to your admin IP or an SSH tunnel as described in the administration guide.',
+      text: 'The REST API (`8212/tcp`) is the recommended remote-admin interface and is not needed for players to join. Legacy RCON (`25575/tcp`) is officially deprecated in 1.1. Leave both closed in ufw, or restrict them to your admin IP or an SSH tunnel as described in the administration guide.',
     },
     {
       type: 'heading',
@@ -303,13 +349,17 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The `thijsvanloef/palworld-server-docker` image bundles SteamCMD, automatic updates and environment-based configuration. Use it when you prefer repeatable containers and easy image upgrades. Pin a known-good image tag in production rather than tracking `latest` blindly, and keep `./palworld` on an SSD volume so saves and updates persist.',
+      text: 'The `thijsvanloef/palworld-server-docker` image bundles SteamCMD, automatic updates and environment-based configuration. Use it when you prefer repeatable containers and easy image upgrades. Pin a known-good image tag in production rather than tracking `latest` blindly, and keep `./palworld` on an SSD volume so saves and updates persist. For this image, Docker environment variables take priority over matching keys in `PalWorldSettings.ini` (Docker env > PalWorldSettings.ini), so set values that have no env variable in the mounted INI.',
     },
     {
       type: 'code',
       filename: 'docker-compose.yml',
       lang: 'yaml',
       code: dockerComposeCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Pocketpair also publishes an official image, `ghcr.io/pocketpairjp/palserver`, with a sample `compose.yaml`: it mounts `./Saved:/pal/Package/Pal/Saved`, passes launch flags via `command`, and reads game settings from `./Saved/Config/LinuxServer/PalWorldSettings.ini`. Avoid running the official image on Docker Desktop (Windows/macOS), especially in production: disk I/O is limited and increases the risk of save corruption or malfunction; use a Linux host or the Steam-based Windows server instead.',
     },
     {
       type: 'code',
@@ -516,7 +566,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Для рейтов, лимитов баз, рабочих и полного синтаксиса одной строки используйте генератор PalWorldSettings.ini. Не вставляйте в `PalWorldSettings.ini` красиво отформатированные многострочные настройки: сервер проигнорирует сломанный `OptionSettings` и молча вернётся к значениям по умолчанию. Не включайте RCON, пока не прочитали руководство по администрированию и не защитили его порт.',
+      text: 'Для рейтов, лимитов баз, рабочих и полного синтаксиса одной строки используйте генератор PalWorldSettings.ini. Не вставляйте в `PalWorldSettings.ini` красиво отформатированные многострочные настройки: сервер проигнорирует сломанный `OptionSettings` и молча вернётся к значениям по умолчанию. Не включайте RCON — он официально устарел в 1.1 — и используйте REST API (`RESTAPIEnabled=True`, `RESTAPIPort=8212`) за файрволом после прочтения руководства по администрированию. Флаги запуска `-useperfthreads -NoAsyncLoadingThread -UseMultithreadForDS` опциональны: официальные Arguments 1.1 отмечают, что в v1.0+ без них производительность может быть выше.',
     },
     {
       type: 'toolCard',
@@ -529,6 +579,35 @@ const content: GuideContent = {
     {
       type: 'toolCard',
       toolSlug: 'ram-calculator',
+    },
+    {
+      type: 'heading',
+      id: 'server-mods',
+      text: 'Серверные моды: PalModSettings.ini (пока только Windows)',
+    },
+    {
+      type: 'paragraph',
+      text: 'Официальная документация 1.1 сообщает, что серверные моды работают только на Windows-версии выделенного сервера. Моды включаются через `Mods/PalModSettings.ini` рядом с `PalServer.exe`; файл создаётся автоматически после первого запуска сервера. Скопируйте Workshop-моды в `Mods/Workshop/<любая папка>/` так, чтобы `Info.json` лежал прямо внутри этой папки, либо укажите свой каталог через `WorkshopRootDir=<абсолютный путь>` в INI или аргумент запуска `-workshopdir="<абсолютный путь>"`.',
+    },
+    {
+      type: 'code',
+      filename: 'Mods/PalModSettings.ini',
+      lang: 'ini',
+      code: modsIniCode,
+    },
+    {
+      type: 'code',
+      filename: 'Структура папок сервера (Windows)',
+      lang: 'text',
+      code: modsTreeCode,
+    },
+    {
+      type: 'list',
+      items: [
+        'Установите `bGlobalEnableMod=true` в секции `[PalModSettings]` и добавьте по одной строке `ActiveModList=<PackageName>` на мод. `PackageName` берётся из `Info.json` мода — это не имя папки.',
+        'Работают только моды, собранные для сервера; проверьте, что в правилах установки `Info.json` указано `"IsServer": true`. Перезапустите сервер, чтобы моды развернулись в `Mods/ManagedMods/<PackageName>/`.',
+        'Аргумент запуска `-NoMods` принудительно отключает все серверные моды. Делайте бэкап `Pal/Saved/SaveGames` перед установкой или обновлением модов, так как они могут вызвать падения или повреждение сохранений.',
+      ],
     },
     {
       type: 'heading',
@@ -558,7 +637,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Игроки по умолчанию подключаются по UDP `8211`, а UDP `27015` — это Steam query-порт для списка серверов и числа игроков. Сначала разрешите SSH, чтобы не потерять доступ, затем откройте оба UDP-порта. Откройте те же порты в файрволе или security group вашего VPS-провайдера. Сгенерируйте правила для UFW, firewalld, iptables, Windows или роутера в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=palworld).',
+      text: 'Игроки по умолчанию подключаются по UDP `8211` (порт прослушивания задаётся через `-port=8211` или Docker `PORT`; `PublicPort` лишь объявляет внешний порт для community-сервера). Steam/community-образы также используют UDP `27015` как Steam query, но `-queryport` и `27015/udp` не указаны на официальных страницах Arguments и Requirements 1.1, а официальный образ Pocketpair публикует только `8211/udp`. Сначала разрешите SSH, чтобы не потерять доступ, затем откройте нужные UDP-порты. Откройте те же порты в файрволе или security group вашего VPS-провайдера. Сгенерируйте правила для UFW, firewalld, iptables, Windows или роутера в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=palworld).',
     },
     {
       type: 'code',
@@ -568,7 +647,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'RCON (`25575/tcp`) и REST API (`8212/tcp`) не нужны игрокам для входа. Держите их закрытыми в ufw или ограничьте админским IP либо SSH-туннелем, как описано в руководстве по администрированию.',
+      text: 'REST API (`8212/tcp`) — рекомендуемый интерфейс удалённого администрирования; игрокам он не нужен для входа. Устаревший RCON (`25575/tcp`) официально помечен как deprecated в 1.1. Держите оба закрытыми в ufw или ограничьте админским IP либо SSH-туннелем, как описано в руководстве по администрированию.',
     },
     {
       type: 'heading',
@@ -577,13 +656,17 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Образ `thijsvanloef/palworld-server-docker` объединяет SteamCMD, автообновления и настройку через переменные окружения. Используйте его, если нужны повторяемые контейнеры и простое обновление образа. В продакшене закрепите проверенный тег образа вместо слепого использования `latest` и храните `./palworld` на SSD-томе, чтобы сохранения и обновления переживали пересоздание контейнера.',
+      text: 'Образ `thijsvanloef/palworld-server-docker` объединяет SteamCMD, автообновления и настройку через переменные окружения. Используйте его, если нужны повторяемые контейнеры и простое обновление образа. В продакшене закрепите проверенный тег образа вместо слепого использования `latest` и храните `./palworld` на SSD-томе, чтобы сохранения и обновления переживали пересоздание контейнера. Для этого образа переменные окружения Docker имеют приоритет над одноимёнными ключами `PalWorldSettings.ini` (Docker env > PalWorldSettings.ini), поэтому параметры без env-переменной задавайте в смонтированном INI.',
     },
     {
       type: 'code',
       filename: 'docker-compose.yml',
       lang: 'yaml',
       code: dockerComposeCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Pocketpair также публикует официальный образ `ghcr.io/pocketpairjp/palserver` с примером `compose.yaml`: он монтирует `./Saved:/pal/Package/Pal/Saved`, передаёт флаги запуска через `command` и читает игровые настройки из `./Saved/Config/LinuxServer/PalWorldSettings.ini`. Не запускайте официальный образ на Docker Desktop (Windows/macOS), особенно в продакшене: диск ввода-вывода ограничен, что повышает риск повреждения сохранений и сбоев; используйте Linux-хост или Steam-сервер на Windows.',
     },
     {
       type: 'code',

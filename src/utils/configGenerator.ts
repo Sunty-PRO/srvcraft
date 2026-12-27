@@ -99,6 +99,7 @@ function formatPalworldValue(field: ConfigField, value: ConfigValue): string {
   }
 
   if (field.type === 'string') {
+    if (field.raw) return String(value);
     const text = String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
     return `"${text}"`;
   }

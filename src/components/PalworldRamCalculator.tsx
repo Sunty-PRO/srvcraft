@@ -37,7 +37,7 @@ const CADENCE_KEY: Record<PalworldRestartCadence, 'h6' | 'h12' | 'h24'> = {
   '24h': 'h24',
 };
 
-const PALS_OPTIONS: readonly PalworldPalsPerBase[] = [15, 20, 25];
+const PALS_OPTIONS: readonly PalworldPalsPerBase[] = [15, 20, 25, 30, 50];
 
 function CopyIcon() {
   return (
@@ -155,6 +155,8 @@ export default function PalworldRamCalculator({
     15: t.controls.palsOptions.p15,
     20: t.controls.palsOptions.p20,
     25: t.controls.palsOptions.p25,
+    30: t.controls.palsOptions.p30,
+    50: t.controls.palsOptions.p50,
   };
 
   const updateInput = <K extends keyof PalworldRamInput>(
@@ -423,6 +425,12 @@ export default function PalworldRamCalculator({
             <p className="rounded-lg border border-white/[0.10] bg-[#16181d] px-3 py-2 text-xs leading-relaxed text-gray-400 sm:col-span-2">
               {t.results.swapNote}
             </p>
+
+            {specs.recommendedRamGb < 16 && (
+              <p className="rounded-lg border border-amber-400/30 bg-amber-400/[0.06] px-3 py-2 text-xs leading-relaxed text-amber-100 sm:col-span-2">
+                {t.results.officialRamNote}
+              </p>
+            )}
           </div>
 
           <div

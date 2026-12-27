@@ -1,7 +1,7 @@
 import { addShellAttribution, buildAttributionLine } from './attribution';
 
 export type PalworldRestartCadence = '6h' | '12h' | '24h';
-export type PalworldPalsPerBase = 15 | 20 | 25;
+export type PalworldPalsPerBase = 15 | 20 | 25 | 30 | 50;
 export type PalworldRamPresetId =
   | 'smallCoop'
   | 'friendsServer'
@@ -126,7 +126,7 @@ export function generatePalworldDockerEnv(
     'AUTO_REBOOT_ENABLED=true',
     `AUTO_REBOOT_CRON_EXPRESSION="${cron}"`,
     'AUTO_REBOOT_WARN_MINUTES=5',
-    'MULTITHREADING=true',
+    '# Optional: MULTITHREADING=true — test on v1.0+ before enabling; leaving it off may perform better.',
   ].join('\n');
 }
 
