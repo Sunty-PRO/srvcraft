@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import KenshiConfigGenerator from '../../../components/KenshiConfigGenerator';
+import FaqSection from '../../../components/FaqSection.astro';
+import InfraRecommendation from '../../../components/InfraRecommendation.astro';
+import { getTranslations, type Lang } from '../../../i18n';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'en' } }, { params: { lang: 'ru' } }];
+}
+
+const lang = Astro.params.lang as Lang;
+const t = getTranslations(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  isTool={true}
+  title={t.kenshiConfigGenerator.meta.title}
+  description={t.kenshiConfigGenerator.meta.description}
+>
+  <KenshiConfigGenerator client:load lang={lang} translations={t.kenshiConfigGenerator} />
+  <div class="mt-8">
+    <InfraRecommendation gameSlug="kenshi" lang={lang} placement="tool_footer" />
+  </div>
+  <FaqSection title={t.faq.title} items={t.kenshiConfigGenerator.faq} />
+</BaseLayout>

@@ -12,6 +12,7 @@ const GAME_KEYS: Record<UniversalRamGameSlug, UniversalRamGameKey> = {
   enshrouded: 'enshrouded',
   'v-rising': 'vRising',
   '7-days-to-die': 'sevenDays',
+  kenshi: 'kenshi',
 };
 
 export const getStaticPaths = (() => {
@@ -20,6 +21,7 @@ export const getStaticPaths = (() => {
     'enshrouded',
     'v-rising',
     '7-days-to-die',
+    'kenshi',
   ];
   return langs.flatMap((lang) =>
     gameSlugs.map((gameSlug) => ({

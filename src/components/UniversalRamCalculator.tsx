@@ -15,12 +15,13 @@ export interface UniversalRamCalculatorProps {
   lang: Lang;
 }
 
-type UniversalRamGameKey = 'enshrouded' | 'vRising' | 'sevenDays';
+type UniversalRamGameKey = 'enshrouded' | 'vRising' | 'sevenDays' | 'kenshi';
 
 const GAME_KEYS: Record<UniversalRamGameSlug, UniversalRamGameKey> = {
   enshrouded: 'enshrouded',
   'v-rising': 'vRising',
   '7-days-to-die': 'sevenDays',
+  kenshi: 'kenshi',
 };
 
 const ACCENTS: Record<
@@ -58,6 +59,14 @@ const ACCENTS: Record<
     strongBorder: 'border-red-500/50',
     ring: 'focus-visible:ring-red-500/60',
   },
+  kenshi: {
+    text: 'text-amber-300',
+    dot: 'bg-amber-400',
+    soft: 'bg-amber-300/10',
+    border: 'border-amber-300/30',
+    strongBorder: 'border-amber-300/50',
+    ring: 'focus-visible:ring-amber-300/60',
+  },
 };
 
 function formatGb(value: number): string {
@@ -94,21 +103,25 @@ export default function UniversalRamCalculator({
 
   const fieldLabel = (kind: UniversalRamFieldKind): string => {
     if (kind === 'world') {
+      if (gameSlug === 'kenshi') return t.controls.zonesKenshi;
       return gameSlug === 'v-rising' ? t.controls.worldVRising : t.controls.worldEnshrouded;
     }
     if (kind === 'map') return t.controls.mapSevenDays;
     if (kind === 'horde') return t.controls.horde;
+    if (gameSlug === 'kenshi') return t.controls.modpackKenshi;
     return t.controls.mods;
   };
 
   const breakdownLabel = (kind: UniversalRamFieldKind): string => {
     if (kind === 'world') {
+      if (gameSlug === 'kenshi') return t.results.breakdown.zones;
       return gameSlug === 'v-rising'
         ? t.results.breakdown.castle
         : t.results.breakdown.world;
     }
     if (kind === 'map') return t.results.breakdown.map;
     if (kind === 'horde') return t.results.breakdown.horde;
+    if (gameSlug === 'kenshi') return t.results.breakdown.modpack;
     return t.results.breakdown.mods;
   };
 

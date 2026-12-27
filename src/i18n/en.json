@@ -36,7 +36,8 @@
     "vRising": "V Rising",
     "sevenDays": "7 Days to Die",
     "tools": "Tools",
-    "firewall": "Firewall"
+    "firewall": "Firewall",
+    "kenshi": "Kenshi"
   },
   "lang": {
     "label": "Language",
@@ -289,6 +290,30 @@
         "title": "Universal RAM & CPU Calculator",
         "output": "RAM / vCPU / NVMe",
         "description": "Estimate dedicated server RAM, CPU cores and NVMe storage from players, world load, mods and OS overhead."
+      }
+    },
+    "kenshi": {
+      "title": "Kenshi Server Tools",
+      "tag": "MEITOU / DEDICATED",
+      "description": "Configure a Kenshi multiplayer dedicated server on MeitouClient with a valid meitou.server.json and Windows, Docker or Linux startup scripts.",
+      "open": "Open tool",
+      "configGenerator": {
+        "badge": "Config Generator",
+        "title": "meitou.server.json Generator",
+        "output": "meitou.server.json",
+        "description": "Build a strict JSON server config with network, player, world, RCON, admin dashboard and password settings."
+      },
+      "startScriptGenerator": {
+        "badge": "Startup Generator",
+        "title": "Start Script & Docker Generator",
+        "output": "docker-compose.yml / start.bat / .sh",
+        "description": "Generate a Docker Compose stack with the GHCR meitou-server image or Windows and Linux launchers with ports, restart and memory limits."
+      },
+      "ramCalculator": {
+        "badge": "RAM / CPU",
+        "title": "Kenshi RAM & CPU Calculator",
+        "output": "RAM / vCPU / NVMe",
+        "description": "Estimate dedicated server RAM, vCPU cores and NVMe disk from players, active loaded zones, modpack size and OS overhead."
       }
     }
   },
@@ -1847,6 +1872,15 @@
         "metaDescription": "7 Days to Die server tools: serverconfig.xml generator, Windows and Docker startup scripts, Blood Moon, world, loot and RAM guidance.",
         "toolsMetaDescription": "7 Days to Die server tools: serverconfig.xml generator and Windows or Docker start script builder with live preview, copy and download.",
         "guidesMetaDescription": "7 Days to Die server guides: dedicated server setup for Windows and Docker, serverconfig.xml settings, Blood Moon, RAM and backups."
+      },
+      "kenshi": {
+        "title": "Kenshi Dedicated Server Tools",
+        "short": "meitou.server.json generator, Docker and native startup scripts, and RAM calculator for Kenshi multiplayer servers on MeitouClient.",
+        "description": "Configure a Kenshi multiplayer dedicated server on MeitouClient: generate meitou.server.json, Docker Compose and Windows or Linux startup scripts, open UDP 27015 and size RAM and CPU.",
+        "metaTitle": "Kenshi Dedicated Server Tools (MeitouClient) — SrvCraft",
+        "metaDescription": "Kenshi MeitouClient server tools: meitou.server.json generator, Docker and startup scripts, firewall ports and RAM calculator for multiplayer.",
+        "toolsMetaDescription": "Kenshi MeitouClient server tools: meitou.server.json config generator, Docker Compose and Windows/Linux scripts, firewall ports and RAM sizing.",
+        "guidesMetaDescription": "Kenshi MeitouClient server guides: dedicated setup with Docker and Windows, meitou.server.json keys, RCON, RAM sizing and mod sync."
       }
     }
   },
@@ -3674,6 +3708,10 @@
       "sevenDays": {
         "title": "7 Days to Die RAM & CPU Calculator — SrvCraft",
         "description": "Calculate 7 Days to Die server RAM, CPU cores and NVMe disk for 6K, 8K or 10K maps, Blood Moon horde size, mods and OS overhead."
+      },
+      "kenshi": {
+        "title": "Kenshi RAM & CPU Calculator — SrvCraft",
+        "description": "Calculate Kenshi dedicated server RAM, vCPU cores and NVMe disk for MeitouClient by players, active loaded zones, modpack size and OS overhead."
       }
     },
     "faq": {
@@ -3730,6 +3768,24 @@
           "q": "How much disk space and which OS should I use for 7 Days to Die?",
           "a": "Plan roughly 30 GB NVMe for a 6K vanilla server, 50 GB for 8K and 80 GB+ for a 10K modded server, including Saves, GeneratedWorlds and backups. Linux adds 1 GB RAM versus 2 GB on Windows; either works, but keep live saves on NVMe and back up both folders with serverconfig.xml."
         }
+      ],
+      "kenshi": [
+        {
+          "q": "How much RAM does a Kenshi dedicated server need?",
+          "a": "The calculator starts at 4 GB, adds 0.5 GB per player, adds 0 GB for Compact, 3 GB for Spread out or 8 GB for Wide-spread active zones and squads, adds 0 GB for Vanilla, 2 GB for Light mods or 6 GB for a Heavy modpack, then adds 1 GB on Linux or 2 GB on Windows and rounds up to 6, 8, 12, 16, 24, 32, 48 or 64 GB. Example: 8 players, Spread out zones, Vanilla on Linux needs 4 + 4 + 3 + 0 + 1 = 12 GB."
+        },
+        {
+          "q": "Why do active loaded zones and squad spread increase load?",
+          "a": "Kenshi streams the world in zones. Every zone kept active by players, outposts or scattered squads must simulate characters, AI, pathing and world state on the server. Wide-spread squads across the map keep more zones loaded than a compact group, adding 3–8 GB RAM and pushing CPU demand higher."
+        },
+        {
+          "q": "How many vCPU cores should I rent for Kenshi multiplayer?",
+          "a": "The calculator recommends 2 vCPU for up to 4 players on a compact Vanilla world, 4 vCPU for 5–12 players, 6 vCPU for 13–32 players or heavier zone load, and 8 vCPU for 33–64 players or heavy modpacks. Pick high-clock cores (3.5 GHz+) because tick time and AI latency still depend on single-thread speed."
+        },
+        {
+          "q": "Do mods affect RAM, disk and client sync?",
+          "a": "Yes. Light mods add about 2 GB RAM and heavy modpacks about 6 GB, plus extra NVMe space for mod files and saves. Both server and every client must load the same mods from data/mods.cfg; use server-only code plugins under /data/plugins with serverOnly: true when you do not want clients to install a mod."
+        }
       ]
     },
     "controls": {
@@ -3746,7 +3802,9 @@
       "osNames": {
         "linux": "Linux",
         "windows": "Windows"
-      }
+      },
+      "zonesKenshi": "Active loaded zones / squad spread",
+      "modpackKenshi": "Modpack size"
     },
     "options": {
       "enshrouded": {
@@ -3785,6 +3843,18 @@
           "light": "Light mods / QoL",
           "overhaul": "Overhaul (e.g. Darkness Falls)"
         }
+      },
+      "kenshi": {
+        "world": {
+          "light": "Compact — players and squads stay close",
+          "medium": "Spread out — several active zones and outposts",
+          "heavy": "Wide-spread — many loaded zones and scattered squads"
+        },
+        "mods": {
+          "vanilla": "Vanilla",
+          "light": "Light mods (QoL / small overhauls)",
+          "heavy": "Heavy modpack"
+        }
       }
     },
     "results": {
@@ -3805,12 +3875,15 @@
         "mods": "Mods",
         "os": "OS overhead ({os})",
         "rawTotal": "Raw estimate",
-        "rounded": "Rounded up to standard hosting tier"
+        "rounded": "Rounded up to standard hosting tier",
+        "zones": "Active loaded zones / squad spread",
+        "modpack": "Modpack size"
       },
       "clockNotes": {
         "enshrouded": "Prioritise 3.5 GHz+ cores: voxel terrain edits and world ticks are limited by single-thread speed.",
         "vRising": "Pick 3.5 GHz+ cores: AI, castle updates and physics favour fast single-core clock over core count.",
-        "sevenDays": "Choose 3.5 GHz+ cores: zombie AI and horde ticks are sensitive to single-thread speed."
+        "sevenDays": "Choose 3.5 GHz+ cores: zombie AI and horde ticks are sensitive to single-thread speed.",
+        "kenshi": "Prioritise 3.5 GHz+ cores: zone simulation, AI and replication ticks are sensitive to single-thread speed."
       }
     }
   },
@@ -3932,6 +4005,246 @@
       {
         "q": "Should I expose RCON, Telnet or REST API ports to the internet?",
         "a": "No, not to the public internet. RCON, Telnet (7 Days to Die port 8081) and admin REST APIs (Palworld port 8212) are powerful management interfaces. Leave those optional rules disabled unless you need remote admin access, and if you must enable them, restrict the firewall to your own IP or tunnel them through a VPN or SSH."
+      }
+    ]
+  },
+  "kenshiConfigGenerator": {
+    "meta": {
+      "title": "Kenshi MeitouClient meitou.server.json Generator — SrvCraft",
+      "description": "Build a valid meitou.server.json for your Kenshi dedicated server on MeitouClient: network, ports, spawnTowns, noOfflineBreakIns, RCON and admin password."
+    },
+    "title": "Kenshi meitou.server.json Generator",
+    "description": "Configure a dedicated Kenshi server on MeitouClient. The generated meitou.server.json uses verified camelCase keys; command-line flags still override matching keys, and non-empty MEITOU_* environment variables override passwords and tokens.",
+    "sections": {
+      "server": "Server & Network",
+      "gameplay": "Gameplay & World",
+      "admin": "Admin, RCON & Web Dashboard"
+    },
+    "fields": {
+      "serverName": {
+        "label": "Server name",
+        "placeholder": "SrvCraft Kenshi",
+        "description": "Shown in the server browser and to joining players (up to 48 characters). Maps to --server-name."
+      },
+      "listen": {
+        "label": "Game port",
+        "description": "UDP port from --listen (default 27015). The Docker image always passes --listen 27015, so this key is skipped inside ghcr.io/vlcekm/meitou-server."
+      },
+      "transport": {
+        "label": "Transport",
+        "description": "UDP is the default and is required for --public server listing. TCP switches the game listener to TCP, so update firewall and Docker port mappings too.",
+        "options": {
+          "udp": "UDP (default)",
+          "tcp": "TCP"
+        }
+      },
+      "playerMode": {
+        "label": "Player mode",
+        "description": "clans gives each player their own faction and enables clan rules like raids and offline protection; coop puts everyone in one shared faction.",
+        "options": {
+          "clans": "Clans — separate player factions",
+          "coop": "Co-op — one shared faction"
+        }
+      },
+      "maxPlayers": {
+        "label": "Max players",
+        "description": "Maximum seated players from --max-players (0–200). Set 0 for no limit; extra players wait in the login queue."
+      },
+      "public": {
+        "label": "Public server listing",
+        "hint": "Ask the Meitou server list to publish this server (--public). Requires UDP transport and a reachable game port; configure Public listing port when the public port differs."
+      },
+      "publicPort": {
+        "label": "Public listing port",
+        "description": "Public UDP port players reach the server on when it differs from the local listen port, e.g. a Docker host port. Only written when Public server listing is enabled."
+      },
+      "pauseWhenEmpty": {
+        "label": "Pause when empty",
+        "hint": "Stop the world clock while no player is connected and resume when someone joins (--pause-when-empty)."
+      },
+      "motd": {
+        "label": "Message of the day",
+        "placeholder": "Welcome to SrvCraft Kenshi!",
+        "description": "Text shown to players when they join (--motd)."
+      },
+      "spawnTowns": {
+        "label": "Extra spawn towns",
+        "placeholder": "Heft,Shark",
+        "description": "Comma-separated town names or TOWN record IDs, e.g. Heft,Shark. The Hub is always available; leave empty to offer The Hub alone (the key is omitted)."
+      },
+      "noOfflineBreakIns": {
+        "label": "Block offline break-ins",
+        "hint": "Stop NPCs from bashing doors, gates and walls or picking locks to enter an offline faction's base (--no-offline-break-ins on|off). Defaults to on."
+      },
+      "freezeOffline": {
+        "label": "Freeze offline factions",
+        "hint": "Suspend offline factions' characters and bases, including inside loaded zones (--freeze-offline)."
+      },
+      "noOfflineRaids": {
+        "label": "Block offline raids",
+        "hint": "Prevent hostile campaigns against offline factions and recall active raids (--no-offline-raids)."
+      },
+      "noOfflineWar": {
+        "label": "Block offline war declarations",
+        "hint": "Block war declarations and unprovoked attacks against offline human factions (--no-offline-war)."
+      },
+      "charactersPerPlayer": {
+        "label": "Characters per player",
+        "description": "How many characters each player adds to their faction cap in Clans mode (1–2048, default 10, --characters-per-player)."
+      },
+      "maxHousesPerTown": {
+        "label": "Max houses per town",
+        "description": "Maximum houses one human faction may own or rent in one town in Clans mode (0–1000; 0 = no cap, default 1, --max-houses-per-town)."
+      },
+      "adminPassword": {
+        "label": "Admin password",
+        "placeholder": "Change this secret",
+        "description": "File-only secret (adminPassword). Used for F10 admin login and the web dashboard; non-empty MEITOU_ADMIN_PASSWORD overrides it. Leave empty to omit."
+      },
+      "adminPort": {
+        "label": "Web admin port",
+        "description": "Port for the built-in web dashboard (--admin-port), e.g. 8080. Binds 127.0.0.1 by default; only written together with adminPassword. In Docker also pass --admin-bind 0.0.0.0 and publish 127.0.0.1:8080:8080."
+      },
+      "rconPassword": {
+        "label": "RCON password",
+        "placeholder": "Change this secret",
+        "description": "File-only secret (rconPassword) for Source RCON. Non-empty MEITOU_RCON_PASSWORD overrides it. Leave empty to omit."
+      },
+      "rconPort": {
+        "label": "RCON port",
+        "description": "Source RCON TCP port (--rcon-port), e.g. 27020. Default bind is 127.0.0.1; only written together with rconPassword."
+      },
+      "hostToken": {
+        "label": "Host token",
+        "placeholder": "Leave empty for a standalone server",
+        "description": "File-only secret (hostToken) for a host connection; non-empty MEITOU_HOST_TOKEN overrides it. Leave empty for a normal standalone dedicated server."
+      },
+      "serverPassword": {
+        "label": "Server join password",
+        "placeholder": "Optional join password",
+        "description": "Optional password players must enter to join (serverPassword). Non-empty MEITOU_SERVER_PASSWORD overrides it. Leave empty for an open server."
+      }
+    },
+    "output": {
+      "title": "Live Preview",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download",
+      "reset": "Reset"
+    },
+    "faq": [
+      {
+        "q": "Where does meitou.server.json go?",
+        "a": "Place it in the Meitou data folder (MEITOU_DATA_DIR; /data/meitou.server.json in the Docker image or ./data/meitou.server.json on a native server). MeitouClient also checks the working directory and the executable folder. The dedicated server reads it on startup and exits with code 2 on unknown keys, wrong value types or invalid JSON."
+      },
+      {
+        "q": "Do command-line flags or meitou.server.json win?",
+        "a": "Command-line flags win. MeitouClient turns each JSON key into a launch option and puts them ahead of the flags you pass, then skips any key whose option is also on the command line. A switch set to true in the file cannot be turned off from the CLI; set it to false or remove it. In the Docker image --listen 27015 is always passed, so the file's listen key is skipped."
+      },
+      {
+        "q": "Do environment variables override passwords and tokens?",
+        "a": "Yes. adminPassword, rconPassword, hostToken, serverPassword and chatTranslationKey are file-only secrets with no CLI flags. A non-empty MEITOU_ADMIN_PASSWORD, MEITOU_RCON_PASSWORD, MEITOU_HOST_TOKEN, MEITOU_SERVER_PASSWORD or MEITOU_CHAT_TRANSLATION_KEY overrides the matching JSON key. Empty environment variables are ignored."
+      },
+      {
+        "q": "How do RCON and the web admin dashboard get enabled?",
+        "a": "Source RCON starts when both rconPort and rconPassword (or MEITOU_RCON_PASSWORD) are set and the server listens with --server --listen. The web dashboard starts when adminPort is set together with adminPassword (or MEITOU_ADMIN_PASSWORD); sign in as admin. Both bind 127.0.0.1 by default because HTTP Basic and RCON passwords travel in clear text — use an SSH tunnel or VPN, or in Docker pass --rcon-bind / --admin-bind 0.0.0.0 and publish only to 127.0.0.1."
+      }
+    ]
+  },
+  "kenshiStartGenerator": {
+    "meta": {
+      "title": "Kenshi Start Script & Docker Compose Generator (MeitouClient) — SrvCraft",
+      "description": "Generate a docker-compose.yml with ghcr.io/vlcekm/meitou-server or Windows .bat and Linux .sh launch scripts for a Kenshi MeitouClient dedicated server."
+    },
+    "title": "Kenshi Start Script & Docker Generator",
+    "description": "Generate a ready-to-run docker-compose.yml for ghcr.io/vlcekm/meitou-server:latest or Windows .bat and Linux .sh launchers for a Kenshi dedicated server. Ports match MeitouClient defaults, with optional RCON and web admin.",
+    "sections": {
+      "server": "Server & Ports",
+      "runtime": "Runtime & Updates",
+      "docker": "Docker Resources"
+    },
+    "fields": {
+      "serverName": {
+        "label": "Server name",
+        "placeholder": "SrvCraft Kenshi",
+        "hint": "Passed as --server-name and shown in the server browser (up to 48 characters)."
+      },
+      "playerMode": {
+        "label": "Player mode",
+        "hint": "--player-mode clans gives each player a faction; coop puts everyone in one shared faction.",
+        "options": {
+          "clans": "Clans — separate factions",
+          "coop": "Co-op — shared faction"
+        }
+      },
+      "gamePort": {
+        "label": "Game port (UDP)",
+        "hint": "--listen port on Windows and Linux (default 27015). In Docker it is the host UDP port published to container port 27015/udp, where the image always listens."
+      },
+      "maxPlayers": {
+        "label": "Max players",
+        "hint": "--max-players from 0 to 200; 0 means no limit. Keep it in sync with your RAM plan."
+      },
+      "rconPort": {
+        "label": "RCON port (TCP, 0 = off)",
+        "hint": "Optional --rcon-port for Source RCON (e.g. 27020; there is no default port). Requires MEITOU_RCON_PASSWORD or rconPassword in meitou.server.json. The Docker file binds it to 127.0.0.1 on the host."
+      },
+      "adminPort": {
+        "label": "Web admin port (TCP, 0 = off)",
+        "hint": "Optional --admin-port for the built-in admin dashboard (docs example 8080). Requires MEITOU_ADMIN_PASSWORD or adminPassword. The Docker file publishes it on 127.0.0.1 only."
+      },
+      "public": {
+        "label": "Public server listing",
+        "hint": "Adds --public so the server appears in the Meitou server list. Requires UDP transport and an open UDP game port; Docker adds --public-port when the host port differs from 27015."
+      },
+      "autoUpdate": {
+        "label": "Pull latest Docker image",
+        "hint": "Adds pull_policy: always so docker compose up pulls the newest ghcr.io/vlcekm/meitou-server image. Windows and Linux builds are updated with Meitou Launcher."
+      },
+      "restartOnCrash": {
+        "label": "Restart after exit or crash",
+        "hint": "Docker uses restart: unless-stopped; Windows and Linux scripts loop and restart the server 5 seconds after it exits."
+      },
+      "memoryLimit": {
+        "label": "Docker memory limit",
+        "placeholder": "12g",
+        "hint": "Compose deploy memory limit for the container. Match it to the RAM recommended by the Kenshi calculator."
+      },
+      "timezone": {
+        "label": "Container timezone",
+        "placeholder": "UTC",
+        "hint": "TZ environment variable for logs in docker-compose.yml, e.g. UTC or Europe/Moscow."
+      }
+    },
+    "output": {
+      "title": "Generated Files",
+      "tabs": {
+        "docker": "docker-compose.yml",
+        "windows": "start_server.bat",
+        "linux": "start_server.sh"
+      },
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Copy failed",
+      "download": "Download"
+    },
+    "faq": [
+      {
+        "q": "How do I run the Kenshi Docker server?",
+        "a": "Save docker-compose.yml, create ./kenshi with your own Kenshi install (mounted read-only on /kenshi) and ./data for saves, logs and meitou.server.json (must be writable by uid 1000 because the container runs as ubuntu). Run docker compose up -d and watch docker compose logs -f kenshi. The ghcr.io/vlcekm/meitou-server image always starts with --server --no-gpu --listen 27015 inside the container."
+      },
+      {
+        "q": "Which ports must be open for Kenshi?",
+        "a": "Open UDP 27015 (or your chosen host port) for game traffic. RCON (TCP 27020 example) and the web dashboard (TCP 8080 example) are optional and should stay on loopback or a VPN/SSH tunnel. The generated Docker file publishes them to 127.0.0.1 only. Build exact rules in the Firewall & Port Forwarding Generator."
+      },
+      {
+        "q": "Where do I put secrets for the Windows and Linux scripts?",
+        "a": "Set MEITOU_ADMIN_PASSWORD, MEITOU_RCON_PASSWORD and MEITOU_HOST_TOKEN in the environment before starting the server, or place meitou.server.json in the data folder (MEITOU_DATA_DIR). Non-empty environment variables override matching JSON secrets; secrets are never passed as command-line flags."
+      },
+      {
+        "q": "How do clients connect and stay in sync?",
+        "a": "Run the matching MeitouClient release on the client and server: multiplayer protocol updates often require both to update. Both sides must load the same mods from data/mods.cfg. On Windows the script sets KENSHI_PATH to the default Steam path when unset and stores data in ./data."
       }
     ]
   }

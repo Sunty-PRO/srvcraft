@@ -9,6 +9,7 @@ export type FirewallGameId =
   | 'enshrouded'
   | 'v-rising'
   | '7-days-to-die'
+  | 'kenshi'
   | 'custom';
 
 export type FirewallRuleNameKey =
@@ -96,6 +97,14 @@ export const FIREWALL_PORT_PRESETS: readonly FirewallGamePreset[] = [
       { key: 'game', ports: '26900', protocol: 'both', enabled: true },
       { key: 'query', ports: '26901-26903', protocol: 'udp', enabled: true },
       { key: 'telnet', ports: '8081', protocol: 'tcp', enabled: false },
+      { key: 'webDashboard', ports: '8080', protocol: 'tcp', enabled: false },
+    ],
+  },
+  {
+    id: 'kenshi',
+    rules: [
+      { key: 'game', ports: '27015', protocol: 'udp', enabled: true },
+      { key: 'rcon', ports: '27020', protocol: 'tcp', enabled: false },
       { key: 'webDashboard', ports: '8080', protocol: 'tcp', enabled: false },
     ],
   },

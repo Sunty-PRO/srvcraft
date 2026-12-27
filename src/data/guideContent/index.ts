@@ -23,6 +23,9 @@ import vRisingRamPerformanceBackup from './v-rising-ram-performance-backup';
 import sevenDaysDedicatedServerSetup from './seven-days-to-die-dedicated-server-setup';
 import sevenDaysServerConfigXmlExplained from './seven-days-to-die-serverconfig-xml-explained';
 import sevenDaysRamPerformanceBackup from './seven-days-to-die-ram-performance-backup';
+import kenshiDedicatedServerSetup from './kenshi-dedicated-server-setup';
+import kenshiServerJsonSettingsExplained from './kenshi-server-json-settings-explained';
+import kenshiRamCpuModSyncBackup from './kenshi-ram-cpu-mod-sync-backup';
 
 export const GUIDE_CONTENTS: Record<string, GuideContent> = {
   'minecraft-linux-docker-deploy': minecraftLinuxDockerDeploy,
@@ -49,6 +52,9 @@ export const GUIDE_CONTENTS: Record<string, GuideContent> = {
   'seven-days-to-die-dedicated-server-setup': sevenDaysDedicatedServerSetup,
   'seven-days-to-die-serverconfig-xml-explained': sevenDaysServerConfigXmlExplained,
   'seven-days-to-die-ram-performance-backup': sevenDaysRamPerformanceBackup,
+  'kenshi-dedicated-server-setup': kenshiDedicatedServerSetup,
+  'kenshi-server-json-settings-explained': kenshiServerJsonSettingsExplained,
+  'kenshi-ram-cpu-mod-sync-backup': kenshiRamCpuModSyncBackup,
 };
 
 export function getGuideContent(slug: string): GuideContent | undefined {

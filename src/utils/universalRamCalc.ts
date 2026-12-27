@@ -1,4 +1,4 @@
-export type UniversalRamGameSlug = 'enshrouded' | 'v-rising' | '7-days-to-die';
+export type UniversalRamGameSlug = 'enshrouded' | 'v-rising' | '7-days-to-die' | 'kenshi';
 export type UniversalRamOs = 'linux' | 'windows';
 export type UniversalRamFieldKind = 'world' | 'map' | 'horde' | 'mods';
 
@@ -54,6 +54,7 @@ export const UNIVERSAL_RAM_GAME_SLUGS: readonly UniversalRamGameSlug[] = [
   'enshrouded',
   'v-rising',
   '7-days-to-die',
+  'kenshi',
 ];
 
 const RAM_TIERS: readonly number[] = [6, 8, 12, 16, 24, 32, 48, 64];
@@ -185,6 +186,51 @@ const UNIVERSAL_RAM_CONFIGS: Record<UniversalRamGameSlug, UniversalRamConfig> = 
         (mapDisk[state.selections.map] ?? 10) +
         Math.ceil(state.players * 0.5) +
         (modsDisk[state.selections.mods] ?? 0)
+      );
+    },
+  },
+  kenshi: {
+    baseRamGb: 4,
+    perPlayerRamGb: 0.5,
+    players: { min: 1, max: 64, default: 8 },
+    tiers: RAM_TIERS,
+    osOverheadGb: { linux: 1, windows: 2 },
+    fields: [
+      {
+        kind: 'world',
+        defaultValue: 'medium',
+        options: [
+          { id: 'light', additiveGb: 0 },
+          { id: 'medium', additiveGb: 3 },
+          { id: 'heavy', additiveGb: 8 },
+        ],
+      },
+      {
+        kind: 'mods',
+        defaultValue: 'vanilla',
+        options: [
+          { id: 'vanilla', additiveGb: 0 },
+          { id: 'light', additiveGb: 2 },
+          { id: 'heavy', additiveGb: 6 },
+        ],
+      },
+    ],
+    vcpu: (state, additions) => {
+      const zones = additions.world ?? 0;
+      const mods = additions.mods ?? 0;
+      if (state.players <= 4 && zones === 0 && mods === 0) return 2;
+      if (state.players <= 12) return 4;
+      if (state.players <= 32 && mods <= 2) return 6;
+      return 8;
+    },
+    diskGb: (state) => {
+      const zonesDisk: Record<string, number> = { light: 0, medium: 5, heavy: 15 };
+      const modsDisk: Record<string, number> = { vanilla: 0, light: 5, heavy: 15 };
+      return (
+        35 +
+        (zonesDisk[state.selections.world] ?? 5) +
+        (modsDisk[state.selections.mods] ?? 0) +
+        Math.ceil(state.players * 0.5)
       );
     },
   },
