@@ -3,14 +3,22 @@ import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
 import FirewallPortLink from './FirewallPortLink';
 import {
+  KENSHI_NAV_PREBAKE_OPTIONS,
+  KENSHI_ON_OFF_OPTIONS,
   KENSHI_START_LIMITS,
+  KENSHI_START_TRANSPORT_OPTIONS,
+  KENSHI_WORLD_LOAD_OPTIONS,
   buildKenshiStartToolUrl,
   generateKenshiDockerCompose,
   generateKenshiLinuxScript,
   generateKenshiWindowsScript,
   getDefaultKenshiStartConfig,
+  type KenshiNavPrebake,
+  type KenshiOnOff,
   type KenshiStartConfig,
   type KenshiStartFormat,
+  type KenshiStartTransport,
+  type KenshiWorldLoadMode,
 } from '../utils/kenshiStartGenerator';
 import type { KenshiPlayerMode } from '../utils/kenshiConfigGenerator';
 
@@ -327,6 +335,131 @@ function NumberField({
   );
 }
 
+function OptionalNumberField({
+  id,
+  label,
+  hint,
+  value,
+  min,
+  max,
+  placeholder,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  hint: string;
+  value: number;
+  min: number;
+  max: number;
+  placeholder?: string;
+  onChange: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState(value > 0 ? String(value) : '');
+
+  useEffect(() => {
+    setDraft((previous) => {
+      if (previous.trim() === '' && value === 0) return previous;
+      const parsed = Number(previous);
+      if (previous.trim() !== '' && Number.isFinite(parsed) && parsed === value) return previous;
+      return value > 0 ? String(value) : '';
+    });
+  }, [value]);
+
+  const handleChange = (raw: string) => {
+    setDraft(raw);
+    if (raw.trim() === '') {
+      onChange(0);
+      return;
+    }
+    const parsed = Number(raw);
+    if (Number.isFinite(parsed)) {
+      onChange(Math.min(max, Math.max(min, Math.round(parsed))));
+    }
+  };
+
+  const handleBlur = () => {
+    if (draft.trim() === '') {
+      onChange(0);
+      setDraft('');
+      return;
+    }
+    if (!Number.isFinite(Number(draft))) {
+      setDraft(value > 0 ? String(value) : '');
+      return;
+    }
+    const next = Math.min(max, Math.max(min, Math.round(Number(draft))));
+    onChange(next);
+    setDraft(String(next));
+  };
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="block text-sm font-semibold text-gray-100">
+        {label}
+      </label>
+      <input
+        id={id}
+        type="number"
+        inputMode="numeric"
+        min={min}
+        max={max}
+        step={1}
+        value={draft}
+        placeholder={placeholder}
+        aria-describedby={`${id}-hint`}
+        onChange={(event) => handleChange(event.target.value)}
+        onBlur={handleBlur}
+        className={`${fieldControlClassName} font-mono tabular-nums`}
+      />
+      <p id={`${id}-hint`} className="text-xs leading-relaxed text-gray-400">
+        {hint}
+      </p>
+    </div>
+  );
+}
+
+function SelectField<T extends string>({
+  id,
+  label,
+  hint,
+  value,
+  options,
+  optionLabels,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  hint: string;
+  value: T;
+  options: readonly T[];
+  optionLabels: Record<string, string>;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="block text-sm font-semibold text-gray-100">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        aria-describedby={`${id}-hint`}
+        onChange={(event) => onChange(event.target.value as T)}
+        className={fieldControlClassName}
+      >
+        {options.map((option) => (
+          <option key={option} value={option} className="bg-[#1e2128] text-gray-100">
+            {optionLabels[option] ?? option}
+          </option>
+        ))}
+      </select>
+      <p id={`${id}-hint`} className="text-xs leading-relaxed text-gray-400">
+        {hint}
+      </p>
+    </div>
+  );
+}
+
 export default function KenshiStartGenerator({
   lang,
   translations,
@@ -510,6 +643,16 @@ export default function KenshiStartGenerator({
               </div>
             </div>
 
+            <SelectField<KenshiStartTransport>
+              id="kenshi-start-transport"
+              label={t.fields.transport.label}
+              hint={t.fields.transport.hint}
+              value={config.transport}
+              options={KENSHI_START_TRANSPORT_OPTIONS}
+              optionLabels={t.fields.transport.options}
+              onChange={(value) => updateConfig('transport', value)}
+            />
+
             <div className="grid gap-4 sm:grid-cols-3">
               <NumberField
                 id="kenshi-start-game-port"
@@ -561,8 +704,163 @@ export default function KenshiStartGenerator({
                 onToggle={() => updateConfig('public', !config.public)}
               />
             </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <ToggleCard
+                id="kenshi-start-utf8-names"
+                label={t.fields.utf8Names.label}
+                hint={t.fields.utf8Names.hint}
+                checked={config.utf8Names}
+                onToggle={() => updateConfig('utf8Names', !config.utf8Names)}
+              />
+              <ToggleCard
+                id="kenshi-start-allow-client-mods"
+                label={t.fields.allowClientMods.label}
+                hint={t.fields.allowClientMods.hint}
+                checked={config.allowClientMods}
+                onToggle={() => updateConfig('allowClientMods', !config.allowClientMods)}
+              />
+              <ToggleCard
+                id="kenshi-start-pause-when-empty"
+                label={t.fields.pauseWhenEmpty.label}
+                hint={t.fields.pauseWhenEmpty.hint}
+                checked={config.pauseWhenEmpty}
+                onToggle={() => updateConfig('pauseWhenEmpty', !config.pauseWhenEmpty)}
+              />
+            </div>
           </div>
         </section>
+
+        <section aria-labelledby="kenshi-start-world-heading" className={sectionCardClassName}>
+          <div className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
+            <h2 id="kenshi-start-world-heading" className={sectionHeadingClassName}>
+              {t.sections.world}
+            </h2>
+          </div>
+
+          <div className="mt-5 space-y-4">
+            <SelectField<KenshiWorldLoadMode>
+              id="kenshi-start-world-load"
+              label={t.fields.worldLoadMode.label}
+              hint={t.fields.worldLoadMode.hint}
+              value={config.worldLoadMode}
+              options={KENSHI_WORLD_LOAD_OPTIONS}
+              optionLabels={t.fields.worldLoadMode.options}
+              onChange={(value) => updateConfig('worldLoadMode', value)}
+            />
+
+            {config.worldLoadMode === 'load' && (
+              <TextField
+                id="kenshi-start-load-save"
+                label={t.fields.loadSave.label}
+                hint={t.fields.loadSave.hint}
+                value={config.loadSave}
+                placeholder={t.fields.loadSave.placeholder}
+                mono
+                onChange={(value) => updateConfig('loadSave', value)}
+              />
+            )}
+
+            {config.worldLoadMode === 'new-game' && (
+              <TextField
+                id="kenshi-start-new-game-start"
+                label={t.fields.newGameStart.label}
+                hint={t.fields.newGameStart.hint}
+                value={config.newGameStart}
+                placeholder={t.fields.newGameStart.placeholder}
+                mono
+                onChange={(value) => updateConfig('newGameStart', value)}
+              />
+            )}
+          </div>
+        </section>
+
+        <details className={`group ${sectionCardClassName}`}>
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60 [&::-webkit-details-marker]:hidden">
+            <span className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
+              <span className={sectionHeadingClassName}>{t.sections.performance}</span>
+            </span>
+            <svg
+              className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+
+          <div className="mt-5 space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <SelectField<KenshiNavPrebake>
+                id="kenshi-start-nav-prebake"
+                label={t.fields.navPrebake.label}
+                hint={t.fields.navPrebake.hint}
+                value={config.navPrebake}
+                options={KENSHI_NAV_PREBAKE_OPTIONS}
+                optionLabels={t.fields.navPrebake.options}
+                onChange={(value) => updateConfig('navPrebake', value)}
+              />
+              <OptionalNumberField
+                id="kenshi-start-sim-threads"
+                label={t.fields.simThreads.label}
+                hint={t.fields.simThreads.hint}
+                value={config.simThreads}
+                min={KENSHI_START_LIMITS.simThreads.min}
+                max={KENSHI_START_LIMITS.simThreads.max}
+                placeholder={t.fields.simThreads.placeholder}
+                onChange={(value) => updateConfig('simThreads', value)}
+              />
+              <SelectField<KenshiOnOff>
+                id="kenshi-start-slowshift"
+                label={t.fields.slowShift.label}
+                hint={t.fields.slowShift.hint}
+                value={config.slowShift}
+                options={KENSHI_ON_OFF_OPTIONS}
+                optionLabels={t.fields.slowShift.options}
+                onChange={(value) => updateConfig('slowShift', value)}
+              />
+              <NumberField
+                id="kenshi-start-send-rate"
+                label={t.fields.sendRate.label}
+                hint={t.fields.sendRate.hint}
+                value={config.sendRate}
+                min={KENSHI_START_LIMITS.sendRate.min}
+                max={KENSHI_START_LIMITS.sendRate.max}
+                onChange={(value) => updateConfig('sendRate', value)}
+              />
+            </div>
+
+            {format !== 'windows' && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <SelectField<KenshiOnOff>
+                  id="kenshi-start-pin-cores"
+                  label={t.fields.pinCores.label}
+                  hint={t.fields.pinCores.hint}
+                  value={config.pinCores}
+                  options={KENSHI_ON_OFF_OPTIONS}
+                  optionLabels={t.fields.pinCores.options}
+                  onChange={(value) => updateConfig('pinCores', value)}
+                />
+                <SelectField<KenshiOnOff>
+                  id="kenshi-start-huge-pages"
+                  label={t.fields.hugePages.label}
+                  hint={t.fields.hugePages.hint}
+                  value={config.hugePages}
+                  options={KENSHI_ON_OFF_OPTIONS}
+                  optionLabels={t.fields.hugePages.options}
+                  onChange={(value) => updateConfig('hugePages', value)}
+                />
+              </div>
+            )}
+          </div>
+        </details>
 
         {format === 'docker' && (
           <section

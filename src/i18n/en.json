@@ -4018,6 +4018,10 @@
     "sections": {
       "server": "Server & Network",
       "gameplay": "Gameplay & World",
+      "offlinePvp": "Offline Protection & PvP",
+      "squadLimits": "Squad & Base Limits",
+      "respawnEconomy": "Respawn & Economy",
+      "chatQol": "Chat, Voice & QoL",
       "admin": "Admin, RCON & Web Dashboard"
     },
     "fields": {
@@ -4096,6 +4100,112 @@
         "label": "Max houses per town",
         "description": "Maximum houses one human faction may own or rent in one town in Clans mode (0–1000; 0 = no cap, default 1, --max-houses-per-town)."
       },
+      "offlineCagesOpen": {
+        "label": "Offline cages open",
+        "hint": "An offline clan's locked cages, poles and peelers will not hold other clans' player characters (--offline-cages-open)."
+      },
+      "mutualWar": {
+        "label": "Mutual war only",
+        "hint": "A war needs both factions to declare it; factions not at war cannot attack or rob each other (--mutual-war)."
+      },
+      "pvpZone": {
+        "label": "PvP zones",
+        "placeholder": "Bast",
+        "description": "Comma-separated biome groups (names or IDs) where factions fight without a war. Default Bast; set off to disable free PvP (--pvp-zone)."
+      },
+      "coopFactionSize": {
+        "label": "Co-op faction size",
+        "description": "Total character limit of the shared faction in Co-op mode (1–2048, default 30, --coop-faction-size)."
+      },
+      "coopSquadSize": {
+        "label": "Co-op squad size",
+        "description": "Maximum members in one squad in Co-op mode (1–2048, default 20, --coop-squad-size)."
+      },
+      "coopMaxSquads": {
+        "label": "Co-op max squads",
+        "description": "Maximum squads in Co-op mode (1–2048, default 10, --coop-max-squads)."
+      },
+      "vendorRespawn": {
+        "label": "Vendor respawn",
+        "hint": "A town shop whose vendor is dead, held or gone for a game day gets a new vendor (--vendor-respawn)."
+      },
+      "dailyRestock": {
+        "label": "Daily trader restock",
+        "hint": "Traders restock at midnight each game day (--daily-restock)."
+      },
+      "perPlayerVendorCats": {
+        "label": "Per-player vendor purse",
+        "hint": "Each player faction trades with its own share of a trader's purse (--per-player-vendor-cats)."
+      },
+      "learnInPlace": {
+        "label": "Learn in place",
+        "hint": "Blueprints and maps are read where they lie for the reader's faction and never move (--learn-in-place)."
+      },
+      "realDayBilling": {
+        "label": "Real-day billing",
+        "hint": "Bill property upkeep, outpost upkeep and player rent per real UTC day instead of per game day (--real-day-billing)."
+      },
+      "bossRespawn": {
+        "label": "Boss respawn (hours)",
+        "description": "Game hours a dead, held or unconscious unique character stays gone before respawning (0 = never, default 0, --boss-respawn)."
+      },
+      "bossRegear": {
+        "label": "Boss regear (hours)",
+        "description": "Game hours before a looted unique boss re-gears emptied slots unless kidnapped (0 = never, default 72, --boss-regear)."
+      },
+      "nestRespawn": {
+        "label": "Nest respawn (hours)",
+        "description": "Game hours a wiped-out nest stays gone before standing again (0 = never, default 0, --nest-respawn)."
+      },
+      "lootRespawn": {
+        "label": "Loot respawn (hours)",
+        "description": "Game hours before nest loot and town container stock return after being taken (0 = never, default 0, --loot-respawn)."
+      },
+      "uniqueRespawn": {
+        "label": "Unique loot respawn (hours)",
+        "description": "Game hours before a town's artifacts and special items return to its containers (0 = never, default 0, --unique-respawn)."
+      },
+      "blueprintRecovery": {
+        "label": "Blueprint recovery (days)",
+        "description": "Game days after its last copy vanished when a lost one-time-loot blueprint comes back once (0–60, 0 = never, default 0, --blueprint-recovery)."
+      },
+      "outpostUpkeep": {
+        "label": "Outpost upkeep",
+        "placeholder": "250,500,1000,2000",
+        "description": "Daily cats per outpost tier 0–3, e.g. 250,500,1000,2000, or 0 to disable. Clans default 250,500,1000,2000, otherwise 0 (--outpost-upkeep)."
+      },
+      "townPropertyUpkeep": {
+        "label": "Town property upkeep (%)",
+        "description": "Daily % upkeep on player-owned NPC-town real estate (0–100, default 2, 0 disables, --town-property-upkeep)."
+      },
+      "noVoice": {
+        "label": "Disable proximity voice",
+        "hint": "Turn off proximity voice chat on this server (--no-voice)."
+      },
+      "voiceRadius": {
+        "label": "Voice radius",
+        "description": "How far proximity voice chat carries from the speaker in world units (1–100000, default 2250, --voice-radius)."
+      },
+      "chatLocalRadius": {
+        "label": "Local chat radius",
+        "description": "How far Local chat carries from the speaker in world units (1–100000, default 2250, --chat-local-radius)."
+      },
+      "noCameraLeash": {
+        "label": "Free camera for everyone",
+        "hint": "Let all clients move their camera away from their squads (--no-camera-leash; by default only admins may)."
+      },
+      "sparringXp": {
+        "label": "Sparring XP multiplier",
+        "description": "Multiplier on combat XP gained while sparring (0–10, default 0.5; 0 = none, 1 = normal, --sparring-xp)."
+      },
+      "interactionTime": {
+        "label": "Lockpick / cutting time multiplier",
+        "description": "Picking a lock or cutting shackles with a tool takes this many times as long (default 1; 0.5 = half, --interaction-time)."
+      },
+      "playerQuicksaves": {
+        "label": "Player quicksaves",
+        "hint": "Any player may quicksave and quickload the server's players' slot with /quicksave and /quickload; in Clans only an admin's, once a minute (--player-quicksaves)."
+      },
       "adminPassword": {
         "label": "Admin password",
         "placeholder": "Change this secret",
@@ -4161,6 +4271,8 @@
     "description": "Generate a ready-to-run docker-compose.yml for ghcr.io/vlcekm/meitou-server:latest or Windows .bat and Linux .sh launchers for a Kenshi dedicated server. Ports match MeitouClient defaults, with optional RCON and web admin.",
     "sections": {
       "server": "Server & Ports",
+      "world": "World & Save Loading",
+      "performance": "Performance",
       "runtime": "Runtime & Updates",
       "docker": "Docker Resources",
       "script": "Script Options"
@@ -4197,13 +4309,95 @@
           "coop": "Co-op — shared faction"
         }
       },
+      "transport": {
+        "label": "Transport",
+        "hint": "Network links for --listen: udp is the default, tcp switches the listener to TCP, and steam uses peer-to-peer over Steam Datagram Relay — no port forwarding needed.",
+        "options": {
+          "udp": "UDP (default)",
+          "tcp": "TCP",
+          "steam": "Steam Datagram Relay (no port forwarding)"
+        }
+      },
       "gamePort": {
-        "label": "Game port (UDP)",
-        "hint": "--listen port on Windows and Linux (default 27015). In Docker it is the host UDP port published to container port 27015/udp, where the image always listens."
+        "label": "Game port",
+        "hint": "--listen port on Windows and Linux (default 27015). In Docker it is the host port published to container port 27015 using the selected transport protocol; the image always listens on 27015."
       },
       "maxPlayers": {
         "label": "Max players",
         "hint": "--max-players from 0 to 200; 0 means no limit. Keep it in sync with your RAM plan."
+      },
+      "utf8Names": {
+        "label": "UTF-8 names",
+        "hint": "Treat file and mod names as UTF-8 on Windows too, like on Linux and macOS (--utf8-names) for multiplayer sessions across systems."
+      },
+      "allowClientMods": {
+        "label": "Allow client mods",
+        "hint": "Accept clients with different enabled mods or load order, skipping the mod parity check (--allow-client-mods)."
+      },
+      "pauseWhenEmpty": {
+        "label": "Pause when empty",
+        "hint": "Stop the world clock while no player is connected (--pause-when-empty)."
+      },
+      "worldLoadMode": {
+        "label": "World to load",
+        "hint": "How the server starts the world. --continue loads the newest save; --load opens a specific save folder; --new-game creates a new game from a selected start.",
+        "options": {
+          "continue": "Continue latest save (default)",
+          "load": "Load specific save",
+          "new-game": "New game"
+        }
+      },
+      "loadSave": {
+        "label": "Save folder name",
+        "placeholder": "MySave",
+        "hint": "Exact save folder name inside the Kenshi save directory; passed as --load <save folder>."
+      },
+      "newGameStart": {
+        "label": "New game start",
+        "placeholder": "Wanderer",
+        "hint": "Optional start name for --new-game (default Wanderer; the argument is omitted while left at Wanderer)."
+      },
+      "navPrebake": {
+        "label": "Navmesh prebake",
+        "hint": "--nav-prebake builds or loads the navmesh for towns only (default), no zones, or all zones with land at boot.",
+        "options": {
+          "towns": "Towns only (default)",
+          "none": "None",
+          "all": "All zones"
+        }
+      },
+      "simThreads": {
+        "label": "Simulation threads",
+        "placeholder": "Auto",
+        "hint": "Fixed --sim-threads count for the server simulation (1–16). Leave empty for automatic (P-cores when pinned, else cores − 2, capped at 16)."
+      },
+      "slowShift": {
+        "label": "Slowshift",
+        "hint": "--slowshift on (default) switches to 15 ticks per game second under sustained load; off disables it.",
+        "options": {
+          "on": "On (default)",
+          "off": "Off"
+        }
+      },
+      "sendRate": {
+        "label": "Send rate",
+        "hint": "--send-rate target sends to clients per second (default 15; omitted at default)."
+      },
+      "pinCores": {
+        "label": "Pin CPU cores (Linux/Docker)",
+        "hint": "--pin-cores on|off (default on): pin tick and simulation workers to P-cores and background threads to E-cores on Linux hybrid CPUs.",
+        "options": {
+          "on": "On (default)",
+          "off": "Off"
+        }
+      },
+      "hugePages": {
+        "label": "Huge pages (Linux/Docker)",
+        "hint": "--huge-pages on|off (default on): paced background MADV_COLLAPSE huge-page promotion on Linux.",
+        "options": {
+          "on": "On (default)",
+          "off": "Off"
+        }
       },
       "rconPort": {
         "label": "RCON port (TCP, 0 = off)",
