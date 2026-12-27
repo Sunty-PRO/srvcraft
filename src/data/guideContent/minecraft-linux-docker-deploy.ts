@@ -1,11 +1,21 @@
 import type { GuideContent } from '../guides';
 
-const installJavaCode = [
+const adoptiumRepoSetup = [
   'sudo apt update',
   'sudo apt install -y wget apt-transport-https gpg',
   'wget -qO- https://packages.adoptium.net/artifactory/api/gpg/key/public | sudo gpg --dearmor -o /usr/share/keyrings/adoptium.gpg',
   'echo "deb [signed-by=/usr/share/keyrings/adoptium.gpg] https://packages.adoptium.net/artifactory/deb $(. /etc/os-release && echo "$VERSION_CODENAME") main" | sudo tee /etc/apt/sources.list.d/adoptium.list',
   'sudo apt update',
+].join('\n');
+
+const installJavaCode = [
+  adoptiumRepoSetup,
+  'sudo apt install -y temurin-25-jre',
+  'java -version',
+].join('\n');
+
+const installJavaLegacyCode = [
+  adoptiumRepoSetup,
   'sudo apt install -y temurin-21-jre',
   'java -version',
 ].join('\n');
@@ -34,7 +44,7 @@ const systemdUnitCode = [
   'User=minecraft',
   'Group=minecraft',
   'WorkingDirectory=/opt/minecraft',
-  'ExecStart=/usr/bin/java -Xms3G -Xmx3G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -jar /opt/minecraft/paper.jar --nogui',
+  'ExecStart=/usr/bin/java -Xms3G -Xmx3G -XX:+AlwaysPreTouch -XX:+DisableExplicitGC -XX:+PerfDisableSharedMem -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1HeapRegionSize=8M -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxTenuringThreshold=1 -XX:SurvivorRatio=32 -XX:+UseCompactObjectHeaders -Dusing.aikars.flags=https://mcflags.emc.gs -Daikars.new.flags=true -jar /opt/minecraft/paper.jar --nogui',
   'Restart=on-failure',
   'RestartSec=10',
   'SuccessExitStatus=143',
@@ -63,7 +73,8 @@ const dockerComposeCode = [
   '    environment:',
   '      EULA: "TRUE"',
   '      TYPE: "PAPER"',
-  '      VERSION: "1.21.4"',
+  '      VERSION: "LATEST"',
+  '      SERVER_PORT: "25565"',
   '      MEMORY: "3G"',
   '      SERVER_NAME: "SrvCraft Minecraft"',
   '      TZ: "UTC"',
@@ -78,6 +89,18 @@ const dockerStartCode = [
   '# save the compose file as docker-compose.yml, then:',
   'docker compose up -d',
   'docker compose logs -f minecraft',
+].join('\n');
+
+const dockerBackupCode = [
+  'cd ~/minecraft',
+  '# Send in the server console (or via RCON):',
+  '#   save-all flush',
+  '#   stop',
+  '# Wait until the container has exited cleanly, then archive ./data offline:',
+  'docker compose stop',
+  'mkdir -p backups',
+  'tar -czf "backups/minecraft-$(date +%F-%H%M).tar.gz" ./data',
+  'docker compose up -d',
 ].join('\n');
 
 const ufwCode = [
@@ -97,7 +120,8 @@ const verifyCode = [
 
 const windowsInstallCode = [
   'mkdir C:\\Servers\\Minecraft',
-  '# Install Eclipse Temurin 21 (x64) from adoptium.net, then verify:',
+  '# Install Eclipse Temurin 25 (x64) from adoptium.net for Paper 26.1+ (Temurin 21 for legacy 1.20-1.21.11),',
+  '# never a -headless package. Then verify:',
   'java -version',
   '# Put paper.jar and eula.txt (eula=true) in C:\\Servers\\Minecraft',
 ].join('\n');
@@ -117,7 +141,7 @@ const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'A reliable Minecraft Java server on Linux comes down to four things: enough CPU and RAM for your player count, a supported Java 21 runtime, a non-root service user and one clean startup method. This guide sets up Paper with either native systemd or the itzg/minecraft-server Docker image, opens TCP 25565 and verifies the server from outside the VPS.',
+      text: 'A reliable Minecraft Java server on Linux comes down to four things: enough CPU and RAM for your player count, a supported Java runtime (Java 25 for Paper 26.1+, or Java 21 for legacy Paper 1.20–1.21.11), a non-root service user and one clean startup method. This guide sets up Paper with either native systemd or the itzg/minecraft-server Docker image, opens TCP 25565 and verifies the server from outside the VPS.',
     },
     {
       type: 'heading',
@@ -126,14 +150,14 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Minecraft is mostly single-thread heavy: chunk ticking, mob AI, redstone and world generation all depend on one fast core, while a few extra cores help with async chunk I/O, networking and garbage collection. RAM should be sized so the JVM heap plus roughly 1–1.5 GB for the OS, JVM overhead and off-heap structures fits comfortably inside the VPS.',
+      text: 'Minecraft is mostly single-thread heavy: chunk ticking, mob AI, redstone and world generation all depend on one fast core, while a few extra cores help with async chunk I/O, networking and garbage collection. PaperMC recommends at least 6–10 GB RAM even for small servers, and RAM should be sized so the JVM heap plus roughly 1–1.5 GB for the OS, JVM overhead and off-heap structures fits comfortably inside the VPS.',
     },
     {
       type: 'list',
       items: [
-        '2 GB RAM / 2 vCPU: 1–4 friends on vanilla or lightly modded Paper, view-distance 7–8, -Xmx around 1.5 GB.',
-        '4 GB RAM / 2 vCPU: 5–10 players on Paper with a few plugins, -Xmx around 2.5–3 GB.',
-        '8 GB RAM / 4 vCPU: 10–25 players, larger view-distance or several plugins, -Xmx around 5–6 GB.',
+        '2 GB RAM / 2 vCPU: smoke test only for 1–4 friends; view-distance 7–8, -Xmx around 1 G, not a long-term public server.',
+        '4 GB RAM / 2 vCPU: small private Paper server with a few plugins, -Xmx around 2.5 GB (below PaperMC’s 6–10 GB baseline).',
+        '8 GB RAM / 4 vCPU: recommended small/medium Paper baseline for 10–25 players, -Xmx around 6.5 GB.',
         '16 GB RAM / 4+ vCPU: public or modpack servers; still avoid assigning every gigabyte to -Xmx, because the OS needs headroom for page cache and the JVM itself.',
         'Storage: any SSD/NVMe with 10–20 GB free for Paper, plugins and world growth. Avoid slow network storage for the world folder.',
       ],
@@ -150,22 +174,38 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
-      id: 'java-21',
-      text: '2. Install Eclipse Temurin Java 21 on Ubuntu/Debian',
+      id: 'java-25',
+      text: '2. Install Eclipse Temurin Java 25 on Ubuntu/Debian',
     },
     {
       type: 'paragraph',
-      text: 'Paper 1.21+ requires Java 21. Install Eclipse Temurin 21 from Adoptium’s official APT repository instead of distribution packages that may still point at Java 17. The JRE is sufficient to run the server; install `temurin-21-jdk` only if you plan to profile or build plugins.',
+      text: 'Paper 26.1+ requires Java 25. Legacy Paper 1.20–1.21.11 requires Java 21. Install Eclipse Temurin 25 from Adoptium’s official APT repository instead of distribution packages that may still point at Java 17 or 21. Use `temurin-25-jre` for Paper 26.1+ or `temurin-21-jre` for legacy Paper; the JRE is sufficient to run the server, and install the JDK only if you plan to profile or build plugins.',
     },
     {
       type: 'code',
-      filename: 'install-java21.sh',
+      filename: 'install-java25.sh',
       lang: 'bash',
       code: installJavaCode,
     },
     {
       type: 'paragraph',
-      text: '`java -version` should print `openjdk version "21..."` with Temurin in the output. If another Java appears, point the systemd unit or start script directly at `/usr/lib/jvm/temurin-21-jre-amd64/bin/java` instead of relying on the default `java` alternative.',
+      text: 'For legacy Paper 1.20–1.21.11, install Java 21 from the same Adoptium repository instead:',
+    },
+    {
+      type: 'code',
+      filename: 'install-java21-legacy.sh',
+      lang: 'bash',
+      code: installJavaLegacyCode,
+    },
+    {
+      type: 'callout',
+      variant: 'warning',
+      title: 'Never install -headless Java packages',
+      text: 'Install `temurin-25-jre` (or `temurin-21-jre` for legacy Paper) — never a `-headless` package such as `openjdk-25-jre-headless`. Minecraft may fail at startup because classes from the desktop/AWT modules are missing even when you launch with `--nogui`.',
+    },
+    {
+      type: 'paragraph',
+      text: '`java -version` should print `openjdk version "25..."` with Temurin in the output (or `"21..."` for legacy Paper). If another Java appears, point the systemd unit or start script directly at `/usr/lib/jvm/temurin-25-jre-amd64/bin/java` (or `temurin-21-jre-amd64` for legacy) instead of relying on the default `java` alternative.',
     },
     {
       type: 'heading',
@@ -201,7 +241,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'A systemd unit restarts the server after crashes, starts it at boot and gives you logs through `journalctl`. Replace `-Xms3G -Xmx3G` with the heap size you chose for your host; the rest of the flags below are a compact G1GC baseline suitable for small and medium servers.',
+      text: 'A systemd unit restarts the server after crashes, starts it at boot and gives you logs through `journalctl`. Replace `-Xms3G -Xmx3G` with the heap size you chose for your host (recommended RAM minus 1–1.5 GB). The flags below are PaperMC’s current single-profile Aikar G1GC settings for Paper 26.1+ on Java 25, including `-XX:+UseCompactObjectHeaders`; on legacy Paper 1.20–1.21.11 with Java 21, remove only `-XX:+UseCompactObjectHeaders`.',
     },
     {
       type: 'code',
@@ -226,7 +266,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The `itzg/minecraft-server` image downloads Paper on first boot, handles `eula.txt`, maps memory settings and stores the whole server in `/data`. Use it when you prefer repeatable containers and easy image updates. Pin `VERSION` to a specific release such as `1.21.4` and test plugin updates on a copy before changing it.',
+      text: 'The `itzg/minecraft-server` image downloads Paper on first boot, handles `eula.txt`, maps memory settings and stores the whole server in `/data`. Use it when you prefer repeatable containers and easy image updates. `LATEST` follows the newest Paper build, or pin `VERSION` to a concrete release such as `26.3` for the current Java 25 line, or `1.21.11` for legacy Paper on Java 21, and test plugin updates on a copy before changing it. Keep `SERVER_PORT` and the port mapping aligned with `server-port` in `server.properties` — the internal container port must match `server-port`.',
     },
     {
       type: 'code',
@@ -242,7 +282,19 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The container creates `./data` with `server.properties`, `world/`, `plugins/` and Paper configuration files. Back up that folder on a schedule and keep it mounted outside the container so `docker compose pull && docker compose up -d` preserves the world.',
+      text: 'The container creates `./data` with `server.properties`, `world/`, `plugins/` and Paper configuration files. Back up that folder on a schedule and keep it mounted outside the container so `docker compose pull && docker compose up -d` preserves the world. Before archiving `./data`, flush and stop the server cleanly: run `save-all flush` and then `stop` in the server console (or over RCON), wait for the container to exit, and only then create the archive while the server is offline. `stop_grace_period: 30s` gives the JVM time to finish saving.',
+    },
+    {
+      type: 'code',
+      filename: 'backup-minecraft.sh',
+      lang: 'bash',
+      code: dockerBackupCode,
+    },
+    {
+      type: 'callout',
+      variant: 'tip',
+      title: 'Test your backups',
+      text: 'After creating an archive, check that it extracts cleanly and contains `world/`, `server.properties` and `plugins/`. Restore into a separate folder first so a corrupt backup does not overwrite the live world.',
     },
     {
       type: 'toolCard',
@@ -297,11 +349,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'windows-setup',
-      text: '8. Windows setup: Java 21, paper.jar and firewall',
+      text: '8. Windows setup: Java 25, paper.jar and firewall',
     },
     {
       type: 'paragraph',
-      text: 'On Windows, install Eclipse Temurin 21 (Adoptium) x64, create `C:\\Servers\\Minecraft`, download the Paper JAR from papermc.io and set `eula=true` in `eula.txt`. Run the server from a `.bat` file so the heap flags and working directory stay consistent; use the [Minecraft Startup Script Generator](/en/minecraft/start-script/) and choose Windows for `start.bat`.',
+      text: 'On Windows, install Eclipse Temurin 25 (Adoptium) x64 for Paper 26.1+ — or Temurin 21 for legacy Paper 1.20–1.21.11 — create `C:\\Servers\\Minecraft`, download the Paper JAR from papermc.io and set `eula=true` in `eula.txt`. Do not install `-headless` Java builds. Run the server from a `.bat` file so the heap flags and working directory stay consistent; use the [Minecraft Startup Script Generator](/en/minecraft/start-script/) and choose the Paper branch and Windows for `start.bat`.',
     },
     {
       type: 'code',
@@ -348,19 +400,19 @@ const content: GuideContent = {
       type: 'list',
       ordered: true,
       items: [
-        'Choose heap size from your host RAM and player count, and keep `-Xms` equal to `-Xmx`.',
-        'Install Temurin 21 and confirm `java -version` reports Java 21.',
+        'Choose heap size from your host RAM (recommended RAM minus 1–1.5 GB) and keep `-Xms` equal to `-Xmx`.',
+        'Install Temurin 25 for Paper 26.1+ (or Temurin 21 for legacy 1.20–1.21.11), never a `-headless` package, and confirm `java -version`.',
         'Run Paper as the `minecraft` user with `eula=true` and correct ownership in `/opt/minecraft`.',
-        'Use either the systemd unit or the Docker Compose stack, not both on the same port.',
+        'Use either the systemd unit or the Docker Compose stack, not both on the same port; keep the container port equal to `server-port`.',
         'Allow TCP 25565 in ufw and in the provider firewall, then test from an external machine.',
-        'Join with the normal Minecraft client, confirm the world loads and check the logs for warnings.',
+        'Flush saves (`save-all flush`) and stop the server cleanly before taking an offline backup or updating Paper.',
       ],
     },
   ],
   ru: [
     {
       type: 'paragraph',
-      text: 'Надёжный сервер Minecraft Java на Linux держится на четырёх вещах: достаточных CPU и RAM под число игроков, поддерживаемой среде Java 21, отдельном непривилегированном пользователе и одном понятном способе запуска. В этом руководстве мы настроим Paper через systemd или Docker-образ itzg/minecraft-server, откроем TCP 25565 и проверим сервер снаружи VPS.',
+      text: 'Надёжный сервер Minecraft Java на Linux держится на четырёх вещах: достаточных CPU и RAM под число игроков, поддерживаемой среде Java (Java 25 для Paper 26.1+ или Java 21 для legacy Paper 1.20–1.21.11), отдельном непривилегированном пользователе и одном понятном способе запуска. В этом руководстве мы настроим Paper через systemd или Docker-образ itzg/minecraft-server, откроем TCP 25565 и проверим сервер снаружи VPS.',
     },
     {
       type: 'heading',
@@ -369,14 +421,14 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Minecraft в основном нагружает одно ядро: тики чанков, ИИ мобов, редстоун и генерация мира зависят от быстрого ядра, а дополнительные ядра помогают с асинхронным вводом-выводом чанков, сетью и сборкой мусора. RAM подбирайте так, чтобы heap JVM плюс примерно 1–1,5 ГБ на ОС, накладные расходы JVM и внехиповые структуры комфортно помещались в память VPS.',
+      text: 'Minecraft в основном нагружает одно ядро: тики чанков, ИИ мобов, редстоун и генерация мира зависят от быстрого ядра, а дополнительные ядра помогают с асинхронным вводом-выводом чанков, сетью и сборкой мусора. PaperMC рекомендует минимум 6–10 ГБ RAM даже для небольших серверов, а RAM подбирайте так, чтобы heap JVM плюс примерно 1–1,5 ГБ на ОС, накладные расходы JVM и внехиповые структуры комфортно помещались в память VPS.',
     },
     {
       type: 'list',
       items: [
-        '2 ГБ RAM / 2 vCPU: 1–4 друга на ванильном или слегка модифицированном Paper, view-distance 7–8, -Xmx около 1,5 ГБ.',
-        '4 ГБ RAM / 2 vCPU: 5–10 игроков на Paper с несколькими плагинами, -Xmx около 2,5–3 ГБ.',
-        '8 ГБ RAM / 4 vCPU: 10–25 игроков, увеличенный view-distance или больше плагинов, -Xmx около 5–6 ГБ.',
+        '2 ГБ RAM / 2 vCPU: только короткий тест на 1–4 друзей; view-distance 7–8, -Xmx около 1 ГБ, не для долгого публичного сервера.',
+        '4 ГБ RAM / 2 vCPU: маленький приватный Paper с несколькими плагинами, -Xmx около 2,5 ГБ (ниже ориентира PaperMC 6–10 ГБ).',
+        '8 ГБ RAM / 4 vCPU: рекомендуемая база для небольшого/среднего Paper на 10–25 игроков, -Xmx около 6,5 ГБ.',
         '16 ГБ RAM / 4+ vCPU: публичные серверы или модпаки; всё равно не отдавайте весь объём под -Xmx, ОС нужен запас под кэш страниц и саму JVM.',
         'Диск: SSD/NVMe с 10–20 ГБ свободного места под Paper, плагины и рост мира. Не размещайте папку мира на медленном сетевом хранилище.',
       ],
@@ -393,22 +445,38 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
-      id: 'java-21',
-      text: '2. Установите Eclipse Temurin Java 21 на Ubuntu/Debian',
+      id: 'java-25',
+      text: '2. Установите Eclipse Temurin Java 25 на Ubuntu/Debian',
     },
     {
       type: 'paragraph',
-      text: 'Paper 1.21+ требует Java 21. Установите Eclipse Temurin 21 из официального APT-репозитория Adoptium, а не из пакетов дистрибутива, которые могут всё ещё указывать на Java 17. Для запуска сервера достаточно JRE; ставьте `temurin-21-jdk`, только если планируете профилировать или собирать плагины.',
+      text: 'Paper 26.1+ требует Java 25. Legacy Paper 1.20–1.21.11 требует Java 21. Установите Eclipse Temurin 25 из официального APT-репозитория Adoptium, а не из пакетов дистрибутива, которые могут всё ещё указывать на Java 17 или 21. Используйте `temurin-25-jre` для Paper 26.1+ или `temurin-21-jre` для legacy Paper; для запуска сервера достаточно JRE, а JDK ставьте только если планируете профилировать или собирать плагины.',
     },
     {
       type: 'code',
-      filename: 'install-java21.sh',
+      filename: 'install-java25.sh',
       lang: 'bash',
       code: installJavaCode,
     },
     {
       type: 'paragraph',
-      text: '`java -version` должна показать `openjdk version "21..."` с упоминанием Temurin. Если запускается другая Java, укажите в systemd-юните или скрипте запуска прямой путь `/usr/lib/jvm/temurin-21-jre-amd64/bin/java`, а не полагайтесь на альтернативу `java` по умолчанию.',
+      text: 'Для legacy Paper 1.20–1.21.11 установите Java 21 из того же репозитория Adoptium:',
+    },
+    {
+      type: 'code',
+      filename: 'install-java21-legacy.sh',
+      lang: 'bash',
+      code: installJavaLegacyCode,
+    },
+    {
+      type: 'callout',
+      variant: 'warning',
+      title: 'Никогда не ставьте -headless-пакеты Java',
+      text: 'Ставьте `temurin-25-jre` (или `temurin-21-jre` для legacy Paper) — никогда не ставьте `-headless`-пакет вроде `openjdk-25-jre-headless`. Minecraft может не запуститься из-за отсутствующих классов desktop/AWT-модулей даже с `--nogui`.',
+    },
+    {
+      type: 'paragraph',
+      text: '`java -version` должна показать `openjdk version "25..."` с упоминанием Temurin (или `"21..."` для legacy Paper). Если запускается другая Java, укажите в systemd-юните или скрипте запуска прямой путь `/usr/lib/jvm/temurin-25-jre-amd64/bin/java` (или `temurin-21-jre-amd64` для legacy), а не полагайтесь на альтернативу `java` по умолчанию.',
     },
     {
       type: 'heading',
@@ -444,7 +512,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Systemd-юнит перезапускает сервер после падений, стартует его при загрузке и отдаёт логи через `journalctl`. Замените `-Xms3G -Xmx3G` на выбранный размер heap для вашего хоста; остальные флаги ниже — компактная база G1GC для небольших и средних серверов.',
+      text: 'Systemd-юнит перезапускает сервер после падений, стартует его при загрузке и отдаёт логи через `journalctl`. Замените `-Xms3G -Xmx3G` на выбранный размер heap для вашего хоста (рекомендуемая RAM минус 1–1,5 ГБ). Флаги ниже — актуальный единый профиль Aikar G1GC от PaperMC для Paper 26.1+ на Java 25, включая `-XX:+UseCompactObjectHeaders`; на legacy Paper 1.20–1.21.11 с Java 21 удалите только `-XX:+UseCompactObjectHeaders`.',
     },
     {
       type: 'code',
@@ -469,7 +537,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Образ `itzg/minecraft-server` скачивает Paper при первом запуске, сам создаёт `eula.txt`, применяет настройки памяти и хранит весь сервер в `/data`. Используйте его, если нужны повторяемые контейнеры и простое обновление образа. Закрепите `VERSION` на конкретном релизе вроде `1.21.4` и проверяйте обновления плагинов на копии.',
+      text: 'Образ `itzg/minecraft-server` скачивает Paper при первом запуске, сам создаёт `eula.txt`, применяет настройки памяти и хранит весь сервер в `/data`. Используйте его, если нужны повторяемые контейнеры и простое обновление образа. `LATEST` берёт свежую сборку Paper; можно закрепить `VERSION` на конкретном релизе, например `26.3` для текущей ветки Java 25 или `1.21.11` для legacy Paper на Java 21, и проверять обновления плагинов на копии. Держите `SERVER_PORT` и проброс порта согласованными с `server-port` в `server.properties` — внутренний порт контейнера должен совпадать с `server-port`.',
     },
     {
       type: 'code',
@@ -485,7 +553,19 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Контейнер создаёт `./data` с `server.properties`, `world/`, `plugins/` и конфигами Paper. Делайте резервные копии этой папки по расписанию и держите её на хосте вне контейнера, чтобы `docker compose pull && docker compose up -d` сохранял мир.',
+      text: 'Контейнер создаёт `./data` с `server.properties`, `world/`, `plugins/` и конфигами Paper. Делайте резервные копии этой папки по расписанию и держите её на хосте вне контейнера, чтобы `docker compose pull && docker compose up -d` сохранял мир. Перед архивацией `./data` корректно сохраните и остановите сервер: выполните `save-all flush`, затем `stop` в консоли сервера (или через RCON), дождитесь выхода контейнера и только после этого создавайте архив при остановленном сервере. `stop_grace_period: 30s` даёт JVM время завершить сохранение.',
+    },
+    {
+      type: 'code',
+      filename: 'backup-minecraft.sh',
+      lang: 'bash',
+      code: dockerBackupCode,
+    },
+    {
+      type: 'callout',
+      variant: 'tip',
+      title: 'Проверяйте бэкапы',
+      text: 'После создания архива убедитесь, что он распаковывается без ошибок и содержит `world/`, `server.properties` и `plugins/`. Сначала восстанавливайте копию в отдельную папку, чтобы повреждённый бэкап не затёр рабочий мир.',
     },
     {
       type: 'toolCard',
@@ -540,11 +620,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'windows-setup',
-      text: '8. Настройка на Windows: Java 21, paper.jar и файрвол',
+      text: '8. Настройка на Windows: Java 25, paper.jar и файрвол',
     },
     {
       type: 'paragraph',
-      text: 'В Windows установите Eclipse Temurin 21 (Adoptium) x64, создайте папку `C:\\Servers\\Minecraft`, скачайте JAR Paper с papermc.io и укажите `eula=true` в `eula.txt`. Запускайте сервер из `.bat`, чтобы флаги heap и рабочая папка не менялись; используйте [генератор скрипта запуска Minecraft](/ru/minecraft/start-script/) и выберите Windows для `start.bat`.',
+      text: 'В Windows установите Eclipse Temurin 25 (Adoptium) x64 для Paper 26.1+ — или Temurin 21 для legacy Paper 1.20–1.21.11 — создайте папку `C:\\Servers\\Minecraft`, скачайте JAR Paper с papermc.io и укажите `eula=true` в `eula.txt`. Не устанавливайте `-headless`-сборки Java. Запускайте сервер из `.bat`, чтобы флаги heap и рабочая папка не менялись; используйте [генератор скрипта запуска Minecraft](/ru/minecraft/start-script/), выберите ветку Paper и Windows для `start.bat`.',
     },
     {
       type: 'code',
@@ -591,12 +671,12 @@ const content: GuideContent = {
       type: 'list',
       ordered: true,
       items: [
-        'Выберите размер heap по RAM хоста и числу игроков и держите `-Xms` равным `-Xmx`.',
-        'Установите Temurin 21 и убедитесь, что `java -version` показывает Java 21.',
+        'Выберите размер heap по RAM хоста (рекомендуемая RAM минус 1–1,5 ГБ) и держите `-Xms` равным `-Xmx`.',
+        'Установите Temurin 25 для Paper 26.1+ (или Temurin 21 для legacy 1.20–1.21.11), не `-headless`-пакет, и проверьте `java -version`.',
         'Запускайте Paper от пользователя `minecraft` с `eula=true` и правильным владельцем файлов в `/opt/minecraft`.',
-        'Используйте либо systemd-юнит, либо Docker Compose, но не оба сразу на одном порту.',
+        'Используйте либо systemd-юнит, либо Docker Compose, но не оба сразу на одном порту; внутренний порт контейнера должен совпадать с `server-port`.',
         'Разрешите TCP 25565 в ufw и в файрволе провайдера, затем проверьте подключение с внешней машины.',
-        'Подключитесь обычным клиентом Minecraft, убедитесь, что мир загружается, и проверьте логи на предупреждения.',
+        'Перед офлайн-бэкапом или обновлением Paper сохраните мир (`save-all flush`) и корректно остановите сервер.',
       ],
     },
   ],

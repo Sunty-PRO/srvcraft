@@ -26,6 +26,13 @@
       }
     },
     {
+      "id": "management",
+      "label": {
+        "en": "Management Server",
+        "ru": "Management-сервер"
+      }
+    },
+    {
       "id": "performance",
       "label": {
         "en": "Performance",
@@ -90,6 +97,34 @@
       "description": {
         "en": "Seed used to generate a new world. Leave empty to generate a random seed.",
         "ru": "Сид для генерации нового мира. Оставьте пустым, чтобы мир создавался со случайным сидом."
+      }
+    },
+    {
+      "key": "bug-report-link",
+      "type": "string",
+      "default": "",
+      "category": "general",
+      "label": {
+        "en": "Bug Report Link",
+        "ru": "Ссылка для баг-репортов"
+      },
+      "description": {
+        "en": "URL used for the Report Server Bugs button in the Server Links client menu. Leave empty to omit the button.",
+        "ru": "URL для кнопки «Сообщить об ошибке сервера» в меню ссылок клиента Server Links. Оставьте пустым, чтобы скрыть кнопку."
+      }
+    },
+    {
+      "key": "enable-code-of-conduct",
+      "type": "boolean",
+      "default": false,
+      "category": "general",
+      "label": {
+        "en": "Enable Code of Conduct",
+        "ru": "Включить кодекс поведения"
+      },
+      "description": {
+        "en": "Shows code-of-conduct files from the codeofconduct/<language_code>.txt subfolder matching the player's language, falling back to en_us.",
+        "ru": "Показывает файлы из папки codeofconduct/<код_языка>.txt на языке игрока, с запасным вариантом en_us."
       }
     },
     {
@@ -190,8 +225,8 @@
         "ru": "Хардкор"
       },
       "description": {
-        "en": "Locks the difficulty to Hard and bans players from the server when they die.",
-        "ru": "Фиксирует сложность на «Сложный» и блокирует игроку вход на сервер после смерти."
+        "en": "Locks the difficulty to Hard. Players are put into spectator mode when they die instead of being banned from the server.",
+        "ru": "Фиксирует сложность на «Сложный». После смерти игрок переходит в режим наблюдателя (spectator), а не получает бан."
       }
     },
     {
@@ -230,12 +265,26 @@
       "min": 0,
       "max": 1000,
       "label": {
-        "en": "Spawn Protection Radius",
-        "ru": "Радиус защиты спавна"
+        "en": "Spawn Protection Size",
+        "ru": "Размер защиты спавна"
       },
       "description": {
-        "en": "Radius in blocks around the world spawn where only server operators can build. Set to 0 to disable.",
-        "ru": "Радиус в блоках вокруг точки спавна, где строить могут только операторы. Значение 0 отключает защиту."
+        "en": "Determines the side length of spawn protection using the formula 2x+1: a value of 1 protects a 3×3 block area. Set to 0 to disable; at least one operator is required for protection to apply.",
+        "ru": "Задаёт сторону области защиты спавна по формуле 2x+1: значение 1 защищает область 3×3 блока. Значение 0 отключает защиту; для её работы нужен хотя бы один оператор."
+      }
+    },
+    {
+      "key": "server-ip",
+      "type": "string",
+      "default": "",
+      "category": "network",
+      "label": {
+        "en": "Server IP",
+        "ru": "IP сервера"
+      },
+      "description": {
+        "en": "IP address to bind to. Leave blank to listen on all interfaces.",
+        "ru": "IP-адрес для привязки. Оставьте пустым, чтобы слушать все интерфейсы."
       }
     },
     {
@@ -271,15 +320,15 @@
     {
       "key": "white-list",
       "type": "boolean",
-      "default": false,
+      "default": true,
       "category": "network",
       "label": {
         "en": "Whitelist",
         "ru": "Белый список"
       },
       "description": {
-        "en": "When enabled, only players listed in whitelist.json are allowed to join.",
-        "ru": "Если включено, заходить на сервер могут только игроки из whitelist.json."
+        "en": "When enabled, only players listed in whitelist.json are allowed to join. Current PaperMC server-properties.yml defaults this to true (Paper 26.3+); older Paper versions and vanilla defaulted to false.",
+        "ru": "Если включено, заходить на сервер могут только игроки из whitelist.json. В актуальном server-properties.yml PaperMC по умолчанию true (Paper 26.3+); в старых версиях Paper и vanilla по умолчанию было false."
       }
     },
     {
@@ -294,6 +343,153 @@
       "description": {
         "en": "Immediately disconnects players who are removed from whitelist.json while the server is running.",
         "ru": "Сразу отключает игроков, удалённых из whitelist.json во время работы сервера."
+      }
+    },
+    {
+      "key": "accept-transfers",
+      "type": "boolean",
+      "default": false,
+      "category": "network",
+      "label": {
+        "en": "Accept Transfers",
+        "ru": "Принимать переносы"
+      },
+      "description": {
+        "en": "Accepts transfers from other servers via the transfer command/packet. When false, transferring clients are disconnected.",
+        "ru": "Принимает переносы с других серверов через команду/пакет transfer. При false переносимые клиенты отключаются."
+      }
+    },
+    {
+      "key": "enable-status",
+      "type": "boolean",
+      "default": true,
+      "category": "network",
+      "label": {
+        "en": "Enable Status",
+        "ru": "Статус в списке серверов"
+      },
+      "description": {
+        "en": "Makes the server appear online in the server list and answers status pings. If off, it appears offline but players can still connect.",
+        "ru": "Показывает сервер онлайн в списке серверов и отвечает на status-пинги. При отключении он выглядит офлайн, но игроки всё равно могут подключаться."
+      }
+    },
+    {
+      "key": "enable-query",
+      "type": "boolean",
+      "default": false,
+      "category": "network",
+      "label": {
+        "en": "Enable Query",
+        "ru": "Включить Query"
+      },
+      "description": {
+        "en": "Enables the GameSpy4 query listener used by external server browsers and monitoring tools. Keep query.port firewalled if unused.",
+        "ru": "Включает GameSpy4 query-листенер для внешних браузеров серверов и мониторинга. Закройте query.port файрволом, если он не нужен."
+      }
+    },
+    {
+      "key": "query.port",
+      "type": "number",
+      "default": 25565,
+      "category": "network",
+      "min": 1,
+      "max": 65535,
+      "label": {
+        "en": "Query Port",
+        "ru": "Порт Query"
+      },
+      "description": {
+        "en": "UDP port used by the GameSpy4 query listener when enable-query is true (default 25565).",
+        "ru": "UDP-порт GameSpy4 query-листенера при enable-query=true (по умолчанию 25565)."
+      }
+    },
+    {
+      "key": "enable-rcon",
+      "type": "boolean",
+      "default": false,
+      "category": "network",
+      "label": {
+        "en": "Enable RCON",
+        "ru": "Включить RCON"
+      },
+      "description": {
+        "en": "Enables remote console access over RCON. Only enable it with a long rcon.password and a firewalled rcon.port.",
+        "ru": "Включает удалённый доступ к консоли через RCON. Включайте только с длинным rcon.password и закрытым файрволом rcon.port."
+      }
+    },
+    {
+      "key": "rcon.port",
+      "type": "number",
+      "default": 25575,
+      "category": "network",
+      "min": 1,
+      "max": 65535,
+      "label": {
+        "en": "RCON Port",
+        "ru": "Порт RCON"
+      },
+      "description": {
+        "en": "TCP port for the RCON server (default 25575). Never expose it to the public internet.",
+        "ru": "TCP-порт RCON-сервера (по умолчанию 25575). Не открывайте его в публичный интернет."
+      }
+    },
+    {
+      "key": "rcon.password",
+      "type": "string",
+      "default": "",
+      "category": "network",
+      "label": {
+        "en": "RCON Password",
+        "ru": "Пароль RCON"
+      },
+      "description": {
+        "en": "Password for the RCON server. Set a long random value before enabling RCON.",
+        "ru": "Пароль RCON-сервера. Задайте длинное случайное значение перед включением RCON."
+      }
+    },
+    {
+      "key": "rate-limit",
+      "type": "number",
+      "default": 0,
+      "category": "network",
+      "min": 0,
+      "label": {
+        "en": "Packet Rate Limit",
+        "ru": "Лимит пакетов"
+      },
+      "description": {
+        "en": "Maximum packets per second a player can send before being kicked. 0 disables the limit (default).",
+        "ru": "Максимум пакетов в секунду от игрока до кика. 0 отключает лимит (по умолчанию)."
+      }
+    },
+    {
+      "key": "chat-spam-threshold-seconds",
+      "type": "number",
+      "default": 10,
+      "category": "network",
+      "min": 0,
+      "label": {
+        "en": "Chat Spam Threshold (s)",
+        "ru": "Порог спама в чате (с)"
+      },
+      "description": {
+        "en": "How many messages per second a player must send to be kicked for chat spam. Set to 0 to disable (default 10).",
+        "ru": "Сколько сообщений в секунду должен отправить игрок, чтобы получить кик за спам в чате. 0 отключает проверку (по умолчанию 10)."
+      }
+    },
+    {
+      "key": "command-spam-threshold-seconds",
+      "type": "number",
+      "default": 10,
+      "category": "network",
+      "min": 0,
+      "label": {
+        "en": "Command Spam Threshold (s)",
+        "ru": "Порог спама командами (с)"
+      },
+      "description": {
+        "en": "How many commands per second a player must send to be kicked for command spam. Set to 0 to disable (default 10).",
+        "ru": "Сколько команд в секунду должен отправить игрок, чтобы получить кик за спам командами. 0 отключает проверку (по умолчанию 10)."
       }
     },
     {
@@ -344,6 +540,66 @@
       }
     },
     {
+      "key": "pause-when-empty-seconds",
+      "type": "number",
+      "default": -1,
+      "category": "performance",
+      "min": -1,
+      "max": 86400,
+      "label": {
+        "en": "Pause When Empty (s)",
+        "ru": "Пауза без игроков (с)"
+      },
+      "description": {
+        "en": "Seconds without players before the server pauses ticking. Paper defaults to -1 (disabled) because pausing can break plugins; vanilla defaults to 60.",
+        "ru": "Сколько секунд без игроков должно пройти до паузы тиков сервера. В Paper по умолчанию -1 (отключено), так как пауза может ломать плагины; в vanilla по умолчанию 60."
+      }
+    },
+    {
+      "key": "region-file-compression",
+      "type": "select",
+      "default": "deflate",
+      "category": "performance",
+      "label": {
+        "en": "Region File Compression",
+        "ru": "Сжатие файлов регионов"
+      },
+      "description": {
+        "en": "Compression type for region files. gzip is Paper-only; none saves CPU but uses much more disk space (useful with filesystem compression).",
+        "ru": "Тип сжатия файлов регионов. gzip доступен только в Paper; none экономит CPU, но занимает значительно больше места на диске (удобно вместе со сжатием файловой системы)."
+      },
+      "options": [
+        {
+          "value": "deflate",
+          "label": {
+            "en": "deflate",
+            "ru": "deflate"
+          }
+        },
+        {
+          "value": "lz4",
+          "label": {
+            "en": "lz4",
+            "ru": "lz4"
+          }
+        },
+        {
+          "value": "none",
+          "label": {
+            "en": "none",
+            "ru": "none"
+          }
+        },
+        {
+          "value": "gzip",
+          "label": {
+            "en": "gzip (Paper only)",
+            "ru": "gzip (только Paper)"
+          }
+        }
+      ]
+    },
+    {
       "key": "max-tick-time",
       "type": "number",
       "default": 60000,
@@ -356,6 +612,121 @@
       "description": {
         "en": "Watchdog timeout in milliseconds: the server stops if a single tick takes longer. Set to -1 to disable the watchdog.",
         "ru": "Таймаут вотчдога в миллисекундах: сервер останавливается, если один тик длится дольше. Значение -1 отключает вотчдог."
+      }
+    },
+    {
+      "key": "management-server-enabled",
+      "type": "boolean",
+      "default": false,
+      "category": "management",
+      "label": {
+        "en": "Management Server Enabled",
+        "ru": "Включить Management-сервер"
+      },
+      "description": {
+        "en": "Enables the Minecraft Server Management Protocol (JSON-RPC remote administration). Disabled by default; keep the port private or protect it with TLS and a secret.",
+        "ru": "Включает Minecraft Server Management Protocol (JSON-RPC для удалённого управления). По умолчанию отключён; держите порт закрытым или защитите его TLS и секретом."
+      }
+    },
+    {
+      "key": "management-server-host",
+      "type": "string",
+      "default": "localhost",
+      "category": "management",
+      "label": {
+        "en": "Management Server Host",
+        "ru": "Хост Management-сервера"
+      },
+      "description": {
+        "en": "Host/interface the Management Protocol server listens on (default localhost).",
+        "ru": "Хост/интерфейс, который слушает Management Protocol (по умолчанию localhost)."
+      }
+    },
+    {
+      "key": "management-server-port",
+      "type": "number",
+      "default": 0,
+      "category": "management",
+      "min": 0,
+      "max": 65535,
+      "label": {
+        "en": "Management Server Port",
+        "ru": "Порт Management-сервера"
+      },
+      "description": {
+        "en": "TCP port for the Minecraft Server Management Protocol (default 0).",
+        "ru": "TCP-порт Minecraft Server Management Protocol (по умолчанию 0)."
+      }
+    },
+    {
+      "key": "management-server-secret",
+      "type": "string",
+      "default": "",
+      "category": "management",
+      "label": {
+        "en": "Management Server Secret",
+        "ru": "Секрет Management-сервера"
+      },
+      "description": {
+        "en": "Forty-character alphanumeric secret sent in the Authorization header. Leave empty to have the server generate it automatically.",
+        "ru": "Секрет из 40 буквенно-цифровых символов для заголовка Authorization. Оставьте пустым, чтобы сервер сгенерировал его автоматически."
+      }
+    },
+    {
+      "key": "management-server-tls-enabled",
+      "type": "boolean",
+      "default": true,
+      "category": "management",
+      "label": {
+        "en": "Management Server TLS",
+        "ru": "TLS для Management-сервера"
+      },
+      "description": {
+        "en": "Controls whether the Management Protocol uses TLS (default true). The server will not start with TLS enabled and no keystore configured.",
+        "ru": "Использовать ли TLS для Management Protocol (по умолчанию true). Сервер не запустится, если TLS включён, а keystore не указан."
+      }
+    },
+    {
+      "key": "management-server-tls-keystore",
+      "type": "string",
+      "default": "",
+      "category": "management",
+      "label": {
+        "en": "Management Server TLS Keystore",
+        "ru": "TLS Keystore Management-сервера"
+      },
+      "description": {
+        "en": "Path to the keystore file used for TLS. Required when management-server-tls-enabled is true.",
+        "ru": "Путь к файлу keystore для TLS. Обязателен при management-server-tls-enabled=true."
+      }
+    },
+    {
+      "key": "management-server-tls-keystore-password",
+      "type": "string",
+      "default": "",
+      "category": "management",
+      "label": {
+        "en": "Management Server TLS Keystore Password",
+        "ru": "Пароль TLS Keystore"
+      },
+      "description": {
+        "en": "Password for the TLS keystore. Can also be supplied via the MINECRAFT_MANAGEMENT_TLS_KEYSTORE_PASSWORD environment variable or -Dmanagement.tls.keystore.password.",
+        "ru": "Пароль TLS keystore. Также можно передать через переменную MINECRAFT_MANAGEMENT_TLS_KEYSTORE_PASSWORD или -Dmanagement.tls.keystore.password."
+      }
+    },
+    {
+      "key": "status-heartbeat-interval",
+      "type": "number",
+      "default": 0,
+      "category": "management",
+      "min": 0,
+      "label": {
+        "en": "Status Heartbeat Interval (s)",
+        "ru": "Интервал heartbeat-статуса (с)"
+      },
+      "description": {
+        "en": "Seconds between heartbeat notifications sent to connected Management Protocol clients. 0 disables heartbeats (default).",
+        "ru": "Интервал в секундах между heartbeat-уведомлениями подключённым клиентам Management Protocol. 0 отключает их (по умолчанию)."
       }
     }
   ]

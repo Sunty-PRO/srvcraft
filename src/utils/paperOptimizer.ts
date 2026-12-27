@@ -70,7 +70,7 @@ const BASE_SETTINGS: OptimizerSettings = {
   redstoneImplementation: 'VANILLA',
   altItemDespawnRate: false,
   disableHopperMoveEvent: false,
-  perPlayerMobSpawns: false,
+  perPlayerMobSpawns: true,
   delayChunkUnloadsBy: '10s',
   fixClimbingBypassingCrammingRule: false,
 };
@@ -226,7 +226,8 @@ export function generateSpigotYml(s: OptimizerSettings, toolUrl?: string): strin
 
 export function generatePaperWorldDefaultsYml(s: OptimizerSettings, toolUrl?: string): string {
   const lines = [
-    '# config/paper-world-defaults.yml — Paper 1.19 to 1.21+ (replaces the old paper.yml)',
+    '# config/paper-world-defaults.yml — Paper 1.20–1.21.11 & 26.1+ (replaces the old paper.yml)',
+    '# Global Paper settings live in config/paper-global.yml and are configured separately.',
     '# Merge these keys into your existing file and back it up before restarting.',
     '',
     'chunks:',
@@ -241,7 +242,7 @@ export function generatePaperWorldDefaultsYml(s: OptimizerSettings, toolUrl?: st
     '',
     'entities:',
     '  spawning:',
-    `    per-player-mob-spawns: ${formatBool(s.perPlayerMobSpawns)} # Scale mob caps with online players (default false)`,
+    `    per-player-mob-spawns: ${formatBool(s.perPlayerMobSpawns)} # Scale mob caps with online players (default true)`,
     '    alt-item-despawn-rate:',
     `      enabled: ${formatBool(s.altItemDespawnRate)} # Faster despawn for cobblestone, dirt, netherrack and similar items`,
     '',

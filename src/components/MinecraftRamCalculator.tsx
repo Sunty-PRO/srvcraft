@@ -30,7 +30,9 @@ export interface MinecraftRamCalculatorProps {
     results: {
       title: string;
       recommendedRam: string;
+      recommendedRamNote: string;
       minimumRam: string;
+      minimumRamNote: string;
       cpu: string;
       cpuNote: string;
       storage: string;
@@ -183,6 +185,9 @@ export default function MinecraftRamCalculator({
                 {specs.recommendedRamGb}{' '}
                 <span className="text-lg font-semibold">{t.results.gb}</span>
               </p>
+              <p className="mt-2 text-xs leading-relaxed text-gray-400">
+                {t.results.recommendedRamNote}
+              </p>
             </div>
 
             <div className="rounded-lg border border-white/[0.10] bg-[#16181d] p-4">
@@ -192,6 +197,9 @@ export default function MinecraftRamCalculator({
               <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-gray-100">
                 {specs.minRamGb}{' '}
                 <span className="text-base font-medium text-gray-400">{t.results.gb}</span>
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-gray-400">
+                {t.results.minimumRamNote}
               </p>
             </div>
 

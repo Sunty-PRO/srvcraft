@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AIKAR_TUNING_THRESHOLD_GB,
   MAX_RAM_GB,
   MIN_RAM_GB,
+  PAPER_BRANCHES,
+  PAPER_BRANCH_JAVA,
   START_CONFIG_DEFAULTS,
   decodeStartConfigFromQuery,
   encodeStartConfigToQuery,
   generateDockerCompose,
   generateJvmScript,
   type DockerServerType,
+  type PaperBranch,
   type StartConfig,
   type StartOs,
 } from '../utils/minecraftStartGen';
@@ -28,11 +30,16 @@ export interface MinecraftStartGeneratorTranslations {
     label: string;
     unit: string;
   };
+  paperBranch: {
+    label: string;
+    modern: string;
+    legacy: string;
+    modernHint: string;
+    legacyHint: string;
+  };
   aikar: {
     label: string;
     hint: string;
-    lowProfile: string;
-    highProfile: string;
   };
   jvm: {
     osLabel: string;
@@ -51,7 +58,9 @@ export interface MinecraftStartGeneratorTranslations {
     forge: string;
     versionLabel: string;
     versionPlaceholder: string;
+    versionHint: string;
     portLabel: string;
+    portHint: string;
   };
   preview: {
     title: string;
@@ -336,7 +345,6 @@ export default function MinecraftStartGenerator({ lang, translations }: Minecraf
   };
 
   const isDocker = config.mode === 'docker';
-  const highMemoryProfile = config.ramGb >= AIKAR_TUNING_THRESHOLD_GB;
 
   const output = useMemo(
     () =>
@@ -423,6 +431,16 @@ export default function MinecraftStartGenerator({ lang, translations }: Minecraf
     windows: t.jvm.windows,
   };
 
+  const paperBranchLabels: Record<PaperBranch, string> = {
+    modern: t.paperBranch.modern,
+    legacy: t.paperBranch.legacy,
+  };
+
+  const paperBranchHints: Record<PaperBranch, string> = {
+    modern: t.paperBranch.modernHint,
+    legacy: t.paperBranch.legacyHint,
+  };
+
   const tabClassName = (active: boolean): string =>
     [
       'flex-1 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 motion-reduce:transition-none',
@@ -497,20 +515,45 @@ export default function MinecraftStartGenerator({ lang, translations }: Minecraf
               </div>
             </div>
 
+            {(!isDocker || config.serverType === 'PAPER') && (
+              <fieldset className="rounded-lg border border-white/[0.10] bg-[#16181d] p-4">
+                <legend className="text-sm font-semibold text-gray-100">
+                  {t.paperBranch.label}
+                </legend>
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {PAPER_BRANCHES.map((option) => {
+                    const active = config.paperBranch === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => updateConfig('paperBranch', option)}
+                        className={optionClassName(active)}
+                      >
+                        {paperBranchLabels[option]}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-2.5 text-xs leading-relaxed text-gray-400">
+                  {paperBranchHints[config.paperBranch]}
+                </p>
+                <p className="mt-1.5 font-mono text-[11px] tabular-nums text-emerald-300">
+                  Java {PAPER_BRANCH_JAVA[config.paperBranch]}
+                </p>
+              </fieldset>
+            )}
+
             <div className="rounded-lg border border-white/[0.10] bg-[#16181d] p-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <label
-                      htmlFor="mc-start-aikar"
-                      className="cursor-pointer text-sm font-semibold text-gray-100"
-                    >
-                      {t.aikar.label}
-                    </label>
-                    <span className="inline-flex items-center rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 font-mono text-xs font-medium tabular-nums text-emerald-300">
-                      {highMemoryProfile ? t.aikar.highProfile : t.aikar.lowProfile}
-                    </span>
-                  </div>
+                  <label
+                    htmlFor="mc-start-aikar"
+                    className="cursor-pointer text-sm font-semibold text-gray-100"
+                  >
+                    {t.aikar.label}
+                  </label>
                   <p
                     id="mc-start-aikar-hint"
                     className="mt-1.5 text-xs leading-relaxed text-gray-400"
@@ -636,6 +679,9 @@ export default function MinecraftStartGenerator({ lang, translations }: Minecraf
                     onChange={(event) => updateConfig('mcVersion', event.target.value)}
                     className={`mt-2 ${fieldControlClassName} font-mono sm:w-48`}
                   />
+                  <p className="mt-1.5 text-xs leading-relaxed text-gray-400">
+                    {t.docker.versionHint}
+                  </p>
                 </div>
 
                 <div>
@@ -652,6 +698,9 @@ export default function MinecraftStartGenerator({ lang, translations }: Minecraf
                       onChange={(port) => updateConfig('port', port)}
                     />
                   </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-gray-400">
+                    {t.docker.portHint}
+                  </p>
                 </div>
               </div>
             )}

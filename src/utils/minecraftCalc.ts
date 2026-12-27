@@ -37,7 +37,9 @@ const RAM_PER_MOD_GB: Record<MinecraftSoftware, number> = {
   forge: 0.06,
 };
 
-const MIN_RAM_GB = 2;
+const MIN_TEST_RAM_GB = 2;
+const PAPERMC_RECOMMENDED_MIN_GB = 6;
+const JVM_OVERHEAD_GB = 1.5;
 const BASE_STORAGE_GB = 10;
 const STORAGE_PER_PLAYER_GB = 0.5;
 const STORAGE_PER_MOD_GB = 0.1;
@@ -60,11 +62,12 @@ export function calculateMinecraftSpecs(input: MinecraftSpecsInput): MinecraftSp
     RAM_PER_PLAYER_GB[input.software] * players +
     RAM_PER_MOD_GB[input.software] * mods;
 
-  const minRamGb = Math.max(MIN_RAM_GB, roundUpSafe(rawRam));
-
-  const isSmallVanillaOrPaper =
-    (input.software === 'vanilla' || input.software === 'paper') && players <= 10;
-  const recommendedRamGb = minRamGb + (isSmallVanillaOrPaper ? 1 : 2);
+  // 2 GB is only enough for a small smoke test. PaperMC recommends at least
+  // 6-10 GB even for a handful of players, so the recommended figure starts at 6 GB
+  // and scales upward with player count, plugins and mods.
+  const minRamGb = MIN_TEST_RAM_GB;
+  const recommendedRamGb = Math.max(PAPERMC_RECOMMENDED_MIN_GB, roundUpSafe(rawRam));
+  const jvmHeapGb = Math.max(1, Math.round((recommendedRamGb - JVM_OVERHEAD_GB) * 2) / 2);
 
   let cpuCores: CpuRecommendation;
   if (players <= 10 && mods <= 20) {
@@ -84,6 +87,6 @@ export function calculateMinecraftSpecs(input: MinecraftSpecsInput): MinecraftSp
     recommendedRamGb,
     cpuCores,
     storageGb,
-    jvmXmsXmx: `-Xms${minRamGb}G -Xmx${minRamGb}G`,
+    jvmXmsXmx: `-Xms${jvmHeapGb}G -Xmx${jvmHeapGb}G`,
   };
 }

@@ -7,6 +7,7 @@ import {
 export type StartMode = 'jvm' | 'docker';
 export type StartOs = 'linux' | 'windows';
 export type DockerServerType = 'VANILLA' | 'PAPER' | 'FABRIC' | 'FORGE';
+export type PaperBranch = 'modern' | 'legacy';
 
 export interface StartConfig {
   mode: StartMode;
@@ -17,12 +18,17 @@ export interface StartConfig {
   noGui: boolean;
   serverType: DockerServerType;
   mcVersion: string;
+  paperBranch: PaperBranch;
   port: number;
 }
 
 export const MIN_RAM_GB = 2;
 export const MAX_RAM_GB = 32;
-export const AIKAR_TUNING_THRESHOLD_GB = 12;
+export const PAPER_BRANCHES: readonly PaperBranch[] = ['modern', 'legacy'];
+export const PAPER_BRANCH_JAVA: Record<PaperBranch, number> = {
+  modern: 25,
+  legacy: 21,
+};
 
 export const START_CONFIG_DEFAULTS: StartConfig = {
   mode: 'jvm',
@@ -33,6 +39,7 @@ export const START_CONFIG_DEFAULTS: StartConfig = {
   noGui: true,
   serverType: 'PAPER',
   mcVersion: 'LATEST',
+  paperBranch: 'modern',
   port: 25565,
 };
 
@@ -66,35 +73,48 @@ export function normalizeStartConfig(input: StartConfig): StartConfig {
       ? input.serverType
       : START_CONFIG_DEFAULTS.serverType,
     mcVersion: input.mcVersion.trim() || START_CONFIG_DEFAULTS.mcVersion,
+    paperBranch: PAPER_BRANCHES.includes(input.paperBranch)
+      ? input.paperBranch
+      : START_CONFIG_DEFAULTS.paperBranch,
     port: clampPort(input.port),
   };
 }
 
-function getAikarFlags(ramGb: number): string[] {
-  const highMemory = ramGb >= AIKAR_TUNING_THRESHOLD_GB;
-
-  return [
-    '-XX:+UseG1GC',
-    '-XX:+ParallelRefProcEnabled',
-    '-XX:MaxGCPauseMillis=200',
-    '-XX:+UnlockExperimentalVMOptions',
-    '-XX:+DisableExplicitGC',
+function getAikarFlags(branch: PaperBranch): string[] {
+  const flags = [
     '-XX:+AlwaysPreTouch',
-    `-XX:G1NewSizePercent=${highMemory ? 40 : 30}`,
-    `-XX:G1MaxNewSizePercent=${highMemory ? 50 : 40}`,
-    `-XX:G1HeapRegionSize=${highMemory ? '16M' : '8M'}`,
-    `-XX:G1ReservePercent=${highMemory ? 15 : 20}`,
-    '-XX:G1HeapWastePercent=5',
-    '-XX:G1MixedGCCountTarget=4',
-    `-XX:InitiatingHeapOccupancyPercent=${highMemory ? 20 : 15}`,
-    '-XX:G1MixedGCLiveThresholdPercent=90',
-    '-XX:G1RSetUpdatingPauseTimePercent=5',
-    '-XX:SurvivorRatio=32',
+    '-XX:+DisableExplicitGC',
     '-XX:+PerfDisableSharedMem',
+    '-XX:+UnlockExperimentalVMOptions',
+    '-XX:+UseG1GC',
+    '-XX:G1HeapRegionSize=8M',
+    '-XX:G1MaxNewSizePercent=40',
+    '-XX:G1MixedGCCountTarget=4',
+    '-XX:G1MixedGCLiveThresholdPercent=90',
+    '-XX:G1NewSizePercent=30',
+    '-XX:G1RSetUpdatingPauseTimePercent=5',
+    '-XX:G1ReservePercent=20',
+    '-XX:InitiatingHeapOccupancyPercent=15',
     '-XX:MaxTenuringThreshold=1',
+    '-XX:SurvivorRatio=32',
+  ];
+
+  if (branch === 'modern') {
+    flags.push('-XX:+UseCompactObjectHeaders');
+  }
+
+  flags.push(
     '-Dusing.aikars.flags=https://mcflags.emc.gs',
     '-Daikars.new.flags=true',
-  ];
+  );
+
+  return flags;
+}
+
+function getPaperRequirementComment(branch: PaperBranch): string {
+  return branch === 'modern'
+    ? 'Requires Java 25 (Adoptium Temurin JRE, NOT the -headless package) for Paper 26.1+'
+    : 'Requires Java 21 (Adoptium Temurin JRE, NOT the -headless package) for Paper 1.20-1.21.11';
 }
 
 export function generateJvmScript(config: StartConfig, toolUrl?: string): string {
@@ -105,7 +125,7 @@ export function generateJvmScript(config: StartConfig, toolUrl?: string): string
   ];
 
   if (normalized.useAikar) {
-    args.push(...getAikarFlags(normalized.ramGb));
+    args.push(...getAikarFlags(normalized.paperBranch));
   }
 
   args.push('-jar', normalized.jarFile);
@@ -115,12 +135,19 @@ export function generateJvmScript(config: StartConfig, toolUrl?: string): string
   }
 
   const command = `java ${args.join(' ')}`;
+  const requirement = getPaperRequirementComment(normalized.paperBranch);
 
   if (normalized.os === 'windows') {
-    return addBatchAttribution(`@echo off\n${command}\npause\n`, toolUrl);
+    return addBatchAttribution(
+      `@echo off\nREM ${requirement}\n${command}\npause\n`,
+      toolUrl,
+    );
   }
 
-  return addShellAttribution(`#!/usr/bin/env bash\n${command}\n`, toolUrl);
+  return addShellAttribution(
+    `#!/usr/bin/env bash\n# ${requirement}\n${command}\n`,
+    toolUrl,
+  );
 }
 
 export function generateDockerCompose(config: StartConfig, toolUrl?: string): string {
@@ -129,6 +156,7 @@ export function generateDockerCompose(config: StartConfig, toolUrl?: string): st
     ['EULA', 'TRUE'],
     ['TYPE', normalized.serverType],
     ['VERSION', normalized.mcVersion],
+    ['SERVER_PORT', String(normalized.port)],
     ['MEMORY', `${normalized.ramGb}G`],
   ];
 
@@ -137,16 +165,19 @@ export function generateDockerCompose(config: StartConfig, toolUrl?: string): st
   }
 
   const lines = [
+    '# Keep the container port equal to server-port in server.properties.',
+    '# SERVER_PORT and the port mapping below are synchronized with the Host Port field.',
     'services:',
     '  minecraft:',
     '    image: itzg/minecraft-server',
     '    tty: true',
     '    stdin_open: true',
-    `    ports: ["${normalized.port}:25565"]`,
+    `    ports: ["${normalized.port}:${normalized.port}"]`,
     '    environment:',
     ...environment.map(([key, value]) => `      ${key}: "${value}"`),
     '    volumes: ["./data:/data"]',
     '    restart: unless-stopped',
+    '    stop_grace_period: 30s',
   ];
 
   return addHashAttribution(`${lines.join('\n')}\n`, toolUrl);
@@ -165,6 +196,7 @@ export function encodeStartConfigToQuery(config: StartConfig): string {
   if (normalized.noGui !== defaults.noGui) params.set('nogui', String(normalized.noGui));
   if (normalized.serverType !== defaults.serverType) params.set('type', normalized.serverType);
   if (normalized.mcVersion !== defaults.mcVersion) params.set('version', normalized.mcVersion);
+  if (normalized.paperBranch !== defaults.paperBranch) params.set('branch', normalized.paperBranch);
   if (normalized.port !== defaults.port) params.set('port', String(normalized.port));
 
   return params.toString();
@@ -201,6 +233,9 @@ export function decodeStartConfigFromQuery(search: string): StartConfig {
 
   const version = params.get('version');
   if (version !== null && version.trim() !== '') config.mcVersion = version.trim();
+
+  const branch = params.get('branch');
+  if (branch === 'modern' || branch === 'legacy') config.paperBranch = branch;
 
   if (params.has('port')) {
     const port = Number(params.get('port'));

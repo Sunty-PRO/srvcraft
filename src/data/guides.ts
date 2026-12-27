@@ -60,12 +60,12 @@ export const GUIDES: GuideMeta[] = [
     readTimeMin: 11,
     updatedAt: UPDATED_AT,
     title: {
-      en: 'Deploying a Minecraft Paper Server on Linux & Windows (systemd, Docker & .bat)',
-      ru: 'Запуск сервера Minecraft Paper на Linux и Windows (systemd, Docker и .bat)',
+      en: 'Deploying a Minecraft Paper Server on Linux & Windows (Java 25, systemd, Docker & .bat)',
+      ru: 'Запуск сервера Minecraft Paper на Linux и Windows (Java 25, systemd, Docker и .bat)',
     },
     summary: {
-      en: 'Run a Minecraft Paper server on Linux and Windows: size RAM, install Java 21, launch paper.jar, open TCP 25565 and use systemd, Docker or a .bat file.',
-      ru: 'Запустите Minecraft Paper на Linux и Windows: рассчитайте RAM, установите Java 21, запустите paper.jar, откройте TCP 25565 и настройте systemd, Docker или .bat.',
+      en: 'Deploy Minecraft Paper 26.1+ on Linux or Windows with Java 25, systemd, Docker or .bat, TCP 25565, offline backups and legacy Java 21.',
+      ru: 'Запустите Minecraft Paper 26.1+ на Linux или Windows с Java 25, systemd, Docker или .bat, портом TCP 25565, офлайн-бэкапами и legacy Java 21.',
     },
     tag: { en: 'Launch', ru: 'Запуск' },
     keywords: [
@@ -73,7 +73,9 @@ export const GUIDES: GuideMeta[] = [
       'linux',
       'docker',
       'systemd',
+      'java 25',
       'java 21',
+      'paper 26.1',
       'temurin',
       'paper',
       'itzg',
@@ -81,6 +83,7 @@ export const GUIDES: GuideMeta[] = [
       'ufw',
       '25565',
       'non-root',
+      'backups',
       'запуск',
       'установка',
       'сервер',
@@ -95,8 +98,8 @@ export const GUIDES: GuideMeta[] = [
         label: 'Eclipse Temurin (Adoptium)',
         url: 'https://adoptium.net/',
         note: {
-          en: 'Official Java 21 LTS downloads and Ubuntu/Debian repository instructions.',
-          ru: 'Официальные сборки Java 21 LTS и инструкция по репозиторию для Ubuntu/Debian.',
+          en: 'Official Java 25 downloads and Ubuntu/Debian repository instructions (use Java 21 only for legacy Paper 1.20–1.21.11).',
+          ru: 'Официальные сборки Java 25 и инструкция по репозиторию для Ubuntu/Debian (Java 21 нужна только для legacy Paper 1.20–1.21.11).',
         },
       },
       {
@@ -125,17 +128,18 @@ export const GUIDES: GuideMeta[] = [
     readTimeMin: 12,
     updatedAt: UPDATED_AT,
     title: {
-      en: 'Paper 1.21+ Server Optimization Without Breaking Farms',
-      ru: 'Оптимизация сервера Minecraft Paper 1.21+ без порезки ферм',
+      en: 'Paper 26.1+ & 1.20–1.21.11 Server Optimization Without Breaking Farms',
+      ru: 'Оптимизация сервера Minecraft Paper 26.1+ и 1.20–1.21.11 без порезки ферм',
     },
     summary: {
-      en: 'Tune view-distance vs simulation-distance, paper-world-defaults.yml, Java 21 and Aikar’s flags to cut lag while keeping mob, iron and redstone farms working.',
-      ru: 'Настройте view-distance и simulation-distance, paper-world-defaults.yml, Java 21 и флаги Aikar, чтобы убрать лаги и сохранить моб-фермы, железные фермы и редстоун.',
+      en: 'Optimize Paper 26.1+ on Java 25 and legacy 1.20–1.21.11 on Java 21: view-distance vs simulation-distance, paper-world-defaults.yml, Aikar flags and spark.',
+      ru: 'Оптимизируйте Paper 26.1+ на Java 25 и legacy 1.20–1.21.11 на Java 21: view-distance, simulation-distance, paper-world-defaults.yml, флаги Aikar и spark.',
     },
     tag: { en: 'Performance', ru: 'Производительность' },
     keywords: [
       'minecraft',
       'paper',
+      'paper 26.1',
       '1.21',
       'optimization',
       'tps',
@@ -148,6 +152,7 @@ export const GUIDES: GuideMeta[] = [
       'spark',
       'redstone',
       'farms',
+      'java 25',
       'java 21',
       'оптимизация',
       'производительность',
@@ -162,8 +167,8 @@ export const GUIDES: GuideMeta[] = [
         label: 'Paper Downloads',
         url: 'https://papermc.io/downloads/paper',
         note: {
-          en: 'Latest Paper 1.21+ builds and changelogs.',
-          ru: 'Свежие сборки Paper 1.21+ и список изменений.',
+          en: 'Latest Paper 26.1+ builds and changelogs (legacy 1.20–1.21.11 builds are also available).',
+          ru: 'Свежие сборки Paper 26.1+ и список изменений (также доступны legacy-сборки 1.20–1.21.11).',
         },
       },
       {
@@ -175,11 +180,19 @@ export const GUIDES: GuideMeta[] = [
         },
       },
       {
+        label: 'Aikar’s Flags',
+        url: 'https://docs.papermc.io/paper/aikars-flags/',
+        note: {
+          en: 'Official PaperMC G1GC flag profile, including -XX:+UseCompactObjectHeaders for Java 25.',
+          ru: 'Официальный профиль G1GC-флагов PaperMC, включая -XX:+UseCompactObjectHeaders для Java 25.',
+        },
+      },
+      {
         label: 'Eclipse Temurin (Adoptium)',
         url: 'https://adoptium.net/',
         note: {
-          en: 'Download or install Java 21 LTS for Paper 1.21+.',
-          ru: 'Скачайте или установите Java 21 LTS для Paper 1.21+.',
+          en: 'Install Java 25 for Paper 26.1+ or Java 21 LTS for legacy Paper 1.20–1.21.11.',
+          ru: 'Установите Java 25 для Paper 26.1+ или Java 21 LTS для legacy Paper 1.20–1.21.11.',
         },
       },
       {

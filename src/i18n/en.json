@@ -73,7 +73,7 @@
         "badge": "Startup Generator",
         "title": "JVM Flags & Docker Generator",
         "output": "start.sh / docker",
-        "description": "Aikar's flags start script or a ready-to-run docker-compose.yml."
+        "description": "Aikar's flags start script for Paper 26.1+ (Java 25) or legacy 1.20–1.21.11 (Java 21), or a ready-to-run docker-compose.yml."
       },
       "serverStatus": {
         "badge": "Status Checker",
@@ -343,18 +343,20 @@
     "results": {
       "title": "Recommended server specs",
       "recommendedRam": "Recommended RAM",
-      "minimumRam": "Minimum RAM",
+      "recommendedRamNote": "PaperMC baseline: at least 6–10 GB even for a small server. Scales up with players, plugins and mods.",
+      "minimumRam": "Minimum (small test)",
+      "minimumRamNote": "2 GB is only enough for a quick smoke test, not a public server.",
       "cpu": "Recommended CPU",
       "cpuNote": "Minecraft's main server thread is single-threaded. Prioritize strong single-core performance over core count.",
       "storage": "NVMe SSD storage",
       "jvm": "JVM heap flags",
-      "jvmNote": "Starter -Xms/-Xmx based on minimum RAM. Leave the rest for the OS and JVM overhead.",
+      "jvmNote": "Calculated from recommended RAM minus 1.5 GB for the OS and JVM overhead. Keep -Xms equal to -Xmx.",
       "gb": "GB"
     },
     "faq": [
       {
         "q": "How much RAM does a Minecraft server need for 10 players?",
-        "a": "For Vanilla or Paper with 10 players, 2–4 GB is usually enough. Forge or heavily modded servers may need 6–8 GB or more. Use the calculator above to get a recommendation for your exact setup."
+        "a": "2 GB is only enough for a small test with a few players. PaperMC recommends at least 6–10 GB even for a small server, so plan on 6 GB for 10 players on Paper, 8–10 GB with plugins, and more for Forge or heavy modpacks. Use the calculator above to get a recommendation for your exact setup and leave 1–1.5 GB outside the JVM heap."
       },
       {
         "q": "Why does single-thread CPU performance matter more than core count?",
@@ -400,16 +402,32 @@
       {
         "q": "What does online-mode do?",
         "a": "online-mode=true verifies players against Mojang/Microsoft accounts, which is required for a public server. Setting it to false (offline mode) allows cracked clients and disables account authentication."
+      },
+      {
+        "q": "What does pause-when-empty-seconds do on Paper?",
+        "a": "It is the number of seconds without players before the server pauses world ticking. Paper defaults to -1 (disabled) because plugins and scheduled tasks often assume the server keeps ticking even with nobody online; vanilla defaults to 60. Only enable it if you have verified your plugins support pausing, otherwise it can cause broken tasks or save issues."
+      },
+      {
+        "q": "What is the management-server-* group in server.properties?",
+        "a": "It configures the Minecraft Server Management Protocol (JSON-RPC remote administration). management-server-enabled defaults to false, management-server-host to localhost, management-server-port to 0 and management-server-secret to an auto-generated 40-character alphanumeric secret. management-server-tls-enabled defaults to true, so if you enable the management server you must also provide management-server-tls-keystore and its password (or disable TLS only on a trusted local network). Keep the port firewalled or reach it through an SSH tunnel."
+      },
+      {
+        "q": "How do I enable query and RCON safely?",
+        "a": "enable-query (UDP query.port, default 25565) is disabled by default and only needed for external query tools and browsers. enable-rcon (TCP rcon.port 25575, rcon.password empty by default) is also disabled by default. If you enable RCON, set a long random rcon.password, never expose 25575 to the public internet, and restrict it to your admin IP or use an SSH tunnel."
+      },
+      {
+        "q": "Why is white-list=true by default now?",
+        "a": "The current PaperMC server-properties.yml defaults white-list to true (Paper 26.3+), while older Paper versions and vanilla defaulted to false. On a fresh whitelisted server nobody can join until you add players with `/whitelist add <name>`; set white-list=false if you want an open server."
       }
     ]
   },
   "startGenerator": {
     "meta": {
       "title": "Minecraft JVM Flags & docker-compose.yml Generator — SrvCraft",
-      "description": "Generate a Minecraft Java startup script with Aikar's flags or a ready-to-run docker-compose.yml for itzg/minecraft-server. Copy, download, or share your config."
+      "description": "Generate a Minecraft startup script with current Aikar's flags for Paper 26.1+ (Java 25) or legacy 1.20–1.21.11 (Java 21), or a docker-compose.yml for itzg/minecraft-server."
     },
     "title": "JVM Flags & Docker Compose Generator",
-    "description": "Build a startup script with Aikar's G1GC flags or a docker-compose.yml for itzg/minecraft-server. The output updates live — copy it, download it, or share your setup via URL.",
+    "description": "Build a startup script with current Aikar's G1GC flags for Paper 26.1+ (Java 25) or legacy Paper 1.20–1.21.11 (Java 21), or a docker-compose.yml for itzg/minecraft-server. The output updates live — copy it, download it, or share your setup via URL.",
     "tabs": {
       "jvm": "JVM Flags",
       "docker": "Docker Compose"
@@ -418,11 +436,16 @@
       "label": "Server RAM",
       "unit": "GB"
     },
+    "paperBranch": {
+      "label": "Paper Branch",
+      "modern": "Paper 26.1+",
+      "legacy": "Paper 1.20–1.21.11 (legacy)",
+      "modernHint": "Requires Java 25 (Adoptium Temurin JRE, not the -headless package). Uses the current Aikar profile with -XX:+UseCompactObjectHeaders.",
+      "legacyHint": "Requires Java 21 (Adoptium Temurin JRE, not the -headless package). Uses the same Aikar profile without -XX:+UseCompactObjectHeaders."
+    },
     "aikar": {
       "label": "Aikar's Flags",
-      "hint": "Adds Aikar's tuned G1GC flags. Thresholds switch automatically between the under-12 GB and 12+ GB profiles.",
-      "lowProfile": "< 12 GB profile",
-      "highProfile": "12+ GB profile"
+      "hint": "Adds PaperMC's current single-profile G1GC flags (G1HeapRegionSize=8M, G1NewSizePercent=30, G1MaxNewSizePercent=40, G1ReservePercent=20, InitiatingHeapOccupancyPercent=15). Older flags such as -XX:+ParallelRefProcEnabled and -XX:G1HeapWastePercent=5 are not used."
     },
     "jvm": {
       "osLabel": "Target OS",
@@ -441,7 +464,9 @@
       "forge": "Forge",
       "versionLabel": "Minecraft Version",
       "versionPlaceholder": "LATEST",
-      "portLabel": "Host Port"
+      "versionHint": "LATEST follows the newest Paper build. Pin a release such as 26.3 (Java 25) or legacy 1.21.11 (Java 21) for stability.",
+      "portLabel": "Host Port",
+      "portHint": "SERVER_PORT and the container port mapping stay synchronized with server-port in server.properties. Keep the internal container port equal to server-port."
     },
     "preview": {
       "title": "Live Preview"
@@ -459,15 +484,19 @@
     "faq": [
       {
         "q": "What do Aikar's flags do?",
-        "a": "They tune the G1 garbage collector (heap sizing, pause targets, region sizes) to reduce GC pauses and keep tick times stable on Minecraft servers, especially with larger heaps."
+        "a": "They tune the G1 garbage collector (region sizing, new-gen percentages, reserve memory and pause targets) to reduce GC pauses and keep tick times stable on Minecraft servers. PaperMC's current profile is a single set of flags: G1HeapRegionSize=8M, G1NewSizePercent=30, G1MaxNewSizePercent=40, G1ReservePercent=20 and InitiatingHeapOccupancyPercent=15. On Paper 26.1+ with Java 25 it adds -XX:+UseCompactObjectHeaders; legacy Paper 1.20–1.21.11 on Java 21 omits that flag. Older flags such as -XX:+ParallelRefProcEnabled and -XX:G1HeapWastePercent=5 are no longer part of the current profile."
+      },
+      {
+        "q": "Which Java version does each Paper branch require?",
+        "a": "Paper 26.1+ requires Java 25, and legacy Paper 1.20–1.21.11 requires Java 21. Install Adoptium Temurin from the official repository with temurin-25-jre (or temurin-21-jre for legacy). Never install -headless Java packages: Minecraft may fail at startup because classes from the desktop/AWT modules are missing even with --nogui."
       },
       {
         "q": "Why should -Xms equal -Xmx?",
-        "a": "Setting the initial and maximum heap to the same value prevents the JVM from resizing the heap at runtime, which avoids expensive full GC pauses and stutter."
+        "a": "Setting the initial and maximum heap to the same value prevents the JVM from resizing the heap at runtime, which avoids expensive full GC pauses and stutter. Also leave 1–1.5 GB outside the heap for the OS and JVM overhead."
       },
       {
         "q": "How do I run the generated docker-compose.yml?",
-        "a": "Save it as docker-compose.yml in an empty folder, then run `docker compose up -d`. Use `docker compose logs -f` to follow the server log."
+        "a": "Save it as docker-compose.yml in an empty folder, then run `docker compose up -d`. The generated file includes stop_grace_period: 30s so the server can save and stop cleanly, and it keeps SERVER_PORT aligned with the host port. Make sure the internal container port matches server-port in server.properties. Use `docker compose logs -f` to follow the server log."
       }
     ]
   },
@@ -974,7 +1003,7 @@
   "paperOptimizer": {
     "meta": {
       "title": "Minecraft Paper / Spigot / Bukkit Config Optimizer — SrvCraft",
-      "description": "Generate optimized bukkit.yml, spigot.yml and config/paper-world-defaults.yml for Paper 1.19–1.21+ with player-count presets, fine-tuning controls, and a live YAML preview. Copy or download each file."
+      "description": "Generate optimized bukkit.yml, spigot.yml and config/paper-world-defaults.yml for Paper 1.20–1.21.11 & 26.1+ with player-count presets, fine-tuning controls, and a live YAML preview. Copy or download each file."
     },
     "title": "Paper / Spigot / Bukkit Config Optimizer",
     "description": "Pick a preset for your player count, fine-tune spawn limits, activation ranges, item merging and Paper optimizations, then copy or download a ready-to-merge bukkit.yml, spigot.yml and config/paper-world-defaults.yml.",
@@ -1066,7 +1095,7 @@
         },
         "perPlayerMobSpawns": {
           "label": "Per-Player Mob Spawns",
-          "hint": "Scales mob caps with online players instead of per chunk — fairer spawning and less load on small servers."
+          "hint": "Scales mob caps with online players instead of per chunk — the current Paper default (true); fairer spawning and less load on small servers."
         }
       }
     },
@@ -1084,13 +1113,13 @@
       "hints": {
         "bukkit": "Put in /bukkit.yml (server root) — Paper / Spigot / Bukkit",
         "spigot": "Put in /spigot.yml (server root) — Paper / Spigot",
-        "paper": "Put in /config/paper-world-defaults.yml — Paper 1.19+"
+        "paper": "Put in /config/paper-world-defaults.yml — Paper 1.20–1.21.11 & 26.1+"
       }
     },
     "faq": [
       {
-        "q": "Where do I put paper-world-defaults.yml in Paper 1.19–1.21+ (and what about the old paper.yml)?",
-        "a": "In Paper 1.19 and newer, world defaults live at config/paper-world-defaults.yml inside the server root (next to the server JAR; /data/config/paper-world-defaults.yml for the itzg/minecraft-server Docker image). Global Paper settings are in config/paper-global.yml, and per-world overrides go in <world>/paper-world.yml. The old root-level paper.yml was used through 1.18 and is no longer read by Paper 1.19+, so edits there have no effect. Stop the server, back up the existing file, merge your keys, and restart."
+        "q": "Where do I put paper-world-defaults.yml in Paper 1.20–1.21.11 & 26.1+ (and what about paper-global.yml / the old paper.yml)?",
+        "a": "In Paper 1.20–1.21.11 and 26.1+, world defaults live at config/paper-world-defaults.yml inside the server root (next to the server JAR; /data/config/paper-world-defaults.yml for the itzg/minecraft-server Docker image). Global Paper settings such as proxy or packet limits live in config/paper-global.yml and are configured separately, and per-world overrides go in <world>/paper-world.yml. The old root-level paper.yml was used through 1.18 and is no longer read, so edits there have no effect. Stop the server, back up the existing file, merge your keys, and restart."
       },
       {
         "q": "Does ALTERNATE_CURRENT redstone break vanilla contraptions or farms?",
@@ -1808,7 +1837,7 @@
         "metaTitle": "Minecraft Server Tools & Config Generators — SrvCraft",
         "metaDescription": "Free tools for Minecraft Java servers: RAM & CPU calculator, server.properties generator, JVM flags, MOTD, whitelist, color codes, tellraw and Paper optimizer.",
         "toolsMetaDescription": "Minecraft Java server tools: RAM & CPU calculator, server.properties, start scripts, status checker, MOTD, color codes, whitelist, tellraw and Paper optimizer.",
-        "guidesMetaDescription": "Minecraft server guides: Linux systemd and Docker launch, Paper 1.21 optimization, MOTD gradients, whitelist.json and /tellraw."
+        "guidesMetaDescription": "Minecraft server guides: Linux systemd and Docker launch, Paper 26.1+ and legacy 1.21 optimization, Java 25 requirements, MOTD, whitelist and /tellraw."
       },
       "valheim": {
         "title": "Valheim Dedicated Server Tools",
