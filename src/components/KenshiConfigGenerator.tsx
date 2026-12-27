@@ -558,7 +558,7 @@ export default function KenshiConfigGenerator({
                 id="kenshi-public"
                 label={f.public.label}
                 hint={config.transport === 'tcp' ? f.public.tcpHint : f.public.hint}
-                checked={config.public}
+                checked={config.public && config.transport === 'udp'}
                 disabled={config.transport === 'tcp'}
                 onToggle={() => {
                   if (config.transport !== 'tcp') update('public', !config.public);

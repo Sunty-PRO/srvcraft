@@ -300,6 +300,7 @@ export function generateKenshiWindowsScript(
     'REM set "MEITOU_RCON_PASSWORD=change-me"',
     'REM set "MEITOU_SERVER_PASSWORD=change-me"',
     'REM set "MEITOU_HOST_TOKEN=change-me"',
+    'REM set "MEITOU_CHAT_TRANSLATION_KEY=change-me"',
     '',
   ];
 
@@ -380,6 +381,7 @@ export function generateKenshiLinuxScript(
     '# export MEITOU_RCON_PASSWORD="change-me"',
     '# export MEITOU_SERVER_PASSWORD="change-me"',
     '# export MEITOU_HOST_TOKEN="change-me"',
+    '# export MEITOU_CHAT_TRANSLATION_KEY="change-me"',
     '',
   ];
 

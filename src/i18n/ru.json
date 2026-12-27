@@ -4188,7 +4188,7 @@
   "kenshiStartGenerator": {
     "meta": {
       "title": "Генератор скриптов запуска и Docker Compose для Kenshi (MeitouClient) — SrvCraft",
-      "description": "Сгенерируйте docker-compose.yml с ghcr.io/vlcekm/meitou-server:0.53.0 или скрипты .bat для Windows и .sh для Linux для выделенного сервера Kenshi на MeitouClient."
+      "description": "Сгенерируйте docker-compose.yml с ghcr.io/vlcekm/meitou-server:0.53.0 или скрипты .bat для Windows и .sh для Linux для сервера Kenshi на MeitouClient."
     },
     "title": "Генератор скриптов запуска и Docker для Kenshi",
     "description": "Сгенерируйте обвязку запуска для выделенного сервера Kenshi на MeitouClient: docker-compose.yml с зафиксированным ghcr.io/vlcekm/meitou-server:0.53.0 или скрипты .bat для Windows и .sh для Linux. Название сервера, слоты, правила, пароли, порты и bind задаются в meitou.server.json.",

@@ -1626,8 +1626,8 @@ export const GUIDES: GuideMeta[] = [
       ru: 'Как запустить выделенный сервер Kenshi на MeitouClient на Linux и Windows',
     },
     summary: {
-      en: 'Host a Kenshi multiplayer dedicated server with MeitouClient on Linux and Windows: use Docker or .bat, open UDP 27015 and match client and server versions.',
-      ru: 'Запустите сервер Kenshi на MeitouClient на Linux и Windows: используйте Docker или .bat, откройте UDP 27015 и синхронизируйте версии клиента и сервера.',
+      en: 'Set up a Kenshi dedicated server with MeitouClient 0.53.0 on Docker, Windows or Linux: open UDP 27015, configure the world and match client versions.',
+      ru: 'Запустите выделенный сервер Kenshi на MeitouClient 0.53.0 в Docker, Windows или Linux: откройте UDP 27015, настройте мир и сверяйте версии клиентов.',
     },
     tag: { en: 'Launch', ru: 'Запуск' },
     keywords: [
@@ -1657,6 +1657,14 @@ export const GUIDES: GuideMeta[] = [
     ],
     relatedTools: ['config-generator', 'start-script-generator', 'ram-calculator'],
     officialLinks: [
+      {
+        label: 'MeitouClient Wiki — Hosting a dedicated server',
+        url: 'https://github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server',
+        note: {
+          en: 'Primary official guide for the dedicated server image, startup, options, access and RCON.',
+          ru: 'Основное официальное руководство по образу выделенного сервера, запуску, опциям, доступу и RCON.',
+        },
+      },
       {
         label: 'VlcekM/MeitouClient',
         url: 'https://github.com/VlcekM/MeitouClient',
@@ -1695,8 +1703,8 @@ export const GUIDES: GuideMeta[] = [
       ru: 'Настройка meitou.server.json для сервера Kenshi: порты, RCON и админка',
     },
     summary: {
-      en: 'Understand meitou.server.json keys like listen, spawnTowns, noOfflineBreakIns, maxPlayers, adminPassword and rconPort, how CLI flags override them and how environment variables win for secrets.',
-      ru: 'Разберитесь в ключах meitou.server.json: listen, spawnTowns, noOfflineBreakIns, maxPlayers, adminPassword и rconPort, приоритете флагов CLI и переменных окружения для секретов.',
+      en: 'Configure meitou.server.json for Kenshi 0.53.0: valid keys, listenBind, rconBind, adminBind, file-only secrets, CLI precedence and RCON commands.',
+      ru: 'Настройте meitou.server.json для Kenshi 0.53.0: валидные ключи, привязки, секреты из файла, приоритет CLI, RCON и отличия master.',
     },
     tag: { en: 'Config', ru: 'Конфиг' },
     keywords: [
@@ -1724,6 +1732,14 @@ export const GUIDES: GuideMeta[] = [
     ],
     relatedTools: ['config-generator', 'start-script-generator', 'ram-calculator'],
     officialLinks: [
+      {
+        label: 'MeitouClient Wiki — Hosting a dedicated server',
+        url: 'https://github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server',
+        note: {
+          en: 'Primary official source for server options, meitou.server.json types, RCON and access.',
+          ru: 'Основной официальный источник по опциям сервера, типам meitou.server.json, RCON и доступу.',
+        },
+      },
       {
         label: 'MeitouClient — Dedicated Server Docs',
         url: 'https://github.com/VlcekM/MeitouClient/blob/master/docs/dedicated-server.md',
@@ -1762,8 +1778,8 @@ export const GUIDES: GuideMeta[] = [
       ru: 'RAM, CPU и синхронизация модов для выделенного сервера Kenshi',
     },
     summary: {
-      en: 'Plan RAM and vCPU for Kenshi multiplayer by players, active loaded zones and modpack size, keep client mods in sync through Meitou Launcher and automate safe save backups.',
-      ru: 'Рассчитайте RAM и vCPU для мультиплеера Kenshi по игрокам, активным зонам и размеру модпака, синхронизируйте моды через Meitou Launcher и настройте безопасные бэкапы сохранений.',
+      en: 'Plan Kenshi server RAM and vCPU, tune the login queue and performance flags, sync mods with Meitou Launcher and automate RCON-safe /data backups.',
+      ru: 'Рассчитайте RAM и vCPU для сервера Kenshi, настройте очередь входа и флаги производительности, синхронизацию модов и бэкапы /data через RCON.',
     },
     tag: { en: 'Hardware & Backups', ru: 'Железо и бэкапы' },
     keywords: [
@@ -1797,6 +1813,14 @@ export const GUIDES: GuideMeta[] = [
     ],
     relatedTools: ['ram-calculator', 'config-generator', 'start-script-generator'],
     officialLinks: [
+      {
+        label: 'MeitouClient Wiki — Hosting a dedicated server',
+        url: 'https://github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server',
+        note: {
+          en: 'Primary official guide for performance options, plugins, saves and dedicated server operation.',
+          ru: 'Основное официальное руководство по опциям производительности, плагинам, сохранениям и работе выделенного сервера.',
+        },
+      },
       {
         label: 'MeitouClient — Server Scaling Docs',
         url: 'https://github.com/VlcekM/MeitouClient/blob/master/docs/simulation.md',
