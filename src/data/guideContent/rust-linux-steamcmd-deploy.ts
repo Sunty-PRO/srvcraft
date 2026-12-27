@@ -103,6 +103,24 @@ const verifyCode = [
   'sudo -u rustserver ls -lh /home/rustserver/rust-server/RustDedicated',
 ].join('\n');
 
+const windowsInstallCode = [
+  'mkdir C:\\Servers\\Rust',
+  'steamcmd.exe +force_install_dir C:\\Servers\\Rust +login anonymous +app_update 258550 validate +quit',
+].join('\n');
+
+const windowsStartBatCode = [
+  '@echo off',
+  'cd /d C:\\Servers\\Rust',
+  'RustDedicated.exe -batchmode +server.identity "srvcraft-rust" +server.hostname "SrvCraft Rust" +server.description "Community server | Wipes monthly" +server.level "Procedural Map" +server.port 28015 +server.maxplayers 100 +server.worldsize 4000 +server.seed 12345 +server.saveinterval 300 +rcon.web 1 +rcon.port 28016 +rcon.password "CHANGE_ME_LONG_RANDOM_RCON_PASSWORD" +app.port 28082',
+  'pause',
+].join('\n');
+
+const windowsFirewallCode = [
+  'New-NetFirewallRule -DisplayName "Rust Game UDP 28015" -Direction Inbound -Protocol UDP -LocalPort 28015 -Action Allow',
+  'New-NetFirewallRule -DisplayName "Rust WebRCON 28016" -Direction Inbound -Protocol TCP -LocalPort 28016 -RemoteAddress 203.0.113.10 -Action Allow',
+  'New-NetFirewallRule -DisplayName "Rust+ TCP 28082" -Direction Inbound -Protocol TCP -LocalPort 28082 -Action Allow',
+].join('\n');
+
 const content: GuideContent = {
   en: [
     {
@@ -264,8 +282,58 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
+      id: 'windows-setup',
+      text: '7. Windows setup: SteamCMD, paths, .bat and firewall',
+    },
+    {
+      type: 'paragraph',
+      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and install app `258550` into `C:\\Servers\\Rust`. You can also install Rust Dedicated Server from the Steam Library > Tools tab and use its `steamapps\\common` folder instead. Install the Visual C++ Redistributable 2015–2022 x64 if `RustDedicated.exe` exits with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`. Generate `start.bat` in the [Rust Startup Script Generator](/en/rust/start-generator/) (choose the Windows `.bat` tab) and keep `server.cfg` in `server\\<identity>\\cfg\\`.',
+    },
+    {
+      type: 'code',
+      filename: 'install-rust.bat',
+      lang: 'bat',
+      code: windowsInstallCode,
+    },
+    {
+      type: 'code',
+      filename: 'start.bat',
+      lang: 'bat',
+      code: windowsStartBatCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Compare the Linux and Windows paths for server files, server.cfg and map saves:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        ['Server files: `/home/rustserver/rust-server/`', 'Server files: `C:\\Servers\\Rust\\`'],
+        [
+          'Config: `/home/rustserver/rust-server/server/<identity>/cfg/server.cfg`',
+          'Config: `C:\\Servers\\Rust\\server\\<identity>\\cfg\\server.cfg`',
+        ],
+        [
+          'Saves & blueprints: `/home/rustserver/rust-server/server/<identity>/`',
+          'Saves & blueprints: `C:\\Servers\\Rust\\server\\<identity>\\`',
+        ],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Open UDP 28015, TCP 28016 (admin IP only) and TCP 28082 in Windows Defender Firewall with PowerShell (run as Administrator), then generate router or provider rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=rust).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
+    },
+    {
+      type: 'heading',
       id: 'verify',
-      text: '7. Verify ports, logs and first connection',
+      text: '8. Verify ports, logs and first connection',
     },
     {
       type: 'code',
@@ -446,8 +514,58 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
+      id: 'windows-setup',
+      text: '7. Настройка на Windows: SteamCMD, пути, .bat и файрвол',
+    },
+    {
+      type: 'paragraph',
+      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и установите app `258550` в `C:\\Servers\\Rust`. Также можно установить Rust Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common`. Установите Visual C++ Redistributable 2015–2022 x64, если `RustDedicated.exe` завершается с ошибкой об отсутствии `VCRUNTIME140.dll` или `MSVCP140.dll`. Сгенерируйте `start.bat` в [генераторе скрипта запуска Rust](/ru/rust/start-generator/) (вкладка Windows `.bat`) и храните `server.cfg` в `server\\<identity>\\cfg\\`.',
+    },
+    {
+      type: 'code',
+      filename: 'install-rust.bat',
+      lang: 'bat',
+      code: windowsInstallCode,
+    },
+    {
+      type: 'code',
+      filename: 'start.bat',
+      lang: 'bat',
+      code: windowsStartBatCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Сравните пути Linux и Windows для файлов сервера, server.cfg и сохранений карты:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        ['Файлы сервера: `/home/rustserver/rust-server/`', 'Файлы сервера: `C:\\Servers\\Rust\\`'],
+        [
+          'Конфиг: `/home/rustserver/rust-server/server/<identity>/cfg/server.cfg`',
+          'Конфиг: `C:\\Servers\\Rust\\server\\<identity>\\cfg\\server.cfg`',
+        ],
+        [
+          'Сохранения и чертежи: `/home/rustserver/rust-server/server/<identity>/`',
+          'Сохранения и чертежи: `C:\\Servers\\Rust\\server\\<identity>\\`',
+        ],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Откройте UDP 28015, TCP 28016 (только админский IP) и TCP 28082 в брандмауэре Windows Defender через PowerShell (от имени администратора), а правила для роутера или провайдера соберите в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=rust).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
+    },
+    {
+      type: 'heading',
       id: 'verify',
-      text: '7. Проверка портов, логов и первого подключения',
+      text: '8. Проверка портов, логов и первого подключения',
     },
     {
       type: 'code',

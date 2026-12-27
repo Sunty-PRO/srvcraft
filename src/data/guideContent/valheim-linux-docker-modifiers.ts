@@ -49,6 +49,23 @@ const startServerCode = String.raw`./valheim_server.x86_64 -nographics -batchmod
   -modifier resources more \
   -crossplay`;
 
+const windowsInstallCode = [
+  'mkdir C:\\Servers\\Valheim',
+  'steamcmd.exe +force_install_dir C:\\Servers\\Valheim +login anonymous +app_update 896660 validate +quit',
+].join('\n');
+
+const windowsStartBatCode = [
+  '@echo off',
+  'cd /d C:\\Servers\\Valheim',
+  'set SteamAppId=892970',
+  'valheim_server.exe -nographics -batchmode -name "SrvCraft Valheim" -port 2456 -world "Midgard" -password "viking123" -public 1',
+  'pause',
+].join('\n');
+
+const windowsFirewallCode = [
+  'New-NetFirewallRule -DisplayName "Valheim UDP 2456-2457" -Direction Inbound -Protocol UDP -LocalPort 2456-2457 -Action Allow',
+].join('\n');
+
 const content: GuideContent = {
   en: [
     {
@@ -217,6 +234,57 @@ const content: GuideContent = {
       variant: 'warning',
       title: 'Check logs when the container restarts in a loop',
       text: 'If `docker compose` shows the container restarting every few seconds, run `docker compose logs valheim` and look for password validation errors or a port already in use before changing anything else.',
+    },
+    {
+      type: 'heading',
+      id: 'windows-setup',
+      text: 'Windows setup: SteamCMD, paths, .bat and firewall',
+    },
+    {
+      type: 'paragraph',
+      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and run the same anonymous install for app `896660` into `C:\\Servers\\Valheim`. You can also install Valheim Dedicated Server from the Steam Library > Tools tab and use that `steamapps\\common` folder instead of `C:\\Servers\\Valheim`. If the server exits with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`, install the Visual C++ Redistributable 2015–2022 x64. Build a `start_server.bat` with the [Valheim Startup Script Generator](/en/valheim/start-generator/) (choose the Windows `.bat` tab).',
+    },
+    {
+      type: 'code',
+      filename: 'install-valheim.bat',
+      lang: 'bat',
+      code: windowsInstallCode,
+    },
+    {
+      type: 'code',
+      filename: 'start_server.bat',
+      lang: 'bat',
+      code: windowsStartBatCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Compare the Linux and Windows paths for server files, start flags, world saves and admin lists:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        ['Server files: `/home/valheim/valheim-server/`', 'Server files: `C:\\Servers\\Valheim\\`'],
+        ['Start flags: `/home/valheim/valheim-server/start_server.sh`', 'Start flags: `C:\\Servers\\Valheim\\start_server.bat`'],
+        [
+          'World saves: `~/.config/unity3d/IronGate/Valheim/worlds_local/`',
+          'World saves: `%USERPROFILE%\\AppData\\LocalLow\\IronGate\\Valheim\\worlds_local\\`',
+        ],
+        [
+          'Admin & ban lists: `~/.config/unity3d/IronGate/Valheim/`',
+          'Admin & ban lists: `%USERPROFILE%\\AppData\\LocalLow\\IronGate\\Valheim\\`',
+        ],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Open UDP 2456–2457 in Windows Defender Firewall with PowerShell (run as Administrator), then generate router or provider rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=valheim).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
     },
     {
       type: 'heading',
@@ -401,6 +469,57 @@ const content: GuideContent = {
       variant: 'warning',
       title: 'Смотрите логи, если контейнер перезапускается по кругу',
       text: 'Если `docker compose` показывает перезапуск контейнера каждые несколько секунд, выполните `docker compose logs valheim` и поищите ошибки проверки пароля или занятый порт, прежде чем что-то менять.',
+    },
+    {
+      type: 'heading',
+      id: 'windows-setup',
+      text: 'Настройка на Windows: SteamCMD, пути, .bat и файрвол',
+    },
+    {
+      type: 'paragraph',
+      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и выполните ту же анонимную установку app `896660` в `C:\\Servers\\Valheim`. Также можно установить Valheim Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common` вместо `C:\\Servers\\Valheim`. Если сервер завершается с ошибкой об отсутствии `VCRUNTIME140.dll` или `MSVCP140.dll`, установите Visual C++ Redistributable 2015–2022 x64. Соберите `start_server.bat` в [генераторе скрипта запуска Valheim](/ru/valheim/start-generator/) (вкладка Windows `.bat`).',
+    },
+    {
+      type: 'code',
+      filename: 'install-valheim.bat',
+      lang: 'bat',
+      code: windowsInstallCode,
+    },
+    {
+      type: 'code',
+      filename: 'start_server.bat',
+      lang: 'bat',
+      code: windowsStartBatCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Сравните пути Linux и Windows для файлов сервера, флагов запуска, сохранений мира и списков админов:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        ['Файлы сервера: `/home/valheim/valheim-server/`', 'Файлы сервера: `C:\\Servers\\Valheim\\`'],
+        ['Флаги запуска: `/home/valheim/valheim-server/start_server.sh`', 'Флаги запуска: `C:\\Servers\\Valheim\\start_server.bat`'],
+        [
+          'Сохранения мира: `~/.config/unity3d/IronGate/Valheim/worlds_local/`',
+          'Сохранения мира: `%USERPROFILE%\\AppData\\LocalLow\\IronGate\\Valheim\\worlds_local\\`',
+        ],
+        [
+          'Списки админов и банов: `~/.config/unity3d/IronGate/Valheim/`',
+          'Списки админов и банов: `%USERPROFILE%\\AppData\\LocalLow\\IronGate\\Valheim\\`',
+        ],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Откройте UDP 2456–2457 в брандмауэре Windows Defender через PowerShell (от имени администратора), а правила для роутера или провайдера соберите в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=valheim).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
     },
     {
       type: 'heading',

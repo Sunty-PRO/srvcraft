@@ -131,6 +131,23 @@ const verifyCode = [
   'docker compose logs --tail=100 palworld-server',
 ].join('\n');
 
+const windowsInstallCode = [
+  'mkdir C:\\Servers\\Palworld',
+  'steamcmd.exe +force_install_dir C:\\Servers\\Palworld +login anonymous +app_update 2394010 validate +quit',
+].join('\n');
+
+const windowsStartBatCode = [
+  '@echo off',
+  'cd /d C:\\Servers\\Palworld',
+  'PalServer.exe -port=8211 -queryport=27015 -useperfthreads -NoAsyncLoadingThread -UseMultithreadForDS',
+  'pause',
+].join('\n');
+
+const windowsFirewallCode = [
+  'New-NetFirewallRule -DisplayName "Palworld Game UDP 8211" -Direction Inbound -Protocol UDP -LocalPort 8211 -Action Allow',
+  'New-NetFirewallRule -DisplayName "Palworld Query UDP 27015" -Direction Inbound -Protocol UDP -LocalPort 27015 -Action Allow',
+].join('\n');
+
 const content: GuideContent = {
   en: [
     {
@@ -335,8 +352,58 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
+      id: 'windows-setup',
+      text: '9. Windows setup: SteamCMD, paths, .bat and firewall',
+    },
+    {
+      type: 'paragraph',
+      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and install app `2394010` into `C:\\Servers\\Palworld`. You can also install Palworld Dedicated Server from the Steam Library > Tools tab and use its `steamapps\\common` folder instead. Install the Visual C++ Redistributable 2015–2022 x64 if `PalServer.exe` exits with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`. Build `PalWorldSettings.ini` in the [PalWorldSettings.ini Generator](/en/palworld/server-settings/), place it in `Pal\\Saved\\Config\\WindowsServer\\` and start the server with a `.bat` file.',
+    },
+    {
+      type: 'code',
+      filename: 'install-palworld.bat',
+      lang: 'bat',
+      code: windowsInstallCode,
+    },
+    {
+      type: 'code',
+      filename: 'start_server.bat',
+      lang: 'bat',
+      code: windowsStartBatCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Compare the Linux and Windows paths for server files, config and save games:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        ['Server files: `/home/palworld/palworld-server/`', 'Server files: `C:\\Servers\\Palworld\\`'],
+        [
+          'Config: `/home/palworld/palworld-server/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini`',
+          'Config: `C:\\Servers\\Palworld\\Pal\\Saved\\Config\\WindowsServer\\PalWorldSettings.ini`',
+        ],
+        [
+          'Saves: `/home/palworld/palworld-server/Pal/Saved/SaveGames/`',
+          'Saves: `C:\\Servers\\Palworld\\Pal\\Saved\\SaveGames\\`',
+        ],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Open UDP 8211 and 27015 in Windows Defender Firewall with PowerShell (run as Administrator), then generate router or provider rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=palworld).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
+    },
+    {
+      type: 'heading',
       id: 'verify',
-      text: '9. Verify the server before inviting players',
+      text: '10. Verify the server before inviting players',
     },
     {
       type: 'code',
@@ -559,8 +626,58 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
+      id: 'windows-setup',
+      text: '9. Настройка на Windows: SteamCMD, пути, .bat и файрвол',
+    },
+    {
+      type: 'paragraph',
+      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и установите app `2394010` в `C:\\Servers\\Palworld`. Также можно установить Palworld Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common`. Установите Visual C++ Redistributable 2015–2022 x64, если `PalServer.exe` завершается с ошибкой об отсутствии `VCRUNTIME140.dll` или `MSVCP140.dll`. Соберите `PalWorldSettings.ini` в [генераторе PalWorldSettings.ini](/ru/palworld/server-settings/), положите его в `Pal\\Saved\\Config\\WindowsServer\\` и запускайте сервер через `.bat`.',
+    },
+    {
+      type: 'code',
+      filename: 'install-palworld.bat',
+      lang: 'bat',
+      code: windowsInstallCode,
+    },
+    {
+      type: 'code',
+      filename: 'start_server.bat',
+      lang: 'bat',
+      code: windowsStartBatCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Сравните пути Linux и Windows для файлов сервера, конфига и сохранений:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        ['Файлы сервера: `/home/palworld/palworld-server/`', 'Файлы сервера: `C:\\Servers\\Palworld\\`'],
+        [
+          'Конфиг: `/home/palworld/palworld-server/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini`',
+          'Конфиг: `C:\\Servers\\Palworld\\Pal\\Saved\\Config\\WindowsServer\\PalWorldSettings.ini`',
+        ],
+        [
+          'Сохранения: `/home/palworld/palworld-server/Pal/Saved/SaveGames/`',
+          'Сохранения: `C:\\Servers\\Palworld\\Pal\\Saved\\SaveGames\\`',
+        ],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Откройте UDP 8211 и 27015 в брандмауэре Windows Defender через PowerShell (от имени администратора), а правила для роутера или провайдера соберите в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=palworld).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
+    },
+    {
+      type: 'heading',
       id: 'verify',
-      text: '9. Проверка сервера перед приглашением игроков',
+      text: '10. Проверка сервера перед приглашением игроков',
     },
     {
       type: 'code',

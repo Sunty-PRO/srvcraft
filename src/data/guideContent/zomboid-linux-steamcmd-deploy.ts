@@ -87,6 +87,22 @@ const verifyCode = [
   'tail -n 80 ~/Zomboid/Logs/*_DebugLog-server.txt',
 ].join('\n');
 
+const windowsInstallCode = [
+  'mkdir C:\\Servers\\Zomboid',
+  'steamcmd.exe +force_install_dir C:\\Servers\\Zomboid +login anonymous +app_update 380870 validate +quit',
+].join('\n');
+
+const windowsStartBatCode = [
+  '@echo off',
+  'cd /d C:\\Servers\\Zomboid',
+  'call StartServer64.bat -servername servertest',
+  'pause',
+].join('\n');
+
+const windowsFirewallCode = [
+  'New-NetFirewallRule -DisplayName "Project Zomboid UDP 16261-16262" -Direction Inbound -Protocol UDP -LocalPort 16261-16262 -Action Allow',
+].join('\n');
+
 const content: GuideContent = {
   en: [
     {
@@ -282,8 +298,59 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
+      id: 'windows-setup',
+      text: '8. Windows setup: SteamCMD, paths, .bat and firewall',
+    },
+    {
+      type: 'paragraph',
+      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and install app `380870` into `C:\\Servers\\Zomboid`. You can also install Project Zomboid Dedicated Server from the Steam Library > Tools tab and use its `steamapps\\common` folder instead. If the server fails to start with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`, install the Visual C++ Redistributable 2015–2022 x64. Create `servertest.ini` and `SandboxVars.lua` with the [Project Zomboid Config Generator](/en/project-zomboid/server-ini/), then launch the server from `StartServer64.bat`.',
+    },
+    {
+      type: 'code',
+      filename: 'install-zomboid.bat',
+      lang: 'bat',
+      code: windowsInstallCode,
+    },
+    {
+      type: 'code',
+      filename: 'start_server.bat',
+      lang: 'bat',
+      code: windowsStartBatCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Compare the Linux and Windows paths for server files, heap settings, INI config and world saves:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        ['Server files: `/home/pzserver/pz-server/`', 'Server files: `C:\\Servers\\Zomboid\\`'],
+        [
+          'Heap JSON: `/home/pzserver/pz-server/ProjectZomboid64.json`',
+          'Heap JSON: `C:\\Servers\\Zomboid\\ProjectZomboid64.json`',
+        ],
+        ['Server INI: `~/Zomboid/Server/servertest.ini`', 'Server INI: `%USERPROFILE%\\Zomboid\\Server\\servertest.ini`'],
+        [
+          'World save: `~/Zomboid/Saves/Multiplayer/servertest/`',
+          'World save: `%USERPROFILE%\\Zomboid\\Saves\\Multiplayer\\servertest\\`',
+        ],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Open UDP 16261–16262 in Windows Defender Firewall with PowerShell (run as Administrator), then generate router or provider rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=project-zomboid).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
+    },
+    {
+      type: 'heading',
       id: 'checklist',
-      text: '8. Deployment checklist',
+      text: '9. Deployment checklist',
     },
     {
       type: 'list',
@@ -492,8 +559,59 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
+      id: 'windows-setup',
+      text: '8. Настройка на Windows: SteamCMD, пути, .bat и файрвол',
+    },
+    {
+      type: 'paragraph',
+      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и установите app `380870` в `C:\\Servers\\Zomboid`. Также можно установить Project Zomboid Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common`. Если сервер не стартует из-за отсутствия `VCRUNTIME140.dll` или `MSVCP140.dll`, установите Visual C++ Redistributable 2015–2022 x64. Создайте `servertest.ini` и `SandboxVars.lua` в [генераторе конфига Project Zomboid](/ru/project-zomboid/server-ini/), затем запускайте сервер через `StartServer64.bat`.',
+    },
+    {
+      type: 'code',
+      filename: 'install-zomboid.bat',
+      lang: 'bat',
+      code: windowsInstallCode,
+    },
+    {
+      type: 'code',
+      filename: 'start_server.bat',
+      lang: 'bat',
+      code: windowsStartBatCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Сравните пути Linux и Windows для файлов сервера, настроек heap, INI и сохранений мира:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        ['Файлы сервера: `/home/pzserver/pz-server/`', 'Файлы сервера: `C:\\Servers\\Zomboid\\`'],
+        [
+          'Heap JSON: `/home/pzserver/pz-server/ProjectZomboid64.json`',
+          'Heap JSON: `C:\\Servers\\Zomboid\\ProjectZomboid64.json`',
+        ],
+        ['Server INI: `~/Zomboid/Server/servertest.ini`', 'Server INI: `%USERPROFILE%\\Zomboid\\Server\\servertest.ini`'],
+        [
+          'Сохранение мира: `~/Zomboid/Saves/Multiplayer/servertest/`',
+          'Сохранение мира: `%USERPROFILE%\\Zomboid\\Saves\\Multiplayer\\servertest\\`',
+        ],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Откройте UDP 16261–16262 в брандмауэре Windows Defender через PowerShell (от имени администратора), а правила для роутера или провайдера соберите в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=project-zomboid).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
+    },
+    {
+      type: 'heading',
       id: 'checklist',
-      text: '8. Чек-лист развёртывания',
+      text: '9. Чек-лист развёртывания',
     },
     {
       type: 'list',

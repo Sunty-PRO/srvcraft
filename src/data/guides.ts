@@ -34,6 +34,7 @@ export type GuideBlock =
   | { type: 'heading'; id: string; text: string }
   | { type: 'paragraph'; text: string }
   | { type: 'list'; ordered?: boolean; items: string[] }
+  | { type: 'table'; headers: string[]; rows: string[][] }
   | { type: 'code'; filename?: string; lang: string; code: string }
   | { type: 'callout'; variant: 'tip' | 'warning'; title?: string; text: string }
   | { type: 'toolCard'; toolSlug: string };
@@ -59,12 +60,12 @@ export const GUIDES: GuideMeta[] = [
     readTimeMin: 11,
     updatedAt: UPDATED_AT,
     title: {
-      en: 'Deploying a Minecraft Server on Linux (systemd & Docker) from Scratch',
-      ru: 'Запуск сервера Minecraft на Linux (systemd и Docker) с нуля',
+      en: 'Deploying a Minecraft Paper Server on Linux & Windows (systemd, Docker & .bat)',
+      ru: 'Запуск сервера Minecraft Paper на Linux и Windows (systemd, Docker и .bat)',
     },
     summary: {
-      en: 'Size RAM and CPU, install Temurin 21, run Paper as a non-root minecraft user with systemd or itzg/minecraft-server Docker Compose, open TCP 25565 and verify players can connect.',
-      ru: 'Рассчитайте RAM и CPU, установите Temurin 21, запустите Paper от непривилегированного пользователя minecraft через systemd или Docker Compose (itzg/minecraft-server), откройте TCP 25565 и проверьте подключение игроков.',
+      en: 'Run a Minecraft Paper server on Linux and Windows: size RAM, install Java 21, launch paper.jar, open TCP 25565 and use systemd, Docker or a .bat file.',
+      ru: 'Запустите Minecraft Paper на Linux и Windows: рассчитайте RAM, установите Java 21, запустите paper.jar, откройте TCP 25565 и настройте systemd, Docker или .bat.',
     },
     tag: { en: 'Launch', ru: 'Запуск' },
     keywords: [
@@ -267,12 +268,12 @@ export const GUIDES: GuideMeta[] = [
     readTimeMin: 11,
     updatedAt: UPDATED_AT,
     title: {
-      en: 'Valheim Dedicated Server Setup: Linux, Docker & World Modifiers',
-      ru: 'Запуск сервера Valheim на Linux и Docker + модификаторы мира и порталы',
+      en: 'Valheim Dedicated Server Setup on Linux & Windows (SteamCMD, Docker & .bat)',
+      ru: 'Запуск сервера Valheim на Linux и Windows (SteamCMD, Docker, .bat и модификаторы)',
     },
     summary: {
-      en: 'Deploy a Valheim dedicated server with SteamCMD or lloesche/valheim-server Docker Compose, open UDP 2456–2457 and configure world modifiers like casual portals and 2x resources.',
-      ru: 'Разверните выделенный сервер Valheim через SteamCMD или Docker Compose (lloesche/valheim-server), откройте UDP 2456–2457 и настройте модификаторы мира: порталы casual и ресурсы more.',
+      en: 'Set up a Valheim dedicated server on Linux and Windows with SteamCMD or Docker, open UDP 2456–2457, use a .bat launcher and configure world modifiers.',
+      ru: 'Разверните сервер Valheim на Linux и Windows через SteamCMD или Docker, откройте UDP 2456–2457, настройте .bat и модификаторы мира.',
     },
     tag: { en: 'Setup', ru: 'Запуск' },
     keywords: [
@@ -441,12 +442,12 @@ export const GUIDES: GuideMeta[] = [
     readTimeMin: 11,
     updatedAt: UPDATED_AT,
     title: {
-      en: 'Installing a Project Zomboid Dedicated Server on Linux via SteamCMD',
-      ru: 'Установка выделенного сервера Project Zomboid на Linux через SteamCMD',
+      en: 'Installing a Project Zomboid Dedicated Server on Linux & Windows (SteamCMD & .bat)',
+      ru: 'Установка выделенного сервера Project Zomboid на Linux и Windows через SteamCMD',
     },
     summary: {
-      en: 'Size RAM with the 2 GB baseline plus per-player formula, install app 380870 with SteamCMD, set -Xmx in ProjectZomboid64.json, open UDP 16261–16262, create the admin password and run the server under systemd.',
-      ru: 'Рассчитайте RAM по формуле 2 ГБ + память на игрока, установите app 380870 через SteamCMD, задайте -Xmx в ProjectZomboid64.json, откройте UDP 16261–16262, создайте пароль админа и запустите сервер через systemd.',
+      en: 'Install a Project Zomboid server on Linux and Windows: size RAM, run SteamCMD app 380870, edit ProjectZomboid64.json, open UDP 16261–16262 and start it.',
+      ru: 'Установите сервер Project Zomboid на Linux и Windows: рассчитайте RAM, установите app 380870, настройте -Xmx, откройте UDP 16261–16262 и запустите сервер.',
     },
     tag: { en: 'Launch', ru: 'Запуск' },
     keywords: [
@@ -625,12 +626,12 @@ export const GUIDES: GuideMeta[] = [
     readTimeMin: 12,
     updatedAt: UPDATED_AT,
     title: {
-      en: 'Deploying a Palworld Dedicated Server on Linux (SteamCMD & Docker)',
-      ru: 'Запуск выделенного сервера Palworld на Linux через SteamCMD и Docker',
+      en: 'Deploying a Palworld Dedicated Server on Linux & Windows (SteamCMD, Docker & .bat)',
+      ru: 'Запуск выделенного сервера Palworld на Linux и Windows через SteamCMD и Docker',
     },
     summary: {
-      en: 'Size a 16 GB+ host for 8–16 players, install app 2394010 with SteamCMD, fix the steamclient.so symlink, open UDP 8211 and 27015, deploy native systemd or thijsvanloef/palworld-server-docker and schedule automatic backups.',
-      ru: 'Подберите хост от 16 ГБ на 8–16 игроков, установите app 2394010 через SteamCMD, исправьте симлинк steamclient.so, откройте UDP 8211 и 27015, разверните systemd или thijsvanloef/palworld-server-docker и настройте автобэкапы.',
+      en: 'Deploy a Palworld dedicated server on Linux and Windows: install app 2394010, open UDP 8211 and 27015, use systemd, Docker or .bat, and automate backups.',
+      ru: 'Запустите сервер Palworld на Linux и Windows: установите app 2394010, откройте UDP 8211 и 27015, настройте systemd, Docker или .bat и бэкапы.',
     },
     tag: { en: 'Launch', ru: 'Запуск' },
     keywords: [
@@ -820,12 +821,12 @@ export const GUIDES: GuideMeta[] = [
     readTimeMin: 12,
     updatedAt: UPDATED_AT,
     title: {
-      en: 'Deploying a Rust Dedicated Server on Linux with SteamCMD & systemd',
-      ru: 'Запуск выделенного сервера Rust на Linux через SteamCMD и systemd',
+      en: 'Deploying a Rust Dedicated Server on Linux & Windows (SteamCMD, systemd & .bat)',
+      ru: 'Запуск выделенного сервера Rust на Linux и Windows (SteamCMD, systemd и .bat)',
     },
     summary: {
-      en: 'Size single-thread CPU and 10–16 GB RAM for 3500–4500 maps, install app 258550 with SteamCMD, run a complete start_rust.sh with worldsize, seed, identity and WebRCON, open 28015/udp, 28016/tcp and 28082/tcp, and add an auto-update wrapper.',
-      ru: 'Подберите быстрый CPU и 10–16 ГБ RAM под карты 3500–4500, установите app 258550 через SteamCMD, запустите полный start_rust.sh с worldsize, seed, identity и WebRCON, откройте 28015/udp, 28016/tcp и 28082/tcp и добавьте автообновление.',
+      en: 'Deploy a Rust dedicated server on Linux and Windows with SteamCMD app 258550, a .bat or systemd start script, WebRCON and open ports 28015, 28016 and 28082.',
+      ru: 'Запустите сервер Rust на Linux и Windows: установите app 258550, настройте .bat или systemd, WebRCON и откройте порты 28015, 28016 и 28082.',
     },
     tag: { en: 'Launch', ru: 'Запуск' },
     keywords: [

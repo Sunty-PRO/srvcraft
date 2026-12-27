@@ -224,6 +224,39 @@ const articleJsonLd = {
               );
             }
 
+            if (block.type === 'table') {
+              return (
+                <div class="mt-5 overflow-x-auto rounded-xl border border-white/[0.10] bg-panel shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                  <table class="w-full min-w-[34rem] border-collapse text-left">
+                    <thead>
+                      <tr class="border-b border-white/[0.10]">
+                        {block.headers.map((header) => (
+                          <th
+                            scope="col"
+                            class="px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-gray-500"
+                          >
+                            {header}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {block.rows.map((row) => (
+                        <tr class="border-b border-white/[0.06] last:border-b-0">
+                          {row.map((cell) => (
+                            <td
+                              class="px-4 py-2.5 align-top text-[13px] leading-relaxed text-gray-300 [overflow-wrap:anywhere]"
+                              set:html={renderInline(cell)}
+                            />
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            }
+
             if (block.type === 'code') {
               const codeId = `guide-code-${index}`;
               const filename = block.filename ?? block.lang;

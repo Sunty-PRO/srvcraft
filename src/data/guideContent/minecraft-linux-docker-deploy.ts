@@ -95,6 +95,24 @@ const verifyCode = [
   'sudo journalctl -u minecraft -f',
 ].join('\n');
 
+const windowsInstallCode = [
+  'mkdir C:\\Servers\\Minecraft',
+  '# Install Eclipse Temurin 21 (x64) from adoptium.net, then verify:',
+  'java -version',
+  '# Put paper.jar and eula.txt (eula=true) in C:\\Servers\\Minecraft',
+].join('\n');
+
+const windowsStartBatCode = [
+  '@echo off',
+  'cd /d C:\\Servers\\Minecraft',
+  'java -Xms2G -Xmx2G -XX:+UseG1GC -jar paper.jar --nogui',
+  'pause',
+].join('\n');
+
+const windowsFirewallCode = [
+  'New-NetFirewallRule -DisplayName "Minecraft Java 25565" -Direction Inbound -Protocol TCP -LocalPort 25565 -Action Allow',
+].join('\n');
+
 const content: GuideContent = {
   en: [
     {
@@ -278,8 +296,53 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
+      id: 'windows-setup',
+      text: '8. Windows setup: Java 21, paper.jar and firewall',
+    },
+    {
+      type: 'paragraph',
+      text: 'On Windows, install Eclipse Temurin 21 (Adoptium) x64, create `C:\\Servers\\Minecraft`, download the Paper JAR from papermc.io and set `eula=true` in `eula.txt`. Run the server from a `.bat` file so the heap flags and working directory stay consistent; use the [Minecraft Startup Script Generator](/en/minecraft/start-script/) and choose Windows for `start.bat`.',
+    },
+    {
+      type: 'code',
+      filename: 'install-minecraft.bat',
+      lang: 'bat',
+      code: windowsInstallCode,
+    },
+    {
+      type: 'code',
+      filename: 'start.bat',
+      lang: 'bat',
+      code: windowsStartBatCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Use this 2-column table to locate the same config, plugin and world paths on a Linux VPS and on Windows:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        ['Server files: `/opt/minecraft/`', 'Server files: `C:\\Servers\\Minecraft\\`'],
+        ['Config: `/opt/minecraft/server.properties`', 'Config: `C:\\Servers\\Minecraft\\server.properties`'],
+        ['World save: `/opt/minecraft/world/`', 'World save: `C:\\Servers\\Minecraft\\world\\`'],
+        ['Plugins: `/opt/minecraft/plugins/`', 'Plugins: `C:\\Servers\\Minecraft\\plugins\\`'],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Open TCP 25565 in Windows Defender Firewall with PowerShell (run as Administrator), then generate router or provider rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=minecraft).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
+    },
+    {
+      type: 'heading',
       id: 'checklist',
-      text: '8. Deployment checklist',
+      text: '9. Deployment checklist',
     },
     {
       type: 'list',
@@ -476,8 +539,53 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
+      id: 'windows-setup',
+      text: '8. Настройка на Windows: Java 21, paper.jar и файрвол',
+    },
+    {
+      type: 'paragraph',
+      text: 'В Windows установите Eclipse Temurin 21 (Adoptium) x64, создайте папку `C:\\Servers\\Minecraft`, скачайте JAR Paper с papermc.io и укажите `eula=true` в `eula.txt`. Запускайте сервер из `.bat`, чтобы флаги heap и рабочая папка не менялись; используйте [генератор скрипта запуска Minecraft](/ru/minecraft/start-script/) и выберите Windows для `start.bat`.',
+    },
+    {
+      type: 'code',
+      filename: 'install-minecraft.bat',
+      lang: 'bat',
+      code: windowsInstallCode,
+    },
+    {
+      type: 'code',
+      filename: 'start.bat',
+      lang: 'bat',
+      code: windowsStartBatCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Сравните пути к конфигам, плагинам и миру на Linux VPS и в Windows в компактной таблице:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        ['Файлы сервера: `/opt/minecraft/`', 'Файлы сервера: `C:\\Servers\\Minecraft\\`'],
+        ['Конфиг: `/opt/minecraft/server.properties`', 'Конфиг: `C:\\Servers\\Minecraft\\server.properties`'],
+        ['Мир: `/opt/minecraft/world/`', 'Мир: `C:\\Servers\\Minecraft\\world\\`'],
+        ['Плагины: `/opt/minecraft/plugins/`', 'Плагины: `C:\\Servers\\Minecraft\\plugins\\`'],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Откройте TCP 25565 в брандмауэре Windows Defender через PowerShell (от имени администратора), а правила для роутера или провайдера соберите в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=minecraft).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
+    },
+    {
+      type: 'heading',
       id: 'checklist',
-      text: '8. Чек-лист развёртывания',
+      text: '9. Чек-лист развёртывания',
     },
     {
       type: 'list',
