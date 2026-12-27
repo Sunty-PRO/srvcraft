@@ -105,23 +105,6 @@ function ResetIcon() {
   );
 }
 
-function ChevronIcon() {
-  return (
-    <svg
-      className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-open:rotate-180 motion-reduce:transition-none"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
-
 async function copyTextToClipboard(text: string): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
     try {
@@ -220,7 +203,6 @@ function NumberInput({
   value,
   min,
   max,
-  decimals = 0,
   describedBy,
   onChange,
 }: {
@@ -228,16 +210,9 @@ function NumberInput({
   value: number;
   min: number;
   max: number;
-  decimals?: number;
   describedBy?: string;
   onChange: (value: number) => void;
 }) {
-  const step = decimals > 0 ? 1 / 10 ** decimals : 1;
-  const normalize = (raw: number): number => {
-    const factor = 10 ** decimals;
-    const clamped = Math.min(max, Math.max(min, raw));
-    return Math.round(clamped * factor) / factor;
-  };
   const [draft, setDraft] = useState(String(value));
 
   useEffect(() => {
@@ -254,7 +229,7 @@ function NumberInput({
     if (raw.trim() === '') return;
     const parsed = Number(raw);
     if (!Number.isFinite(parsed)) return;
-    onChange(normalize(parsed));
+    onChange(Math.min(max, Math.max(min, Math.round(parsed))));
   };
 
   const handleBlur = () => {
@@ -262,7 +237,7 @@ function NumberInput({
       setDraft(String(value));
       return;
     }
-    const next = normalize(Number(draft));
+    const next = Math.min(max, Math.max(min, Math.round(Number(draft))));
     onChange(next);
     setDraft(String(next));
   };
@@ -271,10 +246,10 @@ function NumberInput({
     <input
       id={id}
       type="number"
-      inputMode={decimals > 0 ? 'decimal' : 'numeric'}
+      inputMode="numeric"
       min={min}
       max={max}
-      step={step}
+      step={1}
       value={draft}
       aria-describedby={describedBy}
       onChange={(event) => handleChange(event.target.value)}
@@ -331,7 +306,6 @@ function NumberCard({
   value,
   min,
   max,
-  decimals = 0,
   onChange,
 }: {
   id: string;
@@ -340,7 +314,6 @@ function NumberCard({
   value: number;
   min: number;
   max: number;
-  decimals?: number;
   onChange: (value: number) => void;
 }) {
   return (
@@ -353,7 +326,6 @@ function NumberCard({
         value={value}
         min={min}
         max={max}
-        decimals={decimals}
         describedBy={`${id}-description`}
         onChange={onChange}
       />
@@ -583,6 +555,15 @@ export default function KenshiConfigGenerator({
 
             <div className="mt-5 space-y-3">
               <TextFieldCard
+                id="kenshi-motd"
+                label={f.motd.label}
+                placeholder={f.motd.placeholder}
+                description={f.motd.description}
+                value={config.motd}
+                onChange={(value) => update('motd', value)}
+              />
+
+              <TextFieldCard
                 id="kenshi-spawnTowns"
                 label={f.spawnTowns.label}
                 mono
@@ -591,21 +572,7 @@ export default function KenshiConfigGenerator({
                 value={config.spawnTowns}
                 onChange={(value) => update('spawnTowns', value)}
               />
-            </div>
-          </section>
 
-          <section
-            aria-labelledby="kenshi-offline-pvp-heading"
-            className={sectionCardClassName}
-          >
-            <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
-              <h2 id="kenshi-offline-pvp-heading" className={sectionHeadingClassName}>
-                {t.sections.offlinePvp}
-              </h2>
-            </div>
-
-            <div className="mt-5 space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <ToggleCard
                   id="kenshi-noOfflineBreakIns"
@@ -635,46 +602,8 @@ export default function KenshiConfigGenerator({
                   checked={config.noOfflineWar}
                   onToggle={() => update('noOfflineWar', !config.noOfflineWar)}
                 />
-                <ToggleCard
-                  id="kenshi-offlineCagesOpen"
-                  label={f.offlineCagesOpen.label}
-                  hint={f.offlineCagesOpen.hint}
-                  checked={config.offlineCagesOpen}
-                  onToggle={() => update('offlineCagesOpen', !config.offlineCagesOpen)}
-                />
-                <ToggleCard
-                  id="kenshi-mutualWar"
-                  label={f.mutualWar.label}
-                  hint={f.mutualWar.hint}
-                  checked={config.mutualWar}
-                  onToggle={() => update('mutualWar', !config.mutualWar)}
-                />
               </div>
 
-              <TextFieldCard
-                id="kenshi-pvpZone"
-                label={f.pvpZone.label}
-                mono
-                placeholder={f.pvpZone.placeholder}
-                description={f.pvpZone.description}
-                value={config.pvpZone}
-                onChange={(value) => update('pvpZone', value)}
-              />
-            </div>
-          </section>
-
-          <section
-            aria-labelledby="kenshi-squad-limits-heading"
-            className={sectionCardClassName}
-          >
-            <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
-              <h2 id="kenshi-squad-limits-heading" className={sectionHeadingClassName}>
-                {t.sections.squadLimits}
-              </h2>
-            </div>
-
-            <div className="mt-5 space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <NumberCard
                   id="kenshi-charactersPerPlayer"
@@ -694,250 +623,9 @@ export default function KenshiConfigGenerator({
                   max={KENSHI_CONFIG_LIMITS.maxHousesPerTown.max}
                   onChange={(value) => update('maxHousesPerTown', value)}
                 />
-                <NumberCard
-                  id="kenshi-coopFactionSize"
-                  label={f.coopFactionSize.label}
-                  description={f.coopFactionSize.description}
-                  value={config.coopFactionSize}
-                  min={KENSHI_CONFIG_LIMITS.coopSize.min}
-                  max={KENSHI_CONFIG_LIMITS.coopSize.max}
-                  onChange={(value) => update('coopFactionSize', value)}
-                />
-                <NumberCard
-                  id="kenshi-coopSquadSize"
-                  label={f.coopSquadSize.label}
-                  description={f.coopSquadSize.description}
-                  value={config.coopSquadSize}
-                  min={KENSHI_CONFIG_LIMITS.coopSize.min}
-                  max={KENSHI_CONFIG_LIMITS.coopSize.max}
-                  onChange={(value) => update('coopSquadSize', value)}
-                />
-                <NumberCard
-                  id="kenshi-coopMaxSquads"
-                  label={f.coopMaxSquads.label}
-                  description={f.coopMaxSquads.description}
-                  value={config.coopMaxSquads}
-                  min={KENSHI_CONFIG_LIMITS.coopSize.min}
-                  max={KENSHI_CONFIG_LIMITS.coopSize.max}
-                  onChange={(value) => update('coopMaxSquads', value)}
-                />
               </div>
             </div>
           </section>
-
-          <details className={`group ${sectionCardClassName}`}>
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60 [&::-webkit-details-marker]:hidden">
-              <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
-                <span className={sectionHeadingClassName}>{t.sections.respawnEconomy}</span>
-              </span>
-              <ChevronIcon />
-            </summary>
-
-            <div className="mt-5 space-y-3">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <ToggleCard
-                  id="kenshi-vendorRespawn"
-                  label={f.vendorRespawn.label}
-                  hint={f.vendorRespawn.hint}
-                  checked={config.vendorRespawn}
-                  onToggle={() => update('vendorRespawn', !config.vendorRespawn)}
-                />
-                <ToggleCard
-                  id="kenshi-dailyRestock"
-                  label={f.dailyRestock.label}
-                  hint={f.dailyRestock.hint}
-                  checked={config.dailyRestock}
-                  onToggle={() => update('dailyRestock', !config.dailyRestock)}
-                />
-                <ToggleCard
-                  id="kenshi-perPlayerVendorCats"
-                  label={f.perPlayerVendorCats.label}
-                  hint={f.perPlayerVendorCats.hint}
-                  checked={config.perPlayerVendorCats}
-                  onToggle={() => update('perPlayerVendorCats', !config.perPlayerVendorCats)}
-                />
-                <ToggleCard
-                  id="kenshi-learnInPlace"
-                  label={f.learnInPlace.label}
-                  hint={f.learnInPlace.hint}
-                  checked={config.learnInPlace}
-                  onToggle={() => update('learnInPlace', !config.learnInPlace)}
-                />
-                <ToggleCard
-                  id="kenshi-realDayBilling"
-                  label={f.realDayBilling.label}
-                  hint={f.realDayBilling.hint}
-                  checked={config.realDayBilling}
-                  onToggle={() => update('realDayBilling', !config.realDayBilling)}
-                />
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <NumberCard
-                  id="kenshi-bossRespawn"
-                  label={f.bossRespawn.label}
-                  description={f.bossRespawn.description}
-                  value={config.bossRespawn}
-                  min={KENSHI_CONFIG_LIMITS.respawnHours.min}
-                  max={KENSHI_CONFIG_LIMITS.respawnHours.max}
-                  onChange={(value) => update('bossRespawn', value)}
-                />
-                <NumberCard
-                  id="kenshi-bossRegear"
-                  label={f.bossRegear.label}
-                  description={f.bossRegear.description}
-                  value={config.bossRegear}
-                  min={KENSHI_CONFIG_LIMITS.respawnHours.min}
-                  max={KENSHI_CONFIG_LIMITS.respawnHours.max}
-                  onChange={(value) => update('bossRegear', value)}
-                />
-                <NumberCard
-                  id="kenshi-nestRespawn"
-                  label={f.nestRespawn.label}
-                  description={f.nestRespawn.description}
-                  value={config.nestRespawn}
-                  min={KENSHI_CONFIG_LIMITS.respawnHours.min}
-                  max={KENSHI_CONFIG_LIMITS.respawnHours.max}
-                  onChange={(value) => update('nestRespawn', value)}
-                />
-                <NumberCard
-                  id="kenshi-lootRespawn"
-                  label={f.lootRespawn.label}
-                  description={f.lootRespawn.description}
-                  value={config.lootRespawn}
-                  min={KENSHI_CONFIG_LIMITS.respawnHours.min}
-                  max={KENSHI_CONFIG_LIMITS.respawnHours.max}
-                  onChange={(value) => update('lootRespawn', value)}
-                />
-                <NumberCard
-                  id="kenshi-uniqueRespawn"
-                  label={f.uniqueRespawn.label}
-                  description={f.uniqueRespawn.description}
-                  value={config.uniqueRespawn}
-                  min={KENSHI_CONFIG_LIMITS.respawnHours.min}
-                  max={KENSHI_CONFIG_LIMITS.respawnHours.max}
-                  onChange={(value) => update('uniqueRespawn', value)}
-                />
-                <NumberCard
-                  id="kenshi-blueprintRecovery"
-                  label={f.blueprintRecovery.label}
-                  description={f.blueprintRecovery.description}
-                  value={config.blueprintRecovery}
-                  min={KENSHI_CONFIG_LIMITS.blueprintRecovery.min}
-                  max={KENSHI_CONFIG_LIMITS.blueprintRecovery.max}
-                  onChange={(value) => update('blueprintRecovery', value)}
-                />
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <TextFieldCard
-                  id="kenshi-outpostUpkeep"
-                  label={f.outpostUpkeep.label}
-                  mono
-                  placeholder={f.outpostUpkeep.placeholder}
-                  description={f.outpostUpkeep.description}
-                  value={config.outpostUpkeep}
-                  onChange={(value) => update('outpostUpkeep', value)}
-                />
-                <NumberCard
-                  id="kenshi-townPropertyUpkeep"
-                  label={f.townPropertyUpkeep.label}
-                  description={f.townPropertyUpkeep.description}
-                  value={config.townPropertyUpkeep}
-                  min={KENSHI_CONFIG_LIMITS.townPropertyUpkeep.min}
-                  max={KENSHI_CONFIG_LIMITS.townPropertyUpkeep.max}
-                  onChange={(value) => update('townPropertyUpkeep', value)}
-                />
-              </div>
-            </div>
-          </details>
-
-          <details className={`group ${sectionCardClassName}`}>
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60 [&::-webkit-details-marker]:hidden">
-              <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
-                <span className={sectionHeadingClassName}>{t.sections.chatQol}</span>
-              </span>
-              <ChevronIcon />
-            </summary>
-
-            <div className="mt-5 space-y-3">
-              <TextFieldCard
-                id="kenshi-motd"
-                label={f.motd.label}
-                placeholder={f.motd.placeholder}
-                description={f.motd.description}
-                value={config.motd}
-                onChange={(value) => update('motd', value)}
-              />
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <ToggleCard
-                  id="kenshi-noVoice"
-                  label={f.noVoice.label}
-                  hint={f.noVoice.hint}
-                  checked={config.noVoice}
-                  onToggle={() => update('noVoice', !config.noVoice)}
-                />
-                <ToggleCard
-                  id="kenshi-noCameraLeash"
-                  label={f.noCameraLeash.label}
-                  hint={f.noCameraLeash.hint}
-                  checked={config.noCameraLeash}
-                  onToggle={() => update('noCameraLeash', !config.noCameraLeash)}
-                />
-                <ToggleCard
-                  id="kenshi-playerQuicksaves"
-                  label={f.playerQuicksaves.label}
-                  hint={f.playerQuicksaves.hint}
-                  checked={config.playerQuicksaves}
-                  onToggle={() => update('playerQuicksaves', !config.playerQuicksaves)}
-                />
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <NumberCard
-                  id="kenshi-voiceRadius"
-                  label={f.voiceRadius.label}
-                  description={f.voiceRadius.description}
-                  value={config.voiceRadius}
-                  min={KENSHI_CONFIG_LIMITS.radius.min}
-                  max={KENSHI_CONFIG_LIMITS.radius.max}
-                  onChange={(value) => update('voiceRadius', value)}
-                />
-                <NumberCard
-                  id="kenshi-chatLocalRadius"
-                  label={f.chatLocalRadius.label}
-                  description={f.chatLocalRadius.description}
-                  value={config.chatLocalRadius}
-                  min={KENSHI_CONFIG_LIMITS.radius.min}
-                  max={KENSHI_CONFIG_LIMITS.radius.max}
-                  onChange={(value) => update('chatLocalRadius', value)}
-                />
-                <NumberCard
-                  id="kenshi-sparringXp"
-                  label={f.sparringXp.label}
-                  description={f.sparringXp.description}
-                  value={config.sparringXp}
-                  min={KENSHI_CONFIG_LIMITS.sparringXp.min}
-                  max={KENSHI_CONFIG_LIMITS.sparringXp.max}
-                  decimals={2}
-                  onChange={(value) => update('sparringXp', value)}
-                />
-                <NumberCard
-                  id="kenshi-interactionTime"
-                  label={f.interactionTime.label}
-                  description={f.interactionTime.description}
-                  value={config.interactionTime}
-                  min={KENSHI_CONFIG_LIMITS.interactionTime.min}
-                  max={KENSHI_CONFIG_LIMITS.interactionTime.max}
-                  decimals={2}
-                  onChange={(value) => update('interactionTime', value)}
-                />
-              </div>
-            </div>
-          </details>
 
           <section aria-labelledby="kenshi-admin-heading" className={sectionCardClassName}>
             <div className="flex items-center gap-2">
