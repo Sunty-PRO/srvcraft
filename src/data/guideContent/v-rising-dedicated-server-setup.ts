@@ -1,8 +1,19 @@
 import type { GuideContent } from '../guides';
 
 const steamCmdWindowsCode = [
-  'mkdir C:\\vrising',
-  'steamcmd +force_install_dir C:\\vrising +login anonymous +app_update 1829350 validate +quit',
+  'mkdir C:\\Servers\\VRising',
+  'steamcmd.exe +force_install_dir C:\\Servers\\VRising +login anonymous +app_update 1829350 validate +quit',
+].join('\n');
+
+const windowsStartBatCode = [
+  '@echo off',
+  'cd /d C:\\Servers\\VRising',
+  'VRisingServer.exe -persistentDataPath "C:\\Servers\\VRising\\save-data"',
+  'pause',
+].join('\n');
+
+const windowsFirewallCode = [
+  'New-NetFirewallRule -DisplayName "V Rising UDP 9876-9877" -Direction Inbound -Protocol UDP -LocalPort 9876-9877 -Action Allow',
 ].join('\n');
 
 const dockerComposeCode = [
@@ -66,11 +77,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'windows',
-      text: 'Option A — Windows with SteamCMD',
+      text: 'Option A — Windows setup: SteamCMD, paths, .bat and firewall',
     },
     {
       type: 'paragraph',
-      text: 'Download SteamCMD for Windows, unpack it into `C:\\steamcmd`, then install or update V Rising Dedicated Server into its own folder. The same command updates the server later; `validate` repairs missing files after a patch.',
+      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and install app `1829350` into `C:\\Servers\\VRising`. You can also install V Rising Dedicated Server from the Steam Library > Tools tab and use its `steamapps\\common` folder instead. Install the Visual C++ Redistributable 2015–2022 x64 if `VRisingServer.exe` exits with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`. Place `ServerHostSettings.json` and `ServerGameSettings.json` in `VRisingServer_Data\\StreamingAssets\\Settings\\`, then generate `start_server.bat` in the [V Rising Startup Script Generator](/en/v-rising/start-script-generator/) (choose the Windows `.bat` tab).',
     },
     {
       type: 'code',
@@ -79,8 +90,40 @@ const content: GuideContent = {
       code: steamCmdWindowsCode,
     },
     {
+      type: 'code',
+      filename: 'start_server.bat',
+      lang: 'bat',
+      code: windowsStartBatCode,
+    },
+    {
       type: 'paragraph',
-      text: 'Place `ServerHostSettings.json` and `ServerGameSettings.json` in `C:\\vrising\\VRisingServer_Data\\StreamingAssets\\Settings\\`, then run `VRisingServer.exe` from `C:\\vrising` for the first boot. For a repeatable launcher that updates through SteamCMD, stores saves in `save-data` and restarts after a crash, generate a `start_server.bat` with the tool below.',
+      text: 'Compare the Linux and Windows paths for server files, settings, save data and logs:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        ['Server files: `/opt/vrising/` (Docker mounts `./save-data:/data`)', 'Server files: `C:\\Servers\\VRising\\`'],
+        [
+          'Settings: `VRisingServer_Data/StreamingAssets/Settings/`',
+          'Settings: `C:\\Servers\\VRising\\VRisingServer_Data\\StreamingAssets\\Settings\\`',
+        ],
+        [
+          'Save data: `save-data/` mounted at `/data` in Docker',
+          'Save data: `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\` or the folder passed to `-persistentDataPath`',
+        ],
+        ['Logs: `logs/VRisingServer.log` in the save-data volume', 'Logs: `C:\\Servers\\VRising\\logs\\VRisingServer.log`'],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Open UDP 9876–9877 in Windows Defender Firewall with PowerShell (run as Administrator), then generate router or provider rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=v-rising).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
     },
     {
       type: 'heading',
@@ -185,11 +228,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'windows',
-      text: 'Вариант A — Windows и SteamCMD',
+      text: 'Вариант A — настройка на Windows: SteamCMD, пути, .bat и файрвол',
     },
     {
       type: 'paragraph',
-      text: 'Скачайте SteamCMD для Windows, распакуйте в `C:\\steamcmd` и установите или обновите V Rising Dedicated Server в отдельную папку. Та же команда обновляет сервер позже; `validate` восстанавливает недостающие файлы после патча.',
+      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и установите app `1829350` в `C:\\Servers\\VRising`. Также можно установить V Rising Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common`. Установите Visual C++ Redistributable 2015–2022 x64, если `VRisingServer.exe` завершается с ошибкой об отсутствии `VCRUNTIME140.dll` или `MSVCP140.dll`. Положите `ServerHostSettings.json` и `ServerGameSettings.json` в `VRisingServer_Data\\StreamingAssets\\Settings\\`, затем сгенерируйте `start_server.bat` в [генераторе скрипта запуска V Rising](/ru/v-rising/start-script-generator/) (вкладка Windows `.bat`).',
     },
     {
       type: 'code',
@@ -198,8 +241,40 @@ const content: GuideContent = {
       code: steamCmdWindowsCode,
     },
     {
+      type: 'code',
+      filename: 'start_server.bat',
+      lang: 'bat',
+      code: windowsStartBatCode,
+    },
+    {
       type: 'paragraph',
-      text: 'Положите `ServerHostSettings.json` и `ServerGameSettings.json` в `C:\\vrising\\VRisingServer_Data\\StreamingAssets\\Settings\\` и запустите `VRisingServer.exe` из `C:\\vrising` для первого старта. Для повторяемого запуска с обновлением через SteamCMD, сохранениями в `save-data` и перезапуском после сбоя сгенерируйте `start_server.bat` в инструменте ниже.',
+      text: 'Сравните пути Linux и Windows для файлов сервера, настроек, сохранений и логов:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        ['Файлы сервера: `/opt/vrising/` (в Docker монтируется `./save-data:/data`)', 'Файлы сервера: `C:\\Servers\\VRising\\`'],
+        [
+          'Настройки: `VRisingServer_Data/StreamingAssets/Settings/`',
+          'Настройки: `C:\\Servers\\VRising\\VRisingServer_Data\\StreamingAssets\\Settings\\`',
+        ],
+        [
+          'Сохранения: `save-data/` смонтирован в `/data` в Docker',
+          'Сохранения: `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\` или папка из `-persistentDataPath`',
+        ],
+        ['Логи: `logs/VRisingServer.log` в томе save-data', 'Логи: `C:\\Servers\\VRising\\logs\\VRisingServer.log`'],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Откройте UDP 9876–9877 в брандмауэре Windows Defender через PowerShell (от имени администратора), а правила для роутера или провайдера соберите в [генераторе правил файрвола](/ru/tools/firewall-port-generator/?game=v-rising).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
     },
     {
       type: 'heading',

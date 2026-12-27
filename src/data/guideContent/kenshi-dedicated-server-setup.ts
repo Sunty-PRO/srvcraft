@@ -30,10 +30,17 @@ const dockerRunCode = [
 ].join('\n');
 
 const windowsCode = [
+  '@echo off',
+  'cd /d "%~dp0"',
   'set "KENSHI_PATH=C:\\Program Files (x86)\\Steam\\steamapps\\common\\Kenshi"',
   'set "MEITOU_DATA_DIR=%~dp0data"',
   'set "MEITOU_ADMIN_PASSWORD=change-me"',
   'MeitouClient.exe --server --no-gpu --listen 27015 --server-name "SrvCraft Kenshi" --player-mode clans --max-players 8',
+  'pause',
+].join('\n');
+
+const windowsFirewallCode = [
+  'New-NetFirewallRule -DisplayName "Kenshi MeitouClient UDP 27015" -Direction Inbound -Protocol UDP -LocalPort 27015 -Action Allow',
 ].join('\n');
 
 const linuxCode = [
@@ -107,17 +114,57 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'windows',
-      text: 'Option B — Windows launcher',
+      text: 'Option B — Windows setup: MeitouClient, paths, .bat and firewall',
     },
     {
       type: 'paragraph',
-      text: 'Download the Windows build from the MeitouClient releases page, unzip it into its own folder and put `MeitouClient.exe` there with a `data` subfolder. `KENSHI_PATH` points at your Kenshi install; if it is unset, MeitouClient also detects Steam installs. Generate a ready `.bat` with `--listen`, `--server-name`, `--player-mode` and restart loop from the starter tool below.',
+      text: 'On Windows, download the Windows build from the MeitouClient releases page, unzip it into `C:\\Servers\\Kenshi` and keep `MeitouClient.exe` there with a writable `data` subfolder. `KENSHI_PATH` points at your installed Kenshi folder (for example `C:\\Program Files (x86)\\Steam\\steamapps\\common\\Kenshi`); if it is unset, MeitouClient also detects Steam installs. The server reads `meitou.server.json` from the data folder (`C:\\Servers\\Kenshi\\data\\meitou.server.json`) and stores saves in `C:\\Servers\\Kenshi\\data\\save\\`. MeitouClient is a C#/.NET 11 application: release zips are self-contained, but framework-dependent builds and the web admin dashboard require the .NET 11 / ASP.NET Core 11 runtime. Generate a ready `.bat` with `--listen`, `--server-name`, `--player-mode` and restart loop from the [Kenshi Start Script & Docker Generator](/en/kenshi/start-script-generator/) (choose the Windows `.bat` tab).',
     },
     {
       type: 'code',
       filename: 'start_server.bat',
       lang: 'bat',
       code: windowsCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Compare the Linux and Windows paths for game files, `meitou.server.json`, saves and mods:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        [
+          'Kenshi game files: `/opt/kenshi` (Docker `/kenshi` read-only)',
+          'Kenshi game files: `C:\\Program Files (x86)\\Steam\\steamapps\\common\\Kenshi`',
+        ],
+        [
+          'Server files: `/opt/kenshi-server/MeitouClient`',
+          'Server files: `C:\\Servers\\Kenshi\\MeitouClient.exe`',
+        ],
+        [
+          'Config: `/opt/kenshi-server/data/meitou.server.json` (Docker `/data/meitou.server.json`)',
+          'Config: `C:\\Servers\\Kenshi\\data\\meitou.server.json`',
+        ],
+        [
+          'Saves, logs and plugins: `/opt/kenshi-server/data/save/`, `logs/`, `plugins/`',
+          'Saves, logs and plugins: `C:\\Servers\\Kenshi\\data\\save\\`, `logs\\`, `plugins\\`',
+        ],
+        [
+          'Mods load order: `/kenshi/data/mods.cfg`',
+          'Mods load order: `%KENSHI_PATH%\\data\\mods.cfg`',
+        ],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Open UDP 27015 in Windows Defender Firewall with PowerShell (run as Administrator), keep optional RCON and web admin ports closed, then generate router or provider rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=kenshi).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
     },
     {
       type: 'heading',
@@ -261,17 +308,57 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'windows',
-      text: 'Вариант B — запуск в Windows',
+      text: 'Вариант B — настройка на Windows: MeitouClient, пути, .bat и файрвол',
     },
     {
       type: 'paragraph',
-      text: 'Скачайте сборку для Windows со страницы релизов MeitouClient, распакуйте в отдельную папку и положите туда `MeitouClient.exe` с подпапкой `data`. `KENSHI_PATH` указывает на установленную Kenshi; если переменная не задана, MeitouClient также находит установки Steam. Готовый `.bat` с `--listen`, `--server-name`, `--player-mode` и перезапуском сгенерируйте в инструменте ниже.',
+      text: 'В Windows скачайте сборку для Windows со страницы релизов MeitouClient, распакуйте в `C:\\Servers\\Kenshi` и положите туда `MeitouClient.exe` с доступной на запись подпапкой `data`. `KENSHI_PATH` указывает на установленную папку Kenshi (например, `C:\\Program Files (x86)\\Steam\\steamapps\\common\\Kenshi`); если переменная не задана, MeitouClient также находит установки Steam. Сервер читает `meitou.server.json` из папки данных (`C:\\Servers\\Kenshi\\data\\meitou.server.json`) и хранит сохранения в `C:\\Servers\\Kenshi\\data\\save\\`. MeitouClient — приложение на C#/.NET 11: релизные архивы самодостаточны, но framework-dependent сборкам и веб-админке требуется runtime .NET 11 / ASP.NET Core 11. Готовый `.bat` с `--listen`, `--server-name`, `--player-mode` и перезапуском сгенерируйте в [генераторе скриптов запуска и Docker для Kenshi](/ru/kenshi/start-script-generator/) (вкладка Windows `.bat`).',
     },
     {
       type: 'code',
       filename: 'start_server.bat',
       lang: 'bat',
       code: windowsCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Сравните пути Linux и Windows для файлов игры, `meitou.server.json`, сохранений и модов:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        [
+          'Файлы игры Kenshi: `/opt/kenshi` (Docker `/kenshi` только для чтения)',
+          'Файлы игры Kenshi: `C:\\Program Files (x86)\\Steam\\steamapps\\common\\Kenshi`',
+        ],
+        [
+          'Файлы сервера: `/opt/kenshi-server/MeitouClient`',
+          'Файлы сервера: `C:\\Servers\\Kenshi\\MeitouClient.exe`',
+        ],
+        [
+          'Конфиг: `/opt/kenshi-server/data/meitou.server.json` (Docker `/data/meitou.server.json`)',
+          'Конфиг: `C:\\Servers\\Kenshi\\data\\meitou.server.json`',
+        ],
+        [
+          'Сохранения, логи и плагины: `/opt/kenshi-server/data/save/`, `logs/`, `plugins/`',
+          'Сохранения, логи и плагины: `C:\\Servers\\Kenshi\\data\\save\\`, `logs\\`, `plugins\\`',
+        ],
+        [
+          'Порядок загрузки модов: `/kenshi/data/mods.cfg`',
+          'Порядок загрузки модов: `%KENSHI_PATH%\\data\\mods.cfg`',
+        ],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Откройте UDP 27015 в брандмауэре Windows Defender через PowerShell (от имени администратора), держите опциональные RCON и веб-админку закрытыми, а правила для роутера или провайдера соберите в [генераторе правил файрвола](/ru/tools/firewall-port-generator/?game=kenshi).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
     },
     {
       type: 'heading',

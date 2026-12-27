@@ -1,8 +1,20 @@
 import type { GuideContent } from '../guides';
 
 const steamCmdCode = [
-  'mkdir C:\\7dtd',
-  'steamcmd +force_install_dir C:\\7dtd +login anonymous +app_update 294420 validate +quit',
+  'mkdir C:\\Servers\\7dtd',
+  'steamcmd.exe +force_install_dir C:\\Servers\\7dtd +login anonymous +app_update 294420 validate +quit',
+].join('\n');
+
+const windowsStartBatCode = [
+  '@echo off',
+  'cd /d C:\\Servers\\7dtd',
+  '7DaysToDieServer.exe -configfile=serverconfig.xml -logfile logs\\output_log.txt -dedicated',
+  'pause',
+].join('\n');
+
+const windowsFirewallCode = [
+  'New-NetFirewallRule -DisplayName "7 Days to Die TCP 26900" -Direction Inbound -Protocol TCP -LocalPort 26900 -Action Allow',
+  'New-NetFirewallRule -DisplayName "7 Days to Die UDP 26900-26903" -Direction Inbound -Protocol UDP -LocalPort 26900-26903 -Action Allow',
 ].join('\n');
 
 const dockerComposeCode = [
@@ -69,11 +81,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'windows',
-      text: 'Option A — Windows with SteamCMD',
+      text: 'Option A — Windows setup: SteamCMD, paths, .bat and firewall',
     },
     {
       type: 'paragraph',
-      text: 'Download SteamCMD for Windows, unpack it into `C:\\steamcmd`, then install or update the dedicated server into its own folder. The same command updates the files later; `validate` repairs missing files after a patch.',
+      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and install app `294420` into `C:\\Servers\\7dtd`. You can also install 7 Days to Die Dedicated Server from the Steam Library > Tools tab and use its `steamapps\\common` folder instead. Install the Visual C++ Redistributable 2015–2022 x64 if `7DaysToDieServer.exe` exits with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`. Place `serverconfig.xml` next to `7DaysToDieServer.exe`, then generate `start_server.bat` in the [7 Days to Die Startup Script Generator](/en/7-days-to-die/start-script-generator/) (choose the Windows `.bat` tab).',
     },
     {
       type: 'code',
@@ -82,8 +94,50 @@ const content: GuideContent = {
       code: steamCmdCode,
     },
     {
+      type: 'code',
+      filename: 'start_server.bat',
+      lang: 'bat',
+      code: windowsStartBatCode,
+    },
+    {
       type: 'paragraph',
-      text: 'Place `serverconfig.xml` next to `7DaysToDieServer.exe` in `C:\\7dtd`, then launch it once from a console to verify the world loads: `7DaysToDieServer.exe -configfile=serverconfig.xml -logfile logs\\output_log.txt -dedicated`. For a repeatable launcher with optional SteamCMD updates, port reminders and crash restart, generate `start_server.bat` below.',
+      text: 'Compare the Linux and Windows paths for server files, config, saves, worlds and logs:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        [
+          'Server files: `/home/sdtdserver/serverfiles/` (Docker) or `~/7dtd/`',
+          'Server files: `C:\\Servers\\7dtd\\`',
+        ],
+        [
+          'Config: `serverconfig.xml` in the server folder',
+          'Config: `C:\\Servers\\7dtd\\serverconfig.xml`',
+        ],
+        [
+          'Saves: `~/.local/share/7DaysToDie/Saves/` (Docker `./7DaysToDie/Saves/`)',
+          'Saves: `%APPDATA%\\7DaysToDie\\Saves\\`',
+        ],
+        [
+          'Worlds: `~/.local/share/7DaysToDie/GeneratedWorlds/`',
+          'Worlds: `%APPDATA%\\7DaysToDie\\GeneratedWorlds\\`',
+        ],
+        [
+          'Logs: `logs/output_log.txt` or Docker `./logs/`',
+          'Logs: `C:\\Servers\\7dtd\\logs\\output_log.txt`',
+        ],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Open TCP/UDP 26900 and UDP 26901–26903 in Windows Defender Firewall with PowerShell (run as Administrator), then generate router or provider rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=7-days-to-die).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
     },
     {
       type: 'heading',
@@ -192,11 +246,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'windows',
-      text: 'Вариант A — Windows и SteamCMD',
+      text: 'Вариант A — настройка на Windows: SteamCMD, пути, .bat и файрвол',
     },
     {
       type: 'paragraph',
-      text: 'Скачайте SteamCMD для Windows, распакуйте в `C:\\steamcmd` и установите или обновите выделенный сервер в отдельную папку. Та же команда обновляет файлы позже; `validate` восстанавливает недостающие файлы после патча.',
+      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и установите app `294420` в `C:\\Servers\\7dtd`. Также можно установить 7 Days to Die Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common`. Установите Visual C++ Redistributable 2015–2022 x64, если `7DaysToDieServer.exe` завершается с ошибкой об отсутствии `VCRUNTIME140.dll` или `MSVCP140.dll`. Положите `serverconfig.xml` рядом с `7DaysToDieServer.exe`, затем сгенерируйте `start_server.bat` в [генераторе скрипта запуска 7 Days to Die](/ru/7-days-to-die/start-script-generator/) (вкладка Windows `.bat`).',
     },
     {
       type: 'code',
@@ -205,8 +259,50 @@ const content: GuideContent = {
       code: steamCmdCode,
     },
     {
+      type: 'code',
+      filename: 'start_server.bat',
+      lang: 'bat',
+      code: windowsStartBatCode,
+    },
+    {
       type: 'paragraph',
-      text: 'Положите `serverconfig.xml` рядом с `7DaysToDieServer.exe` в `C:\\7dtd` и запустите сервер из консоли для проверки загрузки мира: `7DaysToDieServer.exe -configfile=serverconfig.xml -logfile logs\\output_log.txt -dedicated`. Для повторяемого запуска с обновлением SteamCMD, напоминанием о портах и перезапуском при сбое сгенерируйте `start_server.bat` в инструменте ниже.',
+      text: 'Сравните пути Linux и Windows для файлов сервера, конфига, сохранений, миров и логов:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        [
+          'Файлы сервера: `/home/sdtdserver/serverfiles/` (Docker) или `~/7dtd/`',
+          'Файлы сервера: `C:\\Servers\\7dtd\\`',
+        ],
+        [
+          'Конфиг: `serverconfig.xml` в папке сервера',
+          'Конфиг: `C:\\Servers\\7dtd\\serverconfig.xml`',
+        ],
+        [
+          'Сохранения: `~/.local/share/7DaysToDie/Saves/` (Docker `./7DaysToDie/Saves/`)',
+          'Сохранения: `%APPDATA%\\7DaysToDie\\Saves\\`',
+        ],
+        [
+          'Миры: `~/.local/share/7DaysToDie/GeneratedWorlds/`',
+          'Миры: `%APPDATA%\\7DaysToDie\\GeneratedWorlds\\`',
+        ],
+        [
+          'Логи: `logs/output_log.txt` или Docker `./logs/`',
+          'Логи: `C:\\Servers\\7dtd\\logs\\output_log.txt`',
+        ],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Откройте TCP/UDP 26900 и UDP 26901–26903 в брандмауэре Windows Defender через PowerShell (от имени администратора), а правила для роутера или провайдера соберите в [генераторе правил файрвола](/ru/tools/firewall-port-generator/?game=7-days-to-die).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
     },
     {
       type: 'heading',

@@ -1021,12 +1021,12 @@ export const GUIDES: GuideMeta[] = [
     readTimeMin: 11,
     updatedAt: UPDATED_AT,
     title: {
-      en: 'How to Set Up an Enshrouded Dedicated Server (Windows & Docker)',
-      ru: 'Как запустить выделенный сервер Enshrouded (Windows и Docker)',
+      en: 'How to Set Up an Enshrouded Dedicated Server on Linux & Windows (SteamCMD & Docker)',
+      ru: 'Как запустить выделенный сервер Enshrouded на Linux и Windows (SteamCMD и Docker)',
     },
     summary: {
-      en: 'Install Enshrouded Dedicated Server with SteamCMD app 2278520 on Windows or Linux, open UDP 15636–15637, deploy a Docker Compose stack and configure enshrouded_server.json for a clean first boot.',
-      ru: 'Установите выделенный сервер Enshrouded через SteamCMD (app 2278520) на Windows или Linux, откройте UDP 15636–15637, разверните Docker Compose и настройте enshrouded_server.json для чистого первого запуска.',
+      en: 'Set up an Enshrouded dedicated server on Linux and Windows: install app 2278520, open UDP 15636–15637, use Docker Compose and configure enshrouded_server.json.',
+      ru: 'Запустите сервер Enshrouded на Linux и Windows: установите app 2278520, откройте UDP 15636–15637, настройте Docker Compose и enshrouded_server.json.',
     },
     tag: { en: 'Setup', ru: 'Запуск' },
     keywords: [
@@ -1213,12 +1213,12 @@ export const GUIDES: GuideMeta[] = [
     readTimeMin: 11,
     updatedAt: UPDATED_AT,
     title: {
-      en: 'How to Set Up a V Rising Dedicated Server (Windows & Docker)',
-      ru: 'Как запустить выделенный сервер V Rising (Windows и Docker)',
+      en: 'How to Set Up a V Rising Dedicated Server on Linux & Windows (SteamCMD & Docker)',
+      ru: 'Как запустить выделенный сервер V Rising на Linux и Windows (SteamCMD и Docker)',
     },
     summary: {
-      en: 'Install V Rising Dedicated Server with SteamCMD app 1829350 on Windows or via Docker, open UDP 9876–9877, generate server configs and verify a clean first launch.',
-      ru: 'Установите выделенный сервер V Rising через SteamCMD (app 1829350) на Windows или в Docker, откройте UDP 9876–9877, соберите конфиги сервера и проверьте чистый первый запуск.',
+      en: 'Set up a V Rising dedicated server on Linux and Windows: install app 1829350, open UDP 9876–9877, use Docker Compose or .bat and configure server settings.',
+      ru: 'Запустите сервер V Rising на Linux и Windows: установите app 1829350, откройте UDP 9876–9877, настройте Docker Compose или .bat и конфиги сервера.',
     },
     tag: { en: 'Setup', ru: 'Запуск' },
     keywords: [
@@ -1415,12 +1415,12 @@ export const GUIDES: GuideMeta[] = [
     readTimeMin: 11,
     updatedAt: UPDATED_AT,
     title: {
-      en: 'How to Set Up a 7 Days to Die Dedicated Server (Windows & Docker)',
-      ru: 'Как запустить выделенный сервер 7 Days to Die (Windows и Docker)',
+      en: 'How to Set Up a 7 Days to Die Dedicated Server on Linux & Windows (SteamCMD & Docker)',
+      ru: 'Как запустить выделенный сервер 7 Days to Die на Linux и Windows (SteamCMD и Docker)',
     },
     summary: {
-      en: 'Install the 7 Days to Die Dedicated Server with SteamCMD app 294420 on Windows or Linux, open TCP/UDP 26900 and UDP 26901–26903, then verify the first boot.',
-      ru: 'Установите сервер 7 Days to Die через SteamCMD app 294420 на Windows или Linux, откройте TCP/UDP 26900 и UDP 26901–26903 и проверьте первый запуск.',
+      en: 'Set up a 7 Days to Die dedicated server on Linux and Windows: install app 294420, open ports 26900–26903, use Docker or .bat and edit serverconfig.xml.',
+      ru: 'Запустите сервер 7 Days to Die на Linux и Windows: установите app 294420, откройте порты 26900–26903, настройте Docker или .bat и serverconfig.xml.',
     },
     tag: { en: 'Setup', ru: 'Запуск' },
     keywords: [
@@ -1622,12 +1622,12 @@ export const GUIDES: GuideMeta[] = [
     readTimeMin: 11,
     updatedAt: UPDATED_AT,
     title: {
-      en: 'How to Host a Kenshi Multiplayer Dedicated Server with MeitouClient (Docker & Windows)',
-      ru: 'Как запустить выделенный сервер Kenshi на MeitouClient (Docker и Windows)',
+      en: 'How to Host a Kenshi Multiplayer Dedicated Server with MeitouClient on Linux & Windows',
+      ru: 'Как запустить выделенный сервер Kenshi на MeitouClient на Linux и Windows',
     },
     summary: {
-      en: 'Run a Kenshi multiplayer dedicated server with MeitouClient using the GHCR Docker image or Windows and Linux launchers, open UDP 27015 and match client and server versions.',
-      ru: 'Запустите выделенный сервер Kenshi на MeitouClient через Docker-образ GHCR или скрипты Windows и Linux, откройте UDP 27015 и синхронизируйте версии клиента и сервера.',
+      en: 'Host a Kenshi multiplayer dedicated server with MeitouClient on Linux and Windows: use Docker or .bat, open UDP 27015 and match client and server versions.',
+      ru: 'Запустите сервер Kenshi на MeitouClient на Linux и Windows: используйте Docker или .bat, откройте UDP 27015 и синхронизируйте версии клиента и сервера.',
     },
     tag: { en: 'Launch', ru: 'Запуск' },
     keywords: [

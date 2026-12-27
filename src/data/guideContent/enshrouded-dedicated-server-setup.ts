@@ -1,8 +1,19 @@
 import type { GuideContent } from '../guides';
 
 const steamCmdWindowsCode = [
-  'mkdir C:\\enshrouded',
-  'steamcmd +force_install_dir C:\\enshrouded +login anonymous +app_update 2278520 validate +quit',
+  'mkdir C:\\Servers\\Enshrouded',
+  'steamcmd.exe +force_install_dir C:\\Servers\\Enshrouded +login anonymous +app_update 2278520 validate +quit',
+].join('\n');
+
+const windowsStartBatCode = [
+  '@echo off',
+  'cd /d C:\\Servers\\Enshrouded',
+  'enshrouded_server.exe',
+  'pause',
+].join('\n');
+
+const windowsFirewallCode = [
+  'New-NetFirewallRule -DisplayName "Enshrouded UDP 15636-15637" -Direction Inbound -Protocol UDP -LocalPort 15636-15637 -Action Allow',
 ].join('\n');
 
 const steamCmdLinuxCode = [
@@ -78,11 +89,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'windows',
-      text: 'Option A — Windows with SteamCMD',
+      text: 'Option A — Windows setup: SteamCMD, paths, .bat and firewall',
     },
     {
       type: 'paragraph',
-      text: 'Download SteamCMD for Windows, unpack it into `C:\\steamcmd`, then install or update Enshrouded Dedicated Server into its own folder. The same command updates the server later; `validate` repairs missing files after a patch.',
+      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and install app `2278520` into `C:\\Servers\\Enshrouded`. You can also install Enshrouded Dedicated Server from the Steam Library > Tools tab and use its `steamapps\\common` folder instead. Install the Visual C++ Redistributable 2015–2022 x64 if `enshrouded_server.exe` exits with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`. Generate `start_server.bat` in the [Enshrouded Startup Script Generator](/en/enshrouded/start-script-generator/) (choose the Windows `.bat` tab) and keep `enshrouded_server.json` next to the executable.',
     },
     {
       type: 'code',
@@ -91,8 +102,40 @@ const content: GuideContent = {
       code: steamCmdWindowsCode,
     },
     {
+      type: 'code',
+      filename: 'start_server.bat',
+      lang: 'bat',
+      code: windowsStartBatCode,
+    },
+    {
       type: 'paragraph',
-      text: 'Run `enshrouded_server.exe` from `C:\\enshrouded` for the first boot, or generate a `start_server.bat` that updates through SteamCMD and restarts the server after a crash. Keep `enshrouded_server.json` in the same folder as the executable.',
+      text: 'Compare the Linux and Windows paths for server files, config, savegame and logs:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        ['Server files: `/home/enshrouded/enshrouded-server/`', 'Server files: `C:\\Servers\\Enshrouded\\`'],
+        [
+          'Config: `~/enshrouded-server/enshrouded_server.json`',
+          'Config: `C:\\Servers\\Enshrouded\\enshrouded_server.json`',
+        ],
+        [
+          'Savegame: `~/enshrouded-server/savegame/` (Docker: `/opt/enshrouded/savegame`)',
+          'Savegame: `C:\\Servers\\Enshrouded\\savegame\\`',
+        ],
+        ['Logs: `~/enshrouded-server/logs/`', 'Logs: `C:\\Servers\\Enshrouded\\logs\\`'],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Open UDP 15636–15637 in Windows Defender Firewall with PowerShell (run as Administrator), then generate router or provider rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=enshrouded).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
     },
     {
       type: 'heading',
@@ -216,11 +259,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'windows',
-      text: 'Вариант A — Windows и SteamCMD',
+      text: 'Вариант A — настройка на Windows: SteamCMD, пути, .bat и файрвол',
     },
     {
       type: 'paragraph',
-      text: 'Скачайте SteamCMD для Windows, распакуйте в `C:\\steamcmd` и установите или обновите Enshrouded Dedicated Server в отдельную папку. Та же команда обновляет сервер позже; `validate` восстанавливает недостающие файлы после патча.',
+      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и установите app `2278520` в `C:\\Servers\\Enshrouded`. Также можно установить Enshrouded Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common`. Установите Visual C++ Redistributable 2015–2022 x64, если `enshrouded_server.exe` завершается с ошибкой об отсутствии `VCRUNTIME140.dll` или `MSVCP140.dll`. Сгенерируйте `start_server.bat` в [генераторе скрипта запуска Enshrouded](/ru/enshrouded/start-script-generator/) (вкладка Windows `.bat`) и храните `enshrouded_server.json` рядом с исполняемым файлом.',
     },
     {
       type: 'code',
@@ -229,8 +272,40 @@ const content: GuideContent = {
       code: steamCmdWindowsCode,
     },
     {
+      type: 'code',
+      filename: 'start_server.bat',
+      lang: 'bat',
+      code: windowsStartBatCode,
+    },
+    {
       type: 'paragraph',
-      text: 'Запустите `enshrouded_server.exe` из `C:\\enshrouded` для первого старта или сгенерируйте `start_server.bat`, который обновляется через SteamCMD и перезапускает сервер после сбоя. Файл `enshrouded_server.json` должен лежать рядом с исполняемым файлом.',
+      text: 'Сравните пути Linux и Windows для файлов сервера, конфига, сохранений и логов:',
+    },
+    {
+      type: 'table',
+      headers: ['Linux', 'Windows'],
+      rows: [
+        ['Файлы сервера: `/home/enshrouded/enshrouded-server/`', 'Файлы сервера: `C:\\Servers\\Enshrouded\\`'],
+        [
+          'Конфиг: `~/enshrouded-server/enshrouded_server.json`',
+          'Конфиг: `C:\\Servers\\Enshrouded\\enshrouded_server.json`',
+        ],
+        [
+          'Сохранения: `~/enshrouded-server/savegame/` (Docker: `/opt/enshrouded/savegame`)',
+          'Сохранения: `C:\\Servers\\Enshrouded\\savegame\\`',
+        ],
+        ['Логи: `~/enshrouded-server/logs/`', 'Логи: `C:\\Servers\\Enshrouded\\logs\\`'],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Откройте UDP 15636–15637 в брандмауэре Windows Defender через PowerShell (от имени администратора), а правила для роутера или провайдера соберите в [генераторе правил файрвола](/ru/tools/firewall-port-generator/?game=enshrouded).',
+    },
+    {
+      type: 'code',
+      filename: 'windows-firewall.ps1',
+      lang: 'powershell',
+      code: windowsFirewallCode,
     },
     {
       type: 'heading',
