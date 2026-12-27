@@ -3,17 +3,27 @@ import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
 import {
   VRISING_CASTLE_DAMAGE_OPTIONS,
+  VRISING_CASTLE_HEART_DAMAGE_OPTIONS,
   VRISING_CONFIG_LIMITS,
+  VRISING_DAY_OF_RESET_OPTIONS,
   VRISING_DIFFICULTY_OPTIONS,
+  VRISING_DIFFICULTY_PRESET_OPTIONS,
   VRISING_GAME_MODE_OPTIONS,
+  VRISING_PLAYER_DAMAGE_OPTIONS,
+  VRISING_SIEGE_WEAPON_HEALTH_OPTIONS,
   getDefaultVRisingConfig,
   serializeVRisingGameSettings,
   serializeVRisingHostSettings,
   type VRisingCastleDamageMode,
+  type VRisingCastleHeartDamageMode,
+  type VRisingDayOfReset,
   type VRisingGameDifficulty,
+  type VRisingGameDifficultyPreset,
   type VRisingGameModeType,
   type VRisingGameSettings,
   type VRisingHostSettings,
+  type VRisingPlayerDamageMode,
+  type VRisingSiegeWeaponHealth,
 } from '../utils/vRisingConfigGenerator';
 
 export interface VRisingConfigGeneratorProps {
@@ -51,6 +61,7 @@ const MULTIPLIER_FIELDS: readonly {
     | 'CraftRateModifier'
     | 'RefinementRateModifier'
     | 'BloodDrainModifier'
+    | 'DurabilityDrainModifier'
   >;
 }[] = [
   { key: 'InventoryStacksModifier' },
@@ -60,6 +71,7 @@ const MULTIPLIER_FIELDS: readonly {
   { key: 'CraftRateModifier' },
   { key: 'RefinementRateModifier' },
   { key: 'BloodDrainModifier' },
+  { key: 'DurabilityDrainModifier' },
 ];
 
 function CopyIcon() {
@@ -657,6 +669,56 @@ export default function VRisingConfigGenerator({
               </section>
 
               <section
+                aria-labelledby="vrising-host-presets-heading"
+                className={sectionCardClassName}
+              >
+                <div className="flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true" />
+                  <h2 id="vrising-host-presets-heading" className={sectionHeadingClassName}>
+                    {t.sections.presets}
+                  </h2>
+                </div>
+
+                <div className="mt-5 space-y-3">
+                  <SelectCard
+                    id="vrising-host-GameDifficultyPreset"
+                    label={t.fields.GameDifficultyPreset.label}
+                    keyName="GameDifficultyPreset"
+                    description={t.fields.GameDifficultyPreset.description}
+                    value={config.host.GameDifficultyPreset}
+                    options={VRISING_DIFFICULTY_PRESET_OPTIONS}
+                    optionLabels={t.fields.GameDifficultyPreset.options}
+                    onChange={(value) =>
+                      updateHost(
+                        'GameDifficultyPreset',
+                        value as VRisingGameDifficultyPreset,
+                      )
+                    }
+                  />
+                  <FieldShell
+                    id="vrising-host-GameSettingsPreset"
+                    label={t.fields.GameSettingsPreset.label}
+                    keyName="GameSettingsPreset"
+                    description={t.fields.GameSettingsPreset.description}
+                  >
+                    <input
+                      id="vrising-host-GameSettingsPreset"
+                      type="text"
+                      value={config.host.GameSettingsPreset}
+                      placeholder={t.fields.GameSettingsPreset.placeholder}
+                      autoComplete="off"
+                      spellCheck={false}
+                      aria-describedby="vrising-host-GameSettingsPreset-description"
+                      onChange={(event) =>
+                        updateHost('GameSettingsPreset', event.target.value)
+                      }
+                      className={`${fieldControlClassName} font-mono`}
+                    />
+                  </FieldShell>
+                </div>
+              </section>
+
+              <section
                 aria-labelledby="vrising-host-listing-heading"
                 className={sectionCardClassName}
               >
@@ -709,6 +771,150 @@ export default function VRisingConfigGenerator({
                   </div>
                 </div>
               </section>
+
+              <details className={sectionCardClassName}>
+                <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-semibold uppercase tracking-wide text-red-300 [&::-webkit-details-marker]:hidden">
+                  <span className="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true" />
+                  {t.sections.advancedHost}
+                </summary>
+
+                <div className="mt-5 space-y-3">
+                  <FieldShell
+                    id="vrising-host-Address"
+                    label={t.fields.Address.label}
+                    keyName="Address"
+                    description={t.fields.Address.description}
+                  >
+                    <input
+                      id="vrising-host-Address"
+                      type="text"
+                      value={config.host.Address}
+                      placeholder={t.fields.Address.placeholder}
+                      autoComplete="off"
+                      spellCheck={false}
+                      aria-describedby="vrising-host-Address-description"
+                      onChange={(event) => updateHost('Address', event.target.value)}
+                      className={`${fieldControlClassName} font-mono`}
+                    />
+                  </FieldShell>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <ToggleCard
+                      id="vrising-host-HideIPAddress"
+                      label={t.fields.HideIPAddress.label}
+                      hint={t.fields.HideIPAddress.description}
+                      checked={config.host.HideIPAddress}
+                      onToggle={() => updateHost('HideIPAddress', !config.host.HideIPAddress)}
+                    />
+                    <ToggleCard
+                      id="vrising-host-Secure"
+                      label={t.fields.Secure.label}
+                      hint={t.fields.Secure.description}
+                      checked={config.host.Secure}
+                      onToggle={() => updateHost('Secure', !config.host.Secure)}
+                    />
+                    <ToggleCard
+                      id="vrising-host-LanMode"
+                      label={t.fields.LanMode.label}
+                      hint={t.fields.LanMode.description}
+                      checked={config.host.LanMode}
+                      onToggle={() => updateHost('LanMode', !config.host.LanMode)}
+                    />
+                    <ToggleCard
+                      id="vrising-host-LowerFPSWhenEmpty"
+                      label={t.fields.LowerFPSWhenEmpty.label}
+                      hint={t.fields.LowerFPSWhenEmpty.description}
+                      checked={config.host.LowerFPSWhenEmpty}
+                      onToggle={() =>
+                        updateHost('LowerFPSWhenEmpty', !config.host.LowerFPSWhenEmpty)
+                      }
+                    />
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <NumberCard
+                      id="vrising-host-ServerFps"
+                      label={t.fields.ServerFps.label}
+                      keyName="ServerFps"
+                      description={t.fields.ServerFps.description}
+                      value={config.host.ServerFps}
+                      min={VRISING_CONFIG_LIMITS.serverFps.min}
+                      max={VRISING_CONFIG_LIMITS.serverFps.max}
+                      onChange={(value) => updateHost('ServerFps', value)}
+                    />
+                    <NumberCard
+                      id="vrising-host-LowerFPSWhenEmptyValue"
+                      label={t.fields.LowerFPSWhenEmptyValue.label}
+                      keyName="LowerFPSWhenEmptyValue"
+                      description={t.fields.LowerFPSWhenEmptyValue.description}
+                      value={config.host.LowerFPSWhenEmptyValue}
+                      min={VRISING_CONFIG_LIMITS.lowerFpsWhenEmptyValue.min}
+                      max={VRISING_CONFIG_LIMITS.lowerFpsWhenEmptyValue.max}
+                      onChange={(value) => updateHost('LowerFPSWhenEmptyValue', value)}
+                    />
+                    <NumberCard
+                      id="vrising-host-ResetDaysInterval"
+                      label={t.fields.ResetDaysInterval.label}
+                      keyName="ResetDaysInterval"
+                      description={t.fields.ResetDaysInterval.description}
+                      value={config.host.ResetDaysInterval}
+                      min={VRISING_CONFIG_LIMITS.resetDaysInterval.min}
+                      max={VRISING_CONFIG_LIMITS.resetDaysInterval.max}
+                      onChange={(value) => updateHost('ResetDaysInterval', value)}
+                    />
+                    <NumberCard
+                      id="vrising-host-SafeReconnectTime"
+                      label={t.fields.SafeReconnectTime.label}
+                      keyName="SafeReconnectTime"
+                      description={t.fields.SafeReconnectTime.description}
+                      value={config.host.SafeReconnectTime}
+                      min={VRISING_CONFIG_LIMITS.safeReconnectTime.min}
+                      max={VRISING_CONFIG_LIMITS.safeReconnectTime.max}
+                      onChange={(value) => updateHost('SafeReconnectTime', value)}
+                    />
+                    <NumberCard
+                      id="vrising-host-SafeReconnectSlots"
+                      label={t.fields.SafeReconnectSlots.label}
+                      keyName="SafeReconnectSlots"
+                      description={t.fields.SafeReconnectSlots.description}
+                      value={config.host.SafeReconnectSlots}
+                      min={VRISING_CONFIG_LIMITS.safeReconnectSlots.min}
+                      max={VRISING_CONFIG_LIMITS.safeReconnectSlots.max}
+                      onChange={(value) => updateHost('SafeReconnectSlots', value)}
+                    />
+                  </div>
+
+                  <SelectCard
+                    id="vrising-host-DayOfReset"
+                    label={t.fields.DayOfReset.label}
+                    keyName="DayOfReset"
+                    description={t.fields.DayOfReset.description}
+                    value={config.host.DayOfReset}
+                    options={VRISING_DAY_OF_RESET_OPTIONS}
+                    optionLabels={t.fields.DayOfReset.options}
+                    onChange={(value) => updateHost('DayOfReset', value as VRisingDayOfReset)}
+                  />
+
+                  <FieldShell
+                    id="vrising-host-AutoSaveSmartKeep"
+                    label={t.fields.AutoSaveSmartKeep.label}
+                    keyName="AutoSaveSmartKeep"
+                    description={t.fields.AutoSaveSmartKeep.description}
+                  >
+                    <input
+                      id="vrising-host-AutoSaveSmartKeep"
+                      type="text"
+                      value={config.host.AutoSaveSmartKeep}
+                      placeholder={t.fields.AutoSaveSmartKeep.placeholder}
+                      autoComplete="off"
+                      spellCheck={false}
+                      aria-describedby="vrising-host-AutoSaveSmartKeep-description"
+                      onChange={(event) => updateHost('AutoSaveSmartKeep', event.target.value)}
+                      className={`${fieldControlClassName} font-mono`}
+                    />
+                  </FieldShell>
+                </div>
+              </details>
 
               <section aria-labelledby="vrising-host-rcon-heading" className={sectionCardClassName}>
                 <div className="flex items-center gap-2">
@@ -768,6 +974,24 @@ export default function VRisingConfigGenerator({
                       </p>
                     </div>
                   </div>
+                  <FieldShell
+                    id="vrising-host-RconBindAddress"
+                    label={t.fields.RconBindAddress.label}
+                    keyName="Rcon.BindAddress"
+                    description={t.fields.RconBindAddress.description}
+                  >
+                    <input
+                      id="vrising-host-RconBindAddress"
+                      type="text"
+                      value={config.host.Rcon.BindAddress}
+                      placeholder={t.fields.RconBindAddress.placeholder}
+                      autoComplete="off"
+                      spellCheck={false}
+                      aria-describedby="vrising-host-RconBindAddress-description"
+                      onChange={(event) => updateRcon('BindAddress', event.target.value)}
+                      className={`${fieldControlClassName} font-mono`}
+                    />
+                  </FieldShell>
                 </div>
               </section>
             </div>
@@ -795,11 +1019,11 @@ export default function VRisingConfigGenerator({
                     label={t.fields.GameDifficulty.label}
                     keyName="GameDifficulty"
                     description={t.fields.GameDifficulty.description}
-                    value={config.game.GameDifficulty}
-                    options={VRISING_DIFFICULTY_OPTIONS}
+                    value={String(config.game.GameDifficulty)}
+                    options={VRISING_DIFFICULTY_OPTIONS.map(String)}
                     optionLabels={t.fields.GameDifficulty.options}
                     onChange={(value) =>
-                      updateGame('GameDifficulty', value as VRisingGameDifficulty)
+                      updateGame('GameDifficulty', Number(value) as VRisingGameDifficulty)
                     }
                   />
                   <SelectCard
@@ -807,21 +1031,23 @@ export default function VRisingConfigGenerator({
                     label={t.fields.GameModeType.label}
                     keyName="GameModeType"
                     description={t.fields.GameModeType.description}
-                    value={config.game.GameModeType}
-                    options={VRISING_GAME_MODE_OPTIONS}
+                    value={String(config.game.GameModeType)}
+                    options={VRISING_GAME_MODE_OPTIONS.map(String)}
                     optionLabels={t.fields.GameModeType.options}
-                    onChange={(value) => updateGame('GameModeType', value as VRisingGameModeType)}
+                    onChange={(value) =>
+                      updateGame('GameModeType', Number(value) as VRisingGameModeType)
+                    }
                   />
                   <SelectCard
                     id="vrising-game-CastleDamageMode"
                     label={t.fields.CastleDamageMode.label}
                     keyName="CastleDamageMode"
                     description={t.fields.CastleDamageMode.description}
-                    value={config.game.CastleDamageMode}
-                    options={VRISING_CASTLE_DAMAGE_OPTIONS}
+                    value={String(config.game.CastleDamageMode)}
+                    options={VRISING_CASTLE_DAMAGE_OPTIONS.map(String)}
                     optionLabels={t.fields.CastleDamageMode.options}
                     onChange={(value) =>
-                      updateGame('CastleDamageMode', value as VRisingCastleDamageMode)
+                      updateGame('CastleDamageMode', Number(value) as VRisingCastleDamageMode)
                     }
                   />
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -856,6 +1082,58 @@ export default function VRisingConfigGenerator({
                   </div>
                 </div>
               </section>
+
+              <details className={sectionCardClassName}>
+                <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-semibold uppercase tracking-wide text-red-300 [&::-webkit-details-marker]:hidden">
+                  <span className="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true" />
+                  {t.sections.advancedCombat}
+                </summary>
+
+                <div className="mt-5 space-y-3">
+                  <SelectCard
+                    id="vrising-game-PlayerDamageMode"
+                    label={t.fields.PlayerDamageMode.label}
+                    keyName="PlayerDamageMode"
+                    description={t.fields.PlayerDamageMode.description}
+                    value={String(config.game.PlayerDamageMode)}
+                    options={VRISING_PLAYER_DAMAGE_OPTIONS.map(String)}
+                    optionLabels={t.fields.PlayerDamageMode.options}
+                    onChange={(value) =>
+                      updateGame('PlayerDamageMode', Number(value) as VRisingPlayerDamageMode)
+                    }
+                  />
+                  <SelectCard
+                    id="vrising-game-CastleHeartDamageMode"
+                    label={t.fields.CastleHeartDamageMode.label}
+                    keyName="CastleHeartDamageMode"
+                    description={t.fields.CastleHeartDamageMode.description}
+                    value={String(config.game.CastleHeartDamageMode)}
+                    options={VRISING_CASTLE_HEART_DAMAGE_OPTIONS.map(String)}
+                    optionLabels={t.fields.CastleHeartDamageMode.options}
+                    onChange={(value) =>
+                      updateGame(
+                        'CastleHeartDamageMode',
+                        Number(value) as VRisingCastleHeartDamageMode,
+                      )
+                    }
+                  />
+                  <SelectCard
+                    id="vrising-game-SiegeWeaponHealth"
+                    label={t.fields.SiegeWeaponHealth.label}
+                    keyName="SiegeWeaponHealth"
+                    description={t.fields.SiegeWeaponHealth.description}
+                    value={String(config.game.SiegeWeaponHealth)}
+                    options={VRISING_SIEGE_WEAPON_HEALTH_OPTIONS.map(String)}
+                    optionLabels={t.fields.SiegeWeaponHealth.options}
+                    onChange={(value) =>
+                      updateGame(
+                        'SiegeWeaponHealth',
+                        Number(value) as VRisingSiegeWeaponHealth,
+                      )
+                    }
+                  />
+                </div>
+              </details>
 
               <section
                 aria-labelledby="vrising-game-multipliers-heading"

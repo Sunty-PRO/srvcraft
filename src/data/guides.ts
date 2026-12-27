@@ -1298,8 +1298,8 @@ export const GUIDES: GuideMeta[] = [
       ru: 'Как запустить выделенный сервер V Rising на Linux и Windows (SteamCMD и Docker)',
     },
     summary: {
-      en: 'Set up a V Rising dedicated server on Linux and Windows: install app 1829350, open UDP 9876–9877, use Docker Compose or .bat and configure server settings.',
-      ru: 'Запустите сервер V Rising на Linux и Windows: установите app 1829350, откройте UDP 9876–9877, настройте Docker Compose или .bat и конфиги сервера.',
+      en: 'Set up a V Rising 1.1 dedicated server on Windows or Docker: install app 1829350, open UDP 9876–9877, configure persistent Settings and start.',
+      ru: 'Запустите сервер V Rising 1.1 на Windows или в Docker: установите app 1829350, откройте UDP 9876–9877, настройте persistent Settings и запуск.',
     },
     tag: { en: 'Setup', ru: 'Запуск' },
     keywords: [
@@ -1331,8 +1331,8 @@ export const GUIDES: GuideMeta[] = [
         label: 'Stunlock Studios — Dedicated Server Instructions',
         url: 'https://github.com/StunlockStudios/vrising-dedicated-server-instructions',
         note: {
-          en: 'Official repository with Linux and Windows dedicated server setup instructions.',
-          ru: 'Официальный репозиторий с инструкциями по установке выделенного сервера на Linux и Windows.',
+          en: 'Official repository with dedicated server setup instructions and launch parameters.',
+          ru: 'Официальный репозиторий с инструкциями по настройке выделенного сервера и параметрами запуска.',
         },
       },
       {
@@ -1365,8 +1365,8 @@ export const GUIDES: GuideMeta[] = [
       ru: 'Настройка ServerGameSettings.json и ServerHostSettings.json в V Rising',
     },
     summary: {
-      en: 'Edit ServerHostSettings.json and ServerGameSettings.json in strict JSON: PvE vs PvP, Brutal difficulty, castle raids, teleporting with loot, clan size and gameplay multipliers.',
-      ru: 'Редактируйте ServerHostSettings.json и ServerGameSettings.json в строгом JSON: PvE и PvP, сложность Brutal, рейды на замки, телепорт с лутом, размер клана и игровые множители.',
+      en: 'Edit ServerHostSettings.json and ServerGameSettings.json in strict JSON: 1.1 numeric enums, presets, PvP/PvE, raids, clan size and multipliers.',
+      ru: 'Редактируйте ServerHostSettings.json и ServerGameSettings.json в строгом JSON: числовые enum 1.1, пресеты, PvP/PvE, рейды, клан и множители.',
     },
     tag: { en: 'Config', ru: 'Конфиг' },
     keywords: [
@@ -1425,8 +1425,8 @@ export const GUIDES: GuideMeta[] = [
       ru: 'Требования к RAM, производительность и бэкапы сервера V Rising',
     },
     summary: {
-      en: 'Plan RAM and vCPU for 4, 10 and 40 player V Rising servers, tune performance and auto-saves, then automate save-data backups and verify restores.',
-      ru: 'Рассчитайте RAM и vCPU для сервера V Rising на 4, 10 и 40 игроков, настройте производительность и автосохранения, затем автоматизируйте бэкапы save-data и проверяйте восстановление.',
+      en: 'Plan RAM and vCPU for 4, 10 and 40+ player V Rising servers, tune auto-saves, then automate persistent-folder backups and verify restores.',
+      ru: 'Рассчитайте RAM и vCPU для сервера V Rising на 4, 10 и 40+ игроков, настройте автосохранения, бэкапы persistent-папки и проверку восстановления.',
     },
     tag: { en: 'Hardware & Backups', ru: 'Железо и бэкапы' },
     keywords: [

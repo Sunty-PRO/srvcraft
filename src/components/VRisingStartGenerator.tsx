@@ -8,6 +8,7 @@ import {
   generateVRisingDockerCompose,
   generateVRisingWindowsScript,
   getDefaultVRisingStartConfig,
+  validateVRisingStartConfig,
   type VRisingStartConfig,
 } from '../utils/vRisingStartGenerator';
 
@@ -268,6 +269,7 @@ export default function VRisingStartGenerator({
   };
 
   const toolUrl = buildVRisingStartToolUrl(lang);
+  const validation = useMemo(() => validateVRisingStartConfig(config), [config]);
   const output = useMemo(
     () =>
       format === 'windows'
@@ -447,6 +449,15 @@ export default function VRisingStartGenerator({
                 </div>
               </div>
 
+              {validation.portConflict && (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-300"
+                >
+                  {t.errors.portConflict}
+                </p>
+              )}
+
               <FirewallPortLink lang={lang} gameSlug="v-rising" />
 
               <div>
@@ -491,6 +502,13 @@ export default function VRisingStartGenerator({
                 >
                   {t.fields.maxUsers.hint}
                 </p>
+              </div>
+
+              <div className="space-y-2 rounded-lg border border-white/[0.10] bg-[#16181d] p-4 text-xs leading-relaxed text-gray-400">
+                <p>{t.notices.precedence}</p>
+                <p>{t.notices.rcon}</p>
+                <p>{t.notices.platform}</p>
+                <p>{t.notices.dockerPassword}</p>
               </div>
             </div>
           </section>

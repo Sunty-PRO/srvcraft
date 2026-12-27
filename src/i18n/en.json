@@ -3221,15 +3221,18 @@
   "vRisingConfigGenerator": {
     "meta": {
       "title": "V Rising Server Config Generator — SrvCraft",
-      "description": "Build strict JSON for your V Rising dedicated server: ServerHostSettings.json and ServerGameSettings.json with PvP, PvE, Brutal difficulty and multipliers."
+      "description": "Build strict 1.1 JSON for V Rising: ServerHostSettings.json and ServerGameSettings.json with numeric enums, presets, PvP/PvE and multipliers."
     },
     "title": "V Rising Server Config Generator",
     "description": "Configure ServerHostSettings.json and ServerGameSettings.json with live strict JSON output — copy or download both files for your V Rising dedicated server.",
     "sections": {
       "hostCore": "Server Host Settings",
+      "presets": "1.1 Presets",
       "listing": "Server Listing & Auto-Save",
+      "advancedHost": "Advanced Host Settings (1.1)",
       "rcon": "RCON",
       "gameplay": "Gameplay & Castle Rules",
+      "advancedCombat": "Advanced Combat & Castle Damage (1.1)",
       "multipliers": "Gameplay Multipliers"
     },
     "fields": {
@@ -3255,15 +3258,15 @@
       },
       "Port": {
         "label": "Game port",
-        "description": "UDP port for game traffic. Default 9876; open 9876/udp and 9877/udp."
+        "description": "UDP port for game traffic. Default 9876. Both Port and QueryPort are needed for the server list; direct connect only needs Port. Open 9876/udp and 9877/udp."
       },
       "QueryPort": {
         "label": "Query port",
-        "description": "UDP port for server browser queries. Default 9877."
+        "description": "UDP port for server browser queries. Default 9877. Both Port and QueryPort must be open to list the server publicly."
       },
       "MaxConnectedUsers": {
         "label": "Max connected users",
-        "description": "Maximum players connected at once. Default 40."
+        "description": "Maximum players connected at once, from 1 to 128. Default 40; 40 is a practical sizing target, while 128 is the 1.1 technical cap."
       },
       "MaxConnectedAdmins": {
         "label": "Max connected admins",
@@ -3287,11 +3290,11 @@
       },
       "RconEnabled": {
         "label": "RCON enabled",
-        "description": "Enable remote console access for admin commands and external tools."
+        "description": "Enable RCON in ServerHostSettings.json. In Docker, also publish the RCON TCP port manually."
       },
       "RconPort": {
         "label": "RCON port",
-        "description": "TCP port for RCON connections. Default 25575; restrict it to trusted IPs."
+        "description": "TCP port for RCON connections. Default 25575; publish it manually in Docker and restrict it to trusted IPs."
       },
       "RconPassword": {
         "label": "RCON password",
@@ -3300,28 +3303,28 @@
       },
       "GameDifficulty": {
         "label": "Game difficulty",
-        "description": "Difficulty preset: Easy, Normal or Brutal. Brutal makes enemies deadlier and survival harsher.",
+        "description": "Numeric GameDifficulty enum: 0 Relaxed, 1 Normal, 2 Hard/Brutal. Brutal makes enemies deadlier and survival harsher.",
         "options": {
-          "Easy": "Easy",
-          "Normal": "Normal",
-          "Brutal": "Brutal"
+          "0": "0 - Relaxed",
+          "1": "1 - Normal",
+          "2": "2 - Brutal (Hard)"
         }
       },
       "GameModeType": {
         "label": "Game mode",
-        "description": "PvP enables player conflict and castle sieges; PvE disables direct player damage.",
+        "description": "Numeric GameModeType enum: 0 PvE disables direct player damage, 1 PvP enables player conflict and castle sieges.",
         "options": {
-          "PvP": "PvP",
-          "PvE": "PvE"
+          "0": "0 - PvE",
+          "1": "1 - PvP"
         }
       },
       "CastleDamageMode": {
         "label": "Castle damage mode",
-        "description": "When enemy castles can take damage: Never, Always or TimeRestricted raid windows.",
+        "description": "Numeric CastleDamageMode enum: 0 Never, 1 Always, 2 TimeRestricted raid windows.",
         "options": {
-          "Never": "Never",
-          "Always": "Always",
-          "TimeRestricted": "TimeRestricted"
+          "0": "0 - Never",
+          "1": "1 - Always",
+          "2": "2 - TimeRestricted"
         }
       },
       "ClanSize": {
@@ -3367,6 +3370,122 @@
       "DayDurationInSeconds": {
         "label": "Day duration (seconds)",
         "description": "Length of a full day and night cycle in seconds. Default 1080."
+      },
+      "RconBindAddress": {
+        "label": "RCON bind address",
+        "placeholder": "Leave empty to use the server Address",
+        "description": "Optional IP address for the RCON socket; overrides the global Address setting when set."
+      },
+      "GameDifficultyPreset": {
+        "label": "Difficulty preset (host override)",
+        "description": "Optional GameDifficultyPreset from StreamingAssets/GameDifficultyPresets: Difficulty_Easy (Relaxed stats), Difficulty_Normal or Difficulty_Brutal. Leave empty to use GameDifficulty from ServerGameSettings.json.",
+        "options": {
+          "": "Not set - use GameDifficulty from ServerGameSettings.json",
+          "Difficulty_Easy": "Difficulty_Easy - Relaxed stats",
+          "Difficulty_Normal": "Difficulty_Normal - Normal stats",
+          "Difficulty_Brutal": "Difficulty_Brutal - Brutal stats"
+        }
+      },
+      "GameSettingsPreset": {
+        "label": "Game settings preset",
+        "placeholder": "Empty when using custom ServerGameSettings.json",
+        "description": "Loads a preset from StreamingAssets/GameSettingPresets such as StandardPvP or StandardPvE. Must be empty when you use your own ServerGameSettings.json."
+      },
+      "Address": {
+        "label": "Bind address",
+        "placeholder": "Leave empty to bind all interfaces",
+        "description": "Optional IP address the server binds to (Address in ServerHostSettings.json)."
+      },
+      "HideIPAddress": {
+        "label": "Hide IP address on EOS",
+        "description": "When true, EOS server listings hide the IP address and players connect through relay servers."
+      },
+      "ServerFps": {
+        "label": "Server FPS",
+        "description": "Target server tick rate in FPS. Default 30."
+      },
+      "LowerFPSWhenEmpty": {
+        "label": "Lower FPS when empty",
+        "description": "Run the server at a lower FPS target while no players are online."
+      },
+      "LowerFPSWhenEmptyValue": {
+        "label": "Lower FPS target",
+        "description": "FPS target used while the server is empty and LowerFPSWhenEmpty is true. Default 10."
+      },
+      "Secure": {
+        "label": "VAC secure mode",
+        "description": "Enable VAC protection. VAC-banned clients cannot connect."
+      },
+      "LanMode": {
+        "label": "LAN mode",
+        "description": "Enable LAN-only mode for local network play."
+      },
+      "AutoSaveSmartKeep": {
+        "label": "Auto-save smart keep",
+        "placeholder": "Empty to keep only AutoSaveCount backups",
+        "description": "Optional smart retention rule such as 10:1:1,60:0:1,120:0:1. Leave empty to keep just the last AutoSaveCount backups."
+      },
+      "ResetDaysInterval": {
+        "label": "Scheduled reset interval (days)",
+        "description": "Days between scheduled world resets/wipes. 0 disables scheduled resets. Default 0."
+      },
+      "DayOfReset": {
+        "label": "Day of reset",
+        "description": "Weekday required for a scheduled reset; Any relies only on ResetDaysInterval.",
+        "options": {
+          "Any": "Any (any day)",
+          "Monday": "Monday",
+          "Tuesday": "Tuesday",
+          "Wednesday": "Wednesday",
+          "Thursday": "Thursday",
+          "Friday": "Friday",
+          "Saturday": "Saturday",
+          "Sunday": "Sunday"
+        }
+      },
+      "SafeReconnectTime": {
+        "label": "Safe reconnect time (seconds)",
+        "description": "Seconds to keep reconnect slots for recently disconnected players. Default 300."
+      },
+      "SafeReconnectSlots": {
+        "label": "Safe reconnect slots",
+        "description": "Number of reconnect slots reserved for recently disconnected players. Default 10."
+      },
+      "PlayerDamageMode": {
+        "label": "Player damage mode",
+        "description": "Numeric PlayerDamageMode enum: 0 Always, 1 TimeRestricted to PvP windows (PvP only).",
+        "options": {
+          "0": "0 - Always",
+          "1": "1 - TimeRestricted"
+        }
+      },
+      "CastleHeartDamageMode": {
+        "label": "Castle heart damage mode",
+        "description": "Numeric CastleHeartDamageMode enum: 0 destroy only while decaying, 1 destroyable by players, 2 can be seized or destroyed.",
+        "options": {
+          "0": "0 - Destroy only while decaying",
+          "1": "1 - Destroyed by players",
+          "2": "2 - Seized or destroyed by players"
+        }
+      },
+      "SiegeWeaponHealth": {
+        "label": "Siege weapon health",
+        "description": "Numeric SiegeWeaponHealth enum from 0 VeryLow to 8 Max. Default in 1.1 is 4 VeryHigh.",
+        "options": {
+          "0": "0 - VeryLow (750 HP)",
+          "1": "1 - Low (1000 HP)",
+          "2": "2 - Normal (1250 HP)",
+          "3": "3 - High (1750 HP)",
+          "4": "4 - VeryHigh (2500 HP, 1.1 default)",
+          "5": "5 - MegaHigh (3250 HP)",
+          "6": "6 - UltraHigh (4000 HP)",
+          "7": "7 - CrazyHigh (5000 HP)",
+          "8": "8 - Max (7500 HP)"
+        }
+      },
+      "DurabilityDrainModifier": {
+        "label": "Durability drain modifier",
+        "description": "Scales durability loss on equipment. 1 is default; 0 disables durability drain."
       }
     },
     "output": {
@@ -3384,11 +3503,11 @@
     "faq": [
       {
         "q": "Where do ServerHostSettings.json and ServerGameSettings.json go?",
-        "a": "Place both files in VRisingServer_Data/StreamingAssets/Settings/ inside the V Rising dedicated server folder. Stop the server before replacing them, keep backups of the previous versions, and keep both files as strict JSON without comments."
+        "a": "Do not edit VRisingServer_Data/StreamingAssets/Settings/: those are default templates overwritten by Steam updates. Put overrides in %USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings (Windows default) or in <persistentDataPath>\\Settings when launching with -persistentDataPath (Docker: ./persistentdata/Settings mounted at /mnt/vrising/persistentdata/Settings). Saves live in <persistentDataPath>\\Saves. Stop the server before replacing files, keep both files as strict JSON without comments, and remember the priority: CLI flags / Docker env > <persistentDataPath>/Settings > StreamingAssets/Settings defaults."
       },
       {
         "q": "What is the difference between PvP and PvE and how does CastleDamageMode work?",
-        "a": "GameModeType PvP allows player combat and castle sieges, while PvE disables direct player damage. CastleDamageMode controls when enemy castles can be damaged: Never for no siege damage, Always for open PvP raiding, or TimeRestricted to limit raids to configured windows."
+        "a": "GameModeType uses numeric enums: 0 is PvE (no direct player damage), 1 is PvP (player combat and castle sieges). CastleDamageMode controls when enemy castles can be damaged: 0 Never, 1 Always, or 2 TimeRestricted to configured raid windows."
       },
       {
         "q": "What do TeleportBoundItems and BatBoundItems change?",
@@ -3396,18 +3515,18 @@
       },
       {
         "q": "How do clan size, difficulty and multipliers affect balance?",
-        "a": "ClanSize limits how many players can share a clan from 1 to 10. GameDifficulty selects Easy, Normal or Brutal. Multipliers such as InventoryStacksModifier, MaterialYieldModifier_Global, CraftRateModifier and BloodDrainModifier scale individual systems; 1 keeps the default balance."
+        "a": "ClanSize limits how many players can share a clan from 1 to 10. GameDifficulty is numeric: 0 Relaxed, 1 Normal, 2 Hard/Brutal (or use Difficulty_Easy / Difficulty_Normal / Difficulty_Brutal through GameDifficultyPreset). MaxConnectedUsers supports 1 to 128 players. Multipliers such as InventoryStacksModifier, MaterialYieldModifier_Global, CraftRateModifier, DurabilityDrainModifier and BloodDrainModifier scale individual systems; 1 keeps the default balance."
       },
       {
         "q": "Why does my V Rising server reject a JSON config file?",
-        "a": "JSON does not allow comments, trailing commas or single quotes. Check the file with jq . ServerHostSettings.json or python -m json.tool ServerGameSettings.json, and prefer this generator, which always outputs strict valid JSON with double quotes and numeric values."
+        "a": "JSON does not allow comments, trailing commas or single quotes. Check the file with jq . ServerHostSettings.json or python3 -m json.tool ServerGameSettings.json, prefer this generator, and keep GameSettingsPreset empty when you use a custom ServerGameSettings.json."
       }
     ]
   },
   "vRisingStartGenerator": {
     "meta": {
       "title": "V Rising Start Script & Docker Compose Generator — SrvCraft",
-      "description": "Generate a Windows .bat startup script or docker-compose.yml for your V Rising dedicated server with SteamCMD app 1829350, crash restart, ports and memory limits."
+      "description": "Generate a Windows .bat startup script or docker-compose.yml for your V Rising server with SteamCMD 1829350, crash restart, ports and memory."
     },
     "title": "V Rising Start Script & Docker Generator",
     "description": "Configure the server name, save name, ports and runtime options, then copy or download a Windows start_server.bat or Docker docker-compose.yml.",
@@ -3429,15 +3548,15 @@
       },
       "gamePort": {
         "label": "Game port",
-        "hint": "UDP 9876 by default. Open this port on the host firewall and match Port in ServerHostSettings.json."
+        "hint": "UDP 9876 by default. Passed as -gamePort and GAMEPORT; direct connect only needs the game port."
       },
       "queryPort": {
         "label": "Query port",
-        "hint": "UDP 9877 by default for server queries; match QueryPort in ServerHostSettings.json."
+        "hint": "UDP 9877 by default for server queries; passed as -queryPort and QUERYPORT. Both Port and QueryPort are needed for the server list."
       },
       "maxUsers": {
         "label": "Max users",
-        "hint": "Maximum connected players from 1 to 100. Match MaxConnectedUsers in ServerHostSettings.json."
+        "hint": "Maximum connected players from 1 to 128 (1.1 technical cap). 40 is a practical target; passed as -maxUsers and HOST_SETTINGS_MaxConnectedUsers."
       },
       "autoUpdate": {
         "label": "SteamCMD auto-update",
@@ -3472,21 +3591,30 @@
     "faq": [
       {
         "q": "How do I launch a V Rising dedicated server on Windows?",
-        "a": "Install the server with SteamCMD app 1829350 into a folder, place ServerHostSettings.json and ServerGameSettings.json in VRisingServer_Data/StreamingAssets/Settings/, then run the generated start_server.bat. The script can update through SteamCMD, starts VRisingServer.exe with -persistentDataPath and can restart it after a crash."
+        "a": "Install the server with SteamCMD app 1829350 into a folder, then place ServerHostSettings.json and ServerGameSettings.json in <persistentDataPath>/Settings (the generated launcher uses <server folder>/save-data/Settings; Windows default is %USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings). Do not edit StreamingAssets/Settings defaults. Run start_server.bat: it updates via SteamCMD, starts VRisingServer.exe with -persistentDataPath, -gamePort, -queryPort and -maxUsers, and restarts after a crash."
       },
       {
         "q": "Which ports must be open for a V Rising server?",
-        "a": "Open UDP 9876 for game traffic and UDP 9877 for server queries by default. If you change Port or QueryPort in ServerHostSettings.json and in the generated script or docker-compose.yml, open those UDP ports instead. Forward them on the host firewall and router or cloud security group."
+        "a": "Open UDP 9876 for game traffic and UDP 9877 for server queries by default. Both Port and QueryPort are needed for the server to appear in the server list; for direct connect, only Port is required. Add TCP 25575 only when Rcon.Enabled=true. If you change ports in the generator or ServerHostSettings.json, open those UDP ports on the host firewall and router or cloud security group."
       },
       {
         "q": "How do I run a V Rising server with Docker Compose?",
-        "a": "Save the generated docker-compose.yml, create a ./save-data folder next to it and run docker compose up -d. The stack uses trueosiris/vrising, publishes both UDP ports, sets the server name, save name, max users and TZ, mounts save-data and applies the memory limit. Update with docker compose pull && docker compose up -d."
+        "a": "Save the generated docker-compose.yml, create ./server and ./persistentdata next to it and run docker compose up -d. The official server is Windows-only, so the stack uses the community trueosiris/vrising Wine image with the CRLF-fixing entrypoint, publishes both UDP ports, sets SERVERNAME, WORLDNAME, GAMEPORT, QUERYPORT, HOST_SETTINGS_MaxConnectedUsers and TZ, and mounts /mnt/vrising/server and /mnt/vrising/persistentdata (Settings and Saves live in ./persistentdata). Update with docker compose pull && docker compose up -d. If the server is passworded, join via the in-game server browser instead of Steam."
       },
       {
         "q": "How does SteamCMD auto-update work in the generated files?",
         "a": "In start_server.bat the update toggle adds a steamcmd +force_install_dir ... +login anonymous +app_update 1829350 validate +quit call before launch, so SteamCMD must be in PATH. In docker-compose.yml it adds pull_policy: always so docker compose pull or up fetches the latest image."
       }
-    ]
+    ],
+    "errors": {
+      "portConflict": "Game port and query port must be different."
+    },
+    "notices": {
+      "precedence": "Settings priority: CLI flags / Docker env override <persistentDataPath>/Settings, which overrides StreamingAssets/Settings defaults (overwritten by updates).",
+      "rcon": "RCON is configured in ServerHostSettings.json (Rcon.Enabled, Port, Password); in Docker you must publish the RCON TCP port manually.",
+      "platform": "The official V Rising dedicated server is Windows-only. The trueosiris/vrising Docker image is a community Wine wrapper.",
+      "dockerPassword": "Docker README note: when the server is passworded, joining through Steam may fail - use the in-game server browser instead."
+    }
   },
   "sevenDaysConfigGenerator": {
     "meta": {
@@ -3842,11 +3970,11 @@
       "vRising": [
         {
           "q": "How much RAM does a V Rising dedicated server need?",
-          "a": "Start with 4 GB, add 0.25 GB per player, add 0 GB / 1 GB / 3 GB for Low / Standard / High castle and map activity, add 0 GB / 1 GB / 3 GB for None / BepInEx light / Heavy mods, then add 1 GB on Linux or 2 GB on Windows and round up to 6, 8, 12, 16, 24 or 32 GB."
+          "a": "Start with 4 GB, add 0.25 GB per player, add 0 GB / 1 GB / 3 GB for Low / Standard / High castle and map activity, add 0 GB / 1 GB / 3 GB for None / BepInEx light / Heavy mods, then add 1 GB on Linux or 2 GB on Windows and round up to 6, 8, 12, 16, 24, 32, 48 or 64 GB. The official player cap is 128; 40 players is a practical sizing target before moving to 48–64 GB and 8 vCPU."
         },
         {
           "q": "How many vCPU cores should I rent for V Rising?",
-          "a": "The calculator recommends 2 vCPU for up to 4 players on a quiet map, 4 vCPU for 5–12 players, 6 vCPU for 13–24 players or light mods, and 8 vCPU for 25–40 players or heavy modpacks. Pick 3.5 GHz+ single-core clock because castle updates, AI and raids are latency-sensitive."
+          "a": "The calculator recommends 2 vCPU for up to 4 players on a quiet map, 4 vCPU for 5–12 players, 6 vCPU for 13–24 players or light mods, and 8 vCPU for 25+ players or heavy modpacks (practical target around 40–128 slots). Pick 3.5 GHz+ single-core clock because castle updates, AI and raids are latency-sensitive."
         },
         {
           "q": "Why do castles and map activity increase RAM?",
@@ -4041,7 +4169,8 @@
       "kenshiRcon": "RCON — example port (Meitou has no default)",
       "kenshiWebAdmin": "Web admin — example port (Meitou has no default)",
       "zomboidRcon": "Project Zomboid RCON — admin only (optional)",
-      "valheimRpc": "Only for mods with RPC (game port + 2)"
+      "valheimRpc": "Only for mods with RPC (game port + 2)",
+      "vRisingRcon": "RCON - only when Rcon.Enabled=true"
     },
     "ui": {
       "setupHeading": "Game preset & network",

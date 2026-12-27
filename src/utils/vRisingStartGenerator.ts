@@ -14,9 +14,14 @@ export interface VRisingStartConfig {
   timezone: string;
 }
 
+export interface VRisingStartValidation {
+  valid: boolean;
+  portConflict: boolean;
+}
+
 export const VRISING_START_LIMITS = {
   port: { min: 1, max: 65535 },
-  maxUsers: { min: 1, max: 100 },
+  maxUsers: { min: 1, max: 128 },
 } as const;
 
 export function getDefaultVRisingStartConfig(lang: VRisingStartLang = 'en'): VRisingStartConfig {
@@ -40,6 +45,23 @@ export function buildVRisingStartToolUrl(lang: VRisingStartLang = 'en'): string 
 function clampInt(value: number, min: number, max: number, fallback: number): number {
   if (!Number.isFinite(value)) return fallback;
   return Math.min(max, Math.max(min, Math.round(value)));
+}
+
+export function validateVRisingStartConfig(config: VRisingStartConfig): VRisingStartValidation {
+  const gamePort = clampInt(
+    config.gamePort,
+    VRISING_START_LIMITS.port.min,
+    VRISING_START_LIMITS.port.max,
+    9876,
+  );
+  const queryPort = clampInt(
+    config.queryPort,
+    VRISING_START_LIMITS.port.min,
+    VRISING_START_LIMITS.port.max,
+    9877,
+  );
+  const portConflict = gamePort === queryPort;
+  return { valid: !portConflict, portConflict };
 }
 
 function sanitizeText(value: string): string {
@@ -115,6 +137,8 @@ export function generateVRisingWindowsScript(
     '  exit /b 1',
     ')',
     'if not exist "%DATA_DIR%" mkdir "%DATA_DIR%"',
+    'if not exist "%DATA_DIR%\\Settings" mkdir "%DATA_DIR%\\Settings"',
+    'if not exist "%DATA_DIR%\\Saves" mkdir "%DATA_DIR%\\Saves"',
     'if not exist "%LOG_DIR%" mkdir "%LOG_DIR%"',
     '',
   ];
@@ -133,9 +157,10 @@ export function generateVRisingWindowsScript(
   }
 
   lines.push(
+    'echo Settings priority: CLI flags / Docker env, then %DATA_DIR%\\Settings, then VRisingServer_Data\\StreamingAssets\\Settings.',
     'echo Starting V Rising server "%SERVER_NAME%" - save "%SAVE_NAME%", game port %GAME_PORT%, query port %QUERY_PORT%, max %MAX_USERS% users...',
-    'echo Keep Port, QueryPort and MaxConnectedUsers in ServerHostSettings.json in sync with these values.',
-    'VRisingServer.exe -persistentDataPath "%DATA_DIR%" -serverName "%SERVER_NAME%" -saveName "%SAVE_NAME%" -logFile "%LOG_DIR%\\VRisingServer.log"',
+    'echo Command-line flags override Port, QueryPort and MaxConnectedUsers from ServerHostSettings.json.',
+    'VRisingServer.exe -persistentDataPath "%DATA_DIR%" -serverName "%SERVER_NAME%" -saveName "%SAVE_NAME%" -gamePort %GAME_PORT% -queryPort %QUERY_PORT% -maxUsers %MAX_USERS% -logFile "%LOG_DIR%\\VRisingServer.log"',
     'if errorlevel 1 echo V Rising server exited with code %errorlevel%.',
   );
 
@@ -188,6 +213,7 @@ export function generateVRisingDockerCompose(
     '    image: trueosiris/vrising:latest',
     '    container_name: vrising',
     '    restart: unless-stopped',
+    '    entrypoint: ["/bin/bash", "-c", "sed -i \'s/\\\\r//g\' /start.sh && exec /bin/bash /start.sh"]',
   ];
 
   if (config.autoUpdate) {
@@ -199,14 +225,16 @@ export function generateVRisingDockerCompose(
     `      - "${gamePort}:${gamePort}/udp"`,
     `      - "${queryPort}:${queryPort}/udp"`,
     '    environment:',
+    `      TZ: "${timezone}"`,
     `      SERVERNAME: "${serverName}"`,
     `      WORLDNAME: "${saveName}"`,
-    `      GAME_PORT: "${gamePort}"`,
-    `      QUERY_PORT: "${queryPort}"`,
-    `      MAX_USERS: "${maxUsers}"`,
-    `      TZ: "${timezone}"`,
+    `      GAMEPORT: "${gamePort}"`,
+    `      QUERYPORT: "${queryPort}"`,
+    `      HOST_SETTINGS_MaxConnectedUsers: "${maxUsers}"`,
+    '      WINEDEBUG: "fixme-all"',
     '    volumes:',
-    '      - ./save-data:/data',
+    '      - ./server:/mnt/vrising/server',
+    '      - ./persistentdata:/mnt/vrising/persistentdata',
     '    deploy:',
     '      resources:',
     '        limits:',

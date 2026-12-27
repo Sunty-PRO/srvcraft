@@ -3221,15 +3221,18 @@
   "vRisingConfigGenerator": {
     "meta": {
       "title": "Генератор конфигов сервера V Rising — SrvCraft",
-      "description": "Создайте строгий JSON для выделенного сервера V Rising: ServerHostSettings.json и ServerGameSettings.json с PvP, PvE, сложностью Brutal и множителями."
+      "description": "Создайте строгий JSON 1.1 для сервера V Rising: ServerHostSettings.json и ServerGameSettings.json с числовыми enum, пресетами, PvP/PvE и множителями."
     },
     "title": "Генератор конфигов сервера V Rising",
     "description": "Настройте ServerHostSettings.json и ServerGameSettings.json с живым выводом строгого JSON — скопируйте или скачайте оба файла для выделенного сервера V Rising.",
     "sections": {
       "hostCore": "Настройки хоста сервера",
+      "presets": "Пресеты 1.1",
       "listing": "Видимость сервера и автосохранение",
+      "advancedHost": "Расширенные настройки хоста (1.1)",
       "rcon": "RCON",
       "gameplay": "Геймплей и правила замков",
+      "advancedCombat": "Бой и урон замкам (1.1)",
       "multipliers": "Игровые множители"
     },
     "fields": {
@@ -3255,15 +3258,15 @@
       },
       "Port": {
         "label": "Игровой порт",
-        "description": "UDP-порт игрового трафика. По умолчанию 9876; откройте 9876/udp и 9877/udp."
+        "description": "UDP-порт игрового трафика. По умолчанию 9876. Для списка серверов нужны оба порта, Port и QueryPort; для прямого подключения достаточно Port. Откройте 9876/udp и 9877/udp."
       },
       "QueryPort": {
         "label": "Query-порт",
-        "description": "UDP-порт запросов к списку серверов. По умолчанию 9877."
+        "description": "UDP-порт запросов к списку серверов. По умолчанию 9877. Для публичного списка серверов должны быть открыты оба порта — Port и QueryPort."
       },
       "MaxConnectedUsers": {
         "label": "Максимум игроков",
-        "description": "Максимальное число одновременно подключённых игроков. По умолчанию 40."
+        "description": "Максимальное число одновременно подключённых игроков, от 1 до 128. По умолчанию 40; 40 — практический ориентир, 128 — технический потолок 1.1."
       },
       "MaxConnectedAdmins": {
         "label": "Максимум админов",
@@ -3287,11 +3290,11 @@
       },
       "RconEnabled": {
         "label": "Включить RCON",
-        "description": "Включить удалённую консоль для админ-команд и внешних инструментов."
+        "description": "Включает RCON в ServerHostSettings.json. В Docker дополнительно пробросьте TCP-порт RCON вручную."
       },
       "RconPort": {
         "label": "Порт RCON",
-        "description": "TCP-порт для подключений RCON. По умолчанию 25575; ограничьте доступ доверенными IP."
+        "description": "TCP-порт для подключений RCON. По умолчанию 25575; в Docker пробросьте его вручную и ограничьте доступ доверенными IP."
       },
       "RconPassword": {
         "label": "Пароль RCON",
@@ -3300,28 +3303,28 @@
       },
       "GameDifficulty": {
         "label": "Сложность игры",
-        "description": "Пресет сложности: Easy, Normal или Brutal. На Brutal враги опаснее, а выживание суровее.",
+        "description": "Числовой enum GameDifficulty: 0 Relaxed, 1 Normal, 2 Hard/Brutal. На Brutal враги опаснее, а выживание суровее.",
         "options": {
-          "Easy": "Easy",
-          "Normal": "Normal",
-          "Brutal": "Brutal"
+          "0": "0 - Relaxed",
+          "1": "1 - Normal",
+          "2": "2 - Brutal (Hard)"
         }
       },
       "GameModeType": {
         "label": "Режим игры",
-        "description": "PvP включает конфликты между игроками и осады замков; PvE отключает прямой урон игрокам.",
+        "description": "Числовой enum GameModeType: 0 PvE отключает прямой урон игрокам, 1 PvP включает конфликты игроков и осады замков.",
         "options": {
-          "PvP": "PvP",
-          "PvE": "PvE"
+          "0": "0 - PvE",
+          "1": "1 - PvP"
         }
       },
       "CastleDamageMode": {
         "label": "Урон замкам",
-        "description": "Когда вражеские замки получают урон: Never, Always или TimeRestricted по окнам рейдов.",
+        "description": "Числовой enum CastleDamageMode: 0 Never, 1 Always, 2 TimeRestricted по окнам рейдов.",
         "options": {
-          "Never": "Never",
-          "Always": "Always",
-          "TimeRestricted": "TimeRestricted"
+          "0": "0 - Never",
+          "1": "1 - Always",
+          "2": "2 - TimeRestricted"
         }
       },
       "ClanSize": {
@@ -3367,6 +3370,122 @@
       "DayDurationInSeconds": {
         "label": "Длительность дня (секунды)",
         "description": "Длина полного цикла дня и ночи в секундах. По умолчанию 1080."
+      },
+      "RconBindAddress": {
+        "label": "Адрес привязки RCON",
+        "placeholder": "Оставьте пустым, чтобы использовать Address сервера",
+        "description": "Необязательный IP-адрес сокета RCON; при задании переопределяет глобальную настройку Address."
+      },
+      "GameDifficultyPreset": {
+        "label": "Пресет сложности (переопределение хоста)",
+        "description": "Необязательный GameDifficultyPreset из StreamingAssets/GameDifficultyPresets: Difficulty_Easy (статы Relaxed), Difficulty_Normal или Difficulty_Brutal. Оставьте пустым, чтобы использовать GameDifficulty из ServerGameSettings.json.",
+        "options": {
+          "": "Не задан - использовать GameDifficulty из ServerGameSettings.json",
+          "Difficulty_Easy": "Difficulty_Easy - статы Relaxed",
+          "Difficulty_Normal": "Difficulty_Normal - статы Normal",
+          "Difficulty_Brutal": "Difficulty_Brutal - статы Brutal"
+        }
+      },
+      "GameSettingsPreset": {
+        "label": "Пресет игровых настроек",
+        "placeholder": "Пусто при использовании своего ServerGameSettings.json",
+        "description": "Загружает пресет из StreamingAssets/GameSettingPresets, например StandardPvP или StandardPvE. Должен быть пустым при использовании собственного ServerGameSettings.json."
+      },
+      "Address": {
+        "label": "Адрес привязки",
+        "placeholder": "Оставьте пустым для всех интерфейсов",
+        "description": "Необязательный IP-адрес привязки сервера (Address в ServerHostSettings.json)."
+      },
+      "HideIPAddress": {
+        "label": "Скрывать IP-адрес в EOS",
+        "description": "Если true, в списке EOS скрывается IP-адрес, а игроки подключаются через relay-серверы."
+      },
+      "ServerFps": {
+        "label": "Server FPS",
+        "description": "Целевая частота тиков сервера в FPS. По умолчанию 30."
+      },
+      "LowerFPSWhenEmpty": {
+        "label": "Снижать FPS без игроков",
+        "description": "Работать с пониженной частотой FPS, пока на сервере нет игроков."
+      },
+      "LowerFPSWhenEmptyValue": {
+        "label": "Целевой FPS без игроков",
+        "description": "Целевой FPS при пустом сервере и включённом LowerFPSWhenEmpty. По умолчанию 10."
+      },
+      "Secure": {
+        "label": "Защита VAC",
+        "description": "Включает защиту VAC. Клиенты с баном VAC не смогут подключиться."
+      },
+      "LanMode": {
+        "label": "Режим LAN",
+        "description": "Включает режим только локальной сети для игры по LAN."
+      },
+      "AutoSaveSmartKeep": {
+        "label": "Умное хранение автосохранений",
+        "placeholder": "Пусто - хранить только AutoSaveCount копий",
+        "description": "Необязательное правило умного хранения, например 10:1:1,60:0:1,120:0:1. Оставьте пустым, чтобы хранить только последние AutoSaveCount копий."
+      },
+      "ResetDaysInterval": {
+        "label": "Интервал планового сброса (дни)",
+        "description": "Дни между плановыми сбросами мира. 0 отключает плановые сбросы. По умолчанию 0."
+      },
+      "DayOfReset": {
+        "label": "День сброса",
+        "description": "День недели для планового сброса; Any использует только ResetDaysInterval.",
+        "options": {
+          "Any": "Any (любой день)",
+          "Monday": "Monday (понедельник)",
+          "Tuesday": "Tuesday (вторник)",
+          "Wednesday": "Wednesday (среда)",
+          "Thursday": "Thursday (четверг)",
+          "Friday": "Friday (пятница)",
+          "Saturday": "Saturday (суббота)",
+          "Sunday": "Sunday (воскресенье)"
+        }
+      },
+      "SafeReconnectTime": {
+        "label": "Время безопасного переподключения (секунды)",
+        "description": "Сколько секунд хранить слоты переподключения для недавно отключившихся игроков. По умолчанию 300."
+      },
+      "SafeReconnectSlots": {
+        "label": "Слоты безопасного переподключения",
+        "description": "Число слотов переподключения для недавно отключившихся игроков. По умолчанию 10."
+      },
+      "PlayerDamageMode": {
+        "label": "Урон игрокам",
+        "description": "Числовой enum PlayerDamageMode: 0 Always, 1 TimeRestricted по окнам PvP (только для PvP).",
+        "options": {
+          "0": "0 - Always",
+          "1": "1 - TimeRestricted"
+        }
+      },
+      "CastleHeartDamageMode": {
+        "label": "Урон сердцу замка",
+        "description": "Числовой enum CastleHeartDamageMode: 0 уничтожение только при распаде, 1 можно уничтожить игроками, 2 можно захватить или уничтожить.",
+        "options": {
+          "0": "0 - Только при распаде",
+          "1": "1 - Уничтожается игроками",
+          "2": "2 - Захват или уничтожение игроками"
+        }
+      },
+      "SiegeWeaponHealth": {
+        "label": "Прочность осадных орудий",
+        "description": "Числовой enum SiegeWeaponHealth от 0 VeryLow до 8 Max. По умолчанию в 1.1 — 4 VeryHigh.",
+        "options": {
+          "0": "0 - VeryLow (750 HP)",
+          "1": "1 - Low (1000 HP)",
+          "2": "2 - Normal (1250 HP)",
+          "3": "3 - High (1750 HP)",
+          "4": "4 - VeryHigh (2500 HP, по умолчанию 1.1)",
+          "5": "5 - MegaHigh (3250 HP)",
+          "6": "6 - UltraHigh (4000 HP)",
+          "7": "7 - CrazyHigh (5000 HP)",
+          "8": "8 - Max (7500 HP)"
+        }
+      },
+      "DurabilityDrainModifier": {
+        "label": "Множитель износа экипировки",
+        "description": "Масштабирует износ экипировки. 1 — по умолчанию; 0 отключает износ."
       }
     },
     "output": {
@@ -3384,11 +3503,11 @@
     "faq": [
       {
         "q": "Куда положить ServerHostSettings.json и ServerGameSettings.json?",
-        "a": "Положите оба файла в VRisingServer_Data/StreamingAssets/Settings/ в папке выделенного сервера V Rising. Остановите сервер перед заменой, сохраните резервные копии старых версий и держите файлы строгим JSON без комментариев."
+        "a": "Не редактируйте VRisingServer_Data/StreamingAssets/Settings/: это шаблоны по умолчанию, которые перезаписываются обновлениями Steam. Кладите переопределения в %USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings (путь по умолчанию в Windows) или в <persistentDataPath>\\Settings при запуске с -persistentDataPath (Docker: ./persistentdata/Settings, смонтированный в /mnt/vrising/persistentdata/Settings). Сохранения лежат в <persistentDataPath>\\Saves. Остановите сервер перед заменой файлов, держите оба файла строгим JSON без комментариев и помните приоритет: флаги CLI / env Docker > <persistentDataPath>/Settings > дефолты StreamingAssets/Settings."
       },
       {
         "q": "Чем отличаются PvP и PvE и как работает CastleDamageMode?",
-        "a": "GameModeType PvP разрешает бой между игроками и осады замков, а PvE отключает прямой урон игрокам. CastleDamageMode определяет, когда вражеские замки получают урон: Never — без урона, Always — открытые рейды, TimeRestricted — рейды только в заданные окна."
+        "a": "GameModeType использует числовые enum: 0 — PvE (без прямого урона игрокам), 1 — PvP (бой игроков и осады замков). CastleDamageMode определяет, когда вражеские замки получают урон: 0 Never, 1 Always или 2 TimeRestricted по заданным окнам рейдов."
       },
       {
         "q": "Что меняют TeleportBoundItems и BatBoundItems?",
@@ -3396,18 +3515,18 @@
       },
       {
         "q": "Как размер клана, сложность и множители влияют на баланс?",
-        "a": "ClanSize ограничивает число участников клана от 1 до 10. GameDifficulty выбирает Easy, Normal или Brutal. Множители InventoryStacksModifier, MaterialYieldModifier_Global, CraftRateModifier и BloodDrainModifier масштабируют отдельные системы; 1 сохраняет стандартный баланс."
+        "a": "ClanSize ограничивает число участников клана от 1 до 10. GameDifficulty задаётся числом: 0 Relaxed, 1 Normal, 2 Hard/Brutal (или пресеты Difficulty_Easy / Difficulty_Normal / Difficulty_Brutal через GameDifficultyPreset). MaxConnectedUsers поддерживает от 1 до 128 игроков. Множители InventoryStacksModifier, MaterialYieldModifier_Global, CraftRateModifier, DurabilityDrainModifier и BloodDrainModifier масштабируют отдельные системы; 1 сохраняет стандартный баланс."
       },
       {
         "q": "Почему сервер V Rising не принимает JSON-конфиг?",
-        "a": "JSON не допускает комментариев, висячих запятых и одинарных кавычек. Проверьте файл командой jq . ServerHostSettings.json или python -m json.tool ServerGameSettings.json и используйте этот генератор — он всегда выдаёт строгий валидный JSON с двойными кавычками и числами."
+        "a": "JSON не допускает комментариев, висячих запятых и одинарных кавычек. Проверьте файл командой jq . ServerHostSettings.json или python3 -m json.tool ServerGameSettings.json, используйте этот генератор и оставляйте GameSettingsPreset пустым при использовании собственного ServerGameSettings.json."
       }
     ]
   },
   "vRisingStartGenerator": {
     "meta": {
       "title": "Генератор скрипта запуска и Docker для V Rising — SrvCraft",
-      "description": "Сгенерируйте .bat для Windows или docker-compose.yml для выделенного сервера V Rising с SteamCMD app 1829350, перезапуском при сбое, портами и лимитом памяти."
+      "description": "Сгенерируйте .bat для Windows или docker-compose.yml для сервера V Rising со SteamCMD 1829350, перезапуском при сбое, портами и лимитом памяти."
     },
     "title": "Генератор скрипта запуска и Docker для V Rising",
     "description": "Укажите название сервера, имя сохранения, порты и параметры запуска, затем скопируйте или скачайте start_server.bat для Windows или docker-compose.yml.",
@@ -3429,15 +3548,15 @@
       },
       "gamePort": {
         "label": "Игровой порт",
-        "hint": "UDP 9876 по умолчанию. Откройте порт в файрволе хоста и синхронизируйте с Port в ServerHostSettings.json."
+        "hint": "UDP 9876 по умолчанию. Передаётся через -gamePort и GAMEPORT; для прямого подключения достаточно игрового порта."
       },
       "queryPort": {
         "label": "Query-порт",
-        "hint": "UDP 9877 по умолчанию для запросов сервера; синхронизируйте с QueryPort в ServerHostSettings.json."
+        "hint": "UDP 9877 по умолчанию для запросов сервера; передаётся через -queryPort и QUERYPORT. Для списка серверов нужны оба порта — Port и QueryPort."
       },
       "maxUsers": {
         "label": "Максимум игроков",
-        "hint": "Максимум подключённых игроков от 1 до 100. Синхронизируйте с MaxConnectedUsers в ServerHostSettings.json."
+        "hint": "Максимум подключённых игроков от 1 до 128 (технический потолок 1.1). 40 — практический ориентир; передаётся через -maxUsers и HOST_SETTINGS_MaxConnectedUsers."
       },
       "autoUpdate": {
         "label": "Автообновление SteamCMD",
@@ -3472,21 +3591,30 @@
     "faq": [
       {
         "q": "Как запустить выделенный сервер V Rising на Windows?",
-        "a": "Установите сервер через SteamCMD app 1829350 в отдельную папку, положите ServerHostSettings.json и ServerGameSettings.json в VRisingServer_Data/StreamingAssets/Settings/ и запустите сгенерированный start_server.bat. Скрипт может обновиться через SteamCMD, запускает VRisingServer.exe с -persistentDataPath и перезапускает его после сбоя."
+        "a": "Установите сервер через SteamCMD app 1829350 в отдельную папку, затем положите ServerHostSettings.json и ServerGameSettings.json в <persistentDataPath>/Settings (сгенерированный лаунчер использует <папка сервера>/save-data/Settings; путь Windows по умолчанию — %USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings). Не редактируйте дефолты в StreamingAssets/Settings. Запустите start_server.bat: он обновляется через SteamCMD, запускает VRisingServer.exe с -persistentDataPath, -gamePort, -queryPort и -maxUsers и перезапускает сервер после сбоя."
       },
       {
         "q": "Какие порты нужно открыть для сервера V Rising?",
-        "a": "Откройте UDP 9876 для игрового трафика и UDP 9877 для запросов к серверу по умолчанию. Если вы меняете Port или QueryPort в ServerHostSettings.json, а также в скрипте или docker-compose.yml, откройте эти UDP-порты. Пробросьте их в файрволе хоста и роутера или security group облака."
+        "a": "Откройте UDP 9876 для игрового трафика и UDP 9877 для запросов к серверу по умолчанию. Оба порта, Port и QueryPort, нужны для появления в списке серверов; для прямого подключения достаточно Port. TCP 25575 открывайте только при Rcon.Enabled=true. Если вы меняете порты в генераторе или ServerHostSettings.json, откройте эти UDP-порты в файрволе хоста и роутера или security group облака."
       },
       {
         "q": "Как запустить сервер V Rising через Docker Compose?",
-        "a": "Сохраните сгенерированный docker-compose.yml, создайте рядом папку ./save-data и выполните docker compose up -d. Стек использует trueosiris/vrising, публикует оба UDP-порта, задаёт название сервера, имя сохранения, максимум игроков и TZ, монтирует save-data и применяет лимит памяти. Обновление: docker compose pull && docker compose up -d."
+        "a": "Сохраните сгенерированный docker-compose.yml, создайте рядом папки ./server и ./persistentdata и выполните docker compose up -d. Официальный сервер выпускается только под Windows, поэтому стек использует community-образ trueosiris/vrising через Wine с entrypoint для CRLF, публикует оба UDP-порта, задаёт SERVERNAME, WORLDNAME, GAMEPORT, QUERYPORT, HOST_SETTINGS_MaxConnectedUsers и TZ и монтирует /mnt/vrising/server и /mnt/vrising/persistentdata (Settings и Saves лежат в ./persistentdata). Обновление: docker compose pull && docker compose up -d. Если на сервере стоит пароль, заходите через список серверов в игре, а не через Steam."
       },
       {
         "q": "Как работает автообновление SteamCMD в сгенерированных файлах?",
         "a": "В start_server.bat переключатель добавляет вызов steamcmd +force_install_dir ... +login anonymous +app_update 1829350 validate +quit перед запуском, поэтому steamcmd должен быть в PATH. В docker-compose.yml добавляется pull_policy: always, чтобы docker compose pull или up получал свежий образ."
       }
-    ]
+    ],
+    "errors": {
+      "portConflict": "Игровой порт и query-порт должны отличаться."
+    },
+    "notices": {
+      "precedence": "Приоритет настроек: флаги CLI / env Docker переопределяют <persistentDataPath>/Settings, а они переопределяют дефолты StreamingAssets/Settings (перезаписываются обновлениями).",
+      "rcon": "RCON настраивается в ServerHostSettings.json (Rcon.Enabled, Port, Password); в Docker нужно вручную пробросить TCP-порт RCON.",
+      "platform": "Официальный выделенный сервер V Rising выпускается только под Windows. Docker-образ trueosiris/vrising — community-обёртка через Wine.",
+      "dockerPassword": "Примечание README Docker: если на сервере стоит пароль, подключение через Steam может не работать — используйте список серверов в игре."
+    }
   },
   "sevenDaysConfigGenerator": {
     "meta": {
@@ -3842,11 +3970,11 @@
       "vRising": [
         {
           "q": "Сколько RAM нужно выделенному серверу V Rising?",
-          "a": "Начните с 4 ГБ, добавьте 0,25 ГБ на игрока, 0 / 1 / 3 ГБ за низкую / стандартную / высокую активность замков и карты, 0 / 1 / 3 ГБ за отсутствие / лёгкие моды BepInEx / тяжёлый модпак, затем 1 ГБ для Linux или 2 ГБ для Windows и округлите вверх до 6, 8, 12, 16, 24 или 32 ГБ."
+          "a": "Начните с 4 ГБ, добавьте 0,25 ГБ на игрока, 0 / 1 / 3 ГБ за низкую / стандартную / высокую активность замков и карты, 0 / 1 / 3 ГБ за отсутствие / лёгкие моды BepInEx / тяжёлый модпак, затем 1 ГБ для Linux или 2 ГБ для Windows и округлите вверх до 6, 8, 12, 16, 24, 32, 48 или 64 ГБ. Официальный лимит — 128 игроков; 40 игроков — практический ориентир, после которого стоит планировать 48–64 ГБ RAM и 8 vCPU."
         },
         {
           "q": "Сколько vCPU арендовать для V Rising?",
-          "a": "Калькулятор советует 2 vCPU до 4 игроков на спокойной карте, 4 vCPU для 5–12 игроков, 6 vCPU для 13–24 игроков или лёгких модов и 8 vCPU для 25–40 игроков или тяжёлых модпаков. Ориентируйтесь на частоту от 3,5 ГГц: обновления замков, ИИ и рейды чувствительны к задержкам."
+          "a": "Калькулятор советует 2 vCPU до 4 игроков на спокойной карте, 4 vCPU для 5–12 игроков, 6 vCPU для 13–24 игроков или лёгких модов и 8 vCPU для 25+ игроков или тяжёлых модпаков (практический ориентир — около 40–128 слотов). Ориентируйтесь на частоту от 3,5 ГГц: обновления замков, ИИ и рейды чувствительны к задержкам."
         },
         {
           "q": "Почему замки и активность карты увеличивают расход RAM?",
@@ -4041,7 +4169,8 @@
       "kenshiRcon": "RCON — пример порта (у Meitou нет порта по умолчанию)",
       "kenshiWebAdmin": "Веб-админка — пример порта (у Meitou нет порта по умолчанию)",
       "zomboidRcon": "Project Zomboid RCON — только для админов (опционально)",
-      "valheimRpc": "Только для модов с RPC (игровой порт + 2)"
+      "valheimRpc": "Только для модов с RPC (игровой порт + 2)",
+      "vRisingRcon": "RCON - только при Rcon.Enabled=true"
     },
     "ui": {
       "setupHeading": "Пресет игры и сеть",

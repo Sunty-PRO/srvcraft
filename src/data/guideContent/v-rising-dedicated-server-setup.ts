@@ -8,7 +8,7 @@ const steamCmdWindowsCode = [
 const windowsStartBatCode = [
   '@echo off',
   'cd /d C:\\Servers\\VRising',
-  'VRisingServer.exe -persistentDataPath "C:\\Servers\\VRising\\save-data"',
+  'VRisingServer.exe -persistentDataPath "C:\\Servers\\VRising\\save-data" -gamePort 9876 -queryPort 9877 -maxUsers 40',
   'pause',
 ].join('\n');
 
@@ -22,22 +22,25 @@ const dockerComposeCode = [
   '    image: trueosiris/vrising:latest',
   '    container_name: vrising',
   '    restart: unless-stopped',
+  '    entrypoint: ["/bin/bash", "-c", "sed -i \'s/\\\\r//g\' /start.sh && exec /bin/bash /start.sh"]',
   '    ports:',
   '      - "9876:9876/udp"',
   '      - "9877:9877/udp"',
   '    environment:',
   '      SERVERNAME: "SrvCraft V Rising"',
   '      WORLDNAME: "world1"',
-  '      GAME_PORT: "9876"',
-  '      QUERY_PORT: "9877"',
-  '      MAX_USERS: "40"',
+  '      GAMEPORT: "9876"',
+  '      QUERYPORT: "9877"',
+  '      HOST_SETTINGS_MaxConnectedUsers: "40"',
   '      TZ: "UTC"',
+  '      WINEDEBUG: "fixme-all"',
   '    volumes:',
-  '      - ./save-data:/data',
+  '      - ./server:/mnt/vrising/server',
+  '      - ./persistentdata:/mnt/vrising/persistentdata',
 ].join('\n');
 
 const composeRunCode = [
-  'mkdir -p save-data',
+  'mkdir -p server persistentdata',
   'docker compose up -d',
   'docker compose logs -f vrising',
 ].join('\n');
@@ -58,7 +61,7 @@ const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'V Rising runs as a standalone dedicated server installed through SteamCMD app `1829350`. The server listens on UDP `9876` for game traffic and UDP `9877` for server-browser queries, and reads its settings from `ServerHostSettings.json` and `ServerGameSettings.json` inside `VRisingServer_Data/StreamingAssets/Settings/`. This guide gets a clean server running on Windows, Linux or Docker and verifies that players can join.',
+      text: 'V Rising runs as a standalone dedicated server installed through SteamCMD app `1829350`. The official server is Windows-only; on Linux it runs through the community `trueosiris/vrising` Docker image with Wine. The server listens on UDP `9876` for game traffic and UDP `9877` for server-browser queries. Do not edit the default templates in `VRisingServer_Data/StreamingAssets/Settings/` because Steam updates overwrite them: put `ServerHostSettings.json` and `ServerGameSettings.json` in `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings` on Windows or in `<persistentDataPath>/Settings` when you launch with `-persistentDataPath`. This guide gets a clean server running on Windows, Linux or Docker and verifies that players can join.',
     },
     {
       type: 'heading',
@@ -68,10 +71,10 @@ const content: GuideContent = {
     {
       type: 'list',
       items: [
-        'A host with 2 vCPU and 4–6 GB RAM for a small 4-player server; plan 8–12 GB for 10 players and 16–32 GB for a full 40-slot public server.',
+        'A host with 2 vCPU and 4–6 GB RAM for a small 4-player server; plan 8–12 GB for 10 players and 16–32 GB for a full 40-slot public server (the official 1.1 cap is 128 players, with 40 as a practical planning tier).',
         'SteamCMD installed and able to reach Steam content servers.',
-        'UDP `9876` and UDP `9877` open on the VPS firewall and on your hosting provider firewall or security group.',
-        'A public IPv4 address; players connect by server name or through the server browser.',
+        'UDP `9876` and UDP `9877` open on the VPS firewall and on your hosting provider firewall or security group. Both `Port` and `QueryPort` are needed for the server list; direct connect only needs `Port`.',
+        'A public IPv4 address; players connect through the server browser or directly by IP and port.',
       ],
     },
     {
@@ -81,7 +84,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and install app `1829350` into `C:\\Servers\\VRising`. You can also install V Rising Dedicated Server from the Steam Library > Tools tab and use its `steamapps\\common` folder instead. Install the Visual C++ Redistributable 2015–2022 x64 if `VRisingServer.exe` exits with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`. Place `ServerHostSettings.json` and `ServerGameSettings.json` in `VRisingServer_Data\\StreamingAssets\\Settings\\`, then generate `start_server.bat` in the [V Rising Startup Script Generator](/en/v-rising/start-script-generator/) (choose the Windows `.bat` tab).',
+      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and install app `1829350` into `C:\\Servers\\VRising`. You can also install V Rising Dedicated Server from the Steam Library > Tools tab and use its `steamapps\\common` folder instead. Install the Visual C++ Redistributable 2015–2022 x64 if `VRisingServer.exe` exits with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`. Place `ServerHostSettings.json` and `ServerGameSettings.json` in the persistent `Settings` folder — `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings` by default, or `C:\\Servers\\VRising\\save-data\\Settings` when using the generated `-persistentDataPath` launcher. Leave `VRisingServer_Data\\StreamingAssets\\Settings` as the untouched default templates, then generate `start_server.bat` in the [V Rising Startup Script Generator](/en/v-rising/start-script-generator/) (choose the Windows `.bat` tab). Saves go to `<persistentDataPath>\\Saves`.',
     },
     {
       type: 'code',
@@ -103,17 +106,27 @@ const content: GuideContent = {
       type: 'table',
       headers: ['Linux', 'Windows'],
       rows: [
-        ['Server files: `/opt/vrising/` (Docker mounts `./save-data:/data`)', 'Server files: `C:\\Servers\\VRising\\`'],
         [
-          'Settings: `VRisingServer_Data/StreamingAssets/Settings/`',
-          'Settings: `C:\\Servers\\VRising\\VRisingServer_Data\\StreamingAssets\\Settings\\`',
+          'Server files: `./server` mounted to `/mnt/vrising/server` (overwritten by updates, plus `./persistentdata` mounted to `/mnt/vrising/persistentdata`)',
+          'Server files: `C:\\Servers\\VRising\\`',
         ],
         [
-          'Save data: `save-data/` mounted at `/data` in Docker',
-          'Save data: `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\` or the folder passed to `-persistentDataPath`',
+          'Settings: `./persistentdata/Settings` (container `/mnt/vrising/persistentdata/Settings`)',
+          'Settings: `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings\\` or `<persistentDataPath>\\Settings\\` (launcher: `C:\\Servers\\VRising\\save-data\\Settings\\`)',
         ],
-        ['Logs: `logs/VRisingServer.log` in the save-data volume', 'Logs: `C:\\Servers\\VRising\\logs\\VRisingServer.log`'],
+        [
+          'Save data: `./persistentdata/Saves` (container `/mnt/vrising/persistentdata/Saves`)',
+          'Save data: `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Saves\\` or `<persistentDataPath>\\Saves\\`',
+        ],
+        [
+          'Logs: `docker compose logs -f vrising` (or the log file inside `./server`)',
+          'Logs: `C:\\Servers\\VRising\\logs\\VRisingServer.log`',
+        ],
       ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Settings priority is: CLI flags / Docker env > `<persistentDataPath>/Settings` > `VRisingServer_Data/StreamingAssets/Settings` defaults. In other words, `-gamePort`, `-queryPort`, `-maxUsers` or `HOST_SETTINGS_*`/`GAME_SETTINGS_*` variables win over JSON files in the persistent folder, which in turn win over the updateable default templates.',
     },
     {
       type: 'paragraph',
@@ -132,7 +145,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The dedicated server binary is a Windows executable, so on Linux the community `trueosiris/vrising` image wraps Wine, SteamCMD and restart handling. Write a Compose file that publishes both UDP ports and mounts `save-data` so worlds survive container updates:',
+      text: 'The official V Rising dedicated server is released only for Windows. On Linux the community `trueosiris/vrising` image wraps Wine and SteamCMD, and the current image needs an `entrypoint` that strips CRLF from `/start.sh`. The image mounts `/mnt/vrising/server` for Steam files (replaced on updates) and `/mnt/vrising/persistentdata` for `Settings/` and `Saves/`; the image copies default settings into `persistentdata/Settings` on first start and its `HOST_SETTINGS_*` / `GAME_SETTINGS_*` variables override JSON values (nested keys use `__`, e.g. `HOST_SETTINGS_Rcon__Enabled=true`). Publish both UDP ports, and if you enable RCON, publish TCP 25575 manually. Docker README note: when the server is passworded, joining via Steam may not work — use the in-game server browser instead.',
     },
     {
       type: 'code',
@@ -153,7 +166,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'V Rising uses UDP only. Open `9876` for game traffic and `9877` for the query port, or both as a range. On Ubuntu with ufw:',
+      text: 'V Rising uses UDP only. Open `9876` (Port) and `9877` (QueryPort) as a range to appear in the server list; for direct connect only the game port `9876` is required. On Ubuntu with ufw:',
     },
     {
       type: 'code',
@@ -165,7 +178,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Open ports on both firewalls',
-      text: 'A local `ufw allow` does not help if your hosting provider firewall or cloud security group blocks UDP 9876–9877. Open both UDP ports there as well, and do not forward TCP for game traffic. Generate the matching UDP rules and router forwarding rows in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=v-rising).',
+      text: 'A local `ufw allow` does not help if your hosting provider firewall or cloud security group blocks UDP 9876–9877. Open both UDP ports there as well, and do not forward TCP for game traffic. Add TCP 25575 only when `Rcon.Enabled` is true. Generate the matching rules and router forwarding rows in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=v-rising).',
     },
     {
       type: 'heading',
@@ -174,7 +187,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'V Rising splits configuration into two strict JSON files: `ServerHostSettings.json` for name, ports, player cap, auto-save and RCON, and `ServerGameSettings.json` for PvP or PvE, difficulty, castle damage, clan size and multipliers. Stop the server before replacing them and avoid comments, trailing commas and single quotes. Build both files without syntax mistakes in the SrvCraft generators:',
+      text: 'V Rising splits configuration into two strict JSON files placed in `<persistentDataPath>/Settings` (Docker: `./persistentdata/Settings`, Windows default: `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings`): `ServerHostSettings.json` for name, ports, player cap, presets, auto-save and RCON, and `ServerGameSettings.json` for PvP or PvE, numeric difficulty/mode/damage enums, clan size and multipliers. Keep `GameSettingsPreset` empty when using a custom `ServerGameSettings.json`. Stop the server before replacing them and avoid comments, trailing commas and single quotes. Build both files without syntax mistakes in the SrvCraft generators:',
     },
     {
       type: 'toolCard',
@@ -195,8 +208,8 @@ const content: GuideContent = {
       items: [
         'Check logs (`docker compose logs -f vrising`, `logs\\VRisingServer.log` or the server console) for startup errors and confirm the world loaded.',
         'Confirm UDP listeners on the host: `9876` game and `9877` query by default.',
-        'Join from the game client by server name or with the server IP, creating a vampire and confirming the world save appears under `save-data`.',
-        'Stop the server once, copy the `save-data` folder somewhere safe, and restart to confirm persistence.',
+        'Join from the game client via the server browser, or directly by IP and port; if the server is passworded and Docker Steam join fails, use the in-game server browser. Create a vampire and confirm the world save appears in `<persistentDataPath>\\Saves` (Docker: `./persistentdata/Saves`).',
+        'Stop the server once, copy the whole persistent folder (`save-data` or `./persistentdata`, including `Settings/` and `Saves/`) somewhere safe, and restart to confirm persistence.',
       ],
     },
     {
@@ -209,7 +222,7 @@ const content: GuideContent = {
   ru: [
     {
       type: 'paragraph',
-      text: 'V Rising работает как отдельный выделенный сервер, устанавливаемый через SteamCMD (app `1829350`). Сервер слушает UDP `9876` для игрового трафика и UDP `9877` для запросов списка серверов, а настройки читает из `ServerHostSettings.json` и `ServerGameSettings.json` в папке `VRisingServer_Data/StreamingAssets/Settings/`. Этот гайд поможет чисто запустить сервер на Windows, Linux или в Docker и проверить подключение игроков.',
+      text: 'V Rising работает как отдельный выделенный сервер, устанавливаемый через SteamCMD (app `1829350`). Официальный сервер выпускается только под Windows; на Linux его запускают через community-образ `trueosiris/vrising` с Wine. Сервер слушает UDP `9876` для игрового трафика и UDP `9877` для запросов списка серверов. Не редактируйте шаблоны по умолчанию в `VRisingServer_Data/StreamingAssets/Settings/` — обновления Steam их перезаписывают: кладите `ServerHostSettings.json` и `ServerGameSettings.json` в `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings` в Windows или в `<persistentDataPath>/Settings` при запуске с `-persistentDataPath`. Этот гайд поможет чисто запустить сервер на Windows, Linux или в Docker и проверить подключение игроков.',
     },
     {
       type: 'heading',
@@ -219,10 +232,10 @@ const content: GuideContent = {
     {
       type: 'list',
       items: [
-        'Хост с 2 vCPU и 4–6 ГБ RAM для небольшого сервера на 4 игроков; планируйте 8–12 ГБ на 10 игроков и 16–32 ГБ для публичного сервера на 40 слотов.',
+        'Хост с 2 vCPU и 4–6 ГБ RAM для небольшого сервера на 4 игроков; планируйте 8–12 ГБ на 10 игроков и 16–32 ГБ для публичного сервера на 40 слотов (официальный лимит 1.1 — 128 игроков, а 40 — практический ориентир).',
         'Установленный SteamCMD с доступом к серверам загрузки Steam.',
-        'Открытые UDP `9876` и UDP `9877` в файрволе VPS и в файрволе или security group хостинг-провайдера.',
-        'Публичный IPv4-адрес; игроки подключаются по названию сервера или через список серверов.',
+        'Открытые UDP `9876` и UDP `9877` в файрволе VPS и в файрволе или security group хостинг-провайдера. Для списка серверов нужны оба порта, `Port` и `QueryPort`; для прямого подключения достаточно `Port`.',
+        'Публичный IPv4-адрес; игроки подключаются через список серверов или напрямую по IP и порту.',
       ],
     },
     {
@@ -232,7 +245,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и установите app `1829350` в `C:\\Servers\\VRising`. Также можно установить V Rising Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common`. Установите Visual C++ Redistributable 2015–2022 x64, если `VRisingServer.exe` завершается с ошибкой об отсутствии `VCRUNTIME140.dll` или `MSVCP140.dll`. Положите `ServerHostSettings.json` и `ServerGameSettings.json` в `VRisingServer_Data\\StreamingAssets\\Settings\\`, затем сгенерируйте `start_server.bat` в [генераторе скрипта запуска V Rising](/ru/v-rising/start-script-generator/) (вкладка Windows `.bat`).',
+      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и установите app `1829350` в `C:\\Servers\\VRising`. Также можно установить V Rising Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common`. Установите Visual C++ Redistributable 2015–2022 x64, если `VRisingServer.exe` завершается с ошибкой об отсутствии `VCRUNTIME140.dll` или `MSVCP140.dll`. Положите `ServerHostSettings.json` и `ServerGameSettings.json` в persistent-папку `Settings` — по умолчанию `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings` или `C:\\Servers\\VRising\\save-data\\Settings` при использовании сгенерированного лаунчера с `-persistentDataPath`. Не трогайте `VRisingServer_Data\\StreamingAssets\\Settings` — там дефолтные шаблоны, затем сгенерируйте `start_server.bat` в [генераторе скрипта запуска V Rising](/ru/v-rising/start-script-generator/) (вкладка Windows `.bat`). Сохранения лежат в `<persistentDataPath>\\Saves`.',
     },
     {
       type: 'code',
@@ -254,17 +267,27 @@ const content: GuideContent = {
       type: 'table',
       headers: ['Linux', 'Windows'],
       rows: [
-        ['Файлы сервера: `/opt/vrising/` (в Docker монтируется `./save-data:/data`)', 'Файлы сервера: `C:\\Servers\\VRising\\`'],
         [
-          'Настройки: `VRisingServer_Data/StreamingAssets/Settings/`',
-          'Настройки: `C:\\Servers\\VRising\\VRisingServer_Data\\StreamingAssets\\Settings\\`',
+          'Файлы сервера: `./server` смонтирован в `/mnt/vrising/server` (перезаписывается обновлениями; плюс `./persistentdata` в `/mnt/vrising/persistentdata`)',
+          'Файлы сервера: `C:\\Servers\\VRising\\`',
         ],
         [
-          'Сохранения: `save-data/` смонтирован в `/data` в Docker',
-          'Сохранения: `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\` или папка из `-persistentDataPath`',
+          'Настройки: `./persistentdata/Settings` (в контейнере `/mnt/vrising/persistentdata/Settings`)',
+          'Настройки: `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings\\` или `<persistentDataPath>\\Settings\\` (лаунчер: `C:\\Servers\\VRising\\save-data\\Settings\\`)',
         ],
-        ['Логи: `logs/VRisingServer.log` в томе save-data', 'Логи: `C:\\Servers\\VRising\\logs\\VRisingServer.log`'],
+        [
+          'Сохранения: `./persistentdata/Saves` (в контейнере `/mnt/vrising/persistentdata/Saves`)',
+          'Сохранения: `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Saves\\` или `<persistentDataPath>\\Saves\\`',
+        ],
+        [
+          'Логи: `docker compose logs -f vrising` (или файл лога в `./server`)',
+          'Логи: `C:\\Servers\\VRising\\logs\\VRisingServer.log`',
+        ],
       ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Приоритет настроек: флаги CLI / env Docker > `<persistentDataPath>/Settings` > дефолты `VRisingServer_Data/StreamingAssets/Settings`. То есть `-gamePort`, `-queryPort`, `-maxUsers` или переменные `HOST_SETTINGS_*`/`GAME_SETTINGS_*` важнее JSON-файлов в persistent-папке, а те в свою очередь важнее обновляемых шаблонов по умолчанию.',
     },
     {
       type: 'paragraph',
@@ -283,7 +306,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Исполняемый файл выделенного сервера — Windows-приложение, поэтому на Linux комьюнити-образ `trueosiris/vrising` объединяет Wine, SteamCMD и перезапуск. Создайте Compose-файл, публикующий оба UDP-порта и монтирующий `save-data`, чтобы миры переживали обновления контейнера:',
+      text: 'Официальный выделенный сервер V Rising выпускается только под Windows. На Linux community-образ `trueosiris/vrising` оборачивает Wine и SteamCMD, и актуальному образу нужен `entrypoint`, убирающий CRLF из `/start.sh`. Образ монтирует `/mnt/vrising/server` для файлов Steam (заменяются обновлениями) и `/mnt/vrising/persistentdata` для `Settings/` и `Saves/`; при первом старте образ копирует настройки по умолчанию в `persistentdata/Settings`, а переменные `HOST_SETTINGS_*` / `GAME_SETTINGS_*` переопределяют значения JSON (вложенные ключи через `__`, например `HOST_SETTINGS_Rcon__Enabled=true`). Публикуйте оба UDP-порта, а при включённом RCON вручную пробросьте TCP 25575. Примечание README Docker: если на сервере стоит пароль, подключение через Steam может не работать — используйте список серверов в игре.',
     },
     {
       type: 'code',
@@ -304,7 +327,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'V Rising использует только UDP. Откройте `9876` для игрового трафика и `9877` для query-порта или оба порта диапазоном. На Ubuntu с ufw:',
+      text: 'V Rising использует только UDP. Откройте `9876` (Port) и `9877` (QueryPort) диапазоном, чтобы сервер был в списке; для прямого подключения достаточно игрового порта `9876`. На Ubuntu с ufw:',
     },
     {
       type: 'code',
@@ -316,7 +339,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Откройте порты в обоих файрволах',
-      text: 'Локальный `ufw allow` не поможет, если файрвол или security group хостинг-провайдера блокирует UDP 9876–9877. Откройте оба UDP-порта и там и не пробрасывайте TCP для игрового трафика. Сгенерируйте подходящие UDP-правила и строки проброса на роутере в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=v-rising).',
+      text: 'Локальный `ufw allow` не поможет, если файрвол или security group хостинг-провайдера блокирует UDP 9876–9877. Откройте оба UDP-порта и там и не пробрасывайте TCP для игрового трафика. TCP 25575 добавляйте только при `Rcon.Enabled=true`. Сгенерируйте подходящие правила и строки проброса на роутере в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=v-rising).',
     },
     {
       type: 'heading',
@@ -325,7 +348,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'V Rising разделяет конфигурацию на два строгих JSON-файла: `ServerHostSettings.json` для названия, портов, лимита игроков, автосохранения и RCON и `ServerGameSettings.json` для PvP или PvE, сложности, урона замкам, размера клана и множителей. Остановите сервер перед заменой и избегайте комментариев, висячих запятых и одинарных кавычек. Соберите оба файла без ошибок в генераторах SrvCraft:',
+      text: 'V Rising разделяет конфигурацию на два строгих JSON-файла в `<persistentDataPath>/Settings` (Docker: `./persistentdata/Settings`, Windows по умолчанию: `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings`): `ServerHostSettings.json` для названия, портов, лимита игроков, пресетов, автосохранения и RCON и `ServerGameSettings.json` для PvP или PvE, числовых enum сложности/режима/урона, размера клана и множителей. Оставляйте `GameSettingsPreset` пустым при использовании собственного `ServerGameSettings.json`. Остановите сервер перед заменой и избегайте комментариев, висячих запятых и одинарных кавычек. Соберите оба файла без ошибок в генераторах SrvCraft:',
     },
     {
       type: 'toolCard',
@@ -346,8 +369,8 @@ const content: GuideContent = {
       items: [
         'Проверьте логи (`docker compose logs -f vrising`, `logs\\VRisingServer.log` или консоль сервера) на ошибки запуска и убедитесь, что мир загрузился.',
         'Убедитесь, что на хосте слушаются UDP-порты: `9876` игровой и `9877` query по умолчанию.',
-        'Подключитесь из игрового клиента по названию сервера или IP, создайте персонажа и проверьте, что сохранение мира появилось в `save-data`.',
-        'Остановите сервер, скопируйте папку `save-data` в надёжное место и запустите снова, чтобы убедиться в сохранении прогресса.',
+        'Подключитесь из игрового клиента через список серверов или напрямую по IP и порту; если сервер с паролем и Steam join в Docker не работает, используйте список серверов в игре. Создайте персонажа и проверьте, что сохранение появилось в `<persistentDataPath>\\Saves` (Docker: `./persistentdata/Saves`).',
+        'Остановите сервер, скопируйте всю persistent-папку (`save-data` или `./persistentdata` вместе с `Settings/` и `Saves/`) в надёжное место и запустите снова, чтобы убедиться в сохранении прогресса.',
       ],
     },
     {

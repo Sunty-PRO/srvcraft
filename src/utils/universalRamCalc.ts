@@ -90,7 +90,7 @@ const UNIVERSAL_RAM_CONFIGS: Record<UniversalRamGameSlug, UniversalRamConfig> = 
   'v-rising': {
     baseRamGb: 4,
     perPlayerRamGb: 0.25,
-    players: { min: 1, max: 40, default: 10 },
+    players: { min: 1, max: 128, default: 10 },
     tiers: RAM_TIERS,
     osOverheadGb: { linux: 1, windows: 2 },
     fields: [
