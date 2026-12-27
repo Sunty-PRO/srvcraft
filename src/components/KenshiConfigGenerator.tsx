@@ -153,7 +153,7 @@ function ToggleSwitch({
       aria-describedby={describedBy}
       onClick={onToggle}
       className={[
-        'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#16181d] motion-reduce:transition-none',
+        'relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#16181d] motion-reduce:transition-none',
         checked ? 'bg-amber-400' : 'bg-[#272b34]',
       ].join(' ')}
     >
@@ -184,7 +184,7 @@ function ToggleCard({
   return (
     <div className="rounded-lg border border-white/[0.10] bg-[#16181d] p-4">
       <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <label htmlFor={id} className="cursor-pointer text-sm font-semibold text-gray-100">
             {label}
           </label>
@@ -277,7 +277,7 @@ function TextFieldCard({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="rounded-lg border border-white/[0.10] bg-[#16181d] p-4">
+    <div className="flex flex-col gap-1.5 rounded-lg border border-white/[0.10] bg-[#16181d] p-4">
       <label htmlFor={id} className="block text-sm font-semibold text-gray-100">
         {label}
       </label>
@@ -290,9 +290,9 @@ function TextFieldCard({
         spellCheck={false}
         aria-describedby={`${id}-description`}
         onChange={(event) => onChange(event.target.value)}
-        className={`mt-3 ${fieldControlClassName} ${mono ? 'font-mono' : ''}`}
+        className={`${fieldControlClassName} ${mono ? 'font-mono' : ''}`}
       />
-      <p id={`${id}-description`} className="mt-2 text-xs leading-relaxed text-gray-400">
+      <p id={`${id}-description`} className="text-xs leading-relaxed text-gray-400">
         {description}
       </p>
     </div>
@@ -317,21 +317,19 @@ function NumberCard({
   onChange: (value: number) => void;
 }) {
   return (
-    <div className="rounded-lg border border-white/[0.10] bg-[#16181d] p-4">
+    <div className="flex flex-col gap-1.5 rounded-lg border border-white/[0.10] bg-[#16181d] p-4">
       <label htmlFor={id} className="block text-sm font-semibold text-gray-100">
         {label}
       </label>
-      <div className="mt-3">
-        <NumberInput
-          id={id}
-          value={value}
-          min={min}
-          max={max}
-          describedBy={`${id}-description`}
-          onChange={onChange}
-        />
-      </div>
-      <p id={`${id}-description`} className="mt-2 text-xs leading-relaxed text-gray-400">
+      <NumberInput
+        id={id}
+        value={value}
+        min={min}
+        max={max}
+        describedBy={`${id}-description`}
+        onChange={onChange}
+      />
+      <p id={`${id}-description`} className="text-xs leading-relaxed text-gray-400">
         {description}
       </p>
     </div>
@@ -356,28 +354,24 @@ function SelectCard<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="rounded-lg border border-white/[0.10] bg-[#16181d] p-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-        <div className="min-w-0">
-          <label htmlFor={id} className="block text-sm font-semibold text-gray-100">
-            {label}
-          </label>
-        </div>
-        <select
-          id={id}
-          value={value}
-          aria-describedby={`${id}-description`}
-          onChange={(event) => onChange(event.target.value as T)}
-          className={`${fieldControlClassName} sm:w-64`}
-        >
-          {options.map((option) => (
-            <option key={option} value={option} className="bg-[#1e2128] text-gray-100">
-              {optionLabels[option] ?? option}
-            </option>
-          ))}
-        </select>
-      </div>
-      <p id={`${id}-description`} className="mt-2 text-xs leading-relaxed text-gray-400">
+    <div className="flex flex-col gap-1.5 rounded-lg border border-white/[0.10] bg-[#16181d] p-4">
+      <label htmlFor={id} className="block text-sm font-semibold text-gray-100">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        aria-describedby={`${id}-description`}
+        onChange={(event) => onChange(event.target.value as T)}
+        className={fieldControlClassName}
+      >
+        {options.map((option) => (
+          <option key={option} value={option} className="bg-[#1e2128] text-gray-100">
+            {optionLabels[option] ?? option}
+          </option>
+        ))}
+      </select>
+      <p id={`${id}-description`} className="text-xs leading-relaxed text-gray-400">
         {description}
       </p>
     </div>
@@ -721,17 +715,7 @@ export default function KenshiConfigGenerator({
                 {FILENAME}
               </code>
 
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  aria-label={t.output.reset}
-                  title={t.output.reset}
-                  className={actionButtonClassName}
-                >
-                  <ResetIcon />
-                  <span>{t.output.reset}</span>
-                </button>
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={handleCopy}
@@ -753,6 +737,16 @@ export default function KenshiConfigGenerator({
                 >
                   <DownloadIcon />
                   <span>{t.output.download}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  aria-label={t.output.reset}
+                  title={t.output.reset}
+                  className={actionButtonClassName}
+                >
+                  <ResetIcon />
+                  <span>{t.output.reset}</span>
                 </button>
               </div>
             </div>

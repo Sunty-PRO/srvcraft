@@ -4162,7 +4162,26 @@
     "sections": {
       "server": "Server & Ports",
       "runtime": "Runtime & Updates",
-      "docker": "Docker Resources"
+      "docker": "Docker Resources",
+      "script": "Script Options"
+    },
+    "format": {
+      "heading": "Launch format",
+      "hint": "Choose the target platform. The parameters below adapt to the selected format.",
+      "options": {
+        "docker": {
+          "label": "Docker",
+          "file": "docker-compose.yml"
+        },
+        "windows": {
+          "label": "Windows",
+          "file": ".bat"
+        },
+        "linux": {
+          "label": "Linux",
+          "file": ".sh"
+        }
+      }
     },
     "fields": {
       "serverName": {

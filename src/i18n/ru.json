@@ -4162,7 +4162,26 @@
     "sections": {
       "server": "Сервер и порты",
       "runtime": "Запуск и обновления",
-      "docker": "Ресурсы Docker"
+      "docker": "Ресурсы Docker",
+      "script": "Параметры скрипта"
+    },
+    "format": {
+      "heading": "Формат запуска",
+      "hint": "Выберите целевую платформу. Параметры ниже меняются под выбранный формат.",
+      "options": {
+        "docker": {
+          "label": "Docker",
+          "file": "docker-compose.yml"
+        },
+        "windows": {
+          "label": "Windows",
+          "file": ".bat"
+        },
+        "linux": {
+          "label": "Linux",
+          "file": ".sh"
+        }
+      }
     },
     "fields": {
       "serverName": {
