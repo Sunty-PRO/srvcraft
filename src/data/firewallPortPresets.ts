@@ -83,10 +83,7 @@ export const FIREWALL_PORT_PRESETS: readonly FirewallGamePreset[] = [
   },
   {
     id: 'enshrouded',
-    rules: [
-      { key: 'game', ports: '15636', protocol: 'udp', enabled: true },
-      { key: 'query', ports: '15637', protocol: 'udp', enabled: true },
-    ],
+    rules: [{ key: 'query', ports: '15637', protocol: 'udp', enabled: true }],
   },
   {
     id: 'v-rising',

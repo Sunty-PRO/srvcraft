@@ -1,5 +1,20 @@
 import type { GuideContent } from '../guides';
 
+const dockerBackupCode = [
+  'services:',
+  '  enshrouded:',
+  '    image: mornedhels/enshrouded-server:latest',
+  '    stop_grace_period: 90s',
+  '    environment:',
+  '      - PUID=4711',
+  '      - PGID=4711',
+  '      - BACKUP_CRON=0 4 * * *',
+  '      - BACKUP_MAX_COUNT=7',
+  '      - BACKUP_DIR=./backups',
+  '    volumes:',
+  '      - ./game:/opt/enshrouded',
+].join('\n');
+
 const backupScriptCode = [
   '#!/usr/bin/env bash',
   'set -euo pipefail',
@@ -7,7 +22,7 @@ const backupScriptCode = [
   'mkdir -p /backups/enshrouded',
   'docker compose -f /opt/enshrouded/docker-compose.yml stop',
   'tar -czf "/backups/enshrouded/savegame-${STAMP}.tar.gz" \\',
-  '  -C /opt/enshrouded savegame enshrouded_server.json',
+  '  -C /opt/enshrouded game/server/savegame game/server/enshrouded_server.json',
   'docker compose -f /opt/enshrouded/docker-compose.yml start',
   "find /backups/enshrouded -name 'savegame-*.tar.gz' -mtime +7 -delete",
 ].join('\n');
@@ -30,7 +45,7 @@ const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'Enshrouded servers are relatively light on network traffic but depend on fast CPU cores and enough RAM for voxel terrain edits, player bases and the explored world. This guide sizes the host for 4, 8 and 16 slots, explains what actually drives load, and sets up a safe `savegame` backup routine you can restore.',
+      text: 'Enshrouded servers are relatively light on network traffic but depend on fast CPU cores and enough RAM for voxel terrain edits, player bases and the explored world. The official Enshrouded recommended server requirements are at least 6 CPU cores, 16 GB RAM, 30 GB SSD and roughly 2 Mbit/s upload per player. This guide sizes the host for 4, 8 and 16 slots, explains what drives load, and sets up a safe `savegame` backup routine you can restore.',
     },
     {
       type: 'heading',
@@ -39,14 +54,14 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Enshrouded Dedicated Server has a baseline memory footprint before anyone connects, and grows as players explore, build and alter terrain. Use these tiers as planning numbers rather than hard limits:',
+      text: 'Official Enshrouded 1.0 server recommendations: ≥ 6 CPU cores, ≥ 16 GB RAM, ≥ 30 GB SSD (NVMe preferred) and ~2 Mbit/s upload per player. Enshrouded Dedicated Server has a baseline memory footprint before anyone connects and grows as players explore, build and alter terrain. Use these tiers as planning numbers and treat 8 GB or 12 GB RAM as below the official recommendation:',
     },
     {
       type: 'list',
       items: [
-        '**4 slots** — 8 GB RAM, 2–4 vCPU, 10 GB NVMe. Fine for a private co-op group with small bases.',
-        '**8 slots** — 12–16 GB RAM, 4 vCPU, 20 GB NVMe. Comfortable at peak hours when several bases and large explored areas are active.',
-        '**16 slots** — 16–24 GB RAM, 4–6 high-clock vCPU, 30–40 GB NVMe. Leaves headroom for world growth, logs and rolling backups.',
+        '**4 slots** — 8 GB RAM is below the official 16 GB recommendation; plan 16 GB RAM, 4–6 fast cores and 30 GB SSD, with 6+ cores preferred.',
+        '**8 slots** — 12 GB RAM is still below the official recommendation; use 16 GB RAM, 6 CPU cores and 30+ GB SSD.',
+        '**16 slots** — 16–24 GB RAM, 6+ high-clock CPU cores, 30–40 GB SSD/NVMe. Leaves headroom for world growth, logs and rolling backups.',
       ],
     },
     {
@@ -57,10 +72,10 @@ const content: GuideContent = {
     {
       type: 'list',
       items: [
-        '**CPU:** world simulation and voxel updates favour high single-core clock speed over many slow cores. Four fast vCPU usually beat eight old ones.',
-        '**RAM:** every player base, flame altar, NPC group and explored region adds state. Leave 1–2 GB for the operating system and disk cache.',
-        '**Disk:** use SSD or NVMe for the server install, `savegame` and backups. Avoid network drives for live saves because writes during world saves can stall the server.',
-        '**Network:** Enshrouded uses UDP `15636` for game traffic and UDP `15637` for queries. Plan roughly 5–10 Mbps of upload per active player at busy builds; a 1 Gbps port covers 16 slots easily, but monthly traffic limits are worth checking.',
+        '**CPU:** official minimum is 6 CPU cores. World simulation and voxel updates also favour high single-core clock speed over many slow cores, so pick 6+ modern cores rather than 4 old vCPU.',
+        '**RAM:** official minimum is 16 GB. Every player base, flame altar, NPC group and explored region adds state; leave 1–2 GB for the operating system and disk cache. 8–12 GB tiers are below the official recommendation.',
+        '**Disk:** official minimum is 30 GB SSD, preferably NVMe, for the server install, `savegame` and backups. Avoid network drives for live saves because writes during world saves can stall the server.',
+        '**Network:** Enshrouded 1.0 uses UDP `15637` for Steam queries and game traffic; the legacy UDP `15636` port is obsolete and no longer used. Plan about 2 Mbit/s of upload per active player as the official baseline, with extra headroom for busy 16-slot builds and monthly traffic limits.',
       ],
     },
     {
@@ -70,16 +85,26 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The server writes worlds into `saveDirectory` from `enshrouded_server.json` — `./savegame` by default — and logs to `./logs`. Back up the whole `savegame` directory together with `enshrouded_server.json`, because slots, difficulty and user groups affect how the world behaves after a restore. In Docker keep the `./savegame`, `./logs` and compose files in a folder you back up as one unit.',
+      text: 'The server writes worlds into `saveDirectory` from `enshrouded_server.json` — `./savegame` by default — and logs to `./logs`. With the `mornedhels/enshrouded-server` Docker image and `./game:/opt/enshrouded`, the config lives at `./game/server/enshrouded_server.json`, saves in `./game/server/savegame` and logs in `./game/server/logs`. Back up the whole `savegame` directory together with `enshrouded_server.json`, because slots, difficulty and user groups affect how the world behaves after a restore.',
     },
     {
       type: 'heading',
       id: 'automated-backups',
-      text: 'Automated offline backup script',
+      text: 'Automated backups and Docker options',
     },
     {
       type: 'paragraph',
-      text: 'Stopping the server briefly before copying the world guarantees a consistent save. For a small private server a nightly stop-and-backup is enough; for a busy community run it during low-pop hours or use short save intervals and off-peak restarts. Example for a Docker Compose install in `/opt/enshrouded`:',
+      text: 'The image includes a built-in backup script: set `BACKUP_CRON` (for example `0 4 * * *`) and optionally `BACKUP_MAX_COUNT` and `BACKUP_DIR`. It creates a zip archive of the last saved game state. Always keep `stop_grace_period: 90s` so the server can save on shutdown, and set `PUID`/`PGID` (default `4711/4711`) to the owner you want for game files and backups:',
+    },
+    {
+      type: 'code',
+      filename: 'docker-compose.backup.yml',
+      lang: 'yaml',
+      code: dockerBackupCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'For a custom offline backup, stopping the server briefly before copying the world guarantees a consistent save. For a small private server a nightly stop-and-backup is enough; for a busy community run it during low-pop hours or use short save intervals and off-peak restarts. Example for a Docker Compose install in `/opt/enshrouded`:',
     },
     {
       type: 'code',
@@ -108,9 +133,9 @@ const content: GuideContent = {
       type: 'list',
       ordered: true,
       items: [
-        'Stop the server with `docker compose stop` or your service manager so it cannot write during restore.',
+        'Stop the server with `docker compose stop` or your service manager so it cannot write during restore. To restore a built-in zip backup, extract it to the savegame folder.',
         'Extract the archive into the server folder so `savegame` and `enshrouded_server.json` are replaced with matching versions.',
-        'Fix ownership after extracting: on Linux run `sudo chown -R enshrouded:enshrouded /opt/enshrouded` when using a dedicated user.',
+        'Fix ownership after extracting: use `sudo chown -R 4711:4711 /opt/enshrouded` to match the default `PUID`/`PGID` (or your custom values).',
         'Start the server, watch the logs for world-load errors, join and verify bases and progress before allowing players back in.',
       ],
     },
@@ -146,7 +171,7 @@ const content: GuideContent = {
   ru: [
     {
       type: 'paragraph',
-      text: 'Серверы Enshrouded довольно нетребовательны к сети, но зависят от быстрых ядер CPU и достаточного объёма RAM для воксельного рельефа, баз игроков и исследованного мира. В гайде подобрано железо на 4, 8 и 16 слотов, разобрано, что реально создаёт нагрузку, и настроены безопасные бэкапы `savegame` с проверкой восстановления.',
+      text: 'Серверы Enshrouded довольно нетребовательны к сети, но зависят от быстрых ядер CPU и достаточного объёма RAM для воксельного рельефа, баз игроков и исследованного мира. Официальные рекомендации для сервера Enshrouded: минимум 6 ядер CPU, 16 ГБ RAM, 30 ГБ SSD и примерно 2 Мбит/с отдачи на игрока. В гайде подобрано железо на 4, 8 и 16 слотов, разобрано, что реально создаёт нагрузку, и настроены безопасные бэкапы `savegame` с проверкой восстановления.',
     },
     {
       type: 'heading',
@@ -155,14 +180,14 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'У Enshrouded Dedicated Server есть базовое потребление памяти до подключения игроков, которое растёт по мере исследования, строительства и изменения рельефа. Ориентируйтесь на эти цифры как на план, а не жёсткий лимит:',
+      text: 'Официальные рекомендации для сервера Enshrouded 1.0: ≥ 6 ядер CPU, ≥ 16 ГБ RAM, ≥ 30 ГБ SSD (желательно NVMe) и ~2 Мбит/с отдачи на игрока. У Enshrouded Dedicated Server есть базовое потребление памяти до подключения игроков, которое растёт по мере исследования, строительства и изменения рельефа. Ориентируйтесь на эти цифры как на план и считайте 8 или 12 ГБ RAM ниже официальной рекомендации:',
     },
     {
       type: 'list',
       items: [
-        '**4 слота** — 8 ГБ RAM, 2–4 vCPU, 10 ГБ NVMe. Подойдёт для приватной кооп-группы с небольшими базами.',
-        '**8 слотов** — 12–16 ГБ RAM, 4 vCPU, 20 ГБ NVMe. Комфортно в пиковые часы с несколькими базами и большими исследованными территориями.',
-        '**16 слотов** — 16–24 ГБ RAM, 4–6 высокочастотных vCPU, 30–40 ГБ NVMe. Остаётся запас под рост мира, логи и скользящие бэкапы.',
+        '**4 слота** — 8 ГБ RAM ниже официальной рекомендации в 16 ГБ; планируйте 16 ГБ RAM, 4–6 быстрых ядер и 30 ГБ SSD, лучше 6+ ядер.',
+        '**8 слотов** — 12 ГБ RAM всё ещё ниже официальной рекомендации; используйте 16 ГБ RAM, 6 ядер CPU и 30+ ГБ SSD.',
+        '**16 слотов** — 16–24 ГБ RAM, 6+ высокочастотных ядер CPU, 30–40 ГБ SSD/NVMe. Остаётся запас под рост мира, логи и скользящие бэкапы.',
       ],
     },
     {
@@ -173,10 +198,10 @@ const content: GuideContent = {
     {
       type: 'list',
       items: [
-        '**CPU:** симуляция мира и воксельные обновления любят высокую частоту ядра, а не множество медленных ядер. Четыре быстрых vCPU обычно лучше восьми старых.',
-        '**RAM:** каждая база, алтарь пламени, группа NPC и исследованный регион добавляют состояние. Оставьте 1–2 ГБ под ОС и дисковый кэш.',
-        '**Диск:** используйте SSD или NVMe под установку сервера, `savegame` и бэкапы. Не храните живые сохранения на сетевом диске — запись во время сохранения мира может подвесить сервер.',
-        '**Сеть:** Enshrouded использует UDP `15636` для игры и UDP `15637` для запросов. Закладывайте примерно 5–10 Мбит/с отдачи на активного игрока при активной застройке; порт 1 Гбит/с легко тянет 16 слотов, но проверьте месячный лимит трафика.',
+        '**CPU:** официальный минимум — 6 ядер CPU. Симуляция мира и воксельные обновления также любят высокую частоту ядра, поэтому берите 6+ современных ядер, а не 4 старых vCPU.',
+        '**RAM:** официальный минимум — 16 ГБ. Каждая база, алтарь пламени, группа NPC и исследованный регион добавляют состояние; оставьте 1–2 ГБ под ОС и дисковый кэш. Тарифы 8–12 ГБ ниже официальной рекомендации.',
+        '**Диск:** официальный минимум — 30 ГБ SSD, желательно NVMe, под установку сервера, `savegame` и бэкапы. Не храните живые сохранения на сетевом диске — запись во время сохранения мира может подвесить сервер.',
+        '**Сеть:** Enshrouded 1.0 использует UDP `15637` для запросов Steam и игрового трафика; устаревший UDP `15636` больше не используется. Закладывайте около 2 Мбит/с отдачи на активного игрока как официальный ориентир, с запасом для активной застройки на 16 слотов и месячных лимитов трафика.',
       ],
     },
     {
@@ -186,16 +211,26 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Сервер пишет миры в `saveDirectory` из `enshrouded_server.json` — по умолчанию `./savegame` — и логи в `./logs`. Копируйте целиком папку `savegame` вместе с `enshrouded_server.json`, потому что слоты, сложность и группы пользователей влияют на поведение мира после восстановления. В Docker держите `./savegame`, `./logs` и compose-файлы в одной папке, которую бэкапите целиком.',
+      text: 'Сервер пишет миры в `saveDirectory` из `enshrouded_server.json` — по умолчанию `./savegame` — и логи в `./logs`. В Docker-образе `mornedhels/enshrouded-server` с томом `./game:/opt/enshrouded` конфиг лежит в `./game/server/enshrouded_server.json`, сохранения — в `./game/server/savegame`, логи — в `./game/server/logs`. Копируйте целиком папку `savegame` вместе с `enshrouded_server.json`, потому что слоты, сложность и группы пользователей влияют на поведение мира после восстановления.',
     },
     {
       type: 'heading',
       id: 'automated-backups',
-      text: 'Автоматический бэкап с остановкой сервера',
+      text: 'Автобэкапы и настройки Docker',
     },
     {
       type: 'paragraph',
-      text: 'Кратковременная остановка перед копированием гарантирует целостное сохранение. Для небольшого приватного сервера достаточно ночного бэкапа с остановкой; для активного сообщества запускайте его в часы низкого онлайна или используйте короткие интервалы сохранения и перезапуски в тихое время. Пример для Docker Compose в `/opt/enshrouded`:',
+      text: 'В образ встроен скрипт бэкапов: задайте `BACKUP_CRON` (например, `0 4 * * *`) и при необходимости `BACKUP_MAX_COUNT` и `BACKUP_DIR`. Он создаёт zip-архив последнего сохранения. Обязательно оставляйте `stop_grace_period: 90s`, чтобы сервер успел сохраниться при остановке, и задайте `PUID`/`PGID` (по умолчанию `4711/4711`) под нужного владельца файлов игры и бэкапов:',
+    },
+    {
+      type: 'code',
+      filename: 'docker-compose.backup.yml',
+      lang: 'yaml',
+      code: dockerBackupCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Для собственного офлайн-бэкапа кратковременная остановка перед копированием гарантирует целостное сохранение. Для небольшого приватного сервера достаточно ночного бэкапа с остановкой; для активного сообщества запускайте его в часы низкого онлайна или используйте короткие интервалы сохранения и перезапуски в тихое время. Пример для Docker Compose в `/opt/enshrouded`:',
     },
     {
       type: 'code',
@@ -224,9 +259,9 @@ const content: GuideContent = {
       type: 'list',
       ordered: true,
       items: [
-        'Остановите сервер через `docker compose stop` или ваш сервис-менеджер, чтобы он не писал во время восстановления.',
+        'Остановите сервер через `docker compose stop` или ваш сервис-менеджер, чтобы он не писал во время восстановления. Для встроенного zip-бэкапа распакуйте архив в папку savegame.',
         'Распакуйте архив в папку сервера так, чтобы `savegame` и `enshrouded_server.json` заменились согласованной парой.',
-        'Исправьте владельца файлов после распаковки: на Linux выполните `sudo chown -R enshrouded:enshrouded /opt/enshrouded`, если используете отдельного пользователя.',
+        'Исправьте владельца файлов после распаковки: выполните `sudo chown -R 4711:4711 /opt/enshrouded` под стандартные `PUID`/`PGID` (или ваши значения).',
         'Запустите сервер, проверьте логи на ошибки загрузки мира, зайдите и убедитесь в целости баз и прогресса, прежде чем пускать игроков.',
       ],
     },

@@ -21,7 +21,7 @@ export interface GuideMeta {
   stage: GuideStage;
   status: GuideStatus;
   readTimeMin: number;
-  updatedAt: '2026-12-25';
+  updatedAt: '2026-12-25' | '2026-12-28';
   title: LocalizedText;
   summary: LocalizedText;
   tag: LocalizedText;
@@ -1032,14 +1032,14 @@ export const GUIDES: GuideMeta[] = [
     stage: 1,
     status: 'published',
     readTimeMin: 11,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-28',
     title: {
       en: 'How to Set Up an Enshrouded Dedicated Server on Linux & Windows (SteamCMD & Docker)',
       ru: 'Как запустить выделенный сервер Enshrouded на Linux и Windows (SteamCMD и Docker)',
     },
     summary: {
-      en: 'Set up an Enshrouded dedicated server on Linux and Windows: install app 2278520, open UDP 15636–15637, use Docker Compose and configure enshrouded_server.json.',
-      ru: 'Запустите сервер Enshrouded на Linux и Windows: установите app 2278520, откройте UDP 15636–15637, настройте Docker Compose и enshrouded_server.json.',
+      en: 'Set up an Enshrouded 1.0 dedicated server: SteamCMD app 2278520, UDP 15637, Docker Compose with Proton/Wine and enshrouded_server.json.',
+      ru: 'Запустите выделенный сервер Enshrouded 1.0: SteamCMD app 2278520, UDP 15637, Docker Compose с Proton/Wine и enshrouded_server.json.',
     },
     tag: { en: 'Setup', ru: 'Запуск' },
     keywords: [
@@ -1051,11 +1051,12 @@ export const GUIDES: GuideMeta[] = [
       'docker compose',
       'steamcmd',
       '2278520',
-      '15636',
       '15637',
       'ufw',
       'query port',
       'server setup',
+      'proton',
+      'wine',
       'запуск',
       'сервер',
       'установка',
@@ -1100,14 +1101,14 @@ export const GUIDES: GuideMeta[] = [
     stage: 2,
     status: 'published',
     readTimeMin: 12,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-28',
     title: {
       en: 'Enshrouded enshrouded_server.json & Difficulty Settings Explained',
       ru: 'Настройка enshrouded_server.json и сложности сервера Enshrouded',
     },
     summary: {
-      en: 'Edit enshrouded_server.json with strict JSON: server slots and ports, voice chat, Default / Relaxed / Hard / Survival / Custom presets, custom multipliers, tombstoneMode and userGroups permissions with reservedSlots.',
-      ru: 'Редактируйте enshrouded_server.json в строгом JSON: слоты и порты, голосовой чат, пресеты Default / Relaxed / Hard / Survival / Custom, множители, tombstoneMode и права userGroups с reservedSlots.',
+      en: 'Edit enshrouded_server.json for Enshrouded 1.0: slots, queryPort 15637, difficulty multipliers, nanosecond day/night durations and userGroups permissions.',
+      ru: 'Настройте enshrouded_server.json для Enshrouded 1.0: слоты, queryPort 15637, множители сложности, длительность дня и ночи в наносекундах и права userGroups.',
     },
     tag: { en: 'Config', ru: 'Конфиг' },
     keywords: [
@@ -1120,9 +1121,12 @@ export const GUIDES: GuideMeta[] = [
       'gameSettings',
       'playerHealthFactor',
       'enemyDamageFactor',
-      'resourceDropFactor',
+      'resourceDropStackAmountFactor',
       'dayTimeDuration',
       'tombstoneMode',
+      'canEditWorld',
+      'visitor',
+      'fishingDifficulty',
       'userGroups',
       'reservedSlots',
       'permissions',
@@ -1159,14 +1163,14 @@ export const GUIDES: GuideMeta[] = [
     stage: 3,
     status: 'published',
     readTimeMin: 12,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-28',
     title: {
       en: 'Enshrouded Server Hardware, RAM Requirements & Backup Guide',
       ru: 'Железо, требования к RAM и бэкапы сервера Enshrouded',
     },
     summary: {
-      en: 'Plan RAM and vCPU for 4, 8 and 16 player Enshrouded servers, choose NVMe storage and network headroom, then automate savegame backups offline and verify restores.',
-      ru: 'Рассчитайте RAM и vCPU для сервера Enshrouded на 4, 8 и 16 игроков, выберите NVMe и запас сети, затем автоматизируйте бэкапы savegame и проверяйте восстановление.',
+      en: 'Plan Enshrouded 1.0 server hardware: official 6+ cores, 16 GB RAM, 30 GB SSD and ~2 Mbit/s upload per player, plus safe savegame backups.',
+      ru: 'Рассчитайте железо сервера Enshrouded 1.0: официальные 6+ ядер, 16 ГБ RAM, 30 ГБ SSD и ~2 Мбит/с отдачи на игрока, плюс бэкапы savegame.',
     },
     tag: { en: 'Hardware & Backups', ru: 'Железо и бэкапы' },
     keywords: [

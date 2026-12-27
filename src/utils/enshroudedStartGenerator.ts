@@ -42,10 +42,6 @@ function sanitizeText(value: string): string {
   return value.replace(/[\r\n]+/g, ' ').trim();
 }
 
-function sanitizeBatchValue(value: string): string {
-  return sanitizeText(value).replace(/%/g, '%%').replace(/"/g, "'");
-}
-
 function sanitizeYamlValue(value: string): string {
   return sanitizeText(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 }
@@ -65,33 +61,23 @@ export function generateEnshroudedWindowsScript(
   lang: EnshroudedStartLang = 'en',
   toolUrl?: string,
 ): string {
-  const serverName = sanitizeBatchValue(config.serverName) || 'SrvCraft Enshrouded';
-  const queryPort = clampInt(
-    config.queryPort,
-    ENSHROUDED_START_LIMITS.queryPort.min,
-    ENSHROUDED_START_LIMITS.queryPort.max,
-    15637,
-  );
-  const maxSlots = clampInt(
-    config.maxSlots,
-    ENSHROUDED_START_LIMITS.maxSlots.min,
-    ENSHROUDED_START_LIMITS.maxSlots.max,
-    16,
-  );
-
   const lines: string[] = [
     '@echo off',
     'setlocal',
     'title Enshrouded Dedicated Server',
-    `set "SERVER_NAME=${serverName}"`,
-    `set "QUERY_PORT=${queryPort}"`,
-    `set "MAX_SLOTS=${maxSlots}"`,
     'set "SERVER_DIR=%~dp0"',
     'cd /d "%SERVER_DIR%"',
     '',
     'if not exist "%SERVER_DIR%enshrouded_server.exe" (',
     '  echo enshrouded_server.exe was not found in "%SERVER_DIR%".',
     '  echo Install the dedicated server with SteamCMD app 2278520 first.',
+    '  pause',
+    '  exit /b 1',
+    ')',
+    '',
+    'if not exist "%SERVER_DIR%enshrouded_server.json" (',
+    '  echo enshrouded_server.json was not found in "%SERVER_DIR%".',
+    '  echo Create it with the SrvCraft config generator or start the server once.',
     '  pause',
     '  exit /b 1',
     ')',
@@ -112,7 +98,7 @@ export function generateEnshroudedWindowsScript(
   }
 
   lines.push(
-    'echo Starting Enshrouded server "%SERVER_NAME%" - query port %QUERY_PORT%, max %MAX_SLOTS% slots...',
+    'echo Starting Enshrouded server (name, query port and slots come from enshrouded_server.json)...',
     'enshrouded_server.exe',
     'if errorlevel 1 echo Enshrouded server exited with code %errorlevel%.',
   );
@@ -158,25 +144,34 @@ export function generateEnshroudedDockerCompose(
     '  enshrouded:',
     '    image: mornedhels/enshrouded-server:latest',
     '    container_name: enshrouded',
+    '    hostname: enshrouded',
     '    restart: unless-stopped',
+    '    stop_grace_period: 90s',
+    '    ports:',
+    `      - "${queryPort}:${queryPort}/udp"`,
+    '    environment:',
+    '      # SERVER_NAME, SERVER_SLOT_COUNT and SERVER_QUERYPORT override enshrouded_server.json',
+    `      SERVER_NAME: "${serverName}"`,
+    `      SERVER_QUERYPORT: "${queryPort}"`,
+    `      SERVER_SLOT_COUNT: "${maxSlots}"`,
+    '      SERVER_SAVE_DIR: "./savegame"',
+    '      SERVER_LOG_DIR: "./logs"',
+    '      PUID: "4711"',
+    '      PGID: "4711"',
+    `      TZ: "${timezone}"`,
+    '      BACKUP_CRON: "0 4 * * *"',
   ];
 
   if (config.autoUpdate) {
-    lines.push('    pull_policy: always');
+    lines.push(
+      '      UPDATE_CRON: "*/30 * * * *"',
+      '      UPDATE_CHECK_PLAYERS: "true"',
+    );
   }
 
   lines.push(
-    '    ports:',
-    '      - "15636:15636/udp"',
-    `      - "${queryPort}:${queryPort}/udp"`,
-    '    environment:',
-    `      SERVER_NAME: "${serverName}"`,
-    `      SERVER_QUERY_PORT: "${queryPort}"`,
-    `      SERVER_SLOT_COUNT: "${maxSlots}"`,
-    `      TZ: "${timezone}"`,
     '    volumes:',
-    '      - ./savegame:/opt/enshrouded/savegame',
-    '      - ./logs:/opt/enshrouded/logs',
+    '      - ./game:/opt/enshrouded',
     '    deploy:',
     '      resources:',
     '        limits:',

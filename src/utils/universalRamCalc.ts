@@ -61,8 +61,8 @@ const RAM_TIERS: readonly number[] = [6, 8, 12, 16, 24, 32, 48, 64];
 
 const UNIVERSAL_RAM_CONFIGS: Record<UniversalRamGameSlug, UniversalRamConfig> = {
   enshrouded: {
-    baseRamGb: 4,
-    perPlayerRamGb: 0.5,
+    baseRamGb: 12,
+    perPlayerRamGb: 0.25,
     players: { min: 1, max: 16, default: 4 },
     tiers: RAM_TIERS,
     osOverheadGb: { linux: 1, windows: 2 },
@@ -79,13 +79,12 @@ const UNIVERSAL_RAM_CONFIGS: Record<UniversalRamGameSlug, UniversalRamConfig> = 
     ],
     vcpu: (state, additions) => {
       const world = additions.world ?? 0;
-      if (state.players <= 4 && world <= 2) return 2;
-      if (state.players <= 8) return 4;
-      return 6;
+      if (state.players <= 8 && world <= 2) return 6;
+      return 8;
     },
     diskGb: (state) => {
       const worldDisk: Record<string, number> = { light: 0, medium: 5, heavy: 10 };
-      return 10 + (worldDisk[state.selections.world] ?? 0) + Math.ceil(state.players / 2);
+      return 30 + (worldDisk[state.selections.world] ?? 0) + Math.ceil(state.players / 2);
     },
   },
   'v-rising': {

@@ -2922,7 +2922,8 @@
       "autoSwitch": "Edits switch to Custom"
     },
     "customHint": "Editing any multiplier or tombstone mode automatically switches gameSettingsPreset to Custom.",
-    "userGroupsHint": "Each group has its own password, permissions and reserved slots. Passwords are stored in plain text in enshrouded_server.json — use unique values.",
+    "schemaNote": "This generator covers the main gameSettings keys, not the full 37-key 1.0 schema. Patch #2 (1.0.2.0) moved fishingDifficulty to the client Accessibility tab; it is no longer used in enshrouded_server.json and is not added here.",
+    "userGroupsHint": "Each group has its own password, permissions (including canEditWorld) and reserved slots. Native 1.0 roles are Admin, Friend, Guest and Visitor. Passwords are stored in plain text in enshrouded_server.json — use unique values.",
     "fields": {
       "name": {
         "label": "Server name",
@@ -2946,7 +2947,7 @@
       },
       "queryPort": {
         "label": "Query port",
-        "description": "UDP port for server-browser queries. Default 15637; game traffic uses UDP 15636."
+        "description": "UDP port for server-browser queries and game traffic. Default 15637; the legacy 15636 port is obsolete and no longer used."
       },
       "slotCount": {
         "label": "Slot count",
@@ -2999,21 +3000,21 @@
         "label": "Enemy health factor",
         "description": "Multiplier for enemy health. Below 1 makes enemies easier to defeat."
       },
-      "resourceDropFactor": {
-        "label": "Resource drop factor",
-        "description": "Multiplier for gathered resource drops. 2 doubles the yield."
+      "resourceDropStackAmountFactor": {
+        "label": "Resource drop stack factor",
+        "description": "Scales materials per loot stack from chests and defeated enemies (0.25–2). 2 doubles the stack amount."
       },
       "miningDamageFactor": {
         "label": "Mining damage factor",
-        "description": "Multiplier for mining speed and damage to resource nodes."
+        "description": "Scales mining damage and resource yield per hit (0.5–2)."
       },
       "dayTimeDuration": {
-        "label": "Day duration (seconds)",
-        "description": "Length of daytime in seconds. Default 1800."
+        "label": "Day duration (minutes)",
+        "description": "Length of daytime in minutes (2–60, default 30). Stored in enshrouded_server.json as nanoseconds (1800000000000)."
       },
       "nightTimeDuration": {
-        "label": "Night duration (seconds)",
-        "description": "Length of nighttime in seconds. Default 600."
+        "label": "Night duration (minutes)",
+        "description": "Length of nighttime in minutes (2–60, default 12). Stored in enshrouded_server.json as nanoseconds (720000000000)."
       },
       "tombstoneMode": {
         "label": "Tombstone mode",
@@ -3046,9 +3047,9 @@
         "label": "Guest",
         "description": "Invited players with limited access to bases and inventories."
       },
-      "default": {
-        "label": "Default",
-        "description": "Fallback permissions for players who do not match another group."
+      "visitor": {
+        "label": "Visitor",
+        "description": "Fallback role for players who do not match another group."
       }
     },
     "permissions": {
@@ -3057,6 +3058,9 @@
       },
       "canAccessInventories": {
         "hint": "Open and take items from chests and inventories."
+      },
+      "canEditWorld": {
+        "hint": "Edit world structures and terrain outside bases."
       },
       "canEditBase": {
         "hint": "Build, modify and remove blocks inside bases."
@@ -3076,15 +3080,15 @@
     "faq": [
       {
         "q": "Where does enshrouded_server.json go on the server?",
-        "a": "Place enshrouded_server.json in the root folder of your Enshrouded dedicated server, next to enshrouded_server.exe. Stop the server before replacing the file, keep a backup of the previous version, and keep it as strict JSON with no comments."
+        "a": "Place enshrouded_server.json in the root folder of your Enshrouded dedicated server, next to enshrouded_server.exe; with the mornedhels/enshrouded-server Docker image it lives in ./game/server/enshrouded_server.json. Stop the server before replacing the file, keep a backup of the previous version, and keep it as strict JSON with no comments."
       },
       {
         "q": "What do the Enshrouded difficulty presets and custom multipliers change?",
-        "a": "gameSettingsPreset sets a quick baseline: Default, Relaxed, Hard or Survival. Choosing Custom activates the numbers in gameSettings, including playerHealthFactor, playerManaFactor, playerStaminaFactor, enemyDamageFactor, enemyHealthFactor, resourceDropFactor, miningDamageFactor, dayTimeDuration, nightTimeDuration and tombstoneMode. A value of 1 keeps normal balance; higher or lower values scale that stat."
+        "a": "gameSettingsPreset sets a quick baseline: Default, Relaxed, Hard or Survival. Choosing Custom activates the numbers in gameSettings, including playerHealthFactor, playerManaFactor, playerStaminaFactor, enemyDamageFactor (0.25–5), enemyHealthFactor, resourceDropStackAmountFactor (0.25–2), miningDamageFactor (0.5–2), dayTimeDuration, nightTimeDuration and tombstoneMode. A value of 1 keeps normal balance; higher or lower values scale that stat. Day/night durations are stored in nanoseconds (defaults 1800000000000 and 720000000000 for 30 and 12 minutes). Patch #2 (1.0.2.0) moved fishingDifficulty to the client Accessibility tab, so it is no longer used in enshrouded_server.json."
       },
       {
         "q": "How do userGroups, passwords and reservedSlots work?",
-        "a": "userGroups is a list of roles such as Admin, Friend, Guest and Default. Each entry has a password, permission toggles (canKickBan, canAccessInventories, canEditBase, canExtendBase) and reservedSlots, which keeps slots free for that group. Use unique passwords because they are stored in plain text inside enshrouded_server.json."
+        "a": "userGroups is a list of roles; the native 1.0 groups are Admin, Friend, Guest and Visitor. Each entry has a password, permission toggles (canKickBan, canAccessInventories, canEditWorld, canEditBase, canExtendBase) and reservedSlots, which keeps slots free for that group. Use unique passwords because they are stored in plain text inside enshrouded_server.json."
       },
       {
         "q": "Why does the Enshrouded server reject my JSON file?",
@@ -3098,29 +3102,31 @@
       "description": "Generate a Windows .bat startup script or docker-compose.yml for your Enshrouded dedicated server with SteamCMD auto-update, query port, slots, crash restart and memory limits."
     },
     "title": "Enshrouded Start Script & Docker Generator",
-    "description": "Configure the server name, query port, max slots and runtime options, then copy or download a Windows start_server.bat or Docker docker-compose.yml.",
+    "description": "Configure the server name, query port, max slots and runtime options, then copy or download a Windows start_server.bat or Docker docker-compose.yml. On Windows the game reads settings from enshrouded_server.json; in Docker the generated env vars override it.",
     "sections": {
       "server": "Server & Ports",
       "runtime": "Startup & Runtime",
       "docker": "Docker Resources"
     },
+    "jsonNotice": "Windows start_server.bat does not set SERVER_NAME, QUERY_PORT or MAX_SLOTS — Enshrouded ignores those variables. The server name, query port and slot count are read from enshrouded_server.json next to enshrouded_server.exe.",
+    "dockerOverrideNotice": "In Docker, SERVER_NAME, SERVER_SLOT_COUNT and SERVER_QUERYPORT overwrite the matching values in enshrouded_server.json. The generated image uses stop_grace_period: 90s, PUID/PGID 4711, UPDATE_CRON/UPDATE_CHECK_PLAYERS and BACKUP_CRON.",
     "fields": {
       "serverName": {
         "label": "Server name",
         "placeholder": "SrvCraft Enshrouded",
-        "hint": "Shown in the server browser and passed to the startup script and container environment."
+        "hint": "Used in the Docker SERVER_NAME variable, which overrides name in enshrouded_server.json. The Windows .bat reads the name from enshrouded_server.json."
       },
       "queryPort": {
         "label": "Query port",
-        "hint": "UDP 15637 by default. Game traffic uses UDP 15636 and both ports must be open."
+        "hint": "UDP 15637 by default — the only port needed in Enshrouded 1.0; the legacy 15636 port is obsolete. In Docker SERVER_QUERYPORT overrides queryPort in enshrouded_server.json; in Windows the .bat reads the JSON."
       },
       "maxSlots": {
         "label": "Max slots",
-        "hint": "Maximum players from 1 to 16. Match slotCount in enshrouded_server.json."
+        "hint": "Maximum players from 1 to 16. In Docker SERVER_SLOT_COUNT overrides slotCount in enshrouded_server.json; in Windows the .bat reads the JSON."
       },
       "autoUpdate": {
         "label": "SteamCMD auto-update",
-        "hint": "Runs +app_update 2278520 validate before launch on Windows, or sets pull_policy: always for Docker."
+        "hint": "Runs +app_update 2278520 validate before launch on Windows, or adds UPDATE_CRON (every 30 minutes) and UPDATE_CHECK_PLAYERS=true for the Docker image."
       },
       "restartOnCrash": {
         "label": "Restart on crash (Windows)",
@@ -3151,19 +3157,19 @@
     "faq": [
       {
         "q": "How do I launch an Enshrouded dedicated server on Windows?",
-        "a": "Install the server with SteamCMD app 2278520 into a folder, place the enshrouded_server.json and start_server.bat in that folder, then run start_server.bat. The script optionally updates through SteamCMD, starts enshrouded_server.exe and can restart it automatically after a crash."
+        "a": "Install the server with SteamCMD app 2278520 into a folder, place enshrouded_server.json and start_server.bat in that folder, then run start_server.bat. The script optionally updates through SteamCMD, starts enshrouded_server.exe and can restart it automatically after a crash. It does not set SERVER_NAME, QUERY_PORT or MAX_SLOTS because the game ignores them — name, port and slots come from enshrouded_server.json."
       },
       {
         "q": "Which ports must be open for an Enshrouded server?",
-        "a": "Open UDP 15636 for game traffic and UDP 15637 for the query port by default. If you change queryPort in enshrouded_server.json and in the generated script or docker-compose.yml, open that UDP port instead of 15637 as well. Forward both ports on the host firewall and router or cloud security group."
+        "a": "Open UDP 15637 — the default queryPort — for Steam queries and game traffic. The legacy UDP 15636 port is obsolete in 1.0 and is not used. If you change queryPort in enshrouded_server.json (or SERVER_QUERYPORT in Docker), open that UDP port instead of 15637. Forward it on the host firewall and router or cloud security group."
       },
       {
         "q": "How do I run an Enshrouded server with Docker Compose?",
-        "a": "Save the generated docker-compose.yml, create ./savegame and ./logs folders next to it, then run docker compose up -d. The stack publishes UDP 15636 and your query port, applies the TZ value, mounts savegame and logs, and sets the container memory limit. Update with docker compose pull && docker compose up -d."
+        "a": "Save the generated docker-compose.yml, run mkdir -p game, then docker compose up -d. The stack uses mornedhels/enshrouded-server, publishes your UDP query port (15637 by default), mounts ./game:/opt/enshrouded, sets stop_grace_period: 90s, PUID/PGID 4711, TZ, UPDATE_CRON/UPDATE_CHECK_PLAYERS and BACKUP_CRON, and sets the memory limit. Config lives in ./game/server/enshrouded_server.json. SERVER_NAME, SERVER_SLOT_COUNT and SERVER_QUERYPORT override values from that JSON. Update with docker compose pull && docker compose up -d."
       },
       {
         "q": "How does SteamCMD auto-update work in the generated files?",
-        "a": "In start_server.bat the update toggle adds a steamcmd +force_install_dir ... +login anonymous +app_update 2278520 validate +quit call before launch, so SteamCMD must be in PATH. In docker-compose.yml it adds pull_policy: always so docker compose pull or up fetches the latest image."
+        "a": "In start_server.bat the update toggle adds a steamcmd +force_install_dir ... +login anonymous +app_update 2278520 validate +quit call before launch, so SteamCMD must be in PATH. In docker-compose.yml it adds UPDATE_CRON and UPDATE_CHECK_PLAYERS so the image updates on its schedule and skips updates while players are online."
       }
     ]
   },
@@ -3754,7 +3760,7 @@
     "meta": {
       "enshrouded": {
         "title": "Enshrouded RAM & CPU Calculator — SrvCraft",
-        "description": "Calculate Enshrouded dedicated server RAM, vCPU cores and NVMe disk space by player count, base size, world load and OS overhead."
+        "description": "Calculate Enshrouded dedicated server RAM, vCPU cores and NVMe disk space by player count, base size, world load and OS overhead, aligned with official 1.0 requirements."
       },
       "vRising": {
         "title": "V Rising RAM & CPU Calculator — SrvCraft",
@@ -3773,19 +3779,19 @@
       "enshrouded": [
         {
           "q": "How much RAM does an Enshrouded dedicated server need?",
-          "a": "The calculator starts at 4 GB, adds 0.5 GB per player, adds 0 GB for Light, 2 GB for Medium or 4 GB for Heavy base and world load, then adds 1 GB for Linux or 2 GB for Windows and rounds up to 6, 8, 12, 16, 24 or 32 GB. For example, 4 players on Medium with Linux needs 4 + 2 + 2 + 1 = 9 GB, so pick a 12 GB plan."
+          "a": "Official Enshrouded 1.0 recommendations are at least 16 GB RAM, 6 CPU cores, 30 GB SSD and ~2 Mbit/s upload per player. This calculator starts at 12 GB, adds 0.25 GB per player, adds 0 GB for Light, 2 GB for Medium or 4 GB for Heavy base and world load, then adds 1 GB for Linux or 2 GB for Windows and rounds up to 16, 24, 32, 48 or 64 GB. Example: 4 players on Medium with Linux needs 12 + 1 + 2 + 1 = 16 GB. Plans with 8 GB or 12 GB RAM are below the official recommendation and only fit small private tests."
         },
         {
           "q": "Why does Enshrouded need high-clock CPU cores?",
-          "a": "World simulation, voxel terrain edits, flame altars and NPC updates run largely on the main game thread. Two fast vCPU (3.5 GHz+) handle up to 4 players on Light or Medium worlds; use 4 vCPU for 5–8 players or heavier builds, and 6 vCPU for 16 slots or Heavy worlds."
+          "a": "Official Enshrouded recommendations call for at least 6 CPU cores, and world simulation, voxel terrain edits, flame altars and NPC updates are also limited by single-thread speed. This calculator recommends 6 vCPU (3.5 GHz+) for up to 8 players on Light or Medium worlds, and 8 vCPU for 16 slots or Heavy worlds. Avoid 2–4 vCPU plans even for small servers."
         },
         {
           "q": "How do base building and world size increase RAM usage?",
-          "a": "Every flame altar, player base, NPC group and explored region stays in the server world state. Large villages with many build pieces and wide exploration add 2 GB (Medium) or 4 GB (Heavy) in this calculator. Remove abandoned bases and avoid over-terraforming to keep memory stable."
+          "a": "Every flame altar, player base, NPC group and explored region stays in the server world state. Large villages with many build pieces and wide exploration add 2 GB (Medium) or 4 GB (Heavy) in this calculator. Official guidance still starts at 16 GB RAM and 30 GB SSD; 8–12 GB tiers are below that baseline. Remove abandoned bases and avoid over-terraforming to keep memory stable."
         },
         {
           "q": "Should I run Enshrouded on Linux or Windows?",
-          "a": "Linux with SteamCMD or Docker is the leaner option: this calculator adds 1 GB for Linux versus 2 GB for Windows. Windows works too if you prefer the .bat launcher, but budget the extra gigabyte. Either way open UDP 15636–15637 and keep the world and config on NVMe."
+          "a": "On Linux run the Windows server binary through Proton/Wine (for example the mornedhels/enshrouded-server Docker image with stop_grace_period: 90s and PUID/PGID); the Docker image adds 1 GB in this calculator versus 2 GB for Windows. Windows works too if you prefer the .bat launcher, but budget the extra gigabyte. Either way plan 6+ cores, 16+ GB RAM, 30+ GB SSD, ~2 Mbit/s upload per player, open UDP 15637 (legacy 15636 is obsolete) and keep the world and config on NVMe."
         }
       ],
       "vRising": [
@@ -3935,7 +3941,7 @@
         "modpack": "Modpack size"
       },
       "clockNotes": {
-        "enshrouded": "Prioritise 3.5 GHz+ cores: voxel terrain edits and world ticks are limited by single-thread speed.",
+        "enshrouded": "Official baseline is 6+ cores at 3.5 GHz+: voxel terrain edits and world ticks are limited by single-thread speed.",
         "vRising": "Pick 3.5 GHz+ cores: AI, castle updates and physics favour fast single-core clock over core count.",
         "sevenDays": "Choose 3.5 GHz+ cores: zombie AI and horde ticks are sensitive to single-thread speed.",
         "kenshi": "Prioritise 3.5 GHz+ cores: zone simulation, AI and replication ticks are sensitive to single-thread speed."

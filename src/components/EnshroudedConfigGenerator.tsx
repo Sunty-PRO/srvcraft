@@ -50,18 +50,55 @@ const MULTIPLIER_FIELDS: readonly {
     | 'playerStaminaFactor'
     | 'enemyDamageFactor'
     | 'enemyHealthFactor'
-    | 'resourceDropFactor'
+    | 'resourceDropStackAmountFactor'
     | 'miningDamageFactor'
   >;
   step: number;
+  min: number;
+  max: number;
 }[] = [
-  { key: 'playerHealthFactor', step: 0.05 },
-  { key: 'playerManaFactor', step: 0.05 },
-  { key: 'playerStaminaFactor', step: 0.05 },
-  { key: 'enemyDamageFactor', step: 0.05 },
-  { key: 'enemyHealthFactor', step: 0.05 },
-  { key: 'resourceDropFactor', step: 0.05 },
-  { key: 'miningDamageFactor', step: 0.05 },
+  {
+    key: 'playerHealthFactor',
+    step: 0.05,
+    min: ENSHROUDED_CONFIG_LIMITS.playerFactor.min,
+    max: ENSHROUDED_CONFIG_LIMITS.playerFactor.max,
+  },
+  {
+    key: 'playerManaFactor',
+    step: 0.05,
+    min: ENSHROUDED_CONFIG_LIMITS.playerFactor.min,
+    max: ENSHROUDED_CONFIG_LIMITS.playerFactor.max,
+  },
+  {
+    key: 'playerStaminaFactor',
+    step: 0.05,
+    min: ENSHROUDED_CONFIG_LIMITS.playerFactor.min,
+    max: ENSHROUDED_CONFIG_LIMITS.playerFactor.max,
+  },
+  {
+    key: 'enemyDamageFactor',
+    step: 0.05,
+    min: ENSHROUDED_CONFIG_LIMITS.enemyDamageFactor.min,
+    max: ENSHROUDED_CONFIG_LIMITS.enemyDamageFactor.max,
+  },
+  {
+    key: 'enemyHealthFactor',
+    step: 0.05,
+    min: ENSHROUDED_CONFIG_LIMITS.enemyHealthFactor.min,
+    max: ENSHROUDED_CONFIG_LIMITS.enemyHealthFactor.max,
+  },
+  {
+    key: 'resourceDropStackAmountFactor',
+    step: 0.05,
+    min: ENSHROUDED_CONFIG_LIMITS.resourceDropStackAmountFactor.min,
+    max: ENSHROUDED_CONFIG_LIMITS.resourceDropStackAmountFactor.max,
+  },
+  {
+    key: 'miningDamageFactor',
+    step: 0.05,
+    min: ENSHROUDED_CONFIG_LIMITS.miningDamageFactor.min,
+    max: ENSHROUDED_CONFIG_LIMITS.miningDamageFactor.max,
+  },
 ];
 
 function CopyIcon() {
@@ -343,8 +380,14 @@ function UserGroupCard({
   const labels = copy.groups[id];
   const permissionKeys: readonly (keyof Pick<
     EnshroudedUserGroup,
-    'canKickBan' | 'canAccessInventories' | 'canEditBase' | 'canExtendBase'
-  >)[] = ['canKickBan', 'canAccessInventories', 'canEditBase', 'canExtendBase'];
+    'canKickBan' | 'canAccessInventories' | 'canEditWorld' | 'canEditBase' | 'canExtendBase'
+  >)[] = [
+    'canKickBan',
+    'canAccessInventories',
+    'canEditWorld',
+    'canEditBase',
+    'canExtendBase',
+  ];
 
   return (
     <div className="rounded-lg border border-white/[0.10] bg-[#16181d] p-4">
@@ -765,9 +808,10 @@ export default function EnshroudedConfigGenerator({
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-gray-400">{t.customHint}</p>
+                <p className="mt-2 text-xs leading-relaxed text-amber-200/80">{t.schemaNote}</p>
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {MULTIPLIER_FIELDS.map(({ key, step }) => {
+                  {MULTIPLIER_FIELDS.map(({ key, step, min, max }) => {
                     const field = t.fields[key];
                     const inputId = `enshrouded-config-${key}`;
                     return (
@@ -782,8 +826,8 @@ export default function EnshroudedConfigGenerator({
                           <NumberInput
                             id={inputId}
                             value={config[key]}
-                            min={ENSHROUDED_CONFIG_LIMITS.multiplier.min}
-                            max={ENSHROUDED_CONFIG_LIMITS.multiplier.max}
+                            min={min}
+                            max={max}
                             step={step}
                             describedBy={`${inputId}-description`}
                             onChange={(value) => updateCustomSetting(key, value)}
@@ -807,9 +851,9 @@ export default function EnshroudedConfigGenerator({
                       <NumberInput
                         id="enshrouded-config-dayTimeDuration"
                         value={config.dayTimeDuration}
-                        min={ENSHROUDED_CONFIG_LIMITS.duration.min}
-                        max={ENSHROUDED_CONFIG_LIMITS.duration.max}
-                        step={60}
+                        min={ENSHROUDED_CONFIG_LIMITS.durationMinutes.min}
+                        max={ENSHROUDED_CONFIG_LIMITS.durationMinutes.max}
+                        step={1}
                         describedBy="enshrouded-config-dayTimeDuration-description"
                         onChange={(value) => updateCustomSetting('dayTimeDuration', value)}
                       />
@@ -834,9 +878,9 @@ export default function EnshroudedConfigGenerator({
                       <NumberInput
                         id="enshrouded-config-nightTimeDuration"
                         value={config.nightTimeDuration}
-                        min={ENSHROUDED_CONFIG_LIMITS.duration.min}
-                        max={ENSHROUDED_CONFIG_LIMITS.duration.max}
-                        step={60}
+                        min={ENSHROUDED_CONFIG_LIMITS.durationMinutes.min}
+                        max={ENSHROUDED_CONFIG_LIMITS.durationMinutes.max}
+                        step={1}
                         describedBy="enshrouded-config-nightTimeDuration-description"
                         onChange={(value) => updateCustomSetting('nightTimeDuration', value)}
                       />

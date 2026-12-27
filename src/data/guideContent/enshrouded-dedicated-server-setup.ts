@@ -13,7 +13,7 @@ const windowsStartBatCode = [
 ].join('\n');
 
 const windowsFirewallCode = [
-  'New-NetFirewallRule -DisplayName "Enshrouded UDP 15636-15637" -Direction Inbound -Protocol UDP -LocalPort 15636-15637 -Action Allow',
+  'New-NetFirewallRule -DisplayName "Enshrouded UDP 15637" -Direction Inbound -Protocol UDP -LocalPort 15637 -Action Allow',
 ].join('\n');
 
 const steamCmdLinuxCode = [
@@ -30,18 +30,26 @@ const dockerComposeCode = [
   '  enshrouded:',
   '    image: mornedhels/enshrouded-server:latest',
   '    container_name: enshrouded',
+  '    hostname: enshrouded',
   '    restart: unless-stopped',
+  '    stop_grace_period: 90s',
   '    ports:',
-  '      - "15636:15636/udp"',
   '      - "15637:15637/udp"',
   '    environment:',
+  '      # SERVER_NAME, SERVER_SLOT_COUNT and SERVER_QUERYPORT override enshrouded_server.json',
   '      SERVER_NAME: "SrvCraft Enshrouded"',
-  '      SERVER_QUERY_PORT: "15637"',
+  '      SERVER_QUERYPORT: "15637"',
   '      SERVER_SLOT_COUNT: "16"',
+  '      SERVER_SAVE_DIR: "./savegame"',
+  '      SERVER_LOG_DIR: "./logs"',
+  '      PUID: "4711"',
+  '      PGID: "4711"',
   '      TZ: "UTC"',
+  '      BACKUP_CRON: "0 4 * * *"',
+  '      UPDATE_CRON: "*/30 * * * *"',
+  '      UPDATE_CHECK_PLAYERS: "true"',
   '    volumes:',
-  '      - ./savegame:/opt/enshrouded/savegame',
-  '      - ./logs:/opt/enshrouded/logs',
+  '      - ./game:/opt/enshrouded',
   '    deploy:',
   '      resources:',
   '        limits:',
@@ -49,20 +57,20 @@ const dockerComposeCode = [
 ].join('\n');
 
 const composeRunCode = [
-  'mkdir -p savegame logs',
+  'mkdir -p game',
   'docker compose up -d',
   'docker compose logs -f enshrouded',
 ].join('\n');
 
 const ufwCode = [
-  "sudo ufw allow 15636:15637/udp comment 'Enshrouded game + query'",
+  "sudo ufw allow 15637/udp comment 'Enshrouded UDP query port'",
   'sudo ufw allow OpenSSH',
   'sudo ufw enable',
   'sudo ufw status numbered',
 ].join('\n');
 
 const checkPortsCode = [
-  "sudo ss -lunp | grep -E '15636|15637'",
+  "sudo ss -lunp | grep -E '15637'",
   'docker compose logs -f enshrouded',
 ].join('\n');
 
@@ -70,7 +78,7 @@ const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'Enshrouded runs as a standalone dedicated server installed through SteamCMD app `2278520`. The server listens on UDP `15636` for game traffic and UDP `15637` for server-browser queries, and reads its settings from `enshrouded_server.json` next to the server executable. This guide gets a clean server running on Windows, Linux or Docker and verifies that players can join.',
+      text: 'Enshrouded 1.0 runs as a standalone dedicated server installed through SteamCMD app `2278520`. The server needs only UDP `15637` (`queryPort`) for Steam queries and game traffic; the legacy UDP `15636` port is obsolete and no longer used. It reads its settings from `enshrouded_server.json` in the server root. This guide gets a clean server running on Windows, Linux via Proton/Wine or Docker and verifies that players can join.',
     },
     {
       type: 'heading',
@@ -80,10 +88,10 @@ const content: GuideContent = {
     {
       type: 'list',
       items: [
-        'A host with 4 vCPU and 8 GB RAM for a small 4-player server; plan 12–16 GB or more for 8–16 players.',
+        'Official recommended specs: at least 6 CPU cores, 16 GB RAM, 30 GB SSD storage and about 2 Mbit/s upload per player. Smaller private tests can run on less, but 8–12 GB RAM is below the official recommendation.',
         'SteamCMD installed and able to reach Steam content servers.',
-        'UDP `15636` and UDP `15637` open on the VPS firewall and on your hosting provider firewall or security group.',
-        'A public IPv4 address; players connect with `<server-ip>:15636`.',
+        'UDP `15637` open on the VPS firewall and on your hosting provider firewall or security group. Legacy UDP `15636` is obsolete and not required.',
+        'A public IPv4 address; players find the server by name in the server browser, or connect using the configured `queryPort` (`15637` by default).',
       ],
     },
     {
@@ -93,7 +101,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and install app `2278520` into `C:\\Servers\\Enshrouded`. You can also install Enshrouded Dedicated Server from the Steam Library > Tools tab and use its `steamapps\\common` folder instead. Install the Visual C++ Redistributable 2015–2022 x64 if `enshrouded_server.exe` exits with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`. Generate `start_server.bat` in the [Enshrouded Startup Script Generator](/en/enshrouded/start-script-generator/) (choose the Windows `.bat` tab) and keep `enshrouded_server.json` next to the executable.',
+      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and install app `2278520` into `C:\\Servers\\Enshrouded`. You can also install Enshrouded Dedicated Server from the Steam Library > Tools tab and use its `steamapps\\common` folder instead. Install the Visual C++ Redistributable 2015–2022 x64 if `enshrouded_server.exe` exits with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`. Generate `start_server.bat` in the [Enshrouded Startup Script Generator](/en/enshrouded/start-script-generator/) (choose the Windows `.bat` tab) and keep `enshrouded_server.json` next to the executable — the .bat does not set environment variables, so name, port and slots come from the JSON.',
     },
     {
       type: 'code',
@@ -117,19 +125,22 @@ const content: GuideContent = {
       rows: [
         ['Server files: `/home/enshrouded/enshrouded-server/`', 'Server files: `C:\\Servers\\Enshrouded\\`'],
         [
-          'Config: `~/enshrouded-server/enshrouded_server.json`',
+          'Config: `~/enshrouded-server/enshrouded_server.json` (Docker: `/opt/enshrouded/server/enshrouded_server.json`, host `./game/server/enshrouded_server.json`)',
           'Config: `C:\\Servers\\Enshrouded\\enshrouded_server.json`',
         ],
         [
-          'Savegame: `~/enshrouded-server/savegame/` (Docker: `/opt/enshrouded/savegame`)',
+          'Savegame: `~/enshrouded-server/savegame/` (Docker: `/opt/enshrouded/server/savegame`)',
           'Savegame: `C:\\Servers\\Enshrouded\\savegame\\`',
         ],
-        ['Logs: `~/enshrouded-server/logs/`', 'Logs: `C:\\Servers\\Enshrouded\\logs\\`'],
+        [
+          'Logs: `~/enshrouded-server/logs/` (Docker: `/opt/enshrouded/server/logs`)',
+          'Logs: `C:\\Servers\\Enshrouded\\logs\\`',
+        ],
       ],
     },
     {
       type: 'paragraph',
-      text: 'Open UDP 15636–15637 in Windows Defender Firewall with PowerShell (run as Administrator), then generate router or provider rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=enshrouded).',
+      text: 'Open UDP 15637 in Windows Defender Firewall with PowerShell (run as Administrator), then generate router or provider rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=enshrouded).',
     },
     {
       type: 'code',
@@ -140,11 +151,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'linux',
-      text: 'Option B — Linux with SteamCMD',
+      text: 'Option B — Linux: Proton/Wine or Docker',
     },
     {
       type: 'paragraph',
-      text: 'On Linux, run the server as an unprivileged user so saves, logs and configs stay outside root-owned directories. Install SteamCMD and app `2278520` inside that account:',
+      text: 'The Enshrouded dedicated server ships as a Windows executable (`enshrouded_server.exe`) and has no native Linux binary — you cannot launch `./enshrouded_server.exe` directly on Linux. Run it through Proton/Wine, or use the Docker image below, which wraps Proton/Wine and the server process. You can still use SteamCMD on Linux to download app `2278520` into a Proton/Wine prefix as an unprivileged user:',
     },
     {
       type: 'code',
@@ -154,7 +165,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Create `~/enshrouded-server/enshrouded_server.json` (the generator below produces a valid file), then start `./enshrouded_server.exe` from `~/enshrouded-server`. Use the same SteamCMD command with the server stopped to update after a game patch.',
+      text: 'Create `~/enshrouded-server/enshrouded_server.json` (the generator below produces a valid file), then launch `enshrouded_server.exe` under Proton/Wine (for example with the Docker image, which handles the prefix) — not as a native Linux binary. Use the same SteamCMD command with the server stopped to update after a game patch.',
     },
     {
       type: 'heading',
@@ -163,13 +174,17 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The community `mornedhels/enshrouded-server` image wraps SteamCMD, the server process and restart handling. Write a Compose file that publishes both UDP ports and mounts `savegame` and `logs` so worlds survive container updates:',
+      text: 'The community `mornedhels/enshrouded-server` image wraps SteamCMD, Proton/Wine, the server process and restart handling. Write a Compose file that publishes UDP 15637 and mounts the single `/opt/enshrouded` volume so worlds, logs and config survive container updates:',
     },
     {
       type: 'code',
       filename: 'docker-compose.yml',
       lang: 'yaml',
       code: dockerComposeCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Inside the container the game files live in `/opt/enshrouded/server`, so with `./game:/opt/enshrouded` the config is at `./game/server/enshrouded_server.json`, saves in `./game/server/savegame` and logs in `./game/server/logs`. `SERVER_NAME`, `SERVER_SLOT_COUNT` and `SERVER_QUERYPORT` in the environment override the values in `enshrouded_server.json`; `PUID` and `PGID` (default `4711/4711`) set file ownership, and `BACKUP_CRON` enables the image built-in save backups. `stop_grace_period: 90s` gives the server time to save on shutdown.',
     },
     {
       type: 'code',
@@ -180,11 +195,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'ports',
-      text: 'Open UDP 15636–15637',
+      text: 'Open UDP 15637',
     },
     {
       type: 'paragraph',
-      text: 'Enshrouded uses UDP only. Open `15636` for game traffic and `15637` for the query port, or both as a range. On Ubuntu with ufw:',
+      text: 'Enshrouded uses UDP only. Open `15637` — the default `queryPort` — for Steam queries and game traffic. The old `15636` port is legacy and obsolete in 1.0, so do not open it. On Ubuntu with ufw:',
     },
     {
       type: 'code',
@@ -196,7 +211,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Open ports on both firewalls',
-      text: 'A local `ufw allow` does not help if your hosting provider firewall or cloud security group blocks UDP 15636–15637. Open both UDP ports there as well, and do not forward TCP. Generate both UDP rules and router forwarding rows in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=enshrouded).',
+      text: 'A local `ufw allow` does not help if your hosting provider firewall or cloud security group blocks UDP 15637. Open UDP 15637 there as well, and do not forward TCP or the obsolete legacy port 15636. Generate the UDP rule and router forwarding rows in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=enshrouded).',
     },
     {
       type: 'heading',
@@ -205,7 +220,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'On first boot the server creates `enshrouded_server.json`. Set the server name, query port, slot count, difficulty preset and user groups there. The file must be strict JSON — no comments, no trailing commas and double quotes around keys — and the server must be stopped when you replace it. Use the two SrvCraft tools to build both files without syntax mistakes:',
+      text: 'On first boot the server creates `enshrouded_server.json` (in Docker: `./game/server/enshrouded_server.json`). Set the server name, query port, slot count, difficulty preset and user groups there. The file must be strict JSON — no comments, no trailing commas and double quotes around keys — and the server must be stopped when you replace it. Use the two SrvCraft tools to build both files without syntax mistakes:',
     },
     {
       type: 'toolCard',
@@ -225,8 +240,8 @@ const content: GuideContent = {
       ordered: true,
       items: [
         'Check logs (`docker compose logs -f enshrouded` or the server console) for startup errors and confirm the world loaded.',
-        'Confirm UDP listeners on the host: `15636` game and the configured `queryPort` (`15637` by default).',
-        'Join from the game client with `<server-ip>:15636` or find the server by name in the server browser.',
+        'Confirm the UDP listener on the host: the configured `queryPort` (`15637` by default). The legacy `15636` port is obsolete.',
+        'Join from the game client by finding the server by name in the server browser (open UDP `15637`), or with the configured query port.',
         'Stop the server once, copy the `savegame` folder somewhere safe, and restart to confirm persistence.',
       ],
     },
@@ -240,7 +255,7 @@ const content: GuideContent = {
   ru: [
     {
       type: 'paragraph',
-      text: 'Enshrouded работает как отдельный выделенный сервер, устанавливаемый через SteamCMD (app `2278520`). Сервер слушает UDP `15636` для игрового трафика и UDP `15637` для запросов списка серверов, а настройки читает из `enshrouded_server.json` рядом с исполняемым файлом. Этот гайд поможет чисто запустить сервер на Windows, Linux или в Docker и проверить подключение игроков.',
+      text: 'Enshrouded 1.0 работает как отдельный выделенный сервер, устанавливаемый через SteamCMD (app `2278520`). Серверу нужен только UDP `15637` (`queryPort`) для запросов Steam и игрового трафика; устаревший UDP `15636` больше не используется. Настройки сервер читает из `enshrouded_server.json` в корне сервера. Этот гайд поможет чисто запустить сервер на Windows, на Linux через Proton/Wine или в Docker и проверить подключение игроков.',
     },
     {
       type: 'heading',
@@ -250,10 +265,10 @@ const content: GuideContent = {
     {
       type: 'list',
       items: [
-        'Хост с 4 vCPU и 8 ГБ RAM для небольшого сервера на 4 игроков; планируйте 12–16 ГБ и больше для 8–16 игроков.',
+        'Официальные рекомендации: минимум 6 ядер CPU, 16 ГБ RAM, 30 ГБ SSD и около 2 Мбит/с отдачи на игрока. Небольшой приватный тест может обойтись меньшим, но 8–12 ГБ RAM ниже официальной рекомендации.',
         'Установленный SteamCMD с доступом к серверам загрузки Steam.',
-        'Открытые UDP `15636` и UDP `15637` в файрволе VPS и в файрволе или security group хостинг-провайдера.',
-        'Публичный IPv4-адрес; игроки подключаются через `<server-ip>:15636`.',
+        'Открытый UDP `15637` в файрволе VPS и в файрволе или security group хостинг-провайдера. Устаревший UDP `15636` не нужен.',
+        'Публичный IPv4-адрес; игроки находят сервер по названию в списке серверов или подключаются по настроенному `queryPort` (`15637` по умолчанию).',
       ],
     },
     {
@@ -263,7 +278,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и установите app `2278520` в `C:\\Servers\\Enshrouded`. Также можно установить Enshrouded Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common`. Установите Visual C++ Redistributable 2015–2022 x64, если `enshrouded_server.exe` завершается с ошибкой об отсутствии `VCRUNTIME140.dll` или `MSVCP140.dll`. Сгенерируйте `start_server.bat` в [генераторе скрипта запуска Enshrouded](/ru/enshrouded/start-script-generator/) (вкладка Windows `.bat`) и храните `enshrouded_server.json` рядом с исполняемым файлом.',
+      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и установите app `2278520` в `C:\\Servers\\Enshrouded`. Также можно установить Enshrouded Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common`. Установите Visual C++ Redistributable 2015–2022 x64, если `enshrouded_server.exe` завершается с ошибкой об отсутствии `VCRUNTIME140.dll` или `MSVCP140.dll`. Сгенерируйте `start_server.bat` в [генераторе скрипта запуска Enshrouded](/ru/enshrouded/start-script-generator/) (вкладка Windows `.bat`) и храните `enshrouded_server.json` рядом с исполняемым файлом — .bat не задаёт переменные окружения, поэтому название, порт и слоты берутся из JSON.',
     },
     {
       type: 'code',
@@ -287,19 +302,22 @@ const content: GuideContent = {
       rows: [
         ['Файлы сервера: `/home/enshrouded/enshrouded-server/`', 'Файлы сервера: `C:\\Servers\\Enshrouded\\`'],
         [
-          'Конфиг: `~/enshrouded-server/enshrouded_server.json`',
+          'Конфиг: `~/enshrouded-server/enshrouded_server.json` (Docker: `/opt/enshrouded/server/enshrouded_server.json`, на хосте `./game/server/enshrouded_server.json`)',
           'Конфиг: `C:\\Servers\\Enshrouded\\enshrouded_server.json`',
         ],
         [
-          'Сохранения: `~/enshrouded-server/savegame/` (Docker: `/opt/enshrouded/savegame`)',
+          'Сохранения: `~/enshrouded-server/savegame/` (Docker: `/opt/enshrouded/server/savegame`)',
           'Сохранения: `C:\\Servers\\Enshrouded\\savegame\\`',
         ],
-        ['Логи: `~/enshrouded-server/logs/`', 'Логи: `C:\\Servers\\Enshrouded\\logs\\`'],
+        [
+          'Логи: `~/enshrouded-server/logs/` (Docker: `/opt/enshrouded/server/logs`)',
+          'Логи: `C:\\Servers\\Enshrouded\\logs\\`',
+        ],
       ],
     },
     {
       type: 'paragraph',
-      text: 'Откройте UDP 15636–15637 в брандмауэре Windows Defender через PowerShell (от имени администратора), а правила для роутера или провайдера соберите в [генераторе правил файрвола](/ru/tools/firewall-port-generator/?game=enshrouded).',
+      text: 'Откройте UDP 15637 в брандмауэре Windows Defender через PowerShell (от имени администратора), а правила для роутера или провайдера соберите в [генераторе правил файрвола](/ru/tools/firewall-port-generator/?game=enshrouded).',
     },
     {
       type: 'code',
@@ -310,11 +328,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'linux',
-      text: 'Вариант B — Linux и SteamCMD',
+      text: 'Вариант B — Linux: Proton/Wine или Docker',
     },
     {
       type: 'paragraph',
-      text: 'На Linux запускайте сервер от непривилегированного пользователя, чтобы сохранения, логи и конфиги не оказались в папках root. Установите SteamCMD и app `2278520` внутри этого аккаунта:',
+      text: 'Выделенный сервер Enshrouded поставляется как Windows-исполняемый файл (`enshrouded_server.exe`) и не имеет нативного Linux-бинарника — запустить `./enshrouded_server.exe` напрямую в Linux нельзя. Запускайте его через Proton/Wine или используйте Docker-образ ниже, который оборачивает Proton/Wine и процесс сервера. SteamCMD в Linux по-прежнему можно использовать, чтобы скачать app `2278520` в префикс Proton/Wine от непривилегированного пользователя:',
     },
     {
       type: 'code',
@@ -324,7 +342,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Создайте `~/enshrouded-server/enshrouded_server.json` (генератор ниже выдаёт валидный файл) и запустите `./enshrouded_server.exe` из `~/enshrouded-server`. Для обновления после патча остановите сервер и повторите ту же команду SteamCMD.',
+      text: 'Создайте `~/enshrouded-server/enshrouded_server.json` (генератор ниже выдаёт валидный файл) и запустите `enshrouded_server.exe` через Proton/Wine (например, в Docker-образе, который сам готовит префикс), а не как нативный Linux-бинарник. Для обновления после патча остановите сервер и повторите ту же команду SteamCMD.',
     },
     {
       type: 'heading',
@@ -333,13 +351,17 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Комьюнити-образ `mornedhels/enshrouded-server` объединяет SteamCMD, процесс сервера и перезапуск. Создайте Compose-файл, публикующий оба UDP-порта и монтирующий `savegame` и `logs`, чтобы миры переживали обновления контейнера:',
+      text: 'Комьюнити-образ `mornedhels/enshrouded-server` объединяет SteamCMD, Proton/Wine, процесс сервера и перезапуск. Создайте Compose-файл, публикующий UDP 15637 и монтирующий единый том `/opt/enshrouded`, чтобы миры, логи и конфиг переживали обновления контейнера:',
     },
     {
       type: 'code',
       filename: 'docker-compose.yml',
       lang: 'yaml',
       code: dockerComposeCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Внутри контейнера файлы игры лежат в `/opt/enshrouded/server`, поэтому при `./game:/opt/enshrouded` конфиг находится в `./game/server/enshrouded_server.json`, сохранения — в `./game/server/savegame`, логи — в `./game/server/logs`. Переменные окружения `SERVER_NAME`, `SERVER_SLOT_COUNT` и `SERVER_QUERYPORT` перезаписывают значения из `enshrouded_server.json`; `PUID` и `PGID` (по умолчанию `4711/4711`) задают владельца файлов, а `BACKUP_CRON` включает встроенные бэкапы сохранений образа. `stop_grace_period: 90s` даёт серверу время сохраниться при остановке.',
     },
     {
       type: 'code',
@@ -350,11 +372,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'ports',
-      text: 'Открываем UDP 15636–15637',
+      text: 'Открываем UDP 15637',
     },
     {
       type: 'paragraph',
-      text: 'Enshrouded использует только UDP. Откройте `15636` для игрового трафика и `15637` для query-порта или оба порта диапазоном. На Ubuntu с ufw:',
+      text: 'Enshrouded использует только UDP. Откройте `15637` — `queryPort` по умолчанию — для запросов Steam и игрового трафика. Старый порт `15636` в 1.0 устарел и не используется, открывать его не нужно. На Ubuntu с ufw:',
     },
     {
       type: 'code',
@@ -366,7 +388,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Откройте порты в обоих файрволах',
-      text: 'Локальный `ufw allow` не поможет, если файрвол или security group хостинг-провайдера блокирует UDP 15636–15637. Откройте оба UDP-порта и там и не пробрасывайте TCP. Сгенерируйте оба UDP-правила и строки проброса на роутере в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=enshrouded).',
+      text: 'Локальный `ufw allow` не поможет, если файрвол или security group хостинг-провайдера блокирует UDP 15637. Откройте UDP 15637 и там, не пробрасывайте TCP и устаревший порт 15636. Сгенерируйте UDP-правило и строки проброса на роутере в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=enshrouded).',
     },
     {
       type: 'heading',
@@ -375,7 +397,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'При первом запуске сервер создаёт `enshrouded_server.json`. Укажите там название сервера, query-порт, число слотов, пресет сложности и группы пользователей. Файл должен быть строгим JSON — без комментариев, висячих запятых и с двойными кавычками вокруг ключей — а сервер должен быть остановлен на время замены. Соберите оба файла без синтаксических ошибок в инструментах SrvCraft:',
+      text: 'При первом запуске сервер создаёт `enshrouded_server.json` (в Docker: `./game/server/enshrouded_server.json`). Укажите там название сервера, query-порт, число слотов, пресет сложности и группы пользователей. Файл должен быть строгим JSON — без комментариев, висячих запятых и с двойными кавычками вокруг ключей — а сервер должен быть остановлен на время замены. Соберите оба файла без синтаксических ошибок в инструментах SrvCraft:',
     },
     {
       type: 'toolCard',
@@ -395,8 +417,8 @@ const content: GuideContent = {
       ordered: true,
       items: [
         'Проверьте логи (`docker compose logs -f enshrouded` или консоль сервера) на ошибки запуска и убедитесь, что мир загрузился.',
-        'Убедитесь, что на хосте слушаются UDP-порты: `15636` игровой и настроенный `queryPort` (`15637` по умолчанию).',
-        'Подключитесь из игрового клиента по `<server-ip>:15636` или найдите сервер по названию в списке серверов.',
+        'Убедитесь, что на хосте слушается UDP-порт: настроенный `queryPort` (`15637` по умолчанию). Устаревший порт `15636` не используется.',
+        'Подключитесь из игрового клиента, найдя сервер по названию в списке серверов (открыт UDP `15637`), или по настроенному query-порту.',
         'Остановите сервер, скопируйте папку `savegame` в надёжное место и запустите снова, чтобы убедиться в сохранении прогресса.',
       ],
     },

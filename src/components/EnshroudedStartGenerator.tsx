@@ -343,6 +343,10 @@ export default function EnshroudedStartGenerator({
             </div>
 
             <div className="mt-5 space-y-4">
+              <p className="rounded-lg border border-white/[0.10] bg-[#16181d] p-4 text-xs leading-relaxed text-gray-400">
+                {t.jsonNotice}
+              </p>
+
               <div>
                 <label
                   htmlFor="enshrouded-start-server-name"
@@ -479,7 +483,12 @@ export default function EnshroudedStartGenerator({
               </h2>
             </div>
 
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <div className="mt-5 space-y-4">
+              <p className="rounded-lg border border-amber-400/30 bg-amber-400/[0.06] p-4 text-xs leading-relaxed text-amber-100/90">
+                {t.dockerOverrideNotice}
+              </p>
+
+              <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="enshrouded-start-memory"
@@ -530,6 +539,7 @@ export default function EnshroudedStartGenerator({
                 >
                   {t.fields.timezone.hint}
                 </p>
+              </div>
               </div>
             </div>
           </section>

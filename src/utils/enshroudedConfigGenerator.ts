@@ -2,13 +2,14 @@ export type EnshroudedVoiceChatMode = 'Proximity' | 'Global';
 export type EnshroudedDifficultyPreset = 'Default' | 'Relaxed' | 'Hard' | 'Survival' | 'Custom';
 export type EnshroudedTombstoneMode = 'AddBackpackMaterials' | 'Everything' | 'NoTombstone';
 
-export type EnshroudedUserGroupId = 'admin' | 'friend' | 'guest' | 'default';
+export type EnshroudedUserGroupId = 'admin' | 'friend' | 'guest' | 'visitor';
 
 export interface EnshroudedUserGroup {
-  name: 'Admin' | 'Friend' | 'Guest' | 'Default';
+  name: 'Admin' | 'Friend' | 'Guest' | 'Visitor';
   password: string;
   canKickBan: boolean;
   canAccessInventories: boolean;
+  canEditWorld: boolean;
   canEditBase: boolean;
   canExtendBase: boolean;
   reservedSlots: number;
@@ -20,9 +21,11 @@ export interface EnshroudedGameSettings {
   playerStaminaFactor: number;
   enemyDamageFactor: number;
   enemyHealthFactor: number;
-  resourceDropFactor: number;
+  resourceDropStackAmountFactor: number;
   miningDamageFactor: number;
+  /** UI value in minutes; serialized to nanoseconds in enshrouded_server.json. */
   dayTimeDuration: number;
+  /** UI value in minutes; serialized to nanoseconds in enshrouded_server.json. */
   nightTimeDuration: number;
   tombstoneMode: EnshroudedTombstoneMode;
 }
@@ -41,11 +44,17 @@ export interface EnshroudedServerConfig extends EnshroudedGameSettings {
   userGroups: EnshroudedUserGroup[];
 }
 
+const NANOSECONDS_PER_MINUTE = 60_000_000_000;
+
 export const ENSHROUDED_CONFIG_LIMITS = {
   queryPort: { min: 1, max: 65535 },
   slotCount: { min: 1, max: 16 },
-  multiplier: { min: 0.25, max: 4 },
-  duration: { min: 60, max: 86400 },
+  playerFactor: { min: 0.25, max: 4 },
+  enemyDamageFactor: { min: 0.25, max: 5 },
+  enemyHealthFactor: { min: 0.25, max: 4 },
+  resourceDropStackAmountFactor: { min: 0.25, max: 2 },
+  miningDamageFactor: { min: 0.5, max: 2 },
+  durationMinutes: { min: 2, max: 60 },
   reservedSlots: { min: 0, max: 16 },
 } as const;
 
@@ -72,7 +81,7 @@ export const ENSHROUDED_USER_GROUP_IDS: readonly EnshroudedUserGroupId[] = [
   'admin',
   'friend',
   'guest',
-  'default',
+  'visitor',
 ];
 
 export const ENSHROUDED_USER_GROUP_NAMES: Record<
@@ -82,14 +91,14 @@ export const ENSHROUDED_USER_GROUP_NAMES: Record<
   admin: 'Admin',
   friend: 'Friend',
   guest: 'Guest',
-  default: 'Default',
+  visitor: 'Visitor',
 };
 
 function createDefaultUserGroup(
   name: EnshroudedUserGroup['name'],
   permissions: Pick<
     EnshroudedUserGroup,
-    'canKickBan' | 'canAccessInventories' | 'canEditBase' | 'canExtendBase'
+    'canKickBan' | 'canAccessInventories' | 'canEditWorld' | 'canEditBase' | 'canExtendBase'
   >,
 ): EnshroudedUserGroup {
   return {
@@ -117,33 +126,37 @@ export function getDefaultEnshroudedConfig(): EnshroudedServerConfig {
     playerStaminaFactor: 1,
     enemyDamageFactor: 1,
     enemyHealthFactor: 1,
-    resourceDropFactor: 1,
+    resourceDropStackAmountFactor: 1,
     miningDamageFactor: 1,
-    dayTimeDuration: 1800,
-    nightTimeDuration: 600,
+    dayTimeDuration: 30,
+    nightTimeDuration: 12,
     tombstoneMode: 'AddBackpackMaterials',
     userGroups: [
       createDefaultUserGroup('Admin', {
         canKickBan: true,
         canAccessInventories: true,
+        canEditWorld: true,
         canEditBase: true,
         canExtendBase: true,
       }),
       createDefaultUserGroup('Friend', {
         canKickBan: false,
         canAccessInventories: true,
+        canEditWorld: true,
         canEditBase: true,
         canExtendBase: false,
       }),
       createDefaultUserGroup('Guest', {
         canKickBan: false,
         canAccessInventories: false,
+        canEditWorld: false,
         canEditBase: false,
         canExtendBase: false,
       }),
-      createDefaultUserGroup('Default', {
+      createDefaultUserGroup('Visitor', {
         canKickBan: false,
         canAccessInventories: false,
+        canEditWorld: false,
         canEditBase: false,
         canExtendBase: false,
       }),
@@ -167,6 +180,19 @@ function sanitizeText(value: string): string {
 }
 
 export function serializeEnshroudedConfig(config: EnshroudedServerConfig): string {
+  const dayMinutes = clampInt(
+    config.dayTimeDuration,
+    ENSHROUDED_CONFIG_LIMITS.durationMinutes.min,
+    ENSHROUDED_CONFIG_LIMITS.durationMinutes.max,
+    30,
+  );
+  const nightMinutes = clampInt(
+    config.nightTimeDuration,
+    ENSHROUDED_CONFIG_LIMITS.durationMinutes.min,
+    ENSHROUDED_CONFIG_LIMITS.durationMinutes.max,
+    12,
+  );
+
   const output = {
     name: sanitizeText(config.name) || 'SrvCraft Enshrouded',
     saveDirectory: sanitizeText(config.saveDirectory) || './savegame',
@@ -195,58 +221,48 @@ export function serializeEnshroudedConfig(config: EnshroudedServerConfig): strin
     gameSettings: {
       playerHealthFactor: clampNumber(
         config.playerHealthFactor,
-        ENSHROUDED_CONFIG_LIMITS.multiplier.min,
-        ENSHROUDED_CONFIG_LIMITS.multiplier.max,
+        ENSHROUDED_CONFIG_LIMITS.playerFactor.min,
+        ENSHROUDED_CONFIG_LIMITS.playerFactor.max,
         1,
       ),
       playerManaFactor: clampNumber(
         config.playerManaFactor,
-        ENSHROUDED_CONFIG_LIMITS.multiplier.min,
-        ENSHROUDED_CONFIG_LIMITS.multiplier.max,
+        ENSHROUDED_CONFIG_LIMITS.playerFactor.min,
+        ENSHROUDED_CONFIG_LIMITS.playerFactor.max,
         1,
       ),
       playerStaminaFactor: clampNumber(
         config.playerStaminaFactor,
-        ENSHROUDED_CONFIG_LIMITS.multiplier.min,
-        ENSHROUDED_CONFIG_LIMITS.multiplier.max,
+        ENSHROUDED_CONFIG_LIMITS.playerFactor.min,
+        ENSHROUDED_CONFIG_LIMITS.playerFactor.max,
         1,
       ),
       enemyDamageFactor: clampNumber(
         config.enemyDamageFactor,
-        ENSHROUDED_CONFIG_LIMITS.multiplier.min,
-        ENSHROUDED_CONFIG_LIMITS.multiplier.max,
+        ENSHROUDED_CONFIG_LIMITS.enemyDamageFactor.min,
+        ENSHROUDED_CONFIG_LIMITS.enemyDamageFactor.max,
         1,
       ),
       enemyHealthFactor: clampNumber(
         config.enemyHealthFactor,
-        ENSHROUDED_CONFIG_LIMITS.multiplier.min,
-        ENSHROUDED_CONFIG_LIMITS.multiplier.max,
+        ENSHROUDED_CONFIG_LIMITS.enemyHealthFactor.min,
+        ENSHROUDED_CONFIG_LIMITS.enemyHealthFactor.max,
         1,
       ),
-      resourceDropFactor: clampNumber(
-        config.resourceDropFactor,
-        ENSHROUDED_CONFIG_LIMITS.multiplier.min,
-        ENSHROUDED_CONFIG_LIMITS.multiplier.max,
+      resourceDropStackAmountFactor: clampNumber(
+        config.resourceDropStackAmountFactor,
+        ENSHROUDED_CONFIG_LIMITS.resourceDropStackAmountFactor.min,
+        ENSHROUDED_CONFIG_LIMITS.resourceDropStackAmountFactor.max,
         1,
       ),
       miningDamageFactor: clampNumber(
         config.miningDamageFactor,
-        ENSHROUDED_CONFIG_LIMITS.multiplier.min,
-        ENSHROUDED_CONFIG_LIMITS.multiplier.max,
+        ENSHROUDED_CONFIG_LIMITS.miningDamageFactor.min,
+        ENSHROUDED_CONFIG_LIMITS.miningDamageFactor.max,
         1,
       ),
-      dayTimeDuration: clampInt(
-        config.dayTimeDuration,
-        ENSHROUDED_CONFIG_LIMITS.duration.min,
-        ENSHROUDED_CONFIG_LIMITS.duration.max,
-        1800,
-      ),
-      nightTimeDuration: clampInt(
-        config.nightTimeDuration,
-        ENSHROUDED_CONFIG_LIMITS.duration.min,
-        ENSHROUDED_CONFIG_LIMITS.duration.max,
-        600,
-      ),
+      dayTimeDuration: dayMinutes * NANOSECONDS_PER_MINUTE,
+      nightTimeDuration: nightMinutes * NANOSECONDS_PER_MINUTE,
       tombstoneMode: ENSHROUDED_TOMBSTONE_OPTIONS.includes(config.tombstoneMode)
         ? config.tombstoneMode
         : 'AddBackpackMaterials',
@@ -259,6 +275,7 @@ export function serializeEnshroudedConfig(config: EnshroudedServerConfig): strin
         password: sanitizeText(existing?.password ?? ''),
         canKickBan: Boolean(existing?.canKickBan),
         canAccessInventories: Boolean(existing?.canAccessInventories),
+        canEditWorld: Boolean(existing?.canEditWorld),
         canEditBase: Boolean(existing?.canEditBase),
         canExtendBase: Boolean(existing?.canExtendBase),
         reservedSlots: clampInt(

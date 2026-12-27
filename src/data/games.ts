@@ -671,7 +671,7 @@ export const GAMES: Game[] = [
     accent: 'amber',
     hex: '#fbbf24',
     tag: 'DEDICATED',
-    ports: 'UDP 15636-15637',
+    ports: 'UDP 15637',
     i18nKey: 'enshrouded',
     dot: 'bg-amber-400',
     text: 'text-amber-300',
