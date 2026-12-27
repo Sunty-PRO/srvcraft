@@ -1,7 +1,9 @@
-import { addShellAttribution } from './attribution';
+import { addBatchAttribution, addShellAttribution } from './attribution';
 
 export type ZomboidModpackWeight = 'light' | 'medium' | 'heavy';
 export type ZomboidZombiePreset = 'normal' | 'high' | 'insane';
+export type ZomboidServerOs = 'linux' | 'windows';
+export type ZomboidGcProfile = 'zgc' | 'g1gc';
 export type ZomboidRamPresetId =
   | 'vanillaCoop'
   | 'moddedFriends'
@@ -13,11 +15,20 @@ export interface ZomboidRamInput {
   modpack: ZomboidModpackWeight;
   zombies: ZomboidZombiePreset;
   includeOsBuffer: boolean;
+  os: ZomboidServerOs;
+  gc: ZomboidGcProfile;
+}
+
+export interface ZomboidRamPresetValues {
+  players: number;
+  modpack: ZomboidModpackWeight;
+  zombies: ZomboidZombiePreset;
+  includeOsBuffer: boolean;
 }
 
 export interface ZomboidRamPreset {
   id: ZomboidRamPresetId;
-  values: ZomboidRamInput;
+  values: ZomboidRamPresetValues;
 }
 
 export interface ZomboidRamSpecs {
@@ -27,6 +38,7 @@ export interface ZomboidRamSpecs {
   vcpu: number;
   projectZomboidJson: string;
   startServerScript: string;
+  startServerBat: string;
 }
 
 const BASE_HEAP_GB: Record<ZomboidModpackWeight, number> = {
@@ -51,6 +63,8 @@ export const ZOMBOID_RAM_DEFAULTS: ZomboidRamInput = {
   modpack: 'light',
   zombies: 'normal',
   includeOsBuffer: true,
+  os: 'linux',
+  gc: 'zgc',
 };
 
 export const ZOMBOID_RAM_PRESETS: readonly ZomboidRamPreset[] = [
@@ -96,17 +110,35 @@ export function isZomboidRamPresetActive(
   );
 }
 
-export function generateProjectZomboidJson(heapGb: number): string {
+export function getZomboidGcFlags(gc: ZomboidGcProfile): string[] {
+  if (gc === 'zgc') {
+    return [
+      '-XX:+UseZGC',
+      '-XX:+AlwaysPreTouch',
+      '-XX:-CreateCoredumpOnCrash',
+      '-XX:-OmitStackTraceInFastThrow',
+    ];
+  }
+
+  return [
+    '-XX:+UseG1GC',
+    '-XX:MaxGCPauseMillis=200',
+    '-XX:+ParallelRefProcEnabled',
+    '-XX:+DisableExplicitGC',
+    '-XX:+AlwaysPreTouch',
+  ];
+}
+
+export function generateProjectZomboidJson(
+  heapGb: number,
+  gc: ZomboidGcProfile = 'zgc',
+): string {
   return JSON.stringify(
     {
       vmArgs: [
         `-Xms${heapGb}g`,
         `-Xmx${heapGb}g`,
-        '-XX:+UseG1GC',
-        '-XX:MaxGCPauseMillis=200',
-        '-XX:+ParallelRefProcEnabled',
-        '-XX:+DisableExplicitGC',
-        '-XX:+AlwaysPreTouch',
+        ...getZomboidGcFlags(gc),
         '-Djava.awt.headless=true',
         '-Dzomboid.steam=1',
         '-Dzomboid.znetlog=1',
@@ -117,29 +149,71 @@ export function generateProjectZomboidJson(heapGb: number): string {
   );
 }
 
+function buildHostBudgetLine(
+  heapGb: number,
+  osBufferGb: number,
+  recommendedHostRamGb: number,
+): string {
+  return osBufferGb > 0
+    ? `Host budget: ${heapGb} GB heap + ${osBufferGb} GB OS/system buffer = ${recommendedHostRamGb} GB RAM`
+    : `Host budget: ${heapGb} GB heap (OS/system buffer not included)`;
+}
+
 export function generatePzStartServerScript(
   heapGb: number,
   osBufferGb: number,
   recommendedHostRamGb: number,
   toolUrl?: string,
 ): string {
-  const budgetLine =
-    osBufferGb > 0
-      ? `# Host budget: ${heapGb} GB heap + ${osBufferGb} GB OS/system buffer = ${recommendedHostRamGb} GB RAM`
-      : `# Host budget: ${heapGb} GB heap (OS/system buffer not included)`;
-
   const script = [
     '#!/usr/bin/env bash',
     'set -euo pipefail',
     '',
-    '# JVM heap is read from ProjectZomboid64.json:',
+    '# JVM heap and GC flags are read from ProjectZomboid64.json:',
     `#   -Xms${heapGb}g / -Xmx${heapGb}g`,
-    budgetLine,
+    `# ${buildHostBudgetLine(heapGb, osBufferGb, recommendedHostRamGb)}`,
     'cd /home/pzserver/pz-server',
     'exec ./start-server.sh -servername servertest',
   ].join('\n');
 
   return addShellAttribution(script, toolUrl);
+}
+
+export function generatePzStartServerBat(
+  heapGb: number,
+  gc: ZomboidGcProfile,
+  osBufferGb: number,
+  recommendedHostRamGb: number,
+  toolUrl?: string,
+): string {
+  const javaLine = [
+    '".\\jre64\\bin\\java.exe"',
+    '-Djava.awt.headless=true',
+    '-Dzomboid.steam=1',
+    '-Dzomboid.znetlog=1',
+    ...getZomboidGcFlags(gc),
+    `-Xms${heapGb}g`,
+    `-Xmx${heapGb}g`,
+    '-Djava.library.path=natives/;natives/win64/;.',
+    '-cp %PZ_CLASSPATH%',
+    'zombie.network.GameServer',
+    '-statistic 0',
+    '%*',
+  ].join(' ');
+
+  const script = [
+    '@echo off',
+    'REM Project Zomboid dedicated server launcher (Build 42, Windows)',
+    'REM WARNING: The stock StartServer64.bat hardcodes -Xms16g -Xmx16g.',
+    `REM With less than ${recommendedHostRamGb} GB RAM the server will not start.`,
+    'REM Open StartServer64.bat in the server folder and replace its java.exe line',
+    'REM (or just its -Xms/-Xmx and GC flags) with the line below.',
+    `REM ${buildHostBudgetLine(heapGb, osBufferGb, recommendedHostRamGb)}`,
+    'cd /d "%~dp0"',
+    javaLine,
+  ].join('\n');
+
+  return addBatchAttribution(script, toolUrl);
 }
 
 export function calculateZomboidRam(
@@ -160,9 +234,16 @@ export function calculateZomboidRam(
     osBufferGb,
     recommendedHostRamGb,
     vcpu,
-    projectZomboidJson: generateProjectZomboidJson(heapGb),
+    projectZomboidJson: generateProjectZomboidJson(heapGb, input.gc),
     startServerScript: generatePzStartServerScript(
       heapGb,
+      osBufferGb,
+      recommendedHostRamGb,
+      toolUrl,
+    ),
+    startServerBat: generatePzStartServerBat(
+      heapGb,
+      input.gc,
       osBufferGb,
       recommendedHostRamGb,
       toolUrl,

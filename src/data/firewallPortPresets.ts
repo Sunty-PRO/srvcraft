@@ -22,6 +22,7 @@ export type FirewallRuleNameKey =
   | 'game'
   | 'gameTcp'
   | 'directSteam'
+  | 'zomboidRcon'
   | 'rustPlus'
   | 'restApi'
   | 'telnet'
@@ -60,6 +61,7 @@ export const FIREWALL_PORT_PRESETS: readonly FirewallGamePreset[] = [
     rules: [
       { key: 'game', ports: '16261', protocol: 'udp', enabled: true },
       { key: 'directSteam', ports: '16262', protocol: 'udp', enabled: true },
+      { key: 'zomboidRcon', ports: '27015', protocol: 'tcp', enabled: false },
     ],
   },
   {

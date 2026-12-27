@@ -373,7 +373,7 @@ export const GAMES: Game[] = [
     category: 'survival',
     accent: 'rose',
     hex: '#f43f5e',
-    tag: 'BUILD 41 / 42',
+    tag: 'BUILD 42 · LEGACY 41',
     ports: 'UDP 16261-16262',
     i18nKey: 'zomboid',
     dot: 'bg-rose-500',

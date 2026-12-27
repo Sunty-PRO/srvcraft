@@ -198,26 +198,26 @@
     },
     "zomboid": {
       "title": "Инструменты для сервера Project Zomboid",
-      "tag": "BUILD 41 / 42 DEDICATED",
-      "description": "Настройте выделенный сервер Project Zomboid (Build 41 / 42): слоты игроков, PvP, правила убежищ и умный менеджер Steam Workshop / Mod ID.",
+      "tag": "BUILD 42 · LEGACY 41",
+      "description": "Настройте выделенный сервер Project Zomboid (Build 42; Build 41 — legacy-ветка -beta legacy41): слоты игроков, PvP, правила убежищ и умный менеджер Steam Workshop / Mod ID.",
       "open": "Открыть",
       "serverIni": {
         "badge": "Генератор конфигов",
         "title": "Генератор servertest.ini",
         "output": "servertest.ini",
-        "description": "Слоты игроков, PvP, убежища, респавн лута и Workshop / Mod ID в одном чистом servertest.ini."
+        "description": "Слоты игроков, PvP, убежища, Workshop / Mod ID и античит Build 42 в одном чистом servertest.ini."
       },
       "sandboxVars": {
         "badge": "Генератор конфигов",
         "title": "Генератор SandboxVars.lua",
         "output": "servertest_SandboxVars.lua",
-        "description": "Настройка популяции зомби, заражения, редкости лута, длины дня и отключения света/воды для сервера PZ."
+        "description": "Настройка популяции зомби, заражения, множителей лута, респавна лута, длины дня и отключения света/воды Build 42 для сервера PZ."
       },
       "ramCalculator": {
         "badge": "RAM и JSON",
-        "title": "Калькулятор RAM и ProjectZomboid64.json",
-        "output": "ProjectZomboid64.json",
-        "description": "Расчёт памяти JVM (-Xms/-Xmx) и ОЗУ сервера Project Zomboid по числу игроков, тяжести модпака и популяции зомби с готовым ProjectZomboid64.json."
+        "title": "RAM Calculator, JVM & Server Config",
+        "output": "ProjectZomboid64.json / StartServer64.bat",
+        "description": "Расчёт heap JVM (-Xms/-Xmx) и ОЗУ сервера Project Zomboid Build 42 по игрокам, модпаку и зомби с выводом JSON для Linux или .bat для Windows и профилями ZGC/G1GC."
       }
     },
     "enshrouded": {
@@ -1433,7 +1433,7 @@
     },
     "meta": {
       "title": "Генератор servertest.ini для Project Zomboid — SrvCraft",
-      "description": "Создайте чистый servertest.ini для выделенного сервера Project Zomboid (Build 41 / 42) со слотами игроков, PvP, правилами убежищ и умным менеджером Steam Workshop / Mod ID. Скопируйте или скачайте файл."
+      "description": "Создайте servertest.ini для Project Zomboid Build 42: слоты, PvP, убежища, моды Workshop, античит и предупреждение о ResetID."
     },
     "title": "Генератор servertest.ini для Project Zomboid",
     "description": "Настройте выделенный сервер Project Zomboid, добавьте предметы Steam Workshop и внутренние Mod ID, затем скопируйте или скачайте готовый servertest.ini.",
@@ -1495,9 +1495,7 @@
       "firearmModifier": "Урон огнестрела в PvP (%)",
       "firearmModifierHint": "Множитель урона огнестрельного оружия по игрокам. По умолчанию 50.",
       "noFire": "Запретить огонь",
-      "noFireHint": "Запретить игрокам разводить огонь.",
-      "noFireSpread": "Запретить распространение огня",
-      "noFireSpreadHint": "Огонь не распространяется на соседние клетки."
+      "noFireHint": "Запретить игрокам разводить огонь. Ключ NoFireSpread удалён в Build 42; используйте NoFire или настройку песочницы FireSpread."
     },
     "safehouse": {
       "playerSafehouse": "Убежища игроков",
@@ -1515,7 +1513,7 @@
       "daySurvivedToClaim": "Дней до захвата убежища",
       "daySurvivedToClaimHint": "Сколько дней нужно прожить до захвата убежища. По умолчанию 0.",
       "removalTime": "Удаление убежища (часов)",
-      "removalTimeHint": "Часы неактивности до удаления убежища. По умолчанию 144.",
+      "removalTimeHint": "Реальные часы неактивности до удаления убежища. По умолчанию 144.",
       "faction": "Включить фракции",
       "factionHint": "Разрешить игрокам создавать фракции.",
       "factionDaySurvivedToCreate": "Дней до создания фракции",
@@ -1556,23 +1554,14 @@
     },
     "world": {
       "resetId": "ID сброса карты (ResetID)",
-      "resetIdHint": "Числовой seed, меняющийся при сбросе карты. По умолчанию 123456789.",
-      "hoursForLootRespawn": "Интервал респавна лута (часов)",
-      "hoursForLootRespawnHint": "Часы до повторного появления лута. 0 отключает респавн. По умолчанию 0.",
-      "maxItemsForLootRespawn": "Макс. предметов на контейнер",
-      "maxItemsForLootRespawnHint": "Сколько предметов может появиться в контейнере. По умолчанию 4.",
-      "constructionPreventsLootRespawn": "Постройки блокируют респавн лута",
-      "constructionPreventsLootRespawnHint": "Постройки игроков мешают повторному появлению лута.",
+      "resetIdPlaceholder": "Оставьте пустым (сгенерирует сервер)",
+      "resetIdHint": "Оставьте пустым — сервер сгенерирует и сохранит ID сам. Изменение ResetID на живом сервере ломает соответствие PlayerServerID и заставляет всех игроков создавать нового персонажа — сначала сделайте бэкап этих значений.",
       "sleepAllowed": "Разрешить сон",
       "sleepAllowedHint": "Игроки могут спать в кроватях.",
       "sleepNeeded": "Сон обязателен",
       "sleepNeededHint": "Игрокам нужно спать, чтобы не уставать.",
       "dropOffWhiteListAfterDeath": "Убирать из вайтлиста после смерти",
-      "dropOffWhiteListAfterDeathHint": "Удалять игрока из вайтлиста после смерти.",
-      "autoCreateUserInWhiteList": "Автодобавление в вайтлист",
-      "autoCreateUserInWhiteListHint": "Автоматически добавлять подключающихся игроков в вайтлист.",
-      "antiCheat": "Защита от читов (DoLuaChecksum)",
-      "antiCheatHint": "Записывает DoLuaChecksum=true для проверки Lua-кода при подключении."
+      "dropOffWhiteListAfterDeathHint": "Удалять аккаунт игрока из вайтлиста после смерти."
     },
     "output": {
       "title": "Готовый servertest.ini",
@@ -1590,22 +1579,46 @@
         "a": "WorkshopItems содержит числовые ID предметов Steam Workshop — цифры после ?id= в ссылке Workshop, например 2169435993 — по ним Project Zomboid автоматически скачивает предметы. Mods содержит внутренние Mod ID, которые реально загружаются в игре, например tsarslib; их указывают в описании предмета Workshop или в файлах mod.info. Один предмет Workshop может содержать несколько Mod ID, и для каждого Mod ID нужен соответствующий Workshop ID в WorkshopItems, иначе на выделенном сервере он не загрузится."
       },
       {
-        "q": "Какие UDP-порты нужны серверу Project Zomboid Build 41 / 42?",
-        "a": "Откройте UDP 16261 и UDP 16262: 16261 — основной игровой порт (DefaultPort), 16262 — порт прямых подключений (UDPPort) в стандартном servertest.ini. Пробросьте 16261-16262/udp в файрволе и на роутере или в панели хостинга; в Build 41 и Build 42 значения по умолчанию одинаковые. Если вы изменили DefaultPort или UDPPort, пробросьте эти два UDP-порта. RCONPort 27015 работает по TCP и нужен только при использовании RCON."
+        "q": "Какие UDP-порты нужны серверу Project Zomboid Build 42 (Build 41 — legacy-ветка -beta legacy41)?",
+        "a": "Откройте UDP 16261 и UDP 16262: 16261 — основной игровой порт (DefaultPort), 16262 — порт прямых подключений (UDPPort) в стандартном servertest.ini. Пробросьте 16261-16262/udp в файрволе и на роутере или в панели хостинга; в Build 42 и legacy-ветке Build 41 legacy41 значения по умолчанию одинаковые. Если вы изменили DefaultPort или UDPPort, пробросьте эти два UDP-порта. RCONPort 27015 работает по TCP и нужен только при использовании RCON."
       },
       {
         "q": "Где находится servertest.ini в Linux и Windows и почему Muldraugh, KY должна оставаться в конце Map=?",
         "a": "В Linux файл лежит в ~/Zomboid/Server/servertest.ini (обычно /home/steam/Zomboid/Server/servertest.ini). В Windows — %UserProfile%\\Zomboid\\Server\\servertest.ini, чаще всего C:\\Users\\<ВашПользователь>\\Zomboid\\Server\\servertest.ini. Остановите сервер, замените файл и запустите снова. Map= — список папок карт через точку с запятой, а Muldraugh, KY — базовая карта игры: оставляйте её в самом конце, чтобы пользовательские карты и папки карт модов загружались первыми, а базовый мир всегда был доступен. Генератор добавляет Muldraugh, KY автоматически."
       }
-    ]
+    ],
+    "antiCheat": {
+      "heading": "Античит Build 42",
+      "hint": "Каждая проверка реагирует так: 1 — бан, 2 — кик, 3 — запись в лог, 4 — отключено. Значения по умолчанию по PZwiki: большинство проверок кикают, а NoClip и PacketException отключены.",
+      "checks": {
+        "AntiCheatSafety": "Античит системы безопасности",
+        "AntiCheatSpeed": "Античит скорости",
+        "AntiCheatNoClip": "Античит No-Clip",
+        "AntiCheatHit": "Античит попаданий",
+        "AntiCheatPacketException": "Античит сетевых пакетов",
+        "AntiCheatPermission": "Античит прав доступа",
+        "AntiCheatXP": "Античит опыта",
+        "AntiCheatSafeHouse": "Античит убежищ",
+        "AntiCheatPlayer": "Античит игрока",
+        "AntiCheatChecksum": "Античит контрольной суммы"
+      },
+      "modes": {
+        "1": "1 — Бан",
+        "2": "2 — Кик",
+        "3": "3 — Лог",
+        "4": "4 — Отключено"
+      },
+      "doLuaChecksum": "Legacy DoLuaChecksum",
+      "doLuaChecksumHint": "Устаревшая проверка контрольной суммы Lua. Внимание: на Linux известны ложные срабатывания, блокирующие честных игроков; используйте AntiCheatChecksum и включайте это только при необходимости."
+    }
   },
   "sandboxVarsGenerator": {
     "meta": {
       "title": "Генератор SandboxVars.lua для Project Zomboid — SrvCraft",
-      "description": "Создайте чистый servertest_SandboxVars.lua для выделенного сервера Project Zomboid (Build 41 / 42): популяция зомби, заражение, редкость лута, длина дня и отключение света/воды. Скопируйте или скачайте файл."
+      "description": "Создайте SandboxVars.lua для Project Zomboid Build 42 (VERSION = 6): зомби, множители лута, длина дня, респавн лута и отключение воды/света."
     },
     "title": "Генератор SandboxVars.lua для Project Zomboid",
-    "description": "Настройте популяцию зомби, заражение, редкость лута, длину дня и отключение света/воды, затем скопируйте или скачайте готовый servertest_SandboxVars.lua.",
+    "description": "Настройте популяцию зомби, заражение, множители лута, респавн лута, длину дня и отключение света/воды Build 42, затем скопируйте или скачайте готовый servertest_SandboxVars.lua.",
     "quickPresets": {
       "label": "Быстрые пресеты",
       "apocalypse": "Апокалипсис",
@@ -1622,16 +1635,21 @@
       "loot": "Лут и транспорт"
     },
     "time": {
-      "intro": "Длина дня, отключение воды и электричества, вертолёт и метасобытия, боевые послабления и опыт.",
+      "intro": "Длина дня, отключение воды и электричества, вертолёт и метасобытия, боевые послабления и глобальный множитель опыта.",
       "dayLength": "Длина дня (DayLength)",
       "dayLengthOptions": {
         "1": "15 минут",
         "2": "30 минут",
         "3": "1 час",
-        "4": "2 часа",
-        "5": "3 часа",
-        "6": "4 часа",
-        "9": "12 часов",
+        "4": "1 час 30 минут",
+        "5": "2 часа",
+        "6": "3 часа",
+        "7": "4 часа",
+        "8": "5 часов",
+        "9": "6 часов",
+        "12": "9 часов",
+        "18": "15 часов",
+        "24": "21 час",
         "27": "Реальное время"
       },
       "waterShut": "Отключение воды (WaterShut)",
@@ -1644,7 +1662,8 @@
         "5": "0–1 год",
         "6": "0–5 лет",
         "7": "2–6 месяцев",
-        "8": "6–12 месяцев"
+        "8": "6–12 месяцев",
+        "9": "Отключено"
       },
       "helicopter": "Вертолёт (Helicopter)",
       "helicopterOptions": {
@@ -1663,27 +1682,29 @@
       "multiHitHint": "Один удар ближнего боя может задеть нескольких зомби перед персонажем.",
       "starterKit": "Стартовый набор (StarterKit)",
       "starterKitHint": "Выдавать новым игрокам базовый набор припасов.",
-      "xpMultiplier": "Множитель опыта (XpMultiplier)",
-      "xpMultiplierHint": "Глобальный множитель опыта. 1.0 — ваниль, максимум 10.0."
+      "xpMultiplier": "Глобальный множитель опыта (MultiplierConfig.Global)",
+      "xpMultiplierHint": "Глобальный множитель опыта, когда включён GlobalToggle. 1.0 — ваниль; допустимо 0.0–1000.0.",
+      "xpMultiplierToggle": "Использовать глобальный множитель опыта (MultiplierConfig.GlobalToggle)",
+      "xpMultiplierToggleHint": "Если включено, все навыки используют MultiplierConfig.Global. Отключите, чтобы перейти на отдельные множители навыков."
     },
     "population": {
       "intro": "Плотность зомби с первого дня до позднего пика и правила респавна в зачищенных зонах.",
       "populationMultiplier": "Множитель популяции (PopulationMultiplier)",
-      "populationMultiplierHint": "Общая плотность зомби. 0.0–4.0, ваниль — 1.0.",
+      "populationMultiplierHint": "Общая плотность зомби. 0.0–4.0; значение Build 42 по умолчанию — 0.65 (Normal).",
       "populationStart": "Стартовый множитель (PopulationStartMultiplier)",
-      "populationStartHint": "Плотность зомби в первые дни. Ваниль — 1.0.",
+      "populationStartHint": "Плотность зомби в первые дни. Значение Build 42 по умолчанию — 1.0.",
       "populationPeak": "Пиковый множитель (PopulationPeakMultiplier)",
-      "populationPeakHint": "Плотность после наступления пикового дня. Ваниль — 1.5.",
+      "populationPeakHint": "Плотность после наступления пикового дня. Значение Build 42 по умолчанию — 1.5.",
       "populationPeakDay": "Пиковый день (PopulationPeakDay)",
-      "populationPeakDayHint": "День достижения пикового множителя. Ваниль — 28.",
+      "populationPeakDayHint": "День достижения пикового множителя. Значение Build 42 по умолчанию — 28.",
       "respawnHours": "Часы до респавна (RespawnHours)",
-      "respawnHoursHint": "Часы до респавна зомби в зачищенных ячейках. 0.0 отключает респавн. Ваниль — 72.0.",
+      "respawnHoursHint": "Часы до респавна зомби в зачищенных ячейках. 0.0 отключает респавн. Значение Build 42 по умолчанию — 0.0.",
       "respawnUnseen": "Часы без наблюдения (RespawnUnseenHours)",
-      "respawnUnseenHint": "Сколько часов ячейка должна быть невидима для респавна. Ваниль — 16.0.",
+      "respawnUnseenHint": "Сколько часов ячейка должна быть невидима для респавна. Значение Build 42 по умолчанию — 0.0.",
       "respawnMultiplier": "Множитель респавна (RespawnMultiplier)",
-      "respawnMultiplierHint": "Доля популяции ячейки, которая может возродиться. Ваниль — 0.1.",
+      "respawnMultiplierHint": "Доля популяции ячейки, которая может возродиться. Значение Build 42 по умолчанию — 0.0.",
       "rallyGroupSize": "Размер группы сбора (RallyGroupSize)",
-      "rallyGroupSizeHint": "Целевой размер групп зомби, идущих на шум. Ваниль — 20."
+      "rallyGroupSizeHint": "Целевой размер групп зомби, идущих на шум. Значение Build 42 по умолчанию — 20."
     },
     "lore": {
       "intro": "Скорость, сила, стойкость зомби, передача заражения и время до превращения после укуса.",
@@ -1737,29 +1758,34 @@
         "1": "Долгая",
         "2": "Обычная",
         "3": "Короткая",
-        "4": "Нет"
+        "4": "Нет",
+        "5": "Случайно",
+        "6": "Случайно: от обычной до «Нет»"
       }
     },
     "loot": {
-      "intro": "Редкость лута в контейнерах, частота спавна машин, расход топлива и урон от наезда.",
-      "lootRarityLabel": "Редкость лута в контейнерах",
-      "foodLoot": "Еда (FoodLoot)",
-      "cannedFoodLoot": "Консервы (CannedFoodLoot)",
-      "weaponLoot": "Ближний бой (WeaponLoot)",
-      "rangedWeaponLoot": "Огнестрел (RangedWeaponLoot)",
-      "ammoLoot": "Патроны (AmmoLoot)",
-      "medicalLoot": "Медикаменты (MedicalLoot)",
-      "survivalGearsLoot": "Снаряжение (SurvivalGearsLoot)",
-      "mechanicsLoot": "Механика (MechanicsLoot)",
-      "literatureLoot": "Литература (LiteratureLoot)",
-      "lootOptions": {
-        "1": "Безумно редко",
-        "2": "Крайне редко",
-        "3": "Редко",
-        "4": "Обычно",
-        "5": "Часто",
-        "6": "Обильно"
-      },
+      "intro": "Множители лута Build 42 (0.00–4.00), респавн лута, частота спавна машин, расход топлива и урон от наезда.",
+      "lootRarityLabel": "Множители лута в контейнерах (Build 42)",
+      "lootScaleHint": "Build 42 использует множители по категориям от 0.00 до 4.00: меньше — реже, 1.00 — базовый уровень. В Build 41 использовалась шкала редкости 1–6.",
+      "foodLoot": "Еда (FoodLootNew)",
+      "cannedFoodLoot": "Консервы (CannedFoodLootNew)",
+      "weaponLoot": "Ближний бой (WeaponLootNew)",
+      "rangedWeaponLoot": "Огнестрел (RangedWeaponLootNew)",
+      "ammoLoot": "Патроны (AmmoLootNew)",
+      "medicalLoot": "Медикаменты (MedicalLootNew)",
+      "survivalGearsLoot": "Снаряжение (SurvivalGearsLootNew)",
+      "mechanicsLoot": "Механика (MechanicsLootNew)",
+      "literatureLoot": "Литература (LiteratureLootNew)",
+      "skillBookLoot": "Книги навыков (SkillBookLoot)",
+      "recipeResourceLoot": "Предметы рецептов (RecipeResourceLoot)",
+      "otherLoot": "Прочий лут (OtherLootNew)",
+      "lootRespawnLabel": "Респавн лута (перенесён из servertest.ini)",
+      "hoursForLootRespawn": "Интервал респавна лута (HoursForLootRespawn)",
+      "hoursForLootRespawnHint": "Игровые часы до повторного заполнения обысканных контейнеров. 0 отключает респавн лута. Значение Build 42 по умолчанию — 0.",
+      "maxItemsForLootRespawn": "Макс. предметов на контейнер (MaxItemsForLootRespawn)",
+      "maxItemsForLootRespawnHint": "Контейнеры с таким количеством предметов или больше не пополняются. Значение Build 42 по умолчанию — 5.",
+      "constructionPreventsLootRespawn": "Постройки блокируют респавн лута",
+      "constructionPreventsLootRespawnHint": "Постройки игроков в зоне блокируют респавн лута в Build 42. По умолчанию true.",
       "carSpawnRate": "Частота спавна машин (CarSpawnRate)",
       "carSpawnOptions": {
         "1": "Нет",
@@ -1769,7 +1795,7 @@
         "5": "Высокая"
       },
       "carGasConsumption": "Расход топлива (CarGasConsumption)",
-      "carGasConsumptionHint": "Множитель расхода топлива. Ваниль — 1.0.",
+      "carGasConsumptionHint": "Множитель расхода топлива. Значение Build 42 по умолчанию — 1.0.",
       "carDamage": "Урон от наезда (DamageToPlayerFromHitByACar)",
       "carDamageOptions": {
         "1": "Нет",
@@ -1850,12 +1876,12 @@
       },
       "project-zomboid": {
         "title": "Инструменты для сервера Project Zomboid",
-        "short": "Генератор servertest.ini с правилами Build 41 / 42, PvP и Workshop-модами.",
-        "description": "Настройте выделенный сервер Project Zomboid: слоты игроков, PvP, правила убежищ, респавн лута и умный менеджер Steam Workshop / Mod ID.",
+        "short": "Генераторы servertest.ini и SandboxVars.lua, калькулятор RAM для Build 42 с пометкой о legacy Build 41.",
+        "description": "Настройте выделенный сервер Project Zomboid Build 42: слоты игроков, PvP, правила убежищ, множители лута, античит и умный менеджер Steam Workshop / Mod ID.",
         "metaTitle": "Инструменты для сервера Project Zomboid — SrvCraft",
-        "metaDescription": "Создайте servertest.ini для выделенного сервера Project Zomboid Build 41 / 42: слоты игроков, PvP, убежища, респавн лута и Workshop / Mod ID.",
-        "toolsMetaDescription": "Инструменты для сервера Project Zomboid: генераторы servertest.ini и SandboxVars.lua, а также калькулятор RAM, слотов игроков и хостинга.",
-        "guidesMetaDescription": "Гайды по серверу Project Zomboid: установка через SteamCMD, servertest.ini и моды Workshop, SandboxVars.lua, админ-команды и RCON."
+        "metaDescription": "Создайте servertest.ini и SandboxVars.lua для Project Zomboid Build 42: античит, множители лута, моды Workshop, расчёт RAM и заметки о legacy Build 41.",
+        "toolsMetaDescription": "Инструменты сервера Project Zomboid Build 42: генераторы servertest.ini и SandboxVars.lua, калькулятор RAM, JVM, слотов игроков и хостинга.",
+        "guidesMetaDescription": "Гайды по серверу Project Zomboid Build 42: установка через SteamCMD, servertest.ini и моды Workshop, SandboxVars.lua, админ-команды и RCON."
       },
       "palworld": {
         "title": "Инструменты для выделенного сервера Palworld",
@@ -2559,10 +2585,10 @@
   "zomboidRamCalculator": {
     "meta": {
       "title": "Калькулятор RAM Project Zomboid и ProjectZomboid64.json — SrvCraft",
-      "description": "Рассчитайте память JVM (-Xms/-Xmx) и ОЗУ сервера Project Zomboid по числу игроков, тяжести модпака и популяции зомби с готовым ProjectZomboid64.json."
+      "description": "Рассчитайте heap JVM, ОЗУ и vCPU для Project Zomboid Build 42 на Linux или Windows, выберите ZGC или G1GC — получите JSON или .bat."
     },
     "title": "Калькулятор RAM и JVM Project Zomboid",
-    "description": "Выберите число игроков, тяжесть модпака и популяцию зомби, чтобы рассчитать heap JVM, ОЗУ сервера и vCPU и получить готовый ProjectZomboid64.json.",
+    "description": "Выберите игроков, тяжесть модпака, популяцию зомби, ОС и профиль GC, чтобы рассчитать heap JVM, ОЗУ и vCPU и получить ProjectZomboid64.json (Linux) или StartServer64.bat (Windows).",
     "presets": {
       "label": "Быстрые пресеты",
       "vanillaCoop": "Ванильная кооперация (4–8)",
@@ -2572,6 +2598,11 @@
     },
     "controls": {
       "heading": "Параметры сервера",
+      "os": "ОС сервера",
+      "osOptions": {
+        "linux": "Linux (ProjectZomboid64.json)",
+        "windows": "Windows (StartServer64.bat)"
+      },
       "players": "Слоты игроков",
       "modpack": "Тяжесть модпака",
       "modpackOptions": {
@@ -2582,11 +2613,19 @@
       "zombies": "Популяция зомби",
       "zombieOptions": {
         "normal": "Normal (1.0x)",
-        "high": "High (2.0x)",
-        "insane": "Insane (4.0x)"
+        "high": "High (1.2x)",
+        "insane": "Insane (1.45x)"
       },
-      "osBuffer": "Учитывать ОС и системный буфер (+2 ГБ)",
-      "osBufferHint": "Резервирует 2–4 ГБ вне heap JVM для Linux/Windows, кэша страниц и внехиповой памяти."
+      "gcProfile": "Сборщик мусора (профиль JVM)",
+      "gcOptions": {
+        "zgc": "ZGC (рекомендуемый пример PZwiki для Build 42)",
+        "g1gc": "G1GC (классический профиль пауз)"
+      },
+      "gcHint": "ZGC использует -XX:+UseZGC -XX:+AlwaysPreTouch -XX:-CreateCoredumpOnCrash -XX:-OmitStackTraceInFastThrow. G1GC использует -XX:+UseG1GC с целевой паузой 200 мс.",
+      "windowsWarningTitle": "Внимание: StartServer64.bat в Windows",
+      "windowsBatWarning": "Стандартный StartServer64.bat содержит жёстко заданные -Xms16g -Xmx16g. На машине с меньшим объёмом RAM сервер не запустится, пока вы не измените строку java.exe — используйте сгенерированный StartServer64.bat как готовую замену команды.",
+      "osBuffer": "Учитывать ОС и системный буфер (+2 ГБ или +4 ГБ при heap от 16 ГБ)",
+      "osBufferHint": "Резервирует 2 ГБ вне heap JVM, или 4 ГБ при heap от 16 ГБ, для Linux/Windows, кэша страниц и внехиповой памяти."
     },
     "results": {
       "title": "Рекомендуемые ресурсы сервера",
@@ -2602,19 +2641,21 @@
       "tabsLabel": "Формат вывода",
       "tabs": {
         "json": "ProjectZomboid64.json",
-        "script": "start-server.sh (Linux)"
+        "scriptLinux": "start-server.sh (Linux)",
+        "scriptWindows": "StartServer64.bat (Windows)"
       },
       "copy": "Копировать",
       "copied": "Скопировано!",
       "copyFailed": "Ошибка копирования",
       "download": "Скачать",
-      "jsonNote": "Объедините этот массив vmArgs с ProjectZomboid64.json в папке сервера (например, ~/pz-server на Linux или C:\\pz-server на Windows).",
-      "scriptNote": "Heap JVM читается из ProjectZomboid64.json — держите -Xms и -Xmx одинаковыми, чтобы избежать фризов от GC."
+      "jsonNote": "Linux: объедините этот массив vmArgs с ProjectZomboid64.json в папке сервера. Windows: используйте как справку и отредактируйте строку java.exe в StartServer64.bat.",
+      "scriptNote": "start-server.sh читает heap и флаги GC из ProjectZomboid64.json — держите -Xms и -Xmx одинаковыми, чтобы избежать фризов от GC.",
+      "batNote": "Замените строку java.exe в StartServer64.bat этой командой. В стандартном файле жёстко заданы -Xms16g -Xmx16g, и на хосте с меньшим объёмом RAM сервер не запустится, пока вы их не измените."
     },
     "faq": [
       {
-        "q": "Где найти ProjectZomboid64.json на Linux и Windows?",
-        "a": "Он лежит в корне выделенного сервера: `~/pz-server/ProjectZomboid64.json` (или папка установки SteamCMD) на Linux и `C:\\pz-server\\ProjectZomboid64.json` на Windows. На Linux `start-server.sh` читает этот файл, поэтому отредактируйте массив `vmArgs` и перезапустите сервер."
+        "q": "Где найти ProjectZomboid64.json и StartServer64.bat в Linux и Windows?",
+        "a": "Оба файла лежат в корне выделенного сервера: `~/pz-server/ProjectZomboid64.json` (или папка установки SteamCMD) и `StartServer64.bat`. В Linux `start-server.sh` читает `ProjectZomboid64.json`, поэтому редактируйте массив `vmArgs`. В Windows `StartServer64.bat` содержит жёстко заданные `-Xms16g -Xmx16g` в строке java.exe — измените heap и флаги GC в .bat (иначе сервер не запустится на хосте с меньшим объёмом RAM)."
       },
       {
         "q": "Почему нужно оставлять 2–4 ГБ вне heap JVM, а не отдавать всю RAM хоста под -Xmx?",
@@ -2627,6 +2668,10 @@
       {
         "q": "Как кастомные карты из Workshop увеличивают расход памяти?",
         "a": "Кастомные карты добавляют ячейки карты, текстуры, таблицы лута и энтити, которые остаются загруженными вокруг игроков. Большие или многочисленные карты повышают и базовый heap, и память на игрока, поэтому тяжёлые модпаки стартуют с более высокой базовой аллокации и требуют дополнительного запаса для ОС."
+      },
+      {
+        "q": "Что выбрать для сервера Project Zomboid Build 42 — ZGC или G1GC?",
+        "a": "Пример выделенного сервера PZwiki для Build 42 использует ZGC с `-XX:+UseZGC -XX:+AlwaysPreTouch -XX:-CreateCoredumpOnCrash -XX:-OmitStackTraceInFastThrow`: он подходит для больших heap и уменьшает длинные паузы GC. G1GC с `-XX:+UseG1GC -XX:MaxGCPauseMillis=200` остаётся надёжным консервативным вариантом, который легко сравнить на том же сохранении; в обоих случаях держите `-Xms` равным `-Xmx`."
       }
     ]
   },
@@ -3943,7 +3988,8 @@
       "custom": "Своё правило",
       "gameTcp": "Игра — TCP (--transport tcp)",
       "kenshiRcon": "RCON — пример порта (у Meitou нет порта по умолчанию)",
-      "kenshiWebAdmin": "Веб-админка — пример порта (у Meitou нет порта по умолчанию)"
+      "kenshiWebAdmin": "Веб-админка — пример порта (у Meitou нет порта по умолчанию)",
+      "zomboidRcon": "Project Zomboid RCON — только для админов (опционально)"
     },
     "ui": {
       "setupHeading": "Пресет игры и сеть",

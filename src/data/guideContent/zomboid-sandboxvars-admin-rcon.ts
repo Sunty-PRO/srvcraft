@@ -54,7 +54,7 @@ const adminCommandsCode = [
   '/save',
   '/quit',
   '/setaccesslevel "Steve" "moderator"',
-  '/setaccesslevel "Steve" "none"',
+  '/setaccesslevel "Steve" "user"',
   '/checkModsNeedUpdate',
   '/players',
   '/servermsg "Restart in 10 minutes - save and move to a safe place"',
@@ -122,7 +122,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Build 42 uses the `VERSION = 6` layout with numeric loot multipliers such as `FoodLootNew = 1.0`. Build 41 servers use older names (`FoodLoot`, `WeaponLoot`, `CannedFoodLoot`) on a 1–4 rarity scale where 4 is Common. Always match the field names already present in your generated file — mixing Build 41 and Build 42 keys silently falls back to defaults.',
+      text: 'Build 42 (the current stable branch; Build 41 is the legacy `-beta legacy41` branch) uses the `VERSION = 6` layout with numeric loot multipliers such as `FoodLootNew = 1.0`. Build 41 servers use older names (`FoodLoot`, `WeaponLoot`, `CannedFoodLoot`) on a 1–4 rarity scale where 4 is Common. Always match the field names already present in your generated file — mixing Build 41 and Build 42 keys silently falls back to defaults.',
     },
     {
       type: 'heading',
@@ -183,7 +183,7 @@ const content: GuideContent = {
       items: [
         '`/save`: force an immediate world save before maintenance or risky actions.',
         '`/quit`: save and shut down the server cleanly. Use this instead of killing the Java process whenever possible.',
-        '`/setaccesslevel "PlayerName" "level"`: assign or remove access. Levels are `admin`, `moderator`, `overseer`, `gm`, `observer` and `none`.',
+        '`/setaccesslevel "PlayerName" "level"`: assign or change access. Levels are `user`, `priority`, `observer`, `gm`, `moderator` and `admin`.',
         '`/checkModsNeedUpdate`: ask the server whether any Workshop mod has a newer version. The result goes to the server log; it does not restart the server by itself.',
         '`/servermsg "text"`: broadcast a message to all online players before a restart or warning.',
         '`/players`: list connected players from the console/RCON when you are not in-game.',
@@ -300,7 +300,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Build 42 использует формат `VERSION = 6` с числовыми множителями лута вроде `FoodLootNew = 1.0`. Серверы Build 41 используют старые имена (`FoodLoot`, `WeaponLoot`, `CannedFoodLoot`) и шкалу редкости 1–4, где 4 — Common. Всегда ориентируйтесь на имена, уже присутствующие в вашем сгенерированном файле — смешение ключей Build 41 и Build 42 тихо вернёт значения по умолчанию.',
+      text: 'Build 42 (текущая стабильная ветка; Build 41 — legacy-ветка `-beta legacy41`) использует формат `VERSION = 6` с числовыми множителями лута вроде `FoodLootNew = 1.0`. Серверы Build 41 используют старые имена (`FoodLoot`, `WeaponLoot`, `CannedFoodLoot`) и шкалу редкости 1–4, где 4 — Common. Всегда ориентируйтесь на имена, уже присутствующие в вашем сгенерированном файле — смешение ключей Build 41 и Build 42 тихо вернёт значения по умолчанию.',
     },
     {
       type: 'heading',
@@ -361,7 +361,7 @@ const content: GuideContent = {
       items: [
         '`/save`: принудительно сохранить мир перед обслуживанием или рискованными действиями.',
         '`/quit`: сохранить и корректно выключить сервер. Используйте эту команду вместо убийства Java-процесса, когда это возможно.',
-        '`/setaccesslevel "PlayerName" "level"`: выдать или снять доступ. Уровни: `admin`, `moderator`, `overseer`, `gm`, `observer` и `none`.',
+        '`/setaccesslevel "PlayerName" "level"`: выдать или изменить доступ. Уровни: `user`, `priority`, `observer`, `gm`, `moderator` и `admin`.',
         '`/checkModsNeedUpdate`: спросить сервер, есть ли у модов Workshop более новая версия. Результат пишется в лог сервера; сам сервер он не перезапускает.',
         '`/servermsg "текст"`: отправить сообщение всем игрокам онлайн перед перезапуском или предупреждением.',
         '`/players`: список подключённых игроков из консоли/RCON, когда вы не в игре.',

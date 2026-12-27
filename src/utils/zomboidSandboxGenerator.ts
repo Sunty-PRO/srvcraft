@@ -9,7 +9,8 @@ export interface ZomboidSandboxConfig {
   MetaEvent: number;
   MultiHitZombies: boolean;
   StarterKit: boolean;
-  XpMultiplier: number;
+  GlobalMultiplier: number;
+  GlobalMultiplierToggle: boolean;
 
   // Zombie Population
   PopulationMultiplier: number;
@@ -31,15 +32,21 @@ export interface ZomboidSandboxConfig {
   Memory: number;
 
   // Loot & Vehicles
-  FoodLoot: number;
-  CannedFoodLoot: number;
-  WeaponLoot: number;
-  RangedWeaponLoot: number;
-  AmmoLoot: number;
-  MedicalLoot: number;
-  SurvivalGearsLoot: number;
-  MechanicsLoot: number;
-  LiteratureLoot: number;
+  FoodLootNew: number;
+  CannedFoodLootNew: number;
+  WeaponLootNew: number;
+  RangedWeaponLootNew: number;
+  AmmoLootNew: number;
+  MedicalLootNew: number;
+  SurvivalGearsLootNew: number;
+  MechanicsLootNew: number;
+  LiteratureLootNew: number;
+  SkillBookLoot: number;
+  RecipeResourceLoot: number;
+  OtherLootNew: number;
+  HoursForLootRespawn: number;
+  MaxItemsForLootRespawn: number;
+  ConstructionPreventsLootRespawn: boolean;
   CarSpawnRate: number;
   CarGasConsumption: number;
   DamageToPlayerFromHitByACar: number;
@@ -53,41 +60,48 @@ export type ZomboidSandboxPresetId =
   | 'builder';
 
 const APOCALYPSE: ZomboidSandboxConfig = {
-  DayLength: 3,
+  DayLength: 4,
   WaterShut: 2,
   ElecShut: 2,
   Helicopter: 2,
   MetaEvent: 2,
   MultiHitZombies: false,
   StarterKit: false,
-  XpMultiplier: 1.0,
-  PopulationMultiplier: 1.0,
+  GlobalMultiplier: 1.0,
+  GlobalMultiplierToggle: true,
+  PopulationMultiplier: 0.65,
   PopulationStartMultiplier: 1.0,
   PopulationPeakMultiplier: 1.5,
   PopulationPeakDay: 28,
-  RespawnHours: 72.0,
-  RespawnUnseenHours: 16.0,
-  RespawnMultiplier: 0.1,
+  RespawnHours: 0.0,
+  RespawnUnseenHours: 0.0,
+  RespawnMultiplier: 0.0,
   RallyGroupSize: 20,
-  Speed: 2,
+  Speed: 4,
   Strength: 2,
-  Toughness: 2,
+  Toughness: 4,
   Transmission: 1,
   Mortality: 5,
   Cognition: 3,
   Memory: 2,
-  FoodLoot: 4,
-  CannedFoodLoot: 4,
-  WeaponLoot: 4,
-  RangedWeaponLoot: 4,
-  AmmoLoot: 4,
-  MedicalLoot: 4,
-  SurvivalGearsLoot: 4,
-  MechanicsLoot: 4,
-  LiteratureLoot: 4,
-  CarSpawnRate: 4,
+  FoodLootNew: 0.8,
+  CannedFoodLootNew: 0.6,
+  WeaponLootNew: 0.6,
+  RangedWeaponLootNew: 1.2,
+  AmmoLootNew: 0.6,
+  MedicalLootNew: 0.6,
+  SurvivalGearsLootNew: 0.6,
+  MechanicsLootNew: 0.6,
+  LiteratureLootNew: 0.6,
+  SkillBookLoot: 0.6,
+  RecipeResourceLoot: 0.6,
+  OtherLootNew: 0.8,
+  HoursForLootRespawn: 0,
+  MaxItemsForLootRespawn: 5,
+  ConstructionPreventsLootRespawn: true,
+  CarSpawnRate: 3,
   CarGasConsumption: 1.0,
-  DamageToPlayerFromHitByACar: 3,
+  DamageToPlayerFromHitByACar: 1,
 };
 
 export const ZOMBOID_SANDBOX_DEFAULTS: ZomboidSandboxConfig = { ...APOCALYPSE };
@@ -99,16 +113,18 @@ export const ZOMBOID_SANDBOX_PRESETS: Record<ZomboidSandboxPresetId, ZomboidSand
     StarterKit: true,
     MultiHitZombies: true,
     Toughness: 3,
-    MedicalLoot: 5,
-    AmmoLoot: 5,
+    MedicalLootNew: 0.8,
+    AmmoLootNew: 0.8,
   },
   coop: {
     ...APOCALYPSE,
     DayLength: 4,
     MultiHitZombies: true,
     StarterKit: true,
-    XpMultiplier: 1.0,
+    GlobalMultiplier: 1.0,
+    GlobalMultiplierToggle: true,
     RespawnHours: 0.0,
+    RespawnUnseenHours: 0.0,
     RespawnMultiplier: 0.0,
     Speed: 3,
     Transmission: 2,
@@ -134,15 +150,18 @@ export const ZOMBOID_SANDBOX_PRESETS: Record<ZomboidSandboxPresetId, ZomboidSand
     Mortality: 1,
     Cognition: 1,
     Memory: 1,
-    FoodLoot: 3,
-    CannedFoodLoot: 3,
-    WeaponLoot: 3,
-    RangedWeaponLoot: 3,
-    AmmoLoot: 3,
-    MedicalLoot: 3,
-    SurvivalGearsLoot: 3,
-    MechanicsLoot: 3,
-    LiteratureLoot: 3,
+    FoodLootNew: 0.4,
+    CannedFoodLootNew: 0.4,
+    WeaponLootNew: 0.4,
+    RangedWeaponLootNew: 0.6,
+    AmmoLootNew: 0.3,
+    MedicalLootNew: 0.4,
+    SurvivalGearsLootNew: 0.4,
+    MechanicsLootNew: 0.4,
+    LiteratureLootNew: 0.4,
+    SkillBookLoot: 0.4,
+    RecipeResourceLoot: 0.4,
+    OtherLootNew: 0.4,
     CarSpawnRate: 3,
     CarGasConsumption: 1.5,
     DamageToPlayerFromHitByACar: 4,
@@ -156,13 +175,14 @@ export const ZOMBOID_SANDBOX_PRESETS: Record<ZomboidSandboxPresetId, ZomboidSand
     MetaEvent: 1,
     MultiHitZombies: true,
     StarterKit: true,
-    XpMultiplier: 3.0,
+    GlobalMultiplier: 3.0,
+    GlobalMultiplierToggle: true,
     PopulationMultiplier: 0.5,
     PopulationStartMultiplier: 0.5,
     PopulationPeakMultiplier: 1.0,
     PopulationPeakDay: 28,
     RespawnHours: 0.0,
-    RespawnUnseenHours: 16.0,
+    RespawnUnseenHours: 0.0,
     RespawnMultiplier: 0.0,
     RallyGroupSize: 10,
     Speed: 3,
@@ -172,15 +192,18 @@ export const ZOMBOID_SANDBOX_PRESETS: Record<ZomboidSandboxPresetId, ZomboidSand
     Mortality: 5,
     Cognition: 3,
     Memory: 3,
-    FoodLoot: 6,
-    CannedFoodLoot: 6,
-    WeaponLoot: 6,
-    RangedWeaponLoot: 6,
-    AmmoLoot: 6,
-    MedicalLoot: 6,
-    SurvivalGearsLoot: 6,
-    MechanicsLoot: 6,
-    LiteratureLoot: 6,
+    FoodLootNew: 1.5,
+    CannedFoodLootNew: 1.5,
+    WeaponLootNew: 1.5,
+    RangedWeaponLootNew: 2.0,
+    AmmoLootNew: 1.5,
+    MedicalLootNew: 1.5,
+    SurvivalGearsLootNew: 1.5,
+    MechanicsLootNew: 1.5,
+    LiteratureLootNew: 1.5,
+    SkillBookLoot: 1.5,
+    RecipeResourceLoot: 1.5,
+    OtherLootNew: 1.5,
     CarSpawnRate: 5,
     CarGasConsumption: 0.5,
     DamageToPlayerFromHitByACar: 2,
@@ -197,6 +220,11 @@ function luaFloat(value: number): string {
   return text.includes('.') ? text : `${text}.0`;
 }
 
+function luaLoot(value: number): string {
+  const safe = Number.isFinite(value) ? Math.min(4, Math.max(0, value)) : 0;
+  return safe.toFixed(2);
+}
+
 function luaBoolean(value: boolean): string {
   return value ? 'true' : 'false';
 }
@@ -205,11 +233,12 @@ export function generateSandboxVars(config: ZomboidSandboxConfig, toolUrl?: stri
   return [
     buildAttributionLine('--', toolUrl),
     '-- servertest_SandboxVars.lua',
-    '-- Project Zomboid dedicated server sandbox settings (Build 41 / 42 compatible)',
+    '-- Project Zomboid dedicated server sandbox settings (Build 42, VERSION = 6)',
+    '-- Build 41 legacy servers use VERSION = 5 and older keys.',
     '-- Rename the servertest_ prefix to match your server name (-servername).',
     '',
     'SandboxVars = {',
-    '    VERSION = 5,',
+    '    VERSION = 6,',
     '',
     '    -- Time & World',
     `    DayLength = ${luaInteger(config.DayLength)},`,
@@ -219,18 +248,26 @@ export function generateSandboxVars(config: ZomboidSandboxConfig, toolUrl?: stri
     `    MetaEvent = ${luaInteger(config.MetaEvent)},`,
     `    MultiHitZombies = ${luaBoolean(config.MultiHitZombies)},`,
     `    StarterKit = ${luaBoolean(config.StarterKit)},`,
-    `    XpMultiplier = ${luaFloat(config.XpMultiplier)},`,
     '',
     '    -- Loot & Vehicles',
-    `    FoodLoot = ${luaInteger(config.FoodLoot)},`,
-    `    CannedFoodLoot = ${luaInteger(config.CannedFoodLoot)},`,
-    `    WeaponLoot = ${luaInteger(config.WeaponLoot)},`,
-    `    RangedWeaponLoot = ${luaInteger(config.RangedWeaponLoot)},`,
-    `    AmmoLoot = ${luaInteger(config.AmmoLoot)},`,
-    `    MedicalLoot = ${luaInteger(config.MedicalLoot)},`,
-    `    SurvivalGearsLoot = ${luaInteger(config.SurvivalGearsLoot)},`,
-    `    MechanicsLoot = ${luaInteger(config.MechanicsLoot)},`,
-    `    LiteratureLoot = ${luaInteger(config.LiteratureLoot)},`,
+    `    FoodLootNew = ${luaLoot(config.FoodLootNew)},`,
+    `    CannedFoodLootNew = ${luaLoot(config.CannedFoodLootNew)},`,
+    `    WeaponLootNew = ${luaLoot(config.WeaponLootNew)},`,
+    `    RangedWeaponLootNew = ${luaLoot(config.RangedWeaponLootNew)},`,
+    `    AmmoLootNew = ${luaLoot(config.AmmoLootNew)},`,
+    `    MedicalLootNew = ${luaLoot(config.MedicalLootNew)},`,
+    `    SurvivalGearsLootNew = ${luaLoot(config.SurvivalGearsLootNew)},`,
+    `    MechanicsLootNew = ${luaLoot(config.MechanicsLootNew)},`,
+    `    LiteratureLootNew = ${luaLoot(config.LiteratureLootNew)},`,
+    `    SkillBookLoot = ${luaLoot(config.SkillBookLoot)},`,
+    `    RecipeResourceLoot = ${luaLoot(config.RecipeResourceLoot)},`,
+    `    OtherLootNew = ${luaLoot(config.OtherLootNew)},`,
+    '',
+    '    -- Loot respawn (moved from servertest.ini in Build 42)',
+    `    HoursForLootRespawn = ${luaInteger(config.HoursForLootRespawn)},`,
+    `    MaxItemsForLootRespawn = ${luaInteger(config.MaxItemsForLootRespawn)},`,
+    `    ConstructionPreventsLootRespawn = ${luaBoolean(config.ConstructionPreventsLootRespawn)},`,
+    '',
     `    CarSpawnRate = ${luaInteger(config.CarSpawnRate)},`,
     `    CarGasConsumption = ${luaFloat(config.CarGasConsumption)},`,
     `    DamageToPlayerFromHitByACar = ${luaInteger(config.DamageToPlayerFromHitByACar)},`,
@@ -256,6 +293,12 @@ export function generateSandboxVars(config: ZomboidSandboxConfig, toolUrl?: stri
     `        RespawnUnseenHours = ${luaFloat(config.RespawnUnseenHours)},`,
     `        RespawnMultiplier = ${luaFloat(config.RespawnMultiplier)},`,
     `        RallyGroupSize = ${luaInteger(config.RallyGroupSize)},`,
+    '    },',
+    '',
+    '    -- XP / Skill Multipliers',
+    '    MultiplierConfig = {',
+    `        Global = ${luaFloat(config.GlobalMultiplier)},`,
+    `        GlobalToggle = ${luaBoolean(config.GlobalMultiplierToggle)},`,
     '    },',
     '}',
     '',

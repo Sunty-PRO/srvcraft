@@ -21,10 +21,12 @@ const heapEditCode = [
 const heapSnippetCode = [
   '{',
   '  "vmArgs": [',
-  '    "-Xms4G",',
+  '    "-Xms6G",',
   '    "-Xmx6G",',
-  '    "-XX:+UseG1GC",',
-  '    "-XX:MaxGCPauseMillis=200"',
+  '    "-XX:+UseZGC",',
+  '    "-XX:+AlwaysPreTouch",',
+  '    "-XX:-CreateCoredumpOnCrash",',
+  '    "-XX:-OmitStackTraceInFastThrow"',
   '  ]',
   '}',
 ].join('\n');
@@ -70,6 +72,20 @@ const systemctlCode = [
   'sudo journalctl -u zomboid -f',
 ].join('\n');
 
+const systemdFifoUnitCode = [
+  '# Keep the same [Unit], [Install] and basic [Service] options as above, then add:',
+  '[Service]',
+  'User=pzserver',
+  'Group=pzserver',
+  'WorkingDirectory=/home/pzserver/pz-server',
+  "ExecStartPre=/bin/sh -c 'rm -f /home/pzserver/pz-server/console.fifo && mkfifo -m 600 /home/pzserver/pz-server/console.fifo'",
+  "ExecStart=/bin/sh -c 'exec /home/pzserver/pz-server/start-server.sh -servername servertest < /home/pzserver/pz-server/console.fifo'",
+  "ExecStop=/bin/sh -c 'printf \"save\\n\" > /home/pzserver/pz-server/console.fifo; sleep 5; printf \"quit\\n\" > /home/pzserver/pz-server/console.fifo'",
+  'TimeoutStopSec=180',
+  'Restart=on-failure',
+  'RestartSec=20',
+].join('\n');
+
 const ufwCode = [
   "sudo ufw allow OpenSSH",
   "sudo ufw allow 16261:16262/udp comment 'Project Zomboid game ports'",
@@ -107,7 +123,7 @@ const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'A Project Zomboid dedicated server on Linux is lightweight to install but easy to undersize: the world simulation, zombie population and Workshop mods all compete for Java heap. This guide walks through the RAM formula, installing Steam app `380870` with SteamCMD, editing the heap in `ProjectZomboid64.json`, opening UDP 16261–16262, creating the first admin password and keeping the server running under systemd.',
+      text: 'A Project Zomboid Build 42 dedicated server on Linux is lightweight to install but easy to undersize: the world simulation, zombie population and Workshop mods all compete for Java heap. Build 42 is the current stable branch, while Build 41 is kept as the legacy `-beta legacy41` branch. This guide walks through the RAM formula, installing Steam app `380870` with SteamCMD, editing the heap in `ProjectZomboid64.json`, opening UDP 16261–16262, creating the first admin password and keeping the server running under systemd.',
     },
     {
       type: 'heading',
@@ -116,15 +132,15 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Plan memory around the player count and mod list using a simple baseline: **2 GB base + roughly 500 MB per player + mod overhead**. The base covers the OS, JVM overhead and an empty world; each connected player adds loaded cells, zombie simulation and network state; large map mods, vehicles and thousands of items add another 0.5–2 GB depending on the modpack. Add 1–1.5 GB on top for the Linux host itself, then set the JVM `-Xmx` below the total VPS RAM so the OOM killer never touches the server.',
+      text: 'Plan memory around the player count, modpack weight and zombie population with the same formula as the RAM calculator: **base heap (light 2 GB, medium 4 GB, heavy 6.5 GB) + 0.45 GB per player × zombie multiplier (Normal 1.0, High 1.2, Insane 1.45)**, then round up to the next tier (4, 6, 8, 10, 12, 16, 20, 24, 32 or 48 GB). Add an OS/system buffer outside the heap: 2 GB for heaps below 16 GB and 4 GB at 16 GB or more. Recommended vCPU is 2 up to 6 GB heap, 4 up to 12 GB, 6 up to 24 GB and 8 above that. Keep `-Xmx` below the total VPS RAM so the OOM killer never touches the server.',
     },
     {
       type: 'list',
       items: [
-        '4 players, light mods: 2 GB + 2 GB + ~0.5 GB = ~4.5 GB budget → 6 GB VPS, `-Xmx4G`–`5G`.',
-        '10 players, moderate mods: 2 GB + 5 GB + ~1 GB = ~8 GB budget → 10 GB VPS, `-Xmx6G`–`7G`.',
-        '16 players, heavy map/vehicle mods: 2 GB + 8 GB + ~2 GB = ~12 GB budget → 14–16 GB VPS, `-Xmx10G`–`12G`.',
-        'CPU: 2–4 fast vCPU is plenty for small groups; zombie count, map streaming and mods benefit from a fast single core more than many slow cores.',
+        '4 players, light mods, Normal zombies: 2 GB + 0.45 × 4 × 1.0 = 3.8 GB → 4 GB heap tier + 2 GB OS buffer = 6 GB VPS, `-Xmx4G`, 2 vCPU.',
+        '10 players, medium mods, Normal zombies: 4 GB + 0.45 × 10 × 1.0 = 8.5 GB → 10 GB heap tier + 2 GB OS buffer = 12 GB VPS, `-Xmx10G`, 4 vCPU.',
+        '16 players, heavy mods, High zombies: 6.5 GB + 0.45 × 16 × 1.2 = 15.14 GB → 16 GB heap tier + 4 GB OS buffer = 20 GB VPS, `-Xmx16G`, 6 vCPU.',
+        'CPU: the calculator recommends 2 vCPU for heaps up to 6 GB, 4 up to 12 GB, 6 up to 24 GB and 8 above that; zombie count, map streaming and mods benefit from a fast single core more than many slow cores.',
         'Disk: 10–20 GB SSD/NVMe for the server, saves, logs and Workshop content; leave room for backups.',
       ],
     },
@@ -151,7 +167,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'If you intentionally opt into a beta branch for Build 42 testing, add the branch flag to the SteamCMD command shown on SteamDB (for example `-beta <branch>`), and keep the built-in stable and beta server installs in separate directories so a branch change never overwrites a production save. Check SteamDB before choosing a branch name.',
+      text: 'Build 42 is the current stable branch, so the default SteamCMD command above installs it. Build 41 is kept as a legacy branch: append `-beta legacy41` to `app_update 380870 validate` (for example `+app_update 380870 -beta legacy41 validate`) and install it into a separate directory so switching branches never overwrites a production save. Build 42 worlds are not compatible with Build 41 saves.',
     },
     {
       type: 'callout',
@@ -166,7 +182,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'On Linux the launcher script reads `ProjectZomboid64.json` from the server directory. Its `vmArgs` array contains `-Xms` and `-Xmx` heap flags plus JVM options. Back up the file, replace only the heap values with your calculated sizes and keep the other VM arguments intact. Set `-Xms` equal to or lower than `-Xmx`; for a stable server many admins use the same value for both.',
+      text: 'On Linux the launcher script reads `ProjectZomboid64.json` from the server directory. Its `vmArgs` array contains `-Xms` and `-Xmx` heap flags plus JVM options. Back up the file, replace only the heap values with your calculated sizes and keep the other VM arguments intact. Set `-Xms` equal to or lower than `-Xmx`; for a stable server many admins use the same value for both. The excerpt uses the ZGC profile from the PZwiki Build 42 example; G1GC remains a valid alternative if you prefer the classic pause-time flags.',
     },
     {
       type: 'code',
@@ -260,8 +276,24 @@ const content: GuideContent = {
       code: systemctlCode,
     },
     {
+      type: 'callout',
+      variant: 'warning',
+      title: 'SIGTERM can interrupt a save',
+      text: 'A plain `systemctl stop zomboid` sends SIGTERM to the Java process. Project Zomboid may be terminated before it finishes writing the world, so a normal stop is not a guaranteed clean shutdown. Prefer sending `save` and then `quit` through the server console or RCON first, wait for the process to exit, and only back up `~/Zomboid/Saves/Multiplayer` and `~/Zomboid/Server` after that clean `quit`.',
+    },
+    {
       type: 'paragraph',
-      text: 'For a clean shutdown that saves the world, prefer sending `quit` through the server console or RCON before `systemctl stop zomboid`; systemd’s `TimeoutStopSec=120` gives a slow save time to finish if a stop signal is used directly.',
+      text: 'If you want systemd itself to ask the server to save and quit, give it a FIFO console socket and an `ExecStop` that writes `save` and `quit`:',
+    },
+    {
+      type: 'code',
+      filename: '/etc/systemd/system/zomboid.service (FIFO ExecStop excerpt)',
+      lang: 'ini',
+      code: systemdFifoUnitCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Wait until `systemctl status zomboid` reports the unit as inactive before copying `~/Zomboid/Saves/Multiplayer/servertest` and `~/Zomboid/Server` to your backup location — a backup taken while the server is still shutting down can contain a half-written save.',
     },
     {
       type: 'callout',
@@ -318,6 +350,12 @@ const content: GuideContent = {
       code: windowsStartBatCode,
     },
     {
+      type: 'callout',
+      variant: 'warning',
+      title: 'Windows StartServer64.bat hardcodes -Xms16g -Xmx16g',
+      text: 'The stock `StartServer64.bat` contains `-Xms16g -Xmx16g` in its `java.exe` line. On a host with less than 16 GB RAM (or any calculated heap other than 16 GB) the server will not start until you edit those flags. Replace `-Xms16g -Xmx16g` with your calculated values, for example `-Xms6g -Xmx6g`, and keep the ZGC or G1GC flags from the RAM calculator.',
+    },
+    {
       type: 'paragraph',
       text: 'Compare the Linux and Windows paths for server files, heap settings, INI config and world saves:',
     },
@@ -356,7 +394,7 @@ const content: GuideContent = {
       type: 'list',
       ordered: true,
       items: [
-        'Estimate memory with 2 GB base + ~500 MB per player + mod overhead, then set `-Xmx` in `ProjectZomboid64.json` below the VPS RAM.',
+        'Estimate memory with base heap (2/4/6.5 GB by modpack) + 0.45 GB × players × zombie multiplier, round up to the calculator tier, add the 2–4 GB OS buffer and set `-Xmx` below the VPS RAM in `ProjectZomboid64.json` (Linux) or `StartServer64.bat` (Windows).',
         'Install app `380870` into `/home/pzserver/pz-server` with SteamCMD and run it as the `pzserver` user.',
         'Start once in the foreground, create the admin password and stop with `quit`.',
         'Open UDP 16261–16262 in ufw and the provider firewall.',
@@ -368,7 +406,7 @@ const content: GuideContent = {
   ru: [
     {
       type: 'paragraph',
-      text: 'Выделенный сервер Project Zomboid на Linux прост в установке, но его легко недооценить по памяти: симуляция мира, популяция зомби и моды Workshop делят между собой heap Java. В этом руководстве разберём формулу RAM, установку Steam-приложения `380870` через SteamCMD, правку heap в `ProjectZomboid64.json`, открытие UDP 16261–16262, создание первого пароля администратора и запуск сервера через systemd.',
+      text: 'Выделенный сервер Project Zomboid Build 42 на Linux прост в установке, но его легко недооценить по памяти: симуляция мира, популяция зомби и моды Workshop делят между собой heap Java. Build 42 — текущая стабильная ветка, а Build 41 остаётся legacy-веткой `-beta legacy41`. В этом руководстве разберём формулу RAM, установку Steam-приложения `380870` через SteamCMD, правку heap в `ProjectZomboid64.json`, открытие UDP 16261–16262, создание первого пароля администратора и запуск сервера через systemd.',
     },
     {
       type: 'heading',
@@ -377,15 +415,15 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Планируйте память по числу игроков и списку модов по простой базе: **2 ГБ база + примерно 500 МБ на игрока + запас под моды**. База покрывает ОС, накладные расходы JVM и пустой мир; каждый подключённый игрок добавляет загруженные ячейки, симуляцию зомби и сеть; большие карты, машины и тысячи предметов добавляют ещё 0,5–2 ГБ в зависимости от модпака. Сверху добавьте 1–1,5 ГБ для самой Linux-системы, а `-Xmx` ставьте ниже общего объёма RAM VPS, чтобы OOM-killer не трогал сервер.',
+      text: 'Планируйте память по числу игроков, тяжести модпака и популяции зомби по той же формуле, что и калькулятор RAM: **базовый heap (лёгкий 2 ГБ, средний 4 ГБ, тяжёлый 6,5 ГБ) + 0,45 ГБ на игрока × множитель зомби (Normal 1.0, High 1.2, Insane 1.45)**, затем округлите вверх до ступени (4, 6, 8, 10, 12, 16, 20, 24, 32 или 48 ГБ). Добавьте буфер ОС вне heap: 2 ГБ при heap меньше 16 ГБ и 4 ГБ при 16 ГБ и выше. Рекомендуемые vCPU: 2 до 6 ГБ heap, 4 до 12 ГБ, 6 до 24 ГБ и 8 выше. Держите `-Xmx` ниже общего объёма RAM VPS, чтобы OOM-killer не трогал сервер.',
     },
     {
       type: 'list',
       items: [
-        '4 игрока, лёгкие моды: 2 ГБ + 2 ГБ + ~0,5 ГБ = ~4,5 ГБ бюджета → VPS 6 ГБ, `-Xmx4G`–`5G`.',
-        '10 игроков, средние моды: 2 ГБ + 5 ГБ + ~1 ГБ = ~8 ГБ бюджета → VPS 10 ГБ, `-Xmx6G`–`7G`.',
-        '16 игроков, тяжёлые карты и машины: 2 ГБ + 8 ГБ + ~2 ГБ = ~12 ГБ бюджета → VPS 14–16 ГБ, `-Xmx10G`–`12G`.',
-        'CPU: 2–4 быстрых vCPU хватает небольшим группам; число зомби, потоковая загрузка карты и моды больше зависят от быстрого ядра, чем от множества медленных ядер.',
+        '4 игрока, лёгкие моды, Normal-зомби: 2 ГБ + 0,45 × 4 × 1.0 = 3,8 ГБ → ступень 4 ГБ heap + 2 ГБ буфер ОС = VPS 6 ГБ, `-Xmx4G`, 2 vCPU.',
+        '10 игроков, средние моды, Normal-зомби: 4 ГБ + 0,45 × 10 × 1.0 = 8,5 ГБ → ступень 10 ГБ heap + 2 ГБ буфер ОС = VPS 12 ГБ, `-Xmx10G`, 4 vCPU.',
+        '16 игроков, тяжёлые моды, High-зомби: 6,5 ГБ + 0,45 × 16 × 1.2 = 15,14 ГБ → ступень 16 ГБ heap + 4 ГБ буфер ОС = VPS 20 ГБ, `-Xmx16G`, 6 vCPU.',
+        'CPU: калькулятор рекомендует 2 vCPU для heap до 6 ГБ, 4 до 12 ГБ, 6 до 24 ГБ и 8 выше; число зомби, потоковая загрузка карты и моды больше зависят от быстрого ядра, чем от множества медленных ядер.',
         'Диск: 10–20 ГБ SSD/NVMe под сервер, сохранения, логи и контент Workshop; оставьте место под бэкапы.',
       ],
     },
@@ -412,7 +450,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Если вы намеренно переходите на beta-ветку для теста Build 42, добавьте флаг ветки в команду SteamCMD из SteamDB (например `-beta <branch>`) и держите стабильную и beta-установки в разных каталогах, чтобы смена ветки не перезаписала рабочие сохранения. Перед выбором имени ветки проверьте SteamDB.',
+      text: 'Build 42 — текущая стабильная ветка, поэтому команда SteamCMD выше устанавливает именно её. Build 41 остаётся legacy-веткой: добавьте `-beta legacy41` к `app_update 380870 validate` (например `+app_update 380870 -beta legacy41 validate`) и устанавливайте её в отдельный каталог, чтобы смена ветки не перезаписала рабочие сохранения. Миры Build 42 несовместимы с сохранениями Build 41.',
     },
     {
       type: 'callout',
@@ -427,7 +465,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'На Linux скрипт запуска читает `ProjectZomboid64.json` из папки сервера. В массиве `vmArgs` лежат флаги heap `-Xms` и `-Xmx` и опции JVM. Сделайте копию файла, замените только значения heap на рассчитанные и не трогайте остальные аргументы VM. Ставьте `-Xms` равным `-Xmx` или меньше; для стабильного сервера многие админы используют одинаковые значения.',
+      text: 'На Linux скрипт запуска читает `ProjectZomboid64.json` из папки сервера. В массиве `vmArgs` лежат флаги heap `-Xms` и `-Xmx` и опции JVM. Сделайте копию файла, замените только значения heap на рассчитанные и не трогайте остальные аргументы VM. Ставьте `-Xms` равным `-Xmx` или меньше; для стабильного сервера многие админы используют одинаковые значения. В примере используется профиль ZGC из примера PZwiki для Build 42; G1GC остаётся допустимой альтернативой, если вы предпочитаете классические флаги пауз.',
     },
     {
       type: 'code',
@@ -521,8 +559,24 @@ const content: GuideContent = {
       code: systemctlCode,
     },
     {
+      type: 'callout',
+      variant: 'warning',
+      title: 'SIGTERM может прервать сохранение',
+      text: 'Обычный `systemctl stop zomboid` отправляет SIGTERM Java-процессу. Project Zomboid может завершиться до того, как допишет мир, поэтому обычная остановка через systemd не гарантирует корректное сохранение. Лучше сначала отправить `save`, а затем `quit` через консоль сервера или RCON, дождаться выхода процесса и только после чистого `quit` делать бэкап `~/Zomboid/Saves/Multiplayer` и `~/Zomboid/Server`.',
+    },
+    {
       type: 'paragraph',
-      text: 'Для корректной остановки с сохранением мира лучше отправить `quit` через консоль сервера или RCON до `systemctl stop zomboid`; `TimeoutStopSec=120` в systemd даёт медленному сохранению время завершиться, если остановка идёт по сигналу.',
+      text: 'Если вы хотите, чтобы systemd сам просил сервер сохраниться и выйти, дайте ему FIFO-сокет консоли и `ExecStop`, который записывает `save` и `quit`:',
+    },
+    {
+      type: 'code',
+      filename: '/etc/systemd/system/zomboid.service (FIFO ExecStop, фрагмент)',
+      lang: 'ini',
+      code: systemdFifoUnitCode,
+    },
+    {
+      type: 'paragraph',
+      text: 'Дождитесь, пока `systemctl status zomboid` покажет, что юнит неактивен, прежде чем копировать `~/Zomboid/Saves/Multiplayer/servertest` и `~/Zomboid/Server` в место бэкапа — бэкап во время остановки может содержать недописанное сохранение.',
     },
     {
       type: 'callout',
@@ -579,6 +633,12 @@ const content: GuideContent = {
       code: windowsStartBatCode,
     },
     {
+      type: 'callout',
+      variant: 'warning',
+      title: 'В Windows StartServer64.bat зашиты -Xms16g -Xmx16g',
+      text: 'В стандартном `StartServer64.bat` в строке `java.exe` жёстко заданы `-Xms16g -Xmx16g`. На хосте с менее чем 16 ГБ RAM (или с любым рассчитанным heap, отличным от 16 ГБ) сервер не запустится, пока вы не измените эти флаги. Замените `-Xms16g -Xmx16g` на рассчитанные значения, например `-Xms6g -Xmx6g`, и сохраните флаги ZGC или G1GC из калькулятора RAM.',
+    },
+    {
       type: 'paragraph',
       text: 'Сравните пути Linux и Windows для файлов сервера, настроек heap, INI и сохранений мира:',
     },
@@ -617,7 +677,7 @@ const content: GuideContent = {
       type: 'list',
       ordered: true,
       items: [
-        'Оцените память по формуле 2 ГБ база + ~500 МБ на игрока + запас под моды и выставьте `-Xmx` в `ProjectZomboid64.json` ниже объёма RAM VPS.',
+        'Оцените память по формуле базовый heap (2/4/6,5 ГБ по модпаку) + 0,45 ГБ × игроки × множитель зомби, округлите до ступени калькулятора, добавьте буфер ОС 2–4 ГБ и выставьте `-Xmx` ниже объёма RAM VPS в `ProjectZomboid64.json` (Linux) или `StartServer64.bat` (Windows).',
         'Установите приложение `380870` в `/home/pzserver/pz-server` через SteamCMD и запускайте от пользователя `pzserver`.',
         'Запустите один раз в переднем плане, создайте пароль админа и остановите через `quit`.',
         'Откройте UDP 16261–16262 в ufw и файрволе провайдера.',

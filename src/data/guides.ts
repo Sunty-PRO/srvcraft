@@ -459,8 +459,8 @@ export const GUIDES: GuideMeta[] = [
       ru: 'Установка выделенного сервера Project Zomboid на Linux и Windows через SteamCMD',
     },
     summary: {
-      en: 'Install a Project Zomboid server on Linux and Windows: size RAM, run SteamCMD app 380870, edit ProjectZomboid64.json, open UDP 16261–16262 and start it.',
-      ru: 'Установите сервер Project Zomboid на Linux и Windows: рассчитайте RAM, установите app 380870, настройте -Xmx, откройте UDP 16261–16262 и запустите сервер.',
+      en: 'Install a Project Zomboid Build 42 server on Linux and Windows (Build 41 is legacy -beta legacy41): size RAM, run SteamCMD, set -Xmx and open UDP 16261–16262.',
+      ru: 'Установите сервер Project Zomboid Build 42 на Linux и Windows (Build 41 — legacy -beta legacy41): расчёт RAM, SteamCMD, -Xmx и порты UDP 16261–16262.',
     },
     tag: { en: 'Launch', ru: 'Запуск' },
     keywords: [
@@ -485,8 +485,8 @@ export const GUIDES: GuideMeta[] = [
         label: 'PZ Wiki — Dedicated Server',
         url: 'https://pzwiki.net/wiki/Dedicated_server',
         note: {
-          en: 'Official community guide for Linux and Windows dedicated servers.',
-          ru: 'Официальное руководство сообщества по выделенному серверу для Linux и Windows.',
+          en: 'Official community guide for Build 42 dedicated servers; Build 41 stays on the -beta legacy41 branch.',
+          ru: 'Официальное руководство по выделенному серверу Build 42; Build 41 остаётся в ветке -beta legacy41.',
         },
       },
       {
@@ -519,8 +519,8 @@ export const GUIDES: GuideMeta[] = [
       ru: 'Настройка servertest.ini и модов Steam Workshop в Project Zomboid',
     },
     summary: {
-      en: 'Locate servertest.ini on Linux or Windows, open UDP 16261–16262 and configure WorkshopItems, Mods, Map order, PvP and safehouse rules without breaking mod loading.',
-      ru: 'Найдите servertest.ini в Linux или Windows, откройте UDP 16261–16262 и настройте WorkshopItems, Mods, порядок Map, PvP и убежища без поломки загрузки модов.',
+      en: 'Configure Project Zomboid Build 42 servertest.ini on Linux or Windows: UDP 16261–16262, WorkshopItems vs Mods, Map order, safehouses and whitelist rules.',
+      ru: 'Настройте servertest.ini для Project Zomboid Build 42 на Linux или Windows: UDP 16261–16262, WorkshopItems и Mods, порядок Map, убежища и вайтлист.',
     },
     tag: { en: 'Mods & Config', ru: 'Моды и конфиг' },
     keywords: [
@@ -586,8 +586,8 @@ export const GUIDES: GuideMeta[] = [
       ru: 'Доработка сервера Project Zomboid: SandboxVars.lua, админ-команды и RCON',
     },
     summary: {
-      en: 'Tune servertest_SandboxVars.lua for zombie population, transmission, loot rarity and day length, run essential admin commands like /save, /quit, /setaccesslevel and /checkModsNeedUpdate, and manage RCON and mod-update restarts.',
-      ru: 'Настройте servertest_SandboxVars.lua: популяция зомби, передача вируса, редкость лута и длина дня; освоите /save, /quit, /setaccesslevel и /checkModsNeedUpdate, а также RCON и перезапуски после обновления модов.',
+      en: 'Tune Project Zomboid Build 42 SandboxVars.lua for zombies, loot multipliers and day length, then use admin commands, RCON and safe mod-update restarts.',
+      ru: 'Настройте SandboxVars.lua для Project Zomboid Build 42: зомби, лут и длина дня, плюс админ-команды, RCON и перезапуски после обновления модов.',
     },
     tag: { en: 'Administration', ru: 'Администрирование' },
     keywords: [

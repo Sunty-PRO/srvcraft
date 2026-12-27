@@ -7,6 +7,8 @@ export interface ZomboidModEntry {
   mapFolder?: string;
 }
 
+export type ZomboidAntiCheatMode = 1 | 2 | 3 | 4;
+
 export interface ZomboidIniConfig {
   // Core & Network
   PublicName: string;
@@ -32,7 +34,6 @@ export interface ZomboidIniConfig {
   PVPMeleeDamageModifier: number;
   PVPFirearmDamageModifier: number;
   NoFire: boolean;
-  NoFireSpread: boolean;
 
   // Safehouses & Factions
   PlayerSafehouse: boolean;
@@ -47,15 +48,23 @@ export interface ZomboidIniConfig {
   FactionDaySurvivedToCreate: number;
 
   // World & Gameplay
-  ResetID: number;
-  HoursForLootRespawn: number;
-  MaxItemsForLootRespawn: number;
-  ConstructionPreventsLootRespawn: boolean;
+  ResetID: string;
   SleepAllowed: boolean;
   SleepNeeded: boolean;
   DropOffWhiteListAfterDeath: boolean;
-  AutoCreateUserInWhiteList: boolean;
-  AntiCheatProtectionType: boolean;
+
+  // Anti-Cheat (Build 42)
+  AntiCheatSafety: ZomboidAntiCheatMode;
+  AntiCheatSpeed: ZomboidAntiCheatMode;
+  AntiCheatNoClip: ZomboidAntiCheatMode;
+  AntiCheatHit: ZomboidAntiCheatMode;
+  AntiCheatPacketException: ZomboidAntiCheatMode;
+  AntiCheatPermission: ZomboidAntiCheatMode;
+  AntiCheatXP: ZomboidAntiCheatMode;
+  AntiCheatSafeHouse: ZomboidAntiCheatMode;
+  AntiCheatPlayer: ZomboidAntiCheatMode;
+  AntiCheatChecksum: ZomboidAntiCheatMode;
+  DoLuaChecksum: boolean;
 
   // Workshop & Mods
   mods: ZomboidModEntry[];
@@ -92,7 +101,6 @@ export const ZOMBOID_CONFIG_DEFAULTS: ZomboidIniConfig = {
   PVPMeleeDamageModifier: 30,
   PVPFirearmDamageModifier: 50,
   NoFire: false,
-  NoFireSpread: true,
 
   PlayerSafehouse: true,
   AdminSafehouse: false,
@@ -105,15 +113,22 @@ export const ZOMBOID_CONFIG_DEFAULTS: ZomboidIniConfig = {
   Faction: true,
   FactionDaySurvivedToCreate: 0,
 
-  ResetID: 123456789,
-  HoursForLootRespawn: 0,
-  MaxItemsForLootRespawn: 4,
-  ConstructionPreventsLootRespawn: true,
+  ResetID: '',
   SleepAllowed: false,
   SleepNeeded: false,
   DropOffWhiteListAfterDeath: false,
-  AutoCreateUserInWhiteList: false,
-  AntiCheatProtectionType: true,
+
+  AntiCheatSafety: 2,
+  AntiCheatSpeed: 2,
+  AntiCheatNoClip: 4,
+  AntiCheatHit: 2,
+  AntiCheatPacketException: 4,
+  AntiCheatPermission: 2,
+  AntiCheatXP: 2,
+  AntiCheatSafeHouse: 2,
+  AntiCheatPlayer: 2,
+  AntiCheatChecksum: 2,
+  DoLuaChecksum: false,
 
   mods: [],
   customMaps: [],
@@ -129,7 +144,6 @@ export const ZOMBOID_PRESETS: Record<ZomboidPresetId, ZomboidPreset> = {
       SafehouseDaySurvivedToClaim: 0,
       PauseEmpty: true,
       SleepAllowed: true,
-      NoFireSpread: true,
     },
   },
   pvp: {
@@ -142,7 +156,6 @@ export const ZOMBOID_PRESETS: Record<ZomboidPresetId, ZomboidPreset> = {
       SafehouseDaySurvivedToClaim: 3,
       SafehouseAllowTrepass: true,
       NoFire: false,
-      HoursForLootRespawn: 72,
     },
   },
   rp: {
@@ -156,7 +169,6 @@ export const ZOMBOID_PRESETS: Record<ZomboidPresetId, ZomboidPreset> = {
       PlayerSafehouse: true,
       Faction: true,
       SleepAllowed: false,
-      NoFireSpread: true,
     },
   },
 };
@@ -195,6 +207,11 @@ export function parseBulkWorkshopInput(text: string): string[] {
 function clampInt(value: number, fallback: number, min: number, max: number): number {
   if (!Number.isFinite(value)) return fallback;
   return Math.min(max, Math.max(min, Math.round(value)));
+}
+
+function clampAntiCheatMode(value: number, fallback: ZomboidAntiCheatMode): ZomboidAntiCheatMode {
+  const resolved = Number.isFinite(value) ? Math.round(value) : fallback;
+  return Math.min(4, Math.max(1, resolved)) as ZomboidAntiCheatMode;
 }
 
 function sanitizeLine(value: string): string {
@@ -257,8 +274,12 @@ export function generateServerTestIni(cfg: ZomboidIniConfig, toolUrl?: string): 
 
   maps.push(BASE_MAP);
 
+  const resetId = sanitizeLine(cfg.ResetID ?? d.ResetID);
+  const resetIdValid = /^\d+$/.test(resetId) && Number(resetId) <= 2147483647;
+
   const lines: string[] = [
     buildAttributionLine('#', toolUrl),
+    '# Project Zomboid dedicated server settings (Build 42)',
     '# Core & Network',
     `PublicName=${sanitizeLine(cfg.PublicName ?? d.PublicName)}`,
     `PublicDescription=${sanitizeLine(cfg.PublicDescription ?? d.PublicDescription)}`,
@@ -283,7 +304,6 @@ export function generateServerTestIni(cfg: ZomboidIniConfig, toolUrl?: string): 
     `PVPMeleeDamageModifier=${clampInt(cfg.PVPMeleeDamageModifier, d.PVPMeleeDamageModifier, 0, 100)}`,
     `PVPFirearmDamageModifier=${clampInt(cfg.PVPFirearmDamageModifier, d.PVPFirearmDamageModifier, 0, 100)}`,
     `NoFire=${formatBool(cfg.NoFire, d.NoFire)}`,
-    `NoFireSpread=${formatBool(cfg.NoFireSpread, d.NoFireSpread)}`,
     '',
     '# Safehouses & Factions',
     `PlayerSafehouse=${formatBool(cfg.PlayerSafehouse, d.PlayerSafehouse)}`,
@@ -303,15 +323,24 @@ export function generateServerTestIni(cfg: ZomboidIniConfig, toolUrl?: string): 
     '',
     '# World & Gameplay',
     `Map=${maps.join(';')}`,
-    `ResetID=${clampInt(cfg.ResetID, d.ResetID, 0, Number.MAX_SAFE_INTEGER)}`,
-    `HoursForLootRespawn=${clampInt(cfg.HoursForLootRespawn, d.HoursForLootRespawn, 0, 8760)}`,
-    `MaxItemsForLootRespawn=${clampInt(cfg.MaxItemsForLootRespawn, d.MaxItemsForLootRespawn, 0, 1000)}`,
-    `ConstructionPreventsLootRespawn=${formatBool(cfg.ConstructionPreventsLootRespawn, d.ConstructionPreventsLootRespawn)}`,
+    ...(resetIdValid ? [`ResetID=${resetId}`] : []),
     `SleepAllowed=${formatBool(cfg.SleepAllowed, d.SleepAllowed)}`,
     `SleepNeeded=${formatBool(cfg.SleepNeeded, d.SleepNeeded)}`,
     `DropOffWhiteListAfterDeath=${formatBool(cfg.DropOffWhiteListAfterDeath, d.DropOffWhiteListAfterDeath)}`,
-    `AutoCreateUserInWhiteList=${formatBool(cfg.AutoCreateUserInWhiteList, d.AutoCreateUserInWhiteList)}`,
-    `DoLuaChecksum=${formatBool(cfg.AntiCheatProtectionType, d.AntiCheatProtectionType)}`,
+    '',
+    '# Anti-Cheat (Build 42: 1 = Ban, 2 = Kick, 3 = Log, 4 = Disable)',
+    `AntiCheatSafety=${clampAntiCheatMode(cfg.AntiCheatSafety, d.AntiCheatSafety)}`,
+    `AntiCheatSpeed=${clampAntiCheatMode(cfg.AntiCheatSpeed, d.AntiCheatSpeed)}`,
+    `AntiCheatNoClip=${clampAntiCheatMode(cfg.AntiCheatNoClip, d.AntiCheatNoClip)}`,
+    `AntiCheatHit=${clampAntiCheatMode(cfg.AntiCheatHit, d.AntiCheatHit)}`,
+    `AntiCheatPacketException=${clampAntiCheatMode(cfg.AntiCheatPacketException, d.AntiCheatPacketException)}`,
+    `AntiCheatPermission=${clampAntiCheatMode(cfg.AntiCheatPermission, d.AntiCheatPermission)}`,
+    `AntiCheatXP=${clampAntiCheatMode(cfg.AntiCheatXP, d.AntiCheatXP)}`,
+    `AntiCheatSafeHouse=${clampAntiCheatMode(cfg.AntiCheatSafeHouse, d.AntiCheatSafeHouse)}`,
+    `AntiCheatPlayer=${clampAntiCheatMode(cfg.AntiCheatPlayer, d.AntiCheatPlayer)}`,
+    `AntiCheatChecksum=${clampAntiCheatMode(cfg.AntiCheatChecksum, d.AntiCheatChecksum)}`,
+    '# Legacy Lua checksum check; can produce false-positive kicks on Linux.',
+    `DoLuaChecksum=${formatBool(cfg.DoLuaChecksum, d.DoLuaChecksum)}`,
   ];
 
   return `${lines.join('\n')}\n`;

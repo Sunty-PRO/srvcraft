@@ -6,8 +6,10 @@ import {
   ZOMBOID_RAM_PRESETS,
   calculateZomboidRam,
   isZomboidRamPresetActive,
+  type ZomboidGcProfile,
   type ZomboidModpackWeight,
   type ZomboidRamInput,
+  type ZomboidServerOs,
   type ZomboidZombiePreset,
 } from '../utils/zomboidRamCalc';
 import InfraRecommendationCard from './InfraRecommendationCard';
@@ -173,16 +175,20 @@ export default function ZomboidRamCalculator({
     isZomboidRamPresetActive(input, preset),
   );
 
-  const output = tab === 'json' ? specs.projectZomboidJson : specs.startServerScript;
-  const outputFilename = tab === 'json' ? 'ProjectZomboid64.json' : 'start-server.sh';
-  const outputNote = tab === 'json' ? t.output.jsonNote : t.output.scriptNote;
+  const isWindows = input.os === 'windows';
+  const launcherOutput = isWindows ? specs.startServerBat : specs.startServerScript;
+  const output = tab === 'json' ? specs.projectZomboidJson : launcherOutput;
+  const outputFilename =
+    tab === 'json' ? 'ProjectZomboid64.json' : isWindows ? 'StartServer64.bat' : 'start-server.sh';
+  const outputNote =
+    tab === 'json' ? t.output.jsonNote : isWindows ? t.output.batNote : t.output.scriptNote;
 
   const updateInput = <K extends keyof ZomboidRamInput>(key: K, value: ZomboidRamInput[K]) => {
     setInput((previous) => ({ ...previous, [key]: value }));
   };
 
   const applyPreset = (preset: (typeof ZOMBOID_RAM_PRESETS)[number]) => {
-    setInput({ ...preset.values });
+    setInput((previous) => ({ ...previous, ...preset.values }));
   };
 
   const flashCopyStatus = useCallback((next: Exclude<CopyStatus, null>) => {
@@ -291,6 +297,37 @@ export default function ZomboidRamCalculator({
             </h2>
 
             <div>
+              <label htmlFor="pz-ram-os" className="block text-sm font-medium text-gray-300">
+                {t.controls.os}
+              </label>
+              <select
+                id="pz-ram-os"
+                value={input.os}
+                onChange={(event) => {
+                  const os = event.target.value as ZomboidServerOs;
+                  updateInput('os', os);
+                  setTab(os === 'windows' ? 'script' : 'json');
+                }}
+                className={`mt-2 ${fieldControlClassName}`}
+              >
+                {(['linux', 'windows'] as const).map((os) => (
+                  <option key={os} value={os} className="bg-[#1e2128] text-gray-100">
+                    {t.controls.osOptions[os]}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {isWindows && (
+              <div className="rounded-lg border border-amber-400/30 bg-amber-400/[0.06] p-4 text-xs leading-relaxed text-amber-100">
+                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-amber-300">
+                  {t.controls.windowsWarningTitle}
+                </p>
+                <p className="mt-1.5">{t.controls.windowsBatWarning}</p>
+              </div>
+            )}
+
+            <div>
               <div className="flex items-center justify-between gap-4">
                 <label htmlFor="pz-ram-players" className="text-sm font-medium text-gray-300">
                   {t.controls.players}
@@ -366,6 +403,27 @@ export default function ZomboidRamCalculator({
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div>
+              <label htmlFor="pz-ram-gc" className="block text-sm font-medium text-gray-300">
+                {t.controls.gcProfile}
+              </label>
+              <select
+                id="pz-ram-gc"
+                value={input.gc}
+                onChange={(event) => updateInput('gc', event.target.value as ZomboidGcProfile)}
+                className={`mt-2 ${fieldControlClassName}`}
+              >
+                {(['zgc', 'g1gc'] as const).map((gc) => (
+                  <option key={gc} value={gc} className="bg-[#1e2128] text-gray-100">
+                    {t.controls.gcOptions[gc]}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1.5 text-xs leading-relaxed text-gray-400">
+                {t.controls.gcHint}
+              </p>
             </div>
 
             <div className="rounded-lg border border-white/[0.10] bg-[#16181d] p-4">
@@ -461,7 +519,11 @@ export default function ZomboidRamCalculator({
                     onClick={() => setTab(option)}
                     className={tabClassName(tab === option)}
                   >
-                    {t.output.tabs[option]}
+                    {option === 'json'
+                      ? t.output.tabs.json
+                      : isWindows
+                        ? t.output.tabs.scriptWindows
+                        : t.output.tabs.scriptLinux}
                   </button>
                 ))}
               </div>

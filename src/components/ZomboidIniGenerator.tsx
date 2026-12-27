@@ -10,6 +10,7 @@ import {
   extractWorkshopId,
   generateServerTestIni,
   parseBulkWorkshopInput,
+  type ZomboidAntiCheatMode,
   type ZomboidIniConfig,
   type ZomboidModEntry,
   type ZomboidPresetId,
@@ -359,6 +360,59 @@ function NumberField({
     </div>
   );
 }
+
+function SelectField({
+  id,
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: number;
+  options: { value: number; label: string }[];
+  onChange: (value: number) => void;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-medium text-gray-300">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={String(value)}
+        onChange={(event) => onChange(Number(event.target.value))}
+        className={`mt-2 ${fieldControlClassName} font-mono tabular-nums`}
+      >
+        {options.map((option) => (
+          <option
+            key={option.value}
+            value={String(option.value)}
+            className="bg-[#1e2128] text-gray-100"
+          >
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+const ANTI_CHEAT_KEYS = [
+  'AntiCheatSafety',
+  'AntiCheatSpeed',
+  'AntiCheatNoClip',
+  'AntiCheatHit',
+  'AntiCheatPacketException',
+  'AntiCheatPermission',
+  'AntiCheatXP',
+  'AntiCheatSafeHouse',
+  'AntiCheatPlayer',
+  'AntiCheatChecksum',
+] as const;
+
+const ANTI_CHEAT_MODES = [1, 2, 3, 4] as const;
 
 export default function ZomboidIniGenerator({ lang, translations }: ZomboidIniGeneratorProps) {
   const t = translations;
@@ -839,13 +893,6 @@ export default function ZomboidIniGenerator({ lang, translations }: ZomboidIniGe
                     checked={config.NoFire}
                     onToggle={() => updateField('NoFire', !config.NoFire)}
                   />
-                  <ToggleCard
-                    id="zomboid-no-fire-spread"
-                    label={t.pvp.noFireSpread}
-                    hint={t.pvp.noFireSpreadHint}
-                    checked={config.NoFireSpread}
-                    onToggle={() => updateField('NoFireSpread', !config.NoFireSpread)}
-                  />
                 </div>
               </div>
             )}
@@ -1219,49 +1266,21 @@ export default function ZomboidIniGenerator({ lang, translations }: ZomboidIniGe
             {activeTab === 'world' && (
               <div>
                 <h2 className="sr-only">{t.tabs.world}</h2>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <NumberField
+                <div>
+                  <TextField
                     id="zomboid-reset-id"
                     label={t.world.resetId}
                     value={config.ResetID}
-                    min={0}
-                    max={Number.MAX_SAFE_INTEGER}
-                    hint={t.world.resetIdHint}
-                    onChange={(value) => updateField('ResetID', value)}
+                    placeholder={t.world.resetIdPlaceholder}
+                    mono
+                    onChange={(value) => updateField('ResetID', value.replace(/\D/g, ''))}
                   />
-                  <NumberField
-                    id="zomboid-loot-hours"
-                    label={t.world.hoursForLootRespawn}
-                    value={config.HoursForLootRespawn}
-                    min={0}
-                    max={8760}
-                    hint={t.world.hoursForLootRespawnHint}
-                    onChange={(value) => updateField('HoursForLootRespawn', value)}
-                  />
-                  <NumberField
-                    id="zomboid-loot-max-items"
-                    label={t.world.maxItemsForLootRespawn}
-                    value={config.MaxItemsForLootRespawn}
-                    min={0}
-                    max={1000}
-                    hint={t.world.maxItemsForLootRespawnHint}
-                    onChange={(value) => updateField('MaxItemsForLootRespawn', value)}
-                  />
+                  <p className="mt-1.5 border-l-2 border-amber-400/50 pl-2.5 text-xs leading-relaxed text-amber-200/90">
+                    {t.world.resetIdHint}
+                  </p>
                 </div>
 
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  <ToggleCard
-                    id="zomboid-construction-blocks-loot"
-                    label={t.world.constructionPreventsLootRespawn}
-                    hint={t.world.constructionPreventsLootRespawnHint}
-                    checked={config.ConstructionPreventsLootRespawn}
-                    onToggle={() =>
-                      updateField(
-                        'ConstructionPreventsLootRespawn',
-                        !config.ConstructionPreventsLootRespawn,
-                      )
-                    }
-                  />
                   <ToggleCard
                     id="zomboid-sleep-allowed"
                     label={t.world.sleepAllowed}
@@ -1285,24 +1304,39 @@ export default function ZomboidIniGenerator({ lang, translations }: ZomboidIniGe
                       updateField('DropOffWhiteListAfterDeath', !config.DropOffWhiteListAfterDeath)
                     }
                   />
-                  <ToggleCard
-                    id="zomboid-auto-whitelist"
-                    label={t.world.autoCreateUserInWhiteList}
-                    hint={t.world.autoCreateUserInWhiteListHint}
-                    checked={config.AutoCreateUserInWhiteList}
-                    onToggle={() =>
-                      updateField('AutoCreateUserInWhiteList', !config.AutoCreateUserInWhiteList)
-                    }
-                  />
-                  <ToggleCard
-                    id="zomboid-anti-cheat"
-                    label={t.world.antiCheat}
-                    hint={t.world.antiCheatHint}
-                    checked={config.AntiCheatProtectionType}
-                    onToggle={() =>
-                      updateField('AntiCheatProtectionType', !config.AntiCheatProtectionType)
-                    }
-                  />
+                </div>
+
+                <div className="mt-6 border-t border-white/[0.08] pt-5">
+                  <p className="text-sm font-semibold text-gray-100">{t.antiCheat.heading}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-gray-400">
+                    {t.antiCheat.hint}
+                  </p>
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    {ANTI_CHEAT_KEYS.map((key) => (
+                      <SelectField
+                        key={key}
+                        id={`zomboid-${key}`}
+                        label={t.antiCheat.checks[key]}
+                        value={config[key]}
+                        options={ANTI_CHEAT_MODES.map((mode) => ({
+                          value: mode,
+                          label: t.antiCheat.modes[String(mode) as '1' | '2' | '3' | '4'],
+                        }))}
+                        onChange={(value) =>
+                          updateField(key, value as ZomboidAntiCheatMode)
+                        }
+                      />
+                    ))}
+                  </div>
+                  <div className="mt-4">
+                    <ToggleCard
+                      id="zomboid-do-lua-checksum"
+                      label={t.antiCheat.doLuaChecksum}
+                      hint={t.antiCheat.doLuaChecksumHint}
+                      checked={config.DoLuaChecksum}
+                      onToggle={() => updateField('DoLuaChecksum', !config.DoLuaChecksum)}
+                    />
+                  </div>
                 </div>
               </div>
             )}

@@ -278,7 +278,7 @@ function NumberField({
   max: number;
   step?: number;
   precision?: number;
-  hint: string;
+  hint?: string;
   onChange: (value: number) => void;
 }) {
   return (
@@ -294,13 +294,15 @@ function NumberField({
           max={max}
           step={step}
           precision={precision}
-          describedBy={`${id}-hint`}
+          describedBy={hint ? `${id}-hint` : undefined}
           onChange={onChange}
         />
       </div>
-      <p id={`${id}-hint`} className="mt-1.5 text-xs leading-relaxed text-gray-400">
-        {hint}
-      </p>
+      {hint && (
+        <p id={`${id}-hint`} className="mt-1.5 text-xs leading-relaxed text-gray-400">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
@@ -431,10 +433,10 @@ export default function ZomboidSandboxGenerator({
         : '';
 
   const dayLengthOptions = buildOptions(
-    [1, 2, 3, 4, 5, 6, 9, 27],
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 18, 24, 27],
     t.time.dayLengthOptions,
   );
-  const shutOptions = buildOptions([1, 2, 3, 4, 5, 6, 7, 8], t.time.shutOptions);
+  const shutOptions = buildOptions([1, 2, 3, 4, 5, 6, 7, 8, 9], t.time.shutOptions);
   const helicopterOptions = buildOptions([1, 2, 3, 4], t.time.helicopterOptions);
   const metaEventOptions = buildOptions([1, 2, 3], t.time.metaEventOptions);
   const speedOptions = buildOptions([1, 2, 3, 4], t.lore.speedOptions);
@@ -443,8 +445,7 @@ export default function ZomboidSandboxGenerator({
   const transmissionOptions = buildOptions([1, 2, 3, 4], t.lore.transmissionOptions);
   const mortalityOptions = buildOptions([1, 2, 3, 4, 5, 6, 7], t.lore.mortalityOptions);
   const cognitionOptions = buildOptions([1, 2, 3, 4], t.lore.cognitionOptions);
-  const memoryOptions = buildOptions([1, 2, 3, 4], t.lore.memoryOptions);
-  const lootOptions = buildOptions([1, 2, 3, 4, 5, 6], t.loot.lootOptions);
+  const memoryOptions = buildOptions([1, 2, 3, 4, 5, 6], t.lore.memoryOptions);
   const carSpawnOptions = buildOptions([1, 2, 3, 4, 5], t.loot.carSpawnOptions);
   const carDamageOptions = buildOptions([1, 2, 3, 4, 5], t.loot.carDamageOptions);
 
@@ -562,13 +563,22 @@ export default function ZomboidSandboxGenerator({
                 <NumberField
                   id="sandbox-xp-multiplier"
                   label={t.time.xpMultiplier}
-                  value={config.XpMultiplier}
-                  min={1}
-                  max={10}
+                  value={config.GlobalMultiplier}
+                  min={0}
+                  max={100}
                   step={0.1}
                   precision={2}
                   hint={t.time.xpMultiplierHint}
-                  onChange={(value) => updateField('XpMultiplier', value)}
+                  onChange={(value) => updateField('GlobalMultiplier', value)}
+                />
+                <ToggleCard
+                  id="sandbox-global-multiplier-toggle"
+                  label={t.time.xpMultiplierToggle}
+                  hint={t.time.xpMultiplierToggleHint}
+                  checked={config.GlobalMultiplierToggle}
+                  onToggle={() =>
+                    updateField('GlobalMultiplierToggle', !config.GlobalMultiplierToggle)
+                  }
                 />
                 <ToggleCard
                   id="sandbox-multi-hit"
@@ -737,69 +747,127 @@ export default function ZomboidSandboxGenerator({
                 <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
                   {t.loot.lootRarityLabel}
                 </p>
+                <p className="mb-4 text-xs leading-relaxed text-gray-400">{t.loot.lootScaleHint}</p>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <SelectField
+                  <NumberField
                     id="sandbox-food-loot"
                     label={t.loot.foodLoot}
-                    value={config.FoodLoot}
-                    options={lootOptions}
-                    onChange={(value) => updateField('FoodLoot', value)}
+                    value={config.FoodLootNew}
+                    min={0}
+                    max={4}
+                    step={0.05}
+                    precision={2}
+                    onChange={(value) => updateField('FoodLootNew', value)}
                   />
-                  <SelectField
+                  <NumberField
                     id="sandbox-canned-food-loot"
                     label={t.loot.cannedFoodLoot}
-                    value={config.CannedFoodLoot}
-                    options={lootOptions}
-                    onChange={(value) => updateField('CannedFoodLoot', value)}
+                    value={config.CannedFoodLootNew}
+                    min={0}
+                    max={4}
+                    step={0.05}
+                    precision={2}
+                    onChange={(value) => updateField('CannedFoodLootNew', value)}
                   />
-                  <SelectField
+                  <NumberField
                     id="sandbox-weapon-loot"
                     label={t.loot.weaponLoot}
-                    value={config.WeaponLoot}
-                    options={lootOptions}
-                    onChange={(value) => updateField('WeaponLoot', value)}
+                    value={config.WeaponLootNew}
+                    min={0}
+                    max={4}
+                    step={0.05}
+                    precision={2}
+                    onChange={(value) => updateField('WeaponLootNew', value)}
                   />
-                  <SelectField
+                  <NumberField
                     id="sandbox-ranged-weapon-loot"
                     label={t.loot.rangedWeaponLoot}
-                    value={config.RangedWeaponLoot}
-                    options={lootOptions}
-                    onChange={(value) => updateField('RangedWeaponLoot', value)}
+                    value={config.RangedWeaponLootNew}
+                    min={0}
+                    max={4}
+                    step={0.05}
+                    precision={2}
+                    onChange={(value) => updateField('RangedWeaponLootNew', value)}
                   />
-                  <SelectField
+                  <NumberField
                     id="sandbox-ammo-loot"
                     label={t.loot.ammoLoot}
-                    value={config.AmmoLoot}
-                    options={lootOptions}
-                    onChange={(value) => updateField('AmmoLoot', value)}
+                    value={config.AmmoLootNew}
+                    min={0}
+                    max={4}
+                    step={0.05}
+                    precision={2}
+                    onChange={(value) => updateField('AmmoLootNew', value)}
                   />
-                  <SelectField
+                  <NumberField
                     id="sandbox-medical-loot"
                     label={t.loot.medicalLoot}
-                    value={config.MedicalLoot}
-                    options={lootOptions}
-                    onChange={(value) => updateField('MedicalLoot', value)}
+                    value={config.MedicalLootNew}
+                    min={0}
+                    max={4}
+                    step={0.05}
+                    precision={2}
+                    onChange={(value) => updateField('MedicalLootNew', value)}
                   />
-                  <SelectField
+                  <NumberField
                     id="sandbox-survival-gears-loot"
                     label={t.loot.survivalGearsLoot}
-                    value={config.SurvivalGearsLoot}
-                    options={lootOptions}
-                    onChange={(value) => updateField('SurvivalGearsLoot', value)}
+                    value={config.SurvivalGearsLootNew}
+                    min={0}
+                    max={4}
+                    step={0.05}
+                    precision={2}
+                    onChange={(value) => updateField('SurvivalGearsLootNew', value)}
                   />
-                  <SelectField
+                  <NumberField
                     id="sandbox-mechanics-loot"
                     label={t.loot.mechanicsLoot}
-                    value={config.MechanicsLoot}
-                    options={lootOptions}
-                    onChange={(value) => updateField('MechanicsLoot', value)}
+                    value={config.MechanicsLootNew}
+                    min={0}
+                    max={4}
+                    step={0.05}
+                    precision={2}
+                    onChange={(value) => updateField('MechanicsLootNew', value)}
                   />
-                  <SelectField
+                  <NumberField
                     id="sandbox-literature-loot"
                     label={t.loot.literatureLoot}
-                    value={config.LiteratureLoot}
-                    options={lootOptions}
-                    onChange={(value) => updateField('LiteratureLoot', value)}
+                    value={config.LiteratureLootNew}
+                    min={0}
+                    max={4}
+                    step={0.05}
+                    precision={2}
+                    onChange={(value) => updateField('LiteratureLootNew', value)}
+                  />
+                  <NumberField
+                    id="sandbox-skill-book-loot"
+                    label={t.loot.skillBookLoot}
+                    value={config.SkillBookLoot}
+                    min={0}
+                    max={4}
+                    step={0.05}
+                    precision={2}
+                    onChange={(value) => updateField('SkillBookLoot', value)}
+                  />
+                  <NumberField
+                    id="sandbox-recipe-resource-loot"
+                    label={t.loot.recipeResourceLoot}
+                    value={config.RecipeResourceLoot}
+                    min={0}
+                    max={4}
+                    step={0.05}
+                    precision={2}
+                    onChange={(value) => updateField('RecipeResourceLoot', value)}
+                  />
+                  <NumberField
+                    id="sandbox-other-loot"
+                    label={t.loot.otherLoot}
+                    value={config.OtherLootNew}
+                    min={0}
+                    max={4}
+                    step={0.05}
+                    precision={2}
+                    onChange={(value) => updateField('OtherLootNew', value)}
                   />
                 </div>
 
@@ -829,6 +897,46 @@ export default function ZomboidSandboxGenerator({
                     options={carDamageOptions}
                     onChange={(value) => updateField('DamageToPlayerFromHitByACar', value)}
                   />
+                </div>
+
+                <div className="mt-6 border-t border-white/[0.08] pt-5">
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    {t.loot.lootRespawnLabel}
+                  </p>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <NumberField
+                      id="sandbox-hours-for-loot-respawn"
+                      label={t.loot.hoursForLootRespawn}
+                      value={config.HoursForLootRespawn}
+                      min={0}
+                      max={8760}
+                      hint={t.loot.hoursForLootRespawnHint}
+                      onChange={(value) => updateField('HoursForLootRespawn', value)}
+                    />
+                    <NumberField
+                      id="sandbox-max-items-for-loot-respawn"
+                      label={t.loot.maxItemsForLootRespawn}
+                      value={config.MaxItemsForLootRespawn}
+                      min={0}
+                      max={1000}
+                      hint={t.loot.maxItemsForLootRespawnHint}
+                      onChange={(value) => updateField('MaxItemsForLootRespawn', value)}
+                    />
+                  </div>
+                  <div className="mt-4">
+                    <ToggleCard
+                      id="sandbox-construction-prevents-loot-respawn"
+                      label={t.loot.constructionPreventsLootRespawn}
+                      hint={t.loot.constructionPreventsLootRespawnHint}
+                      checked={config.ConstructionPreventsLootRespawn}
+                      onToggle={() =>
+                        updateField(
+                          'ConstructionPreventsLootRespawn',
+                          !config.ConstructionPreventsLootRespawn,
+                        )
+                      }
+                    />
+                  </div>
                 </div>
               </div>
             )}

@@ -29,7 +29,6 @@ const coreIniCode = [
   'SafetyToggleTimer=2',
   'SafetyCooldownTimer=3',
   'NoFire=false',
-  'NoFireSpread=true',
   '',
   'PlayerSafehouse=true',
   'AdminSafehouse=false',
@@ -54,7 +53,7 @@ const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'Project Zomboid dedicated servers are configured almost entirely through one INI file, and modded servers live or die by two lists inside it: `WorkshopItems` and `Mods`. This guide covers both OS paths, the UDP ports, safe PvP and safehouse defaults, and the exact rules that keep Steam Workshop mods loading in the right order.',
+      text: 'Project Zomboid Build 42 dedicated servers (Build 41 remains the legacy `-beta legacy41` branch) are configured almost entirely through one INI file, and modded servers live or die by two lists inside it: `WorkshopItems` and `Mods`. This guide covers both OS paths, the UDP ports, safe PvP and safehouse defaults, whitelist controls and the exact rules that keep Steam Workshop mods loading in the right order.',
     },
     {
       type: 'heading',
@@ -120,8 +119,8 @@ const content: GuideContent = {
       items: [
         '`PVP=true` with `SafetySystem=true` turns on PvP while giving players a short safety timer; `SafetyToggleTimer` and `SafetyCooldownTimer` are measured in seconds.',
         '`PlayerSafehouse=true` lets players claim a safehouse after `SafehouseDaySurvivedToClaim` days (`0` means immediately). Keep `SafehouseAllowLoot=false` and `SafehouseAllowTrepass=false` for locked safehouses.',
-        '`SafeHouseRemovalTime=144` removes a safehouse after 144 in-game hours without an owner logging in. Lower it on public servers if you want abandoned bases freed sooner.',
-        '`Open=false` makes the server private or whitelist-only, and `Password=` sets a join password. Leave `Password=` empty only for an open public server.',
+        '`SafeHouseRemovalTime=144` removes a safehouse after 144 real-world hours (six days) without an owner logging in — not in-game hours. Lower it on public servers if you want abandoned bases freed sooner.',
+        '`Open=false` is the Build 42 whitelist mode: players cannot create their own accounts, and an admin must add each one with `/adduser "name" "password"` or the admin panel. `DropOffWhiteListAfterDeath=true` removes the account from the whitelist after death, and `/removeuserfromwhitelist "name"` revokes access manually. `Password=` sets a join password and is separate from the whitelist; leave it empty only for an open public server. Legacy `AutoCreateUserInWhiteList` was removed in Build 42 and should not be used.',
         '`MaxPlayers` is a hard cap — do not raise it beyond what your CPU and RAM can simulate; zombie count scales with player activity and loaded cells.',
       ],
     },
@@ -223,7 +222,7 @@ const content: GuideContent = {
   ru: [
     {
       type: 'paragraph',
-      text: 'Выделенный сервер Project Zomboid настраивается почти полностью через один INI-файл, а серверы с модами держатся или рушатся из-за двух списков внутри него: `WorkshopItems` и `Mods`. Этот гайд разбирает пути для обеих ОС, UDP-порты, безопасные значения PvP и убежищ, а также точные правила, благодаря которым моды Steam Workshop загружаются в правильном порядке.',
+      text: 'Выделенный сервер Project Zomboid Build 42 (Build 41 остаётся legacy-веткой `-beta legacy41`) настраивается почти полностью через один INI-файл, а серверы с модами держатся или рушатся из-за двух списков внутри него: `WorkshopItems` и `Mods`. Этот гайд разбирает пути для обеих ОС, UDP-порты, безопасные значения PvP и убежищ, вайтлист, а также точные правила, благодаря которым моды Steam Workshop загружаются в правильном порядке.',
     },
     {
       type: 'heading',
@@ -289,8 +288,8 @@ const content: GuideContent = {
       items: [
         '`PVP=true` вместе с `SafetySystem=true` включает PvP и даёт игрокам короткий таймер безопасности; `SafetyToggleTimer` и `SafetyCooldownTimer` задаются в секундах.',
         '`PlayerSafehouse=true` позволяет игрокам занять убежище после `SafehouseDaySurvivedToClaim` дней (`0` — сразу). Оставляйте `SafehouseAllowLoot=false` и `SafehouseAllowTrepass=false` для закрытых убежищ.',
-        '`SafeHouseRemovalTime=144` удаляет убежище после 144 игровых часов без входа владельца. На публичных серверах значение можно уменьшить, чтобы брошенные базы освобождались быстрее.',
-        '`Open=false` делает сервер приватным или доступным только по вайтлисту, а `Password=` задаёт пароль на вход. Оставляйте `Password=` пустым только для открытого публичного сервера.',
+        '`SafeHouseRemovalTime=144` удаляет убежище после 144 реальных часов (шести дней) без входа владельца — это не игровые часы. На публичных серверах значение можно уменьшить, чтобы брошенные базы освобождались быстрее.',
+        '`Open=false` — это режим вайтлиста в Build 42: игроки не могут сами создать аккаунт, администратор должен добавить каждого через `/adduser "имя" "пароль"` или админ-панель. `DropOffWhiteListAfterDeath=true` удаляет аккаунт из вайтлиста после смерти, а `/removeuserfromwhitelist "имя"` отзывает доступ вручную. `Password=` задаёт пароль на вход и не заменяет вайтлист; оставляйте его пустым только для открытого публичного сервера. Устаревший `AutoCreateUserInWhiteList` удалён в Build 42, и его не следует использовать.',
         '`MaxPlayers` — жёсткий лимит; не поднимайте его выше того, что реально смогут симулировать CPU и RAM: число зомби растёт вместе с активностью игроков и загруженными ячейками.',
       ],
     },

@@ -198,26 +198,26 @@
     },
     "zomboid": {
       "title": "Project Zomboid Server Tools",
-      "tag": "BUILD 41 / 42 DEDICATED",
-      "description": "Configure your Project Zomboid dedicated server (Build 41 / 42) with player slots, PvP, safehouse rules and a smart Steam Workshop / Mods ID manager.",
+      "tag": "BUILD 42 · LEGACY 41",
+      "description": "Configure your Project Zomboid dedicated server (Build 42; Build 41 is the legacy -beta legacy41 branch) with player slots, PvP, safehouse rules and a smart Steam Workshop / Mods ID manager.",
       "open": "Open tool",
       "serverIni": {
         "badge": "Config Generator",
         "title": "servertest.ini Generator",
         "output": "servertest.ini",
-        "description": "Tune player slots, PvP, safehouse rules, loot respawn and Steam Workshop / Mod IDs for a clean servertest.ini."
+        "description": "Tune player slots, PvP, safehouse rules, Steam Workshop / Mod IDs and Build 42 anti-cheat for a clean servertest.ini."
       },
       "sandboxVars": {
         "badge": "Config Generator",
         "title": "SandboxVars.lua Generator",
         "output": "servertest_SandboxVars.lua",
-        "description": "Configure zombie population, transmission, loot rarity, day length, and power/water shutoff for your PZ server."
+        "description": "Configure Build 42 zombie population, infection, loot multipliers, loot respawn, day length and power/water shutoff for your PZ server."
       },
       "ramCalculator": {
         "badge": "RAM & JSON",
-        "title": "RAM Calculator & ProjectZomboid64.json",
-        "output": "ProjectZomboid64.json",
-        "description": "Calculate exact JVM heap (-Xms/-Xmx) and server RAM for Project Zomboid by players, modpack size, and zombie population, with ready ProjectZomboid64.json output."
+        "title": "RAM Calculator, JVM & Server Config",
+        "output": "ProjectZomboid64.json / StartServer64.bat",
+        "description": "Calculate JVM heap (-Xms/-Xmx) and server RAM for Project Zomboid Build 42 by players, modpack and zombies, with Linux JSON or Windows .bat output and ZGC/G1GC profiles."
       }
     },
     "enshrouded": {
@@ -1433,7 +1433,7 @@
     },
     "meta": {
       "title": "Project Zomboid servertest.ini Generator — SrvCraft",
-      "description": "Build a clean Project Zomboid dedicated server servertest.ini for Build 41 / 42 with player slots, PvP, safehouse rules and a smart Steam Workshop / Mods ID manager. Copy or download the file."
+      "description": "Build a Project Zomboid Build 42 servertest.ini with player slots, PvP, safehouses, Workshop mods, anti-cheat and ResetID safety notes. Copy or download."
     },
     "title": "Project Zomboid servertest.ini Generator",
     "description": "Configure your Project Zomboid dedicated server, manage Steam Workshop items and internal Mod IDs, then copy or download a ready-to-use servertest.ini.",
@@ -1495,9 +1495,7 @@
       "firearmModifier": "PvP Firearm Damage (%)",
       "firearmModifierHint": "Firearm damage dealt to players. Default 50.",
       "noFire": "Disable Fire",
-      "noFireHint": "Prevent players from starting fires.",
-      "noFireSpread": "Disable Fire Spread",
-      "noFireSpreadHint": "Fires cannot spread to nearby tiles."
+      "noFireHint": "Prevent players from starting fires. NoFireSpread was removed in Build 42; use NoFire or the sandbox FireSpread setting."
     },
     "safehouse": {
       "playerSafehouse": "Player Safehouses",
@@ -1515,7 +1513,7 @@
       "daySurvivedToClaim": "Days Survived to Claim",
       "daySurvivedToClaimHint": "Days a player must survive before claiming a safehouse. Default 0.",
       "removalTime": "Safehouse Removal Time (hours)",
-      "removalTimeHint": "Hours of inactivity before a safehouse is removed. Default 144.",
+      "removalTimeHint": "Real-world hours of inactivity before a safehouse is removed. Default 144.",
       "faction": "Factions Enabled",
       "factionHint": "Allow players to create factions.",
       "factionDaySurvivedToCreate": "Days Survived to Create Faction",
@@ -1556,23 +1554,14 @@
     },
     "world": {
       "resetId": "Map Reset ID (ResetID)",
-      "resetIdHint": "Numeric seed ID that changes on map reset. Default 123456789.",
-      "hoursForLootRespawn": "Loot Respawn Interval (hours)",
-      "hoursForLootRespawnHint": "Hours before loot can respawn. 0 disables respawn. Default 0.",
-      "maxItemsForLootRespawn": "Max Loot Items per Container",
-      "maxItemsForLootRespawnHint": "Maximum items that can respawn in a container. Default 4.",
-      "constructionPreventsLootRespawn": "Construction Prevents Loot Respawn",
-      "constructionPreventsLootRespawnHint": "Player-built structures block loot respawning.",
+      "resetIdPlaceholder": "Leave empty (server-generated)",
+      "resetIdHint": "Leave empty to let the server generate and keep its IDs. Changing ResetID on a live server makes PlayerServerID mismatch and forces every player to create a new character — back up these values first.",
       "sleepAllowed": "Sleep Allowed",
       "sleepAllowedHint": "Allow players to sleep in beds.",
       "sleepNeeded": "Sleep Needed",
       "sleepNeededHint": "Require players to sleep to avoid exhaustion.",
       "dropOffWhiteListAfterDeath": "Drop Whitelist After Death",
-      "dropOffWhiteListAfterDeathHint": "Remove a player from the whitelist when they die.",
-      "autoCreateUserInWhiteList": "Auto-Create Whitelisted Users",
-      "autoCreateUserInWhiteListHint": "Add connecting players to the whitelist automatically.",
-      "antiCheat": "Anti-Cheat Protection (DoLuaChecksum)",
-      "antiCheatHint": "Outputs DoLuaChecksum=true to verify Lua code when players connect."
+      "dropOffWhiteListAfterDeathHint": "Remove a player account from the whitelist when they die."
     },
     "output": {
       "title": "Generated servertest.ini",
@@ -1590,22 +1579,46 @@
         "a": "WorkshopItems lists the numeric Steam Workshop item IDs — the digits after ?id= in the Workshop URL, such as 2169435993 — and Project Zomboid downloads those items automatically. Mods lists the internal Mod IDs that actually load inside the game, such as tsarslib, which are shown in the Workshop item description or its mod.info files. One Workshop item can contain several Mod IDs, and every Mod ID needs its matching Workshop ID in WorkshopItems or it will not load on a dedicated server."
       },
       {
-        "q": "Which UDP ports does a Project Zomboid Build 41 / 42 server require?",
-        "a": "Open UDP 16261 and UDP 16262: 16261 is the main game port (DefaultPort) and 16262 is the direct connection port (UDPPort) in the default servertest.ini. Forward 16261-16262/udp on your firewall and router or hosting panel; Build 41 and Build 42 use the same defaults. If you change DefaultPort or UDPPort, forward those two UDP ports instead. RCONPort 27015 is TCP and only needs to be opened if you use RCON."
+        "q": "Which UDP ports does a Project Zomboid Build 42 server require (Build 41 legacy -beta legacy41)?",
+        "a": "Open UDP 16261 and UDP 16262: 16261 is the main game port (DefaultPort) and 16262 is the direct connection port (UDPPort) in the default servertest.ini. Forward 16261-16262/udp on your firewall and router or hosting panel; Build 42 and the Build 41 legacy41 branch use the same defaults. If you change DefaultPort or UDPPort, forward those two UDP ports instead. RCONPort 27015 is TCP and only needs to be opened if you use RCON."
       },
       {
         "q": "Where is servertest.ini on Linux and Windows, and why must Muldraugh, KY stay at the end of Map=?",
         "a": "On Linux the file is at ~/Zomboid/Server/servertest.ini (typically /home/steam/Zomboid/Server/servertest.ini). On Windows it is %UserProfile%\\Zomboid\\Server\\servertest.ini, usually C:\\Users\\<YourUser>\\Zomboid\\Server\\servertest.ini. Stop the server, replace the file, then start it again. Map= is a semicolon-separated list of map folders, and Muldraugh, KY is the base game map: keep it at the very end so custom maps and mod map folders load first and the base world always stays available. This generator appends Muldraugh, KY automatically."
       }
-    ]
+    ],
+    "antiCheat": {
+      "heading": "Build 42 Anti-Cheat",
+      "hint": "Each check responds with 1 = Ban, 2 = Kick, 3 = Log, or 4 = Disable. Defaults follow PZwiki: most checks kick, while NoClip and PacketException ship disabled.",
+      "checks": {
+        "AntiCheatSafety": "Safety System Anti-Cheat",
+        "AntiCheatSpeed": "Speed Anti-Cheat",
+        "AntiCheatNoClip": "No-Clip Anti-Cheat",
+        "AntiCheatHit": "Hit Anti-Cheat",
+        "AntiCheatPacketException": "Packet Exception Anti-Cheat",
+        "AntiCheatPermission": "Permission Anti-Cheat",
+        "AntiCheatXP": "XP Anti-Cheat",
+        "AntiCheatSafeHouse": "Safehouse Anti-Cheat",
+        "AntiCheatPlayer": "Player Anti-Cheat",
+        "AntiCheatChecksum": "Checksum Anti-Cheat"
+      },
+      "modes": {
+        "1": "1 — Ban",
+        "2": "2 — Kick",
+        "3": "3 — Log",
+        "4": "4 — Disable"
+      },
+      "doLuaChecksum": "Legacy DoLuaChecksum",
+      "doLuaChecksumHint": "Legacy Lua checksum kick. Warning: known false positives on Linux servers can block legitimate clients; prefer AntiCheatChecksum and enable this only if needed."
+    }
   },
   "sandboxVarsGenerator": {
     "meta": {
       "title": "Project Zomboid SandboxVars.lua Generator — SrvCraft",
-      "description": "Build a clean Project Zomboid dedicated server servertest_SandboxVars.lua for Build 41 / 42: zombie population, transmission, loot rarity, day length and power/water shutoff. Copy or download the file."
+      "description": "Build Project Zomboid Build 42 SandboxVars.lua (VERSION = 6): zombies, loot multipliers, day length, loot respawn and utility shutoffs. Copy or download."
     },
     "title": "Project Zomboid SandboxVars.lua Generator",
-    "description": "Configure zombie population, infection, loot rarity, day length and power/water shutoff, then copy or download a ready-to-use servertest_SandboxVars.lua.",
+    "description": "Configure Build 42 zombie population, infection, loot multipliers, loot respawn, day length and power/water shutoff, then copy or download a ready-to-use servertest_SandboxVars.lua.",
     "quickPresets": {
       "label": "Quick presets",
       "apocalypse": "Apocalypse",
@@ -1622,16 +1635,21 @@
       "loot": "Loot & Vehicles"
     },
     "time": {
-      "intro": "Control day length, utility shutoffs, helicopter and meta events, combat assists and XP rates.",
+      "intro": "Control day length, utility shutoffs, helicopter and meta events, combat assists and the global XP multiplier.",
       "dayLength": "Day Length (DayLength)",
       "dayLengthOptions": {
         "1": "15 minutes",
         "2": "30 minutes",
         "3": "1 hour",
-        "4": "2 hours",
-        "5": "3 hours",
-        "6": "4 hours",
-        "9": "12 hours",
+        "4": "1 hour 30 minutes",
+        "5": "2 hours",
+        "6": "3 hours",
+        "7": "4 hours",
+        "8": "5 hours",
+        "9": "6 hours",
+        "12": "9 hours",
+        "18": "15 hours",
+        "24": "21 hours",
         "27": "Real-time"
       },
       "waterShut": "Water Shutoff (WaterShut)",
@@ -1644,7 +1662,8 @@
         "5": "0–1 year",
         "6": "0–5 years",
         "7": "2–6 months",
-        "8": "6–12 months"
+        "8": "6–12 months",
+        "9": "Disabled"
       },
       "helicopter": "Helicopter Event (Helicopter)",
       "helicopterOptions": {
@@ -1663,27 +1682,29 @@
       "multiHitHint": "One melee swing can hit multiple zombies in front of you.",
       "starterKit": "Starter Kit (StarterKit)",
       "starterKitHint": "Spawn new players with a starter kit of basic supplies.",
-      "xpMultiplier": "XP Multiplier (XpMultiplier)",
-      "xpMultiplierHint": "Global experience multiplier. 1.0 is vanilla, up to 10.0."
+      "xpMultiplier": "Global XP Multiplier (MultiplierConfig.Global)",
+      "xpMultiplierHint": "Global experience multiplier used when GlobalToggle is enabled. 1.0 is vanilla; 0.0–1000.0 is allowed.",
+      "xpMultiplierToggle": "Use Global XP Multiplier (MultiplierConfig.GlobalToggle)",
+      "xpMultiplierToggleHint": "When enabled, every skill uses MultiplierConfig.Global. Disable it to switch to per-skill multipliers."
     },
     "population": {
       "intro": "Tune zombie density from day one to the late-game peak, plus respawn rules in cleared areas.",
       "populationMultiplier": "Population Multiplier (PopulationMultiplier)",
-      "populationMultiplierHint": "Overall zombie density. 0.0–4.0, vanilla is 1.0.",
+      "populationMultiplierHint": "Overall zombie density. 0.0–4.0; Build 42 default is 0.65 (Normal).",
       "populationStart": "Start Multiplier (PopulationStartMultiplier)",
-      "populationStartHint": "Zombie density during the first days. Vanilla is 1.0.",
+      "populationStartHint": "Zombie density during the first days. Build 42 default is 1.0.",
       "populationPeak": "Peak Multiplier (PopulationPeakMultiplier)",
-      "populationPeakHint": "Late-game density once the peak day is reached. Vanilla is 1.5.",
+      "populationPeakHint": "Late-game density once the peak day is reached. Build 42 default is 1.5.",
       "populationPeakDay": "Peak Day (PopulationPeakDay)",
-      "populationPeakDayHint": "Day when the peak multiplier is reached. Vanilla is 28.",
+      "populationPeakDayHint": "Day when the peak multiplier is reached. Build 42 default is 28.",
       "respawnHours": "Respawn Hours (RespawnHours)",
-      "respawnHoursHint": "Hours before zombies can respawn in cleared cells. 0.0 disables respawn. Vanilla is 72.0.",
+      "respawnHoursHint": "Hours before zombies can respawn in cleared cells. 0.0 disables respawn. Build 42 default is 0.0.",
       "respawnUnseen": "Respawn Unseen Hours (RespawnUnseenHours)",
-      "respawnUnseenHint": "Hours a cell must stay unvisited before respawn can happen. Vanilla is 16.0.",
+      "respawnUnseenHint": "Hours a cell must stay unvisited before respawn can happen. Build 42 default is 0.0.",
       "respawnMultiplier": "Respawn Multiplier (RespawnMultiplier)",
-      "respawnMultiplierHint": "Fraction of a cell's population that can respawn. Vanilla is 0.1.",
+      "respawnMultiplierHint": "Fraction of a cell population that can respawn. Build 42 default is 0.0.",
       "rallyGroupSize": "Rally Group Size (RallyGroupSize)",
-      "rallyGroupSizeHint": "Target size of zombie groups migrating to noise. Vanilla is 20."
+      "rallyGroupSizeHint": "Target size of zombie groups migrating to noise. Build 42 default is 20."
     },
     "lore": {
       "intro": "Choose zombie speed, strength, toughness, infection transmission and how long bites take to turn you.",
@@ -1737,29 +1758,34 @@
         "1": "Long",
         "2": "Normal",
         "3": "Short",
-        "4": "None"
+        "4": "None",
+        "5": "Random",
+        "6": "Random between Normal and None"
       }
     },
     "loot": {
-      "intro": "Set container loot rarity, vehicle spawn rate, fuel consumption and crash damage.",
-      "lootRarityLabel": "Container loot rarity",
-      "foodLoot": "Food (FoodLoot)",
-      "cannedFoodLoot": "Canned Food (CannedFoodLoot)",
-      "weaponLoot": "Melee Weapons (WeaponLoot)",
-      "rangedWeaponLoot": "Ranged Weapons (RangedWeaponLoot)",
-      "ammoLoot": "Ammunition (AmmoLoot)",
-      "medicalLoot": "Medical (MedicalLoot)",
-      "survivalGearsLoot": "Survival Gear (SurvivalGearsLoot)",
-      "mechanicsLoot": "Mechanics (MechanicsLoot)",
-      "literatureLoot": "Literature (LiteratureLoot)",
-      "lootOptions": {
-        "1": "Insanely Rare",
-        "2": "Extremely Rare",
-        "3": "Rare",
-        "4": "Normal",
-        "5": "Common",
-        "6": "Abundant"
-      },
+      "intro": "Set Build 42 container loot multipliers (0.00–4.00), loot respawn, vehicle spawn rate, fuel consumption and crash damage.",
+      "lootRarityLabel": "Container loot multipliers (Build 42)",
+      "lootScaleHint": "Build 42 uses per-category multipliers from 0.00 to 4.00: lower means rarer and 1.00 is baseline. Build 41 used 1–6 rarity choices.",
+      "foodLoot": "Food (FoodLootNew)",
+      "cannedFoodLoot": "Canned Food (CannedFoodLootNew)",
+      "weaponLoot": "Melee Weapons (WeaponLootNew)",
+      "rangedWeaponLoot": "Ranged Weapons (RangedWeaponLootNew)",
+      "ammoLoot": "Ammunition (AmmoLootNew)",
+      "medicalLoot": "Medical (MedicalLootNew)",
+      "survivalGearsLoot": "Survival Gear (SurvivalGearsLootNew)",
+      "mechanicsLoot": "Mechanics (MechanicsLootNew)",
+      "literatureLoot": "Literature (LiteratureLootNew)",
+      "skillBookLoot": "Skill Books (SkillBookLoot)",
+      "recipeResourceLoot": "Recipe Items (RecipeResourceLoot)",
+      "otherLoot": "Other Loot (OtherLootNew)",
+      "lootRespawnLabel": "Loot Respawn (moved from servertest.ini)",
+      "hoursForLootRespawn": "Loot Respawn Interval (HoursForLootRespawn)",
+      "hoursForLootRespawnHint": "In-game hours before looted containers refill. 0 disables loot respawn. Build 42 default is 0.",
+      "maxItemsForLootRespawn": "Max Items per Container (MaxItemsForLootRespawn)",
+      "maxItemsForLootRespawnHint": "Containers holding this many items or more will not respawn loot. Build 42 default is 5.",
+      "constructionPreventsLootRespawn": "Construction Prevents Loot Respawn",
+      "constructionPreventsLootRespawnHint": "Player-built structures in a zone stop loot from respawning there in Build 42. Default true.",
       "carSpawnRate": "Car Spawn Rate (CarSpawnRate)",
       "carSpawnOptions": {
         "1": "None",
@@ -1769,7 +1795,7 @@
         "5": "High"
       },
       "carGasConsumption": "Car Fuel Consumption (CarGasConsumption)",
-      "carGasConsumptionHint": "Fuel use multiplier. Vanilla is 1.0.",
+      "carGasConsumptionHint": "Fuel use multiplier. Build 42 default is 1.0.",
       "carDamage": "Damage From Cars (DamageToPlayerFromHitByACar)",
       "carDamageOptions": {
         "1": "None",
@@ -1850,12 +1876,12 @@
       },
       "project-zomboid": {
         "title": "Project Zomboid Server Tools",
-        "short": "servertest.ini generator with Build 41 / 42 rules, PvP and Workshop mods.",
-        "description": "Configure your Project Zomboid dedicated server with player slots, PvP, safehouse rules, loot respawn and a smart Steam Workshop / Mod ID manager.",
+        "short": "Build 42 servertest.ini, SandboxVars.lua and RAM calculators with Build 41 legacy notes.",
+        "description": "Configure your Project Zomboid Build 42 dedicated server with player slots, PvP, safehouse rules, loot multipliers, anti-cheat and a smart Steam Workshop / Mod ID manager.",
         "metaTitle": "Project Zomboid Server Tools & Configs — SrvCraft",
-        "metaDescription": "Build a Project Zomboid Build 41 / 42 dedicated server servertest.ini with player slots, PvP, safehouses, loot respawn and Workshop mod IDs.",
-        "toolsMetaDescription": "Project Zomboid server tools: servertest.ini and SandboxVars.lua generators plus a RAM, player-slot and host sizing calculator.",
-        "guidesMetaDescription": "Project Zomboid server guides: Linux SteamCMD install, servertest.ini and Workshop mods, SandboxVars.lua tuning, admin commands and RCON."
+        "metaDescription": "Build a Project Zomboid Build 42 servertest.ini, SandboxVars.lua and RAM plan with anti-cheat, loot multipliers, Workshop mods and legacy Build 41 notes.",
+        "toolsMetaDescription": "Project Zomboid Build 42 server tools: servertest.ini and SandboxVars.lua generators plus a RAM, JVM, player-slot and host sizing calculator.",
+        "guidesMetaDescription": "Project Zomboid Build 42 server guides: Linux SteamCMD install, servertest.ini and Workshop mods, SandboxVars.lua tuning, admin commands and RCON."
       },
       "palworld": {
         "title": "Palworld Dedicated Server Tools",
@@ -2559,10 +2585,10 @@
   "zomboidRamCalculator": {
     "meta": {
       "title": "RAM Calculator & ProjectZomboid64.json — Project Zomboid | SrvCraft",
-      "description": "Calculate JVM heap (-Xms/-Xmx) and server RAM for Project Zomboid by players, modpack size, and zombie population, with ready ProjectZomboid64.json output."
+      "description": "Calculate Project Zomboid Build 42 JVM heap, server RAM and vCPU for Linux or Windows, pick ZGC or G1GC and get ProjectZomboid64.json or StartServer64.bat."
     },
     "title": "Project Zomboid RAM & JVM Calculator",
-    "description": "Pick players, modpack weight, and zombie population to size JVM heap, server RAM, and vCPU and generate a ready ProjectZomboid64.json.",
+    "description": "Pick players, modpack weight, zombie population, OS and GC profile to size JVM heap, server RAM and vCPU, then generate ProjectZomboid64.json (Linux) or StartServer64.bat (Windows).",
     "presets": {
       "label": "Quick presets",
       "vanillaCoop": "Vanilla Co-op (4–8)",
@@ -2572,6 +2598,11 @@
     },
     "controls": {
       "heading": "Server inputs",
+      "os": "Server OS",
+      "osOptions": {
+        "linux": "Linux (ProjectZomboid64.json)",
+        "windows": "Windows (StartServer64.bat)"
+      },
       "players": "Player slots",
       "modpack": "Modpack weight",
       "modpackOptions": {
@@ -2582,11 +2613,19 @@
       "zombies": "Zombie population",
       "zombieOptions": {
         "normal": "Normal (1.0x)",
-        "high": "High (2.0x)",
-        "insane": "Insane (4.0x)"
+        "high": "High (1.2x)",
+        "insane": "Insane (1.45x)"
       },
-      "osBuffer": "Include OS & System Buffer (+2 GB)",
-      "osBufferHint": "Reserves 2–4 GB outside the JVM heap for Linux/Windows, page cache, and off-heap memory."
+      "gcProfile": "Garbage Collector (JVM profile)",
+      "gcOptions": {
+        "zgc": "ZGC (recommended PZwiki Build 42 example)",
+        "g1gc": "G1GC (classic pause-time profile)"
+      },
+      "gcHint": "ZGC uses -XX:+UseZGC -XX:+AlwaysPreTouch -XX:-CreateCoredumpOnCrash -XX:-OmitStackTraceInFastThrow. G1GC uses -XX:+UseG1GC with a 200 ms pause target.",
+      "windowsWarningTitle": "Windows StartServer64.bat warning",
+      "windowsBatWarning": "The stock StartServer64.bat hardcodes -Xms16g -Xmx16g. The server will not start on a machine with less RAM until you edit that java.exe line — use the generated StartServer64.bat output as the replacement command.",
+      "osBuffer": "Include OS & System Buffer (+2 GB, or +4 GB at 16 GB+ heap)",
+      "osBufferHint": "Reserves 2 GB outside the JVM heap, or 4 GB when the heap is 16 GB or larger, for Linux/Windows, page cache, and off-heap memory."
     },
     "results": {
       "title": "Recommended server resources",
@@ -2602,19 +2641,21 @@
       "tabsLabel": "Output format",
       "tabs": {
         "json": "ProjectZomboid64.json",
-        "script": "start-server.sh (Linux)"
+        "scriptLinux": "start-server.sh (Linux)",
+        "scriptWindows": "StartServer64.bat (Windows)"
       },
       "copy": "Copy",
       "copied": "Copied!",
       "copyFailed": "Copy failed",
       "download": "Download",
-      "jsonNote": "Merge this vmArgs array into ProjectZomboid64.json in your server directory (for example ~/pz-server on Linux or C:\\pz-server on Windows).",
-      "scriptNote": "JVM heap is read from ProjectZomboid64.json — keep -Xms and -Xmx matched to avoid GC stutter."
+      "jsonNote": "Linux: merge this vmArgs array into ProjectZomboid64.json in your server directory. Windows: keep it as reference and edit the java.exe line in StartServer64.bat.",
+      "scriptNote": "start-server.sh reads JVM heap and GC flags from ProjectZomboid64.json — keep -Xms and -Xmx matched to avoid GC stutter.",
+      "batNote": "Replace the java.exe line in StartServer64.bat with this command. The stock file hardcodes -Xms16g -Xmx16g, and the server will not start on a host with less RAM until you change it."
     },
     "faq": [
       {
-        "q": "Where do I find ProjectZomboid64.json on Linux and Windows?",
-        "a": "It ships in the dedicated server root: `~/pz-server/ProjectZomboid64.json` (or your SteamCMD install folder) on Linux and `C:\\pz-server\\ProjectZomboid64.json` on Windows. On Linux `start-server.sh` reads this file, so edit the `vmArgs` array and restart the server."
+        "q": "Where do I find ProjectZomboid64.json and StartServer64.bat on Linux and Windows?",
+        "a": "Both ship in the dedicated server root: `~/pz-server/ProjectZomboid64.json` (or your SteamCMD install folder) and `StartServer64.bat` on Linux/Windows respectively. On Linux `start-server.sh` reads `ProjectZomboid64.json`, so edit the `vmArgs` array. On Windows `StartServer64.bat` hardcodes `-Xms16g -Xmx16g` in its java.exe line, so edit those heap values and GC flags in the .bat (the server will not start on a host with less RAM until you do)."
       },
       {
         "q": "Why leave 2–4 GB outside the JVM heap instead of giving -Xmx all host RAM?",
@@ -2627,6 +2668,10 @@
       {
         "q": "How do custom Workshop map mods increase memory usage?",
         "a": "Custom maps add extra map cells, textures, loot tables, and entities that stay loaded around players. Large or multiple map mods raise both baseline heap and per-player memory, which is why heavy modpacks start from a higher base allocation and need additional OS headroom."
+      },
+      {
+        "q": "Should I use ZGC or G1GC for a Project Zomboid Build 42 server?",
+        "a": "PZwiki’s Build 42 dedicated server example uses ZGC with `-XX:+UseZGC -XX:+AlwaysPreTouch -XX:-CreateCoredumpOnCrash -XX:-OmitStackTraceInFastThrow`, which suits large heaps and reduces long GC pauses. G1GC with `-XX:+UseG1GC -XX:MaxGCPauseMillis=200` remains a solid conservative choice and is easy to compare on the same save; keep `-Xms` equal to `-Xmx` in both cases."
       }
     ]
   },
@@ -3943,7 +3988,8 @@
       "custom": "Custom rule",
       "gameTcp": "Game — TCP (--transport tcp)",
       "kenshiRcon": "RCON — example port (Meitou has no default)",
-      "kenshiWebAdmin": "Web admin — example port (Meitou has no default)"
+      "kenshiWebAdmin": "Web admin — example port (Meitou has no default)",
+      "zomboidRcon": "Project Zomboid RCON — admin only (optional)"
     },
     "ui": {
       "setupHeading": "Game preset & network",
