@@ -90,6 +90,9 @@ export function generateSevenDaysWindowsScript(
     '@echo off',
     'setlocal',
     'title 7 Days to Die Dedicated Server',
+    'rem ServerName, ServerPort and TelnetPort are configured in serverconfig.xml.',
+    'rem SERVER_NAME, GAME_PORT, QUERY_PORT_* and TELNET_PORT below are informational only:',
+    'rem they are used for console messages and are not read by 7DaysToDieServer.exe.',
     `set "SERVER_NAME=${serverName}"`,
     `set "CONFIG_FILE=${configPath}"`,
     `set "GAME_PORT=${gamePort}"`,
@@ -124,6 +127,7 @@ export function generateSevenDaysWindowsScript(
 
   lines.push(
     'echo Starting 7 Days to Die server "%SERVER_NAME%" with config "%CONFIG_FILE%"...',
+    'echo ServerName, ServerPort and TelnetPort come from %CONFIG_FILE%, not from these variables.',
     'echo Open TCP/UDP %GAME_PORT%, UDP %QUERY_PORT_START%-%QUERY_PORT_END% and TCP %TELNET_PORT% in your firewall.',
     '7DaysToDieServer.exe -configfile="%CONFIG_FILE%" -logfile "%SERVER_DIR%logs\\output_log.txt" -dedicated',
     'if errorlevel 1 echo 7 Days to Die server exited with code %errorlevel%.',
@@ -149,8 +153,6 @@ export function generateSevenDaysDockerCompose(
   lang: SevenDaysStartLang = 'en',
   toolUrl?: string,
 ): string {
-  const serverName = sanitizeYamlValue(config.serverName) || 'SrvCraft 7 Days to Die';
-  const configPath = sanitizeYamlValue(sanitizeConfigPath(config.configPath));
   const gamePort = clampPort(config.gamePort, 26900);
   const queryPortStart = clampPort(config.queryPortStart, 26901);
   const queryPortEnd = queryPortStart + 2;
@@ -171,24 +173,32 @@ export function generateSevenDaysDockerCompose(
   }
 
   lines.push(
+    '    # ServerName, ServerPort and TelnetPort are configured in ./serverfiles/sdtdserver.xml',
+    '    # (mounted as /home/sdtdserver/serverfiles/sdtdserver.xml in the container).',
     '    ports:',
     `      - "${gamePort}:${gamePort}/tcp"`,
     `      - "${gamePort}:${gamePort}/udp"`,
     `      - "${queryPortStart}-${queryPortEnd}:${queryPortStart}-${queryPortEnd}/udp"`,
     `      - "${telnetPort}:${telnetPort}/tcp"`,
     '    environment:',
-    `      START_MODE: "${config.autoUpdate ? '3' : '1'}"`,
+  );
+
+  if (config.autoUpdate) {
+    lines.push(
+      '      # START_MODE "3" updates the server and starts the container.',
+      '      # It is an update mode: after one update run, set START_MODE back to "1".',
+      '      START_MODE: "3"',
+    );
+  } else {
+    lines.push('      START_MODE: "1"');
+  }
+
+  lines.push(
     '      VERSION: "stable"',
     '      PUID: "1000"',
     '      PGID: "1000"',
     `      TimeZone: "${timezone}"`,
     '      MONITOR: "YES"',
-    `      SERVER_NAME: "${serverName}"`,
-    `      CONFIG_FILE: "${configPath}"`,
-    `      GAME_PORT: "${gamePort}"`,
-    `      QUERY_PORT_START: "${queryPortStart}"`,
-    `      QUERY_PORT_END: "${queryPortEnd}"`,
-    `      TELNET_PORT: "${telnetPort}"`,
     '    volumes:',
     '      - ./7DaysToDie:/home/sdtdserver/.local/share/7DaysToDie/',
     '      - ./serverfiles:/home/sdtdserver/serverfiles/',

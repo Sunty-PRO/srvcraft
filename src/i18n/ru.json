@@ -271,19 +271,19 @@
     "sevenDays": {
       "title": "Инструменты для сервера 7 Days to Die",
       "tag": "DEDICATED / ВЫЖИВАНИЕ",
-      "description": "Настройте выделенный сервер 7 Days to Die с валидным serverconfig.xml и сгенерируйте скрипты запуска для Windows или Docker с обновлением через SteamCMD app 294420.",
+      "description": "Настройте выделенный сервер 7 Days to Die V3.x с serverconfig.xml и SandboxCode и сгенерируйте скрипты запуска для Windows или Docker с обновлением через SteamCMD app 294420.",
       "open": "Открыть",
       "configGenerator": {
         "badge": "Генератор конфигов",
         "title": "Генератор serverconfig.xml",
         "output": "serverconfig.xml",
-        "description": "Соберите валидный XML-конфиг сервера: сеть, генерация мира, Blood Moon, скорость зомби, лут, земельные участки и админ-порты."
+        "description": "Соберите валидный serverconfig.xml для V3.x: сеть и сервер, генерация мира, SandboxCode, MaxSpawnedZombies, земельные участки и админ-порты."
       },
       "startScriptGenerator": {
         "badge": "Генератор запуска",
         "title": "Генератор скрипта запуска и Docker",
         "output": "start_server.bat / docker",
-        "description": "Сгенерируйте .bat для Windows или docker-compose.yml с автообновлением SteamCMD app 294420, портами, перезапуском при сбое и лимитом памяти."
+        "description": "Сгенерируйте .bat для Windows или docker-compose.yml для vinanrra/7dtd-server с автообновлением SteamCMD app 294420, портами, перезапуском при сбое и лимитом памяти."
       },
       "ramCalculator": {
         "badge": "RAM / CPU",
@@ -3365,16 +3365,16 @@
   },
   "sevenDaysConfigGenerator": {
     "meta": {
-      "title": "Генератор serverconfig.xml для 7 Days to Die — SrvCraft",
-      "description": "Создайте валидный serverconfig.xml для 7 Days to Die: сеть и сервер, генерация мира, Blood Moon, скорость зомби, лут, земельные участки и админ-порты."
+      "title": "Генератор serverconfig.xml для 7 Days to Die (V3.x SandboxCode) — SrvCraft",
+      "description": "Создайте валидный serverconfig.xml для 7 Days to Die V3.x: сервер, сеть, мир, земельные участки, админ-порты и SandboxCode для игровых правил."
     },
     "title": "Генератор serverconfig.xml для 7 Days to Die",
-    "description": "Настройте сервер и сеть, генерацию мира, Blood Moon и зомби, лут и выживание, а также Telnet и веб-панель. XML-предпросмотр обновляется на лету — скопируйте или скачайте serverconfig.xml.",
+    "description": "Соберите serverconfig.xml для V3.x: сервер и сеть, генерация мира, SandboxCode для сложности, Blood Moon, скорости зомби, лута и опыта, а также MaxSpawnedZombies, земельные участки, Telnet и веб-панель.",
     "sections": {
       "server": "Сервер и сеть",
       "world": "Генерация мира",
-      "bloodMoon": "Blood Moon и зомби",
-      "loot": "Лут и выживание",
+      "sandbox": "Sandbox Options (V3.x)",
+      "survival": "Выживание и земельные участки",
       "admin": "Админ / Telnet / веб-панель"
     },
     "fields": {
@@ -3444,97 +3444,9 @@
         "placeholder": "SrvCraftWorld",
         "description": "Имя папки сохранения мира. Не меняйте его, чтобы продолжить то же сохранение."
       },
-      "GameDifficulty": {
-        "label": "Сложность игры",
-        "description": "Сложность 0–5 от Scavenger до Insane. Влияет на крепость врагов, геймстейдж лута и суровость выживания.",
-        "options": {
-          "0": "0 — Scavenger",
-          "1": "1 — Adventurer",
-          "2": "2 — Nomad",
-          "3": "3 — Warrior",
-          "4": "4 — Survivalist",
-          "5": "5 — Insane"
-        }
-      },
-      "DayNightLength": {
-        "label": "Цикл дня и ночи (минуты)",
-        "description": "Реальные минуты полного игрового дня в 24 часа. По умолчанию 60."
-      },
-      "DayLightLength": {
-        "label": "Светлое время (часы)",
-        "description": "Игровые часы светлого времени в сутках. По умолчанию 18; остальные часы — ночь."
-      },
-      "BloodMoonFrequency": {
-        "label": "Частота Blood Moon (дни)",
-        "description": "Дней между ордами Blood Moon. По умолчанию 7; значение 0 отключает ночи орд."
-      },
-      "BloodMoonRange": {
-        "label": "Разброс Blood Moon (дни)",
-        "description": "Случайное отклонение дня Blood Moon. По умолчанию 0 для фиксированного расписания."
-      },
-      "BloodMoonEnemyCount": {
-        "label": "Число врагов Blood Moon",
-        "description": "Максимум зомби на игрока во время орды Blood Moon. По умолчанию 8."
-      },
       "MaxSpawnedZombies": {
         "label": "Максимум заспавненных зомби",
-        "description": "Общий лимит одновременно заспавненных зомби. По умолчанию 64; снизьте на слабых хостах."
-      },
-      "ZombieMove": {
-        "label": "Скорость зомби (день)",
-        "description": "Скорость движения зомби днём. По умолчанию 0 (Walk).",
-        "options": {
-          "0": "0 — Walk",
-          "1": "1 — Jog",
-          "2": "2 — Run",
-          "3": "3 — Sprint",
-          "4": "4 — Nightmare"
-        }
-      },
-      "ZombieMoveNight": {
-        "label": "Скорость зомби (ночь)",
-        "description": "Скорость движения зомби ночью. По умолчанию 1 (Jog).",
-        "options": {
-          "0": "0 — Walk",
-          "1": "1 — Jog",
-          "2": "2 — Run",
-          "3": "3 — Sprint",
-          "4": "4 — Nightmare"
-        }
-      },
-      "ZombieBMMove": {
-        "label": "Скорость зомби (Blood Moon)",
-        "description": "Скорость движения орды Blood Moon. По умолчанию 3 (Sprint).",
-        "options": {
-          "0": "0 — Walk",
-          "1": "1 — Jog",
-          "2": "2 — Run",
-          "3": "3 — Sprint",
-          "4": "4 — Nightmare"
-        }
-      },
-      "XPMultiplier": {
-        "label": "Множитель опыта (%)",
-        "description": "Множитель получаемого опыта. По умолчанию 100; 200 удваивает опыт."
-      },
-      "LootAbundance": {
-        "label": "Обилие лута (%)",
-        "description": "Множитель количества лута. По умолчанию 100; 200 удваивает лут."
-      },
-      "LootRespawnDays": {
-        "label": "Респавн лута (дни)",
-        "description": "Дней до повторного появления лута в обысканных контейнерах. По умолчанию 7."
-      },
-      "DropOnDeath": {
-        "label": "Выпадение при смерти",
-        "description": "Что игроки теряют при смерти.",
-        "options": {
-          "0": "0 — Ничего",
-          "1": "1 — Всё",
-          "2": "2 — Только пояс",
-          "3": "3 — Только рюкзак",
-          "4": "4 — Удалить всё"
-        }
+        "description": "Общий лимит одновременно заспавненных зомби. По умолчанию 64; снизьте на слабых хостах. В V3.x это по-прежнему валидное свойство serverconfig.xml."
       },
       "PlayerKillingMode": {
         "label": "Режим убийств игроков",
@@ -3578,6 +3490,13 @@
       "WebDashboardPort": {
         "label": "Порт веб-панели",
         "description": "TCP-порт веб-панели. По умолчанию 8080."
+      },
+      "SandboxCode": {
+        "label": "SandboxCode",
+        "placeholder": "AAAJABJACJADJARFBNC",
+        "description": "Закодированная строка с правилами сложности, цикла дня и ночи, расписания Blood Moon и числа врагов, скорости зомби, опыта, лута и выпадения при смерти. Значение по умолчанию AAAJABJACJADJARFBNC соответствует старому пресету Adventurer / GameDifficulty=1.",
+        "hint": "В игре откройте меню Sandbox Options, задайте нужные правила (сложность, длину дня и ночи, частоту, разброс и число врагов Blood Moon, скорость зомби, опыт, лут, выпадение при смерти), затем скопируйте показанный там Sandbox Code и вставьте его в это поле.",
+        "encodingNote": "Кодировка SandboxCode изменилась в V3.1+. Если вы обновляетесь с V3.0, перегенерируйте код в меню Sandbox Options. Актуальная стабильная ветка — примерно V3.5.0."
       }
     },
     "output": {
@@ -3591,33 +3510,91 @@
     "faq": [
       {
         "q": "Куда положить serverconfig.xml на сервере?",
-        "a": "Положите serverconfig.xml в корень выделенного сервера 7 Days to Die, рядом с 7DaysToDieServer.exe в Windows или Linux-бинарником сервера. Остановите сервер перед заменой файла, сохраните резервную копию старой версии и держите его валидным XML с корнем ServerSettings и элементами property."
+        "a": "Положите serverconfig.xml в корень выделенного сервера 7 Days to Die, рядом с 7DaysToDieServer.exe в Windows или Linux-бинарником сервера. В Docker-образе vinanrra/7dtd-server файл конфига — это ./serverfiles/sdtdserver.xml (монтируется как /home/sdtdserver/serverfiles/sdtdserver.xml). Остановите сервер перед заменой файла, сохраните резервную копию старой версии и держите его валидным XML с корнем ServerSettings и элементами property."
       },
       {
         "q": "В чём разница между Navezgane, RWG и картами PREGEN?",
         "a": "Navezgane — фиксированная созданная вручную карта, она игнорирует WorldGenSeed и WorldGenSize. RWG генерирует мир по WorldGenSeed и WorldGenSize (6144 для 6K, 8192 для 8K, 10240 для 10K). PREGEN06kA, PREGEN08kA и PREGEN10kA — заранее сгенерированные карты без стартового пика CPU. Смена GameWorld, WorldGenSeed, WorldGenSize или GameName может начать новый мир вместо загрузки текущего сохранения."
       },
       {
-        "q": "Как работают частота, разброс и число врагов Blood Moon?",
-        "a": "BloodMoonFrequency задаёт дни между ночами орд (по умолчанию 7; 0 отключает их). BloodMoonRange добавляет случайное отклонение в днях (по умолчанию 0 для фиксированного расписания). BloodMoonEnemyCount ограничивает зомби на игрока во время Blood Moon (по умолчанию 8), а MaxSpawnedZombies — всех зомби на сервере (по умолчанию 64). Более быстрые зомби и большие числа повышают нагрузку на CPU в ордах."
+        "q": "Как настроить Blood Moon, скорость зомби, сложность и лут в V3.x?",
+        "a": "Начиная с V3.0 эти правила больше не читаются из serverconfig.xml. Откройте Sandbox Options в игре, задайте сложность, цикл дня и ночи, частоту, разброс и число врагов Blood Moon, скорость движения зомби, опыт, лут и выпадение при смерти, затем скопируйте сгенерированный Sandbox Code и вставьте его в свойство SandboxCode. MaxSpawnedZombies остаётся в serverconfig.xml. Если вы обновлялись с V3.0 до V3.1+, перегенерируйте код: кодировка изменилась (актуальная стабильная ветка — примерно V3.5.0)."
       },
       {
-        "q": "Что означают значения скорости зомби 0–4?",
-        "a": "Скорость задаётся шкалой 0–4: 0 Walk, 1 Jog, 2 Run, 3 Sprint и 4 Nightmare. Применяйте её отдельно: ZombieMove днём, ZombieMoveNight ночью и ZombieBMMove для орд Blood Moon. Значения по умолчанию — 0, 1 и 3; большие значения усложняют побег от зомби и добавляют нагрузку на ИИ в загруженные ночи."
+        "q": "V2.6 → V3.x: что удалено и как перенести правила?",
+        "a": "В V3.0 из serverconfig.xml удалили 13 свойств: GameDifficulty, DayNightLength, DayLightLength, BloodMoonFrequency, BloodMoonRange, BloodMoonEnemyCount, ZombieMove, ZombieMoveNight, ZombieBMMove, XPMultiplier, LootAbundance, LootRespawnDays и DropOnDeath. Остановите сервер, сделайте бэкап Saves/, GeneratedWorlds/, serverconfig.xml (или sdtdserver.xml в Docker) и модов, зафиксируйте старые значения, воссоздайте их в Sandbox Options, вставьте новый SandboxCode в serverconfig.xml и запустите сервер. Старые ключи молча игнорируются, а существующие сохранения не откатываются к V2.6."
       },
       {
         "q": "Какие порты нужно открыть для сервера 7 Days to Die?",
         "a": "Откройте TCP и UDP 26900 для игрового трафика, а также UDP 26901–26903 для query-трафика, производного от ServerPort. Если включён Telnet, откройте TCP 8081 только для доверенных IP администраторов; при включённой веб-панели ограничьте и TCP 8080. Пробросьте те же порты в файрволе хоста и в файрволе или security group провайдера."
       }
-    ]
+    ],
+    "reference": {
+      "title": "Удалено из serverconfig.xml в V3.0 (только справка)",
+      "description": "Эти 13 свойств больше не читаются из serverconfig.xml. Настройте их в Sandbox Options в игре и вставьте полученный SandboxCode выше; в итоговый XML они не записываются.",
+      "items": [
+        {
+          "old": "GameDifficulty",
+          "option": "Sandbox Options → Сложность"
+        },
+        {
+          "old": "DayNightLength",
+          "option": "Sandbox Options → Длина цикла дня и ночи"
+        },
+        {
+          "old": "DayLightLength",
+          "option": "Sandbox Options → Светлое время суток"
+        },
+        {
+          "old": "BloodMoonFrequency",
+          "option": "Sandbox Options → Частота Blood Moon"
+        },
+        {
+          "old": "BloodMoonRange",
+          "option": "Sandbox Options → Разброс Blood Moon"
+        },
+        {
+          "old": "BloodMoonEnemyCount",
+          "option": "Sandbox Options → Число врагов Blood Moon"
+        },
+        {
+          "old": "ZombieMove",
+          "option": "Sandbox Options → Скорость зомби (день)"
+        },
+        {
+          "old": "ZombieMoveNight",
+          "option": "Sandbox Options → Скорость зомби (ночь)"
+        },
+        {
+          "old": "ZombieBMMove",
+          "option": "Sandbox Options → Скорость зомби (Blood Moon)"
+        },
+        {
+          "old": "XPMultiplier",
+          "option": "Sandbox Options → Множитель опыта"
+        },
+        {
+          "old": "LootAbundance",
+          "option": "Sandbox Options → Обилие лута"
+        },
+        {
+          "old": "LootRespawnDays",
+          "option": "Sandbox Options → Респавн лута (дни)"
+        },
+        {
+          "old": "DropOnDeath",
+          "option": "Sandbox Options → Выпадение при смерти"
+        }
+      ]
+    }
   },
   "sevenDaysStartGenerator": {
     "meta": {
       "title": "Генератор скрипта запуска и Docker для 7 Days to Die — SrvCraft",
-      "description": "Создайте .bat для Windows или docker-compose.yml для выделенного сервера 7 Days to Die: SteamCMD app 294420, порты, перезапуск при сбое и лимит памяти."
+      "description": "Создайте .bat для Windows или docker-compose.yml для сервера 7 Days to Die V3.x: SteamCMD app 294420, порты, перезапуск при сбое и лимит памяти."
     },
     "title": "Генератор скрипта запуска и Docker для 7 Days to Die",
-    "description": "Укажите название сервера, путь к конфигу, порты и параметры запуска, затем скопируйте или скачайте start_server.bat для Windows или docker-compose.yml для выделенного сервера 7 Days to Die.",
+    "description": "Укажите название сервера, путь к конфигу, порты и параметры запуска, затем скопируйте или скачайте start_server.bat для Windows или docker-compose.yml только с поддерживаемыми переменными vinanrra/7dtd-server.",
     "sections": {
       "server": "Сервер и порты",
       "runtime": "Запуск и обновления",
@@ -3627,28 +3604,28 @@
       "serverName": {
         "label": "Название сервера",
         "placeholder": "SrvCraft 7 Days to Die",
-        "hint": "Отображается в списке серверов и передаётся в скрипт запуска и окружение контейнера."
+        "hint": "Используется только для заголовка .bat и сообщений в консоли. Название сервера в игре задаёт ServerName в serverconfig.xml (sdtdserver.xml для Docker)."
       },
       "configPath": {
-        "label": "Путь к конфигу",
+        "label": "Файл конфига (Windows .bat)",
         "placeholder": "serverconfig.xml",
-        "hint": "Путь к serverconfig.xml относительно папки сервера; передаётся как -configfile в Windows и CONFIG_FILE в Docker."
+        "hint": "Файл конфига, передаваемый в -configfile в Windows-скрипте .bat, относительно папки сервера. Docker-образ игнорирует это поле и читает ./serverfiles/sdtdserver.xml."
       },
       "gamePort": {
         "label": "Игровой порт",
-        "hint": "TCP и UDP 26900 по умолчанию. Query-порты занимают следующие три UDP-порта."
+        "hint": "Проброс порта для Docker и напоминание о файрволе в .bat; в Windows носит информационный характер. ServerPort задаётся в serverconfig.xml (sdtdserver.xml для Docker). По умолчанию TCP и UDP 26900; query-порты занимают следующие три UDP-порта."
       },
       "queryPortStart": {
         "label": "Query-порты (начало)",
-        "hint": "Первый UDP query-порт, по умолчанию 26901. 7 Days to Die использует три последовательных порта: от начала до начала + 2 (26901–26903)."
+        "hint": "Первый UDP query-порт, по умолчанию 26901. 7 Days to Die использует три последовательных порта (26901–26903), производных от ServerPort в serverconfig.xml. Используется для проброса портов в Docker и подсказки в .bat."
       },
       "telnetPort": {
         "label": "Порт Telnet",
-        "hint": "TCP 8081 по умолчанию для консоли Telnet. Синхронизируйте с TelnetPort в serverconfig.xml и открывайте только доверенным IP."
+        "hint": "TCP 8081 по умолчанию. TelnetPort задаётся в serverconfig.xml (sdtdserver.xml для Docker); это значение используется только для проброса портов в Docker и подсказки в .bat."
       },
       "autoUpdate": {
-        "label": "Автообновление SteamCMD",
-        "hint": "Запускает +app_update 294420 validate перед стартом в Windows или задаёт START_MODE 3 и pull_policy: always для Docker."
+        "label": "Автообновление (SteamCMD / Docker)",
+        "hint": "В Windows запускает +app_update 294420 validate перед стартом. В Docker добавляет pull_policy: always и задаёт START_MODE \"3\" (обновить и запустить) с предупреждающим комментарием: после одного обновления верните START_MODE на \"1\", чтобы контейнер не обновлялся при каждом перезапуске."
       },
       "restartOnCrash": {
         "label": "Перезапуск при сбое (Windows)",
@@ -3662,7 +3639,7 @@
       "timezone": {
         "label": "Часовой пояс (Docker)",
         "placeholder": "UTC",
-        "hint": "Значение TZ для логов контейнера и задач по расписанию, например UTC или Europe/Moscow."
+        "hint": "Значение TimeZone для окружения контейнера, например UTC или Europe/Moscow."
       }
     },
     "output": {
@@ -3679,21 +3656,25 @@
     "faq": [
       {
         "q": "Как запустить выделенный сервер 7 Days to Die на Windows?",
-        "a": "Установите выделенный сервер через SteamCMD app 294420 в отдельную папку, положите туда serverconfig.xml и сгенерированный start_server.bat и запустите start_server.bat. Скрипт может обновиться через SteamCMD, запускает 7DaysToDieServer.exe с -configfile, -logfile и -dedicated и может автоматически перезапустить его после сбоя."
+        "a": "Установите выделенный сервер через SteamCMD app 294420 в отдельную папку, положите туда serverconfig.xml и сгенерированный start_server.bat и запустите start_server.bat. ServerName, ServerPort и TelnetPort читаются из serverconfig.xml; одноимённые переменные в .bat носят информационный характер. Скрипт может обновиться через SteamCMD, запускает 7DaysToDieServer.exe с -configfile, -logfile и -dedicated и может автоматически перезапустить его после сбоя."
       },
       {
         "q": "Какие порты нужно открыть для сервера 7 Days to Die?",
-        "a": "Откройте TCP и UDP 26900 для игрового трафика и UDP 26901–26903 для запросов сервера, производных от ServerPort. Если включён Telnet, откройте TCP 8081 только для доверенных IP администраторов; веб-панель на TCP 8080 опциональна. Синхронизируйте порты в serverconfig.xml, сгенерированном скрипте и файрволе или security group провайдера."
+        "a": "Откройте TCP и UDP 26900 для игрового трафика и UDP 26901–26903 для запросов сервера, производных от ServerPort. Если включён Telnet, откройте TCP 8081 только для доверенных IP администраторов; веб-панель на TCP 8080 опциональна. Синхронизируйте ServerPort и TelnetPort в serverconfig.xml (sdtdserver.xml в Docker), проброс портов в docker-compose.yml и файрвол или security group провайдера."
       },
       {
         "q": "Как запустить сервер 7 Days to Die через Docker Compose?",
-        "a": "Сохраните сгенерированный docker-compose.yml, создайте рядом папки ./7DaysToDie, ./serverfiles и ./logs, положите serverconfig.xml в ./serverfiles и выполните docker compose up -d. Стек использует vinanrra/7dtd-server, публикует игровые, query- и Telnet-порты, задаёт TZ, название сервера, путь к конфигу и лимит памяти. Обновление: docker compose pull && docker compose up -d."
+        "a": "Сохраните сгенерированный docker-compose.yml, создайте рядом папки ./7DaysToDie, ./serverfiles и ./logs, положите sdtdserver.xml в ./serverfiles и выполните docker compose up -d. Стек использует vinanrra/7dtd-server и только поддерживаемые переменные окружения (START_MODE, VERSION, PUID, PGID, TimeZone, MONITOR). ServerName, ServerPort и TelnetPort задаются в ./serverfiles/sdtdserver.xml. Генератор публикует игровые, query- и Telnet-порты и задаёт лимит памяти."
       },
       {
-        "q": "Как работает автообновление SteamCMD в сгенерированных файлах?",
-        "a": "В start_server.bat переключатель добавляет перед запуском вызов steamcmd +force_install_dir ... +login anonymous +app_update 294420 validate +quit, поэтому steamcmd должен быть в PATH. В docker-compose.yml он задаёт START_MODE 3 (обновить и запустить) и добавляет pull_policy: always, чтобы docker compose pull или up загружал свежий образ."
+        "q": "Как работает автообновление в сгенерированных файлах?",
+        "a": "В start_server.bat переключатель добавляет перед запуском вызов steamcmd +force_install_dir ... +login anonymous +app_update 294420 validate +quit, поэтому steamcmd должен быть в PATH. В docker-compose.yml он добавляет pull_policy: always и START_MODE \"3\" (обновить и запустить) с комментарием в файле. START_MODE \"3\" — режим обновления: после одного обновления верните значение на \"1\". Неподдерживаемые образом переменные из старых шаблонов (SERVER_NAME, CONFIG_FILE, GAME_PORT, QUERY_PORT_START, QUERY_PORT_END, TELNET_PORT) не используются и не выводятся."
       }
-    ]
+    ],
+    "notice": {
+      "title": "Настройки сервера задаются в serverconfig.xml",
+      "text": "ServerName, ServerPort и TelnetPort задаются в serverconfig.xml (в Docker — в ./serverfiles/sdtdserver.xml, который монтируется в /home/sdtdserver/serverfiles/). Переменные SERVER_NAME, GAME_PORT, QUERY_PORT_* и TELNET_PORT в start_server.bat носят информационный характер. В docker-compose.yml они тоже не используются: образ поддерживает только переменные START_MODE, VERSION, PUID, PGID, TimeZone и MONITOR."
+    }
   },
   "universalRamCalculator": {
     "meta": {
@@ -3754,7 +3735,7 @@
       "sevenDays": [
         {
           "q": "Сколько RAM нужно выделенному серверу 7 Days to Die?",
-          "a": "Начните с 4 ГБ, добавьте стоимость карты (6K +2 ГБ, 8K +4 ГБ, 10K +6 ГБ), 0,5 ГБ на игрока, стоимость орды Blood Moon (8 зомби +0, 16 +1, 32 +2, 64 +4 ГБ), моды (Vanilla +0, лёгкие +2, оверхол +6 ГБ), затем 1 ГБ для Linux или 2 ГБ для Windows и округлите до стандартных тарифов."
+          "a": "Начните с 4 ГБ, добавьте стоимость карты (6K +2 ГБ, 8K +4 ГБ, 10K +6 ГБ), 0,5 ГБ на игрока, стоимость орды Blood Moon (8 зомби +0, 16 +1, 32 +2, 64 +4 ГБ), моды (Vanilla +0, лёгкие +2, оверхол +6 ГБ), затем 1 ГБ для Linux или 2 ГБ для Windows и округлите до стандартных тарифов. Пример: 8 игроков на карте 8K с ордой из 8 зомби и Vanilla на Linux требуют 4 + 4 + 4 + 0 + 0 + 1 = 13 ГБ, поэтому берите 16 ГБ."
         },
         {
           "q": "Какой размер карты выбрать под число игроков?",

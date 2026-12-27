@@ -6,8 +6,9 @@ const xmlSnippet = [
   '  <property name="ServerName" value="SrvCraft 7 Days to Die" />',
   '  <property name="ServerPort" value="26900" />',
   '  <property name="GameWorld" value="RWG" />',
-  '  <property name="WorldGenSize" value="6144" />',
-  '  <property name="BloodMoonFrequency" value="7" />',
+  '  <property name="WorldGenSize" value="8192" />',
+  '  <property name="SandboxCode" value="AAAJABJACJADJARFBNC" />',
+  '  <property name="MaxSpawnedZombies" value="64" />',
   '  <property name="EACEnabled" value="true" />',
   '</ServerSettings>',
 ].join('\n');
@@ -22,7 +23,7 @@ const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: '7 Days to Die stores every dedicated server rule in `serverconfig.xml`, an XML file placed next to the server executable. It controls the server name and ports, map choice, Blood Moon schedule, zombie speeds, loot abundance and land claim limits. This guide explains the settings that matter most and how to avoid breaking the file.',
+      text: '7 Days to Die V3.x (current stable branch around V3.5.0) splits server rules between two places. `serverconfig.xml` keeps server, network, world generation, land claim and admin settings, while gameplay rules — difficulty, day/night cycle, Blood Moon, zombie speeds, XP, loot and drop on death — are configured in the in-game Sandbox Options menu and stored in a single `SandboxCode` property. This guide covers the V3.x XML, how to generate a valid SandboxCode and how to migrate rules from V2.6.',
     },
     {
       type: 'heading',
@@ -57,6 +58,61 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
+      id: 'sandboxcode',
+      text: 'SandboxCode and Sandbox Options in V3.x',
+    },
+    {
+      type: 'paragraph',
+      text: 'In V3.0 the following 13 properties were removed from `serverconfig.xml`: `GameDifficulty`, `DayNightLength`, `DayLightLength`, `BloodMoonFrequency`, `BloodMoonRange`, `BloodMoonEnemyCount`, `ZombieMove`, `ZombieMoveNight`, `ZombieBMMove`, `XPMultiplier`, `LootAbundance`, `LootRespawnDays` and `DropOnDeath`. They are replaced by `SandboxCode`: open Sandbox Options in the game, set the rules you want, then copy the generated code and paste it into `<property name="SandboxCode" value="..." />`. The default `AAAJABJACJADJARFBNC` matches the old Adventurer / `GameDifficulty=1` preset.',
+    },
+    {
+      type: 'callout',
+      variant: 'warning',
+      title: 'V3.1+ changed the SandboxCode encoding',
+      text: 'If you are upgrading from V3.0, regenerate the code in the Sandbox Options menu instead of reusing the old string. The current stable branch is around V3.5.0, so always verify the code on the game version you actually run.',
+    },
+    {
+      type: 'table',
+      headers: ['Removed XML property', 'Configure now in Sandbox Options'],
+      rows: [
+        ['`GameDifficulty`', 'Difficulty'],
+        ['`DayNightLength` / `DayLightLength`', 'Day/Night cycle length and daylight hours'],
+        ['`BloodMoonFrequency` / `BloodMoonRange`', 'Blood Moon frequency and random range'],
+        ['`BloodMoonEnemyCount`', 'Blood Moon enemy count per player'],
+        ['`ZombieMove` / `ZombieMoveNight` / `ZombieBMMove`', 'Zombie movement speed (day / night / Blood Moon)'],
+        ['`XPMultiplier`', 'XP multiplier'],
+        ['`LootAbundance` / `LootRespawnDays`', 'Loot abundance and loot respawn days'],
+        ['`DropOnDeath`', 'Drop on death'],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: '`MaxSpawnedZombies` is still a valid `serverconfig.xml` property and caps all simultaneously spawned zombies on the server (default `64`). Lower it to `32–48` on small hosts. `PlayerKillingMode` and the `LandClaim*` settings also remain in the XML.',
+    },
+    {
+      type: 'heading',
+      id: 'migration',
+      text: 'Migrating V2.6 → V3.x rules',
+    },
+    {
+      type: 'list',
+      ordered: true,
+      items: [
+        'Stop the server and make a full backup: `Saves/`, `GeneratedWorlds/`, `serverconfig.xml` (or `sdtdserver.xml` in the Docker image) and your mods folder.',
+        'Write down the old V2.6 values you used for difficulty, day/night length, Blood Moon, zombie speeds, XP, loot and drop on death.',
+        'Start the V3.x server (or open a single-player world with the same rules), go to Sandbox Options and recreate those values.',
+        'Copy the Sandbox Code from the menu and paste it into `SandboxCode` in `serverconfig.xml`; remove the old removed keys from the file.',
+        'Start the server, confirm the world loads and test one Blood Moon or a quick rule change before opening it to players.',
+      ],
+    },
+    {
+      type: 'callout',
+      variant: 'warning',
+      title: 'Old keys are ignored and saves do not roll back',
+      text: 'V3.x silently ignores the removed XML properties, so leaving them in the file gives no error but also no effect. Existing saves are migrated forward and are not rolled back to V2.6 — keep the full backup until you confirm the server works.',
+    },
+    {
+      type: 'heading',
       id: 'worlds',
       text: 'Navezgane vs RWG and 6K / 8K / 10K worlds',
     },
@@ -80,49 +136,14 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
-      id: 'bloodmoon',
-      text: 'Blood Moon frequency, range and enemy count',
+      id: 'server-fields',
+      text: 'Server, network and survival fields that stay in XML',
     },
     {
       type: 'list',
       items: [
-        '`BloodMoonFrequency` — days between Blood Moon hordes. Default `7`; set `0` to disable horde nights entirely.',
-        '`BloodMoonRange` — random variation in days added to the Blood Moon schedule. Default `0` keeps a fixed day; higher values make it less predictable.',
-        '`BloodMoonEnemyCount` — maximum zombies spawned per player during a Blood Moon horde. Default `8`; raise it for bigger hordes and more CPU load.',
-        '`MaxSpawnedZombies` — global cap on simultaneously spawned zombies. Default `64`; lower it to `32–48` on small hosts.',
-        '`DayNightLength` and `DayLightLength` — full cycle in real minutes (default `60`) and daylight hours (default `18`), so nights are short by default.',
-      ],
-    },
-    {
-      type: 'heading',
-      id: 'zombies',
-      text: 'Difficulty and zombie movement speeds',
-    },
-    {
-      type: 'paragraph',
-      text: '`GameDifficulty` runs from `0` (Scavenger) to `1` (Adventurer), `2` (Nomad), `3` (Warrior), `4` (Survivalist) and `5` (Insane). Higher difficulty increases enemy toughness and survival pressure. Movement uses the same 0–4 scale in three separate properties: `ZombieMove` for daytime, `ZombieMoveNight` for night and `ZombieBMMove` for Blood Moon hordes.',
-    },
-    {
-      type: 'list',
-      items: [
-        '`0` — Walk: slow shambling zombies, easiest on players and CPU.',
-        '`1` — Jog: default night speed; zombies keep pressure without sprinting.',
-        '`2` — Run: fast chasers, much harder to outrun without stamina planning.',
-        '`3` — Sprint: default Blood Moon speed; dangerous during hordes and base raids.',
-        '`4` — Nightmare: relentless pursuers; use only on prepared, high-pop servers.',
-      ],
-    },
-    {
-      type: 'heading',
-      id: 'loot-survival',
-      text: 'Loot abundance, XP and land claim blocks',
-    },
-    {
-      type: 'list',
-      items: [
-        '`XPMultiplier` and `LootAbundance` — percentages where `100` is default. `200` doubles XP or loot; `50` halves it.',
-        '`LootRespawnDays` — days before looted containers can refill. Default `7`; `0` allows quick replenishment and increases farming.',
-        '`DropOnDeath` — `0` nothing, `1` everything (default), `2` toolbelt only, `3` backpack only, `4` delete all.',
+        '`ServerName`, `ServerDescription`, `ServerPassword`, `ServerPort`, `ServerMaxPlayerCount`, `ServerVisibility` and `EACEnabled` control the server listing, access and anti-cheat.',
+        '`GameWorld`, `WorldGenSeed`, `WorldGenSize` and `GameName` define the world and its save folder.',
         '`PlayerKillingMode` — `0` no killing, `1` kill allies only, `2` kill strangers only, `3` kill everyone (default PvP).',
         '`LandClaimSize` — claim area size in blocks, default `41`. `LandClaimDeadZone` — minimum spacing between claims, default `30`. `LandClaimExpiryTime` — days before inactive claims expire, default `7`.',
       ],
@@ -144,7 +165,7 @@ const content: GuideContent = {
   ru: [
     {
       type: 'paragraph',
-      text: '7 Days to Die хранит все правила выделенного сервера в `serverconfig.xml` — XML-файле рядом с исполняемым файлом сервера. Он задаёт название и порты, выбор карты, расписание Blood Moon, скорость зомби, обилие лута и лимиты земельных участков. В гайде разобраны главные параметры и типичные ошибки, ломающие файл.',
+      text: '7 Days to Die V3.x (актуальная стабильная ветка — примерно V3.5.0) делит настройки сервера на две части. В `serverconfig.xml` остаются сервер, сеть, генерация мира, земельные участки и администрирование, а игровые правила — сложность, цикл дня и ночи, Blood Moon, скорость зомби, опыт, лут и выпадение при смерти — задаются в меню Sandbox Options в игре и хранятся в одном свойстве `SandboxCode`. В гайде разобраны XML V3.x, генерация корректного SandboxCode и перенос правил с V2.6.',
     },
     {
       type: 'heading',
@@ -179,6 +200,61 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
+      id: 'sandboxcode',
+      text: 'SandboxCode и Sandbox Options в V3.x',
+    },
+    {
+      type: 'paragraph',
+      text: 'В V3.0 из `serverconfig.xml` удалили 13 свойств: `GameDifficulty`, `DayNightLength`, `DayLightLength`, `BloodMoonFrequency`, `BloodMoonRange`, `BloodMoonEnemyCount`, `ZombieMove`, `ZombieMoveNight`, `ZombieBMMove`, `XPMultiplier`, `LootAbundance`, `LootRespawnDays` и `DropOnDeath`. Их заменяет `SandboxCode`: откройте Sandbox Options в игре, задайте нужные правила, скопируйте сгенерированный код и вставьте его в `<property name="SandboxCode" value="..." />`. Значение по умолчанию `AAAJABJACJADJARFBNC` соответствует старому пресету Adventurer / `GameDifficulty=1`.',
+    },
+    {
+      type: 'callout',
+      variant: 'warning',
+      title: 'В V3.1+ изменилась кодировка SandboxCode',
+      text: 'Если вы обновляетесь с V3.0, перегенерируйте код в меню Sandbox Options, а не используйте старую строку. Актуальная стабильная ветка — примерно V3.5.0, поэтому всегда проверяйте код на той версии игры, которая у вас запущена.',
+    },
+    {
+      type: 'table',
+      headers: ['Удалённое свойство XML', 'Где настроить в Sandbox Options'],
+      rows: [
+        ['`GameDifficulty`', 'Сложность (Difficulty)'],
+        ['`DayNightLength` / `DayLightLength`', 'Длина цикла дня и ночи и светлое время'],
+        ['`BloodMoonFrequency` / `BloodMoonRange`', 'Частота и случайный разброс Blood Moon'],
+        ['`BloodMoonEnemyCount`', 'Число врагов Blood Moon на игрока'],
+        ['`ZombieMove` / `ZombieMoveNight` / `ZombieBMMove`', 'Скорость зомби (день / ночь / Blood Moon)'],
+        ['`XPMultiplier`', 'Множитель опыта'],
+        ['`LootAbundance` / `LootRespawnDays`', 'Обилие лута и респавн лута (дни)'],
+        ['`DropOnDeath`', 'Выпадение при смерти'],
+      ],
+    },
+    {
+      type: 'paragraph',
+      text: '`MaxSpawnedZombies` по-прежнему валидное свойство `serverconfig.xml` и ограничивает всех одновременно заспавненных зомби на сервере (по умолчанию `64`). На слабых хостах снизьте его до `32–48`. `PlayerKillingMode` и настройки `LandClaim*` тоже остаются в XML.',
+    },
+    {
+      type: 'heading',
+      id: 'migration',
+      text: 'Миграция правил V2.6 → V3.x',
+    },
+    {
+      type: 'list',
+      ordered: true,
+      items: [
+        'Остановите сервер и сделайте полный бэкап: `Saves/`, `GeneratedWorlds/`, `serverconfig.xml` (или `sdtdserver.xml` в Docker-образе) и папку модов.',
+        'Зафиксируйте старые значения V2.6 для сложности, длины дня и ночи, Blood Moon, скорости зомби, опыта, лута и выпадения при смерти.',
+        'Запустите сервер V3.x (или одиночный мир с теми же правилами), откройте Sandbox Options и воссоздайте эти значения.',
+        'Скопируйте Sandbox Code из меню и вставьте в `SandboxCode` в `serverconfig.xml`; удалите старые удалённые ключи из файла.',
+        'Запустите сервер, убедитесь, что мир загрузился, проверьте одну Blood Moon или быстрое изменение правила и только потом открывайте сервер игрокам.',
+      ],
+    },
+    {
+      type: 'callout',
+      variant: 'warning',
+      title: 'Старые ключи игнорируются, а сейвы не откатываются',
+      text: 'V3.x молча игнорирует удалённые свойства XML: ошибки не будет, но и эффекта тоже. Существующие сохранения мигрируют вперёд и не откатываются к V2.6 — держите полный бэкап, пока не убедитесь, что сервер работает.',
+    },
+    {
+      type: 'heading',
       id: 'worlds',
       text: 'Navezgane или RWG и миры 6K / 8K / 10K',
     },
@@ -202,49 +278,14 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
-      id: 'bloodmoon',
-      text: 'Частота, разброс и число врагов Blood Moon',
+      id: 'server-fields',
+      text: 'Серверные, сетевые и survival-поля, которые остаются в XML',
     },
     {
       type: 'list',
       items: [
-        '`BloodMoonFrequency` — дней между ордами Blood Moon. По умолчанию `7`; значение `0` полностью отключает ночи орд.',
-        '`BloodMoonRange` — случайный разброс в днях, добавляемый к расписанию Blood Moon. По умолчанию `0` — фиксированный день; большее значение делает расписание менее предсказуемым.',
-        '`BloodMoonEnemyCount` — максимум зомби на игрока во время орды Blood Moon. По умолчанию `8`; повышение даёт большие орды и больше нагрузки на CPU.',
-        '`MaxSpawnedZombies` — общий лимит одновременно заспавненных зомби. По умолчанию `64`; на слабых хостах снизьте до `32–48`.',
-        '`DayNightLength` и `DayLightLength` — полный цикл в реальных минутах (по умолчанию `60`) и часы светлого времени (по умолчанию `18`), поэтому ночи по умолчанию короткие.',
-      ],
-    },
-    {
-      type: 'heading',
-      id: 'zombies',
-      text: 'Сложность и скорость зомби',
-    },
-    {
-      type: 'paragraph',
-      text: '`GameDifficulty` идёт от `0` (Scavenger) к `1` (Adventurer), `2` (Nomad), `3` (Warrior), `4` (Survivalist) и `5` (Insane). Чем выше сложность, тем крепче враги и суровее выживание. Скорость задаётся той же шкалой 0–4 в трёх свойствах: `ZombieMove` днём, `ZombieMoveNight` ночью и `ZombieBMMove` для орд Blood Moon.',
-    },
-    {
-      type: 'list',
-      items: [
-        '`0` — Walk: медленные шатающиеся зомби, проще всего игрокам и CPU.',
-        '`1` — Jog: стандартная ночная скорость; зомби давят, но не бегут.',
-        '`2` — Run: быстрые преследователи, от них сложно уйти без запаса выносливости.',
-        '`3` — Sprint: стандартная скорость Blood Moon; опасно в ордах и рейдах на базы.',
-        '`4` — Nightmare: неотвязные преследователи; только для подготовленных серверов с большим онлайном.',
-      ],
-    },
-    {
-      type: 'heading',
-      id: 'loot-survival',
-      text: 'Обилие лута, опыт и земельные участки',
-    },
-    {
-      type: 'list',
-      items: [
-        '`XPMultiplier` и `LootAbundance` — проценты, где `100` — стандарт. `200` удваивает опыт или лут, `50` уменьшает вдвое.',
-        '`LootRespawnDays` — дней до повторного наполнения обысканных контейнеров. По умолчанию `7`; `0` разрешает быстрое восстановление и упрощает фарм.',
-        '`DropOnDeath` — `0` ничего, `1` всё (по умолчанию), `2` только пояс, `3` только рюкзак, `4` удалить всё.',
+        '`ServerName`, `ServerDescription`, `ServerPassword`, `ServerPort`, `ServerMaxPlayerCount`, `ServerVisibility` и `EACEnabled` отвечают за список серверов, доступ и античит.',
+        '`GameWorld`, `WorldGenSeed`, `WorldGenSize` и `GameName` задают мир и папку сохранения.',
         '`PlayerKillingMode` — `0` запрет убийств, `1` только союзники, `2` только чужие, `3` все (стандартный PvP).',
         '`LandClaimSize` — размер участка в блоках, по умолчанию `41`. `LandClaimDeadZone` — минимальный зазор между участками, по умолчанию `30`. `LandClaimExpiryTime` — дней до истечения неактивного участка, по умолчанию `7`.',
       ],

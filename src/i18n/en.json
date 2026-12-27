@@ -271,19 +271,19 @@
     "sevenDays": {
       "title": "7 Days to Die Server Tools",
       "tag": "DEDICATED / SURVIVAL",
-      "description": "Configure your 7 Days to Die dedicated server with a valid serverconfig.xml and generate Windows or Docker startup scripts with SteamCMD app 294420 updates.",
+      "description": "Configure your 7 Days to Die V3.x dedicated server with serverconfig.xml and SandboxCode, and generate Windows or Docker startup scripts with SteamCMD app 294420 updates.",
       "open": "Open tool",
       "configGenerator": {
         "badge": "Config Generator",
         "title": "serverconfig.xml Generator",
         "output": "serverconfig.xml",
-        "description": "Build a valid XML server config with server and network settings, world generation, Blood Moon, zombie speeds, loot and admin ports."
+        "description": "Build a valid V3.x serverconfig.xml with server and network settings, world generation, SandboxCode, MaxSpawnedZombies, land claims and admin ports."
       },
       "startScriptGenerator": {
         "badge": "Startup Generator",
         "title": "Start Script & Docker Generator",
         "output": "start_server.bat / docker",
-        "description": "Generate a Windows .bat launcher or docker-compose.yml with SteamCMD app 294420 auto-update, ports, crash restart and memory limits."
+        "description": "Generate a Windows .bat launcher or docker-compose.yml for vinanrra/7dtd-server with SteamCMD app 294420 updates, ports, crash restart and memory limits."
       },
       "ramCalculator": {
         "badge": "RAM / CPU",
@@ -3365,16 +3365,16 @@
   },
   "sevenDaysConfigGenerator": {
     "meta": {
-      "title": "7 Days to Die serverconfig.xml Generator — SrvCraft",
-      "description": "Build a valid 7 Days to Die serverconfig.xml with server and network settings, world generation, Blood Moon, zombie speeds, loot, land claims and admin ports."
+      "title": "7 Days to Die serverconfig.xml Generator (V3.x SandboxCode) — SrvCraft",
+      "description": "Build a valid 7 Days to Die V3.x serverconfig.xml with server, network, world, land claim and admin settings plus a SandboxCode for gameplay rules."
     },
     "title": "7 Days to Die serverconfig.xml Generator",
-    "description": "Tune server and network rules, world generation, Blood Moon and zombie settings, loot and survival, plus Telnet and Web Dashboard access. The XML preview updates live — copy or download serverconfig.xml.",
+    "description": "Build a V3.x serverconfig.xml: server and network rules, world generation, a SandboxCode for difficulty, Blood Moon, zombie speed, loot and XP, plus MaxSpawnedZombies, land claims, Telnet and Web Dashboard.",
     "sections": {
       "server": "Server & Network",
       "world": "World Generation",
-      "bloodMoon": "Blood Moon & Zombies",
-      "loot": "Loot & Survival",
+      "sandbox": "Sandbox Options (V3.x)",
+      "survival": "Survival & Land Claims",
       "admin": "Admin / Telnet / Web Dashboard"
     },
     "fields": {
@@ -3444,97 +3444,9 @@
         "placeholder": "SrvCraftWorld",
         "description": "Save folder name for the world. Keep it unchanged to continue the same save."
       },
-      "GameDifficulty": {
-        "label": "Game difficulty",
-        "description": "Difficulty 0–5 from Scavenger to Insane. Affects enemy toughness, loot gamestage and survival pressure.",
-        "options": {
-          "0": "0 — Scavenger",
-          "1": "1 — Adventurer",
-          "2": "2 — Nomad",
-          "3": "3 — Warrior",
-          "4": "4 — Survivalist",
-          "5": "5 — Insane"
-        }
-      },
-      "DayNightLength": {
-        "label": "Day/night cycle (minutes)",
-        "description": "Real minutes for a full 24-hour in-game day. Default 60."
-      },
-      "DayLightLength": {
-        "label": "Daylight hours",
-        "description": "In-game hours of daylight per day. Default 18; the remaining hours are night."
-      },
-      "BloodMoonFrequency": {
-        "label": "Blood Moon frequency (days)",
-        "description": "Days between Blood Moon hordes. Default 7; set 0 to disable horde nights."
-      },
-      "BloodMoonRange": {
-        "label": "Blood Moon range (days)",
-        "description": "Random variation added to the Blood Moon day. Default 0 for a fixed schedule."
-      },
-      "BloodMoonEnemyCount": {
-        "label": "Blood Moon enemy count",
-        "description": "Maximum zombies spawned per player during a Blood Moon horde. Default 8."
-      },
       "MaxSpawnedZombies": {
         "label": "Max spawned zombies",
-        "description": "Global cap on simultaneously spawned zombies. Default 64; lower it on small hosts."
-      },
-      "ZombieMove": {
-        "label": "Zombie speed (day)",
-        "description": "Daytime zombie movement speed. Default 0 (Walk).",
-        "options": {
-          "0": "0 — Walk",
-          "1": "1 — Jog",
-          "2": "2 — Run",
-          "3": "3 — Sprint",
-          "4": "4 — Nightmare"
-        }
-      },
-      "ZombieMoveNight": {
-        "label": "Zombie speed (night)",
-        "description": "Nighttime zombie movement speed. Default 1 (Jog).",
-        "options": {
-          "0": "0 — Walk",
-          "1": "1 — Jog",
-          "2": "2 — Run",
-          "3": "3 — Sprint",
-          "4": "4 — Nightmare"
-        }
-      },
-      "ZombieBMMove": {
-        "label": "Zombie speed (Blood Moon)",
-        "description": "Blood Moon horde movement speed. Default 3 (Sprint).",
-        "options": {
-          "0": "0 — Walk",
-          "1": "1 — Jog",
-          "2": "2 — Run",
-          "3": "3 — Sprint",
-          "4": "4 — Nightmare"
-        }
-      },
-      "XPMultiplier": {
-        "label": "XP multiplier (%)",
-        "description": "Experience gain multiplier. 100 is default; 200 doubles XP."
-      },
-      "LootAbundance": {
-        "label": "Loot abundance (%)",
-        "description": "Loot quantity multiplier. 100 is default; 200 doubles loot."
-      },
-      "LootRespawnDays": {
-        "label": "Loot respawn (days)",
-        "description": "Days before looted containers can respawn loot. Default 7."
-      },
-      "DropOnDeath": {
-        "label": "Drop on death",
-        "description": "What players drop when they die.",
-        "options": {
-          "0": "0 — Nothing",
-          "1": "1 — Everything",
-          "2": "2 — Toolbelt only",
-          "3": "3 — Backpack only",
-          "4": "4 — Delete all"
-        }
+        "description": "Global cap on simultaneously spawned zombies. Default 64; lower it on small hosts. Still a valid serverconfig.xml property in V3.x."
       },
       "PlayerKillingMode": {
         "label": "Player killing mode",
@@ -3578,6 +3490,13 @@
       "WebDashboardPort": {
         "label": "Web Dashboard port",
         "description": "TCP port for the Web Dashboard. Default 8080."
+      },
+      "SandboxCode": {
+        "label": "SandboxCode",
+        "placeholder": "AAAJABJACJADJARFBNC",
+        "description": "Encoded string with difficulty, day/night cycle, Blood Moon schedule and enemy count, zombie speeds, XP, loot and drop-on-death rules. The default AAAJABJACJADJARFBNC matches the old Adventurer / GameDifficulty=1 preset.",
+        "hint": "In the game, open the Sandbox Options menu, set the rules you want (difficulty, day/night length, Blood Moon frequency/range/enemy count, zombie speeds, XP, loot, drop on death), then copy the Sandbox Code shown there and paste it into this field.",
+        "encodingNote": "The SandboxCode encoding changed in V3.1+. If you are upgrading from V3.0, regenerate the code in the Sandbox Options menu. The current stable branch is around V3.5.0."
       }
     },
     "output": {
@@ -3591,33 +3510,91 @@
     "faq": [
       {
         "q": "Where does serverconfig.xml go on the server?",
-        "a": "Place serverconfig.xml in the root folder of your 7 Days to Die dedicated server, next to 7DaysToDieServer.exe on Windows or the Linux server binary. Stop the server before replacing the file, keep a backup of the previous version and keep it as valid XML with the ServerSettings root and property elements."
+        "a": "Place serverconfig.xml in the root folder of your 7 Days to Die dedicated server, next to 7DaysToDieServer.exe on Windows or the Linux server binary. In the vinanrra/7dtd-server Docker image the config file is ./serverfiles/sdtdserver.xml (mounted as /home/sdtdserver/serverfiles/sdtdserver.xml). Stop the server before replacing the file, keep a backup of the previous version and keep it as valid XML with the ServerSettings root and property elements."
       },
       {
         "q": "What is the difference between Navezgane, RWG and PREGEN maps?",
         "a": "Navezgane is the fixed handcrafted map and ignores WorldGenSeed and WorldGenSize. RWG generates a world from WorldGenSeed and WorldGenSize (6144 for 6K, 8192 for 8K, 10240 for 10K). PREGEN06kA, PREGEN08kA and PREGEN10kA are pre-generated maps that avoid the initial generation CPU spike. Changing GameWorld, WorldGenSeed, WorldGenSize or GameName can start a fresh world instead of loading your existing save."
       },
       {
-        "q": "How do Blood Moon frequency, range and enemy count work?",
-        "a": "BloodMoonFrequency sets days between horde nights (default 7; 0 disables them). BloodMoonRange adds a random day offset (default 0 for a fixed schedule). BloodMoonEnemyCount caps zombies spawned per player during a Blood Moon (default 8), while MaxSpawnedZombies caps all zombies on the server (default 64). Faster zombie speeds and higher counts increase CPU load during hordes."
+        "q": "How do I configure Blood Moon, zombie speed, difficulty and loot in V3.x?",
+        "a": "Since V3.0 these rules are no longer read from serverconfig.xml. Open Sandbox Options in the game, set difficulty, day/night cycle, Blood Moon frequency/range/enemy count, zombie movement speeds, XP, loot and drop-on-death, then copy the generated Sandbox Code and paste it into the SandboxCode property. MaxSpawnedZombies stays in serverconfig.xml. If you upgraded from V3.0 to V3.1+, regenerate the code because the encoding changed (the current stable branch is around V3.5.0)."
       },
       {
-        "q": "What do zombie speed values 0–4 mean?",
-        "a": "Movement uses a 0–4 scale: 0 Walk, 1 Jog, 2 Run, 3 Sprint and 4 Nightmare. Apply it separately with ZombieMove for daytime, ZombieMoveNight for night and ZombieBMMove for Blood Moon hordes. Defaults are 0, 1 and 3; higher values make zombies harder to outrun and add AI load on busy nights."
+        "q": "V2.6 → V3.x: what was removed and how do I migrate my rules?",
+        "a": "V3.0 removed 13 properties from serverconfig.xml: GameDifficulty, DayNightLength, DayLightLength, BloodMoonFrequency, BloodMoonRange, BloodMoonEnemyCount, ZombieMove, ZombieMoveNight, ZombieBMMove, XPMultiplier, LootAbundance, LootRespawnDays and DropOnDeath. Stop the server, back up Saves/, GeneratedWorlds/, serverconfig.xml (or sdtdserver.xml in Docker) and your mods, write down the old values, recreate them in Sandbox Options, paste the new SandboxCode into serverconfig.xml and start the server. Old keys are silently ignored, and existing saves are not rolled back to V2.6."
       },
       {
         "q": "Which ports must be open for a 7 Days to Die server?",
         "a": "Open TCP and UDP 26900 for game traffic plus UDP 26901–26903 for query traffic derived from ServerPort. If you enable Telnet, open TCP 8081 only to trusted admin IPs; if you enable the Web Dashboard, restrict TCP 8080 as well. Forward the same ports on the host firewall and your provider firewall or security group."
       }
-    ]
+    ],
+    "reference": {
+      "title": "Removed from serverconfig.xml in V3.0 (reference only)",
+      "description": "These 13 properties are no longer read from serverconfig.xml. Configure them in Sandbox Options in game and paste the resulting SandboxCode above; they are not written to the generated XML.",
+      "items": [
+        {
+          "old": "GameDifficulty",
+          "option": "Sandbox Options → Difficulty"
+        },
+        {
+          "old": "DayNightLength",
+          "option": "Sandbox Options → Day/Night cycle length"
+        },
+        {
+          "old": "DayLightLength",
+          "option": "Sandbox Options → Daylight hours"
+        },
+        {
+          "old": "BloodMoonFrequency",
+          "option": "Sandbox Options → Blood Moon frequency"
+        },
+        {
+          "old": "BloodMoonRange",
+          "option": "Sandbox Options → Blood Moon range"
+        },
+        {
+          "old": "BloodMoonEnemyCount",
+          "option": "Sandbox Options → Blood Moon enemy count"
+        },
+        {
+          "old": "ZombieMove",
+          "option": "Sandbox Options → Zombie movement (day)"
+        },
+        {
+          "old": "ZombieMoveNight",
+          "option": "Sandbox Options → Zombie movement (night)"
+        },
+        {
+          "old": "ZombieBMMove",
+          "option": "Sandbox Options → Zombie movement (Blood Moon)"
+        },
+        {
+          "old": "XPMultiplier",
+          "option": "Sandbox Options → XP multiplier"
+        },
+        {
+          "old": "LootAbundance",
+          "option": "Sandbox Options → Loot abundance"
+        },
+        {
+          "old": "LootRespawnDays",
+          "option": "Sandbox Options → Loot respawn days"
+        },
+        {
+          "old": "DropOnDeath",
+          "option": "Sandbox Options → Drop on death"
+        }
+      ]
+    }
   },
   "sevenDaysStartGenerator": {
     "meta": {
       "title": "7 Days to Die Start Script & Docker Compose Generator — SrvCraft",
-      "description": "Generate a Windows .bat startup script or docker-compose.yml for your 7 Days to Die dedicated server with SteamCMD app 294420, ports and memory limits."
+      "description": "Generate a Windows .bat script or docker-compose.yml for a 7 Days to Die V3.x server with SteamCMD app 294420 updates, ports, restart and memory limits."
     },
     "title": "7 Days to Die Start Script & Docker Generator",
-    "description": "Configure the server name, config path, ports and runtime options, then copy or download a Windows start_server.bat or Docker docker-compose.yml for your 7 Days to Die dedicated server.",
+    "description": "Configure the server name, config path, ports and runtime options, then copy or download a Windows start_server.bat or a Docker Compose file with only variables supported by vinanrra/7dtd-server.",
     "sections": {
       "server": "Server & Ports",
       "runtime": "Startup & Updates",
@@ -3627,28 +3604,28 @@
       "serverName": {
         "label": "Server name",
         "placeholder": "SrvCraft 7 Days to Die",
-        "hint": "Shown in the server browser and passed to the startup script and container environment."
+        "hint": "Used for the .bat banner and console messages only. The in-game server name is ServerName in serverconfig.xml (sdtdserver.xml for Docker)."
       },
       "configPath": {
-        "label": "Config path",
+        "label": "Config file (Windows .bat)",
         "placeholder": "serverconfig.xml",
-        "hint": "Path to serverconfig.xml relative to the server folder; passed as -configfile on Windows and CONFIG_FILE in Docker."
+        "hint": "Config file passed to -configfile in the Windows .bat script, relative to the server folder. The Docker image ignores this field and reads ./serverfiles/sdtdserver.xml."
       },
       "gamePort": {
         "label": "Game port",
-        "hint": "TCP and UDP 26900 by default. Query ports use the next three UDP ports."
+        "hint": "Port mapping for Docker and the firewall reminder in the .bat; informational in Windows. ServerPort is set in serverconfig.xml (sdtdserver.xml for Docker). TCP and UDP 26900 by default; query ports use the next three UDP ports."
       },
       "queryPortStart": {
         "label": "Query ports (start)",
-        "hint": "First UDP query port, default 26901. 7 Days to Die uses three consecutive query ports: start to start + 2 (26901–26903)."
+        "hint": "First UDP query port, default 26901. 7 Days to Die uses three consecutive query ports (26901–26903), derived from ServerPort in serverconfig.xml. Used for Docker port mappings and the .bat firewall hint."
       },
       "telnetPort": {
         "label": "Telnet port",
-        "hint": "TCP 8081 by default for the Telnet console. Match TelnetPort in serverconfig.xml and open it only to trusted IPs."
+        "hint": "TCP 8081 by default. TelnetPort is set in serverconfig.xml (sdtdserver.xml for Docker); this value is used for Docker port mappings and the .bat firewall hint only."
       },
       "autoUpdate": {
-        "label": "SteamCMD auto-update",
-        "hint": "Runs +app_update 294420 validate before launch on Windows, or sets START_MODE 3 and pull_policy: always for Docker."
+        "label": "Auto-update (SteamCMD / Docker)",
+        "hint": "Windows runs +app_update 294420 validate before launch. Docker adds pull_policy: always and sets START_MODE \"3\" (update and start) with a warning comment: after one update run, set START_MODE back to \"1\" so the container does not update on every restart."
       },
       "restartOnCrash": {
         "label": "Restart on crash (Windows)",
@@ -3662,7 +3639,7 @@
       "timezone": {
         "label": "Timezone (Docker)",
         "placeholder": "UTC",
-        "hint": "TZ value for container logs and scheduled tasks, for example UTC or Europe/Moscow."
+        "hint": "TimeZone value for the container environment, for example UTC or Europe/Moscow."
       }
     },
     "output": {
@@ -3679,21 +3656,25 @@
     "faq": [
       {
         "q": "How do I launch a 7 Days to Die dedicated server on Windows?",
-        "a": "Install the dedicated server with SteamCMD app 294420 into a folder, place serverconfig.xml and the generated start_server.bat in that folder, then run start_server.bat. The script can update through SteamCMD, launches 7DaysToDieServer.exe with -configfile, -logfile and -dedicated, and can restart it automatically after a crash."
+        "a": "Install the dedicated server with SteamCMD app 294420 into a folder, place serverconfig.xml and the generated start_server.bat in that folder, then run start_server.bat. ServerName, ServerPort and TelnetPort are read from serverconfig.xml; the matching variables in the .bat are informational only. The script can update through SteamCMD, launches 7DaysToDieServer.exe with -configfile, -logfile and -dedicated, and can restart it automatically after a crash."
       },
       {
         "q": "Which ports must be open for a 7 Days to Die server?",
-        "a": "Open TCP and UDP 26900 for game traffic and UDP 26901–26903 for server queries, derived from ServerPort. If Telnet is enabled, open TCP 8081 only to trusted admin IPs; the Web Dashboard on TCP 8080 is optional. Match the same ports in serverconfig.xml, the generated script and your provider firewall or security group."
+        "a": "Open TCP and UDP 26900 for game traffic and UDP 26901–26903 for server queries, derived from ServerPort. If Telnet is enabled, open TCP 8081 only to trusted admin IPs; the Web Dashboard on TCP 8080 is optional. Match ServerPort and TelnetPort in serverconfig.xml (sdtdserver.xml in Docker), the generated Docker port mappings and your provider firewall or security group."
       },
       {
         "q": "How do I run a 7 Days to Die server with Docker Compose?",
-        "a": "Save the generated docker-compose.yml, create ./7DaysToDie, ./serverfiles and ./logs folders next to it, place serverconfig.xml in ./serverfiles and run docker compose up -d. The stack uses vinanrra/7dtd-server, publishes game, query and Telnet ports, sets TZ, server name, config path and memory limit. Update with docker compose pull && docker compose up -d."
+        "a": "Save the generated docker-compose.yml, create ./7DaysToDie, ./serverfiles and ./logs next to it, put sdtdserver.xml in ./serverfiles and run docker compose up -d. The stack uses vinanrra/7dtd-server and only supported environment variables (START_MODE, VERSION, PUID, PGID, TimeZone, MONITOR). ServerName, ServerPort and TelnetPort are set in ./serverfiles/sdtdserver.xml. The generator publishes game, query and Telnet ports and sets the memory limit."
       },
       {
-        "q": "How does SteamCMD auto-update work in the generated files?",
-        "a": "In start_server.bat the toggle adds a steamcmd +force_install_dir ... +login anonymous +app_update 294420 validate +quit call before launch, so steamcmd must be in PATH. In docker-compose.yml it sets START_MODE to 3 (update and start) and adds pull_policy: always so docker compose pull or up fetches the latest image."
+        "q": "How does auto-update work in the generated files?",
+        "a": "In start_server.bat the toggle adds a steamcmd +force_install_dir ... +login anonymous +app_update 294420 validate +quit call before launch, so steamcmd must be in PATH. In docker-compose.yml it adds pull_policy: always and START_MODE \"3\" (update and start), with a comment in the file. START_MODE \"3\" is an update mode: after one update run, set it back to \"1\". Unsupported variables from older templates (SERVER_NAME, CONFIG_FILE, GAME_PORT, QUERY_PORT_START, QUERY_PORT_END, TELNET_PORT) are not supported by the image and are not emitted."
       }
-    ]
+    ],
+    "notice": {
+      "title": "Server settings live in serverconfig.xml",
+      "text": "ServerName, ServerPort and TelnetPort are configured in serverconfig.xml (for Docker, ./serverfiles/sdtdserver.xml mapped to /home/sdtdserver/serverfiles/). The SERVER_NAME, GAME_PORT, QUERY_PORT_* and TELNET_PORT variables in start_server.bat are informational only. The docker-compose.yml output does not use those variables either: only START_MODE, VERSION, PUID, PGID, TimeZone and MONITOR are supported environment variables."
+    }
   },
   "universalRamCalculator": {
     "meta": {
@@ -3754,7 +3735,7 @@
       "sevenDays": [
         {
           "q": "How much RAM does a 7 Days to Die dedicated server need?",
-          "a": "Start at 4 GB, add map cost (6K +2 GB, 8K +4 GB, 10K +6 GB), add 0.5 GB per player, add Blood Moon horde cost (8 zombies +0, 16 +1, 32 +2, 64 +4 GB), add mods (Vanilla +0, Light +2, Overhaul +6 GB), then add 1 GB on Linux or 2 GB on Windows and round up to standard tiers."
+          "a": "Start at 4 GB, add map cost (6K +2 GB, 8K +4 GB, 10K +6 GB), add 0.5 GB per player, add Blood Moon horde cost (8 zombies +0, 16 +1, 32 +2, 64 +4 GB), add mods (Vanilla +0, Light +2, Overhaul +6 GB), then add 1 GB on Linux or 2 GB on Windows and round up to standard tiers. Example: 8 players on an 8K map with an 8-zombie horde and vanilla on Linux needs 4 + 4 + 4 + 0 + 0 + 1 = 13 GB, so pick 16 GB."
         },
         {
           "q": "Which map size should I pick for my player count?",

@@ -6,9 +6,6 @@ export type SevenDaysGameWorld =
   | 'PREGEN10kA';
 export type SevenDaysWorldGenSize = 6144 | 8192 | 10240;
 export type SevenDaysServerVisibility = 0 | 1 | 2;
-export type SevenDaysGameDifficulty = 0 | 1 | 2 | 3 | 4 | 5;
-export type SevenDaysZombieSpeed = 0 | 1 | 2 | 3 | 4;
-export type SevenDaysDropOnDeath = 0 | 1 | 2 | 3 | 4;
 export type SevenDaysPlayerKillingMode = 0 | 1 | 2 | 3;
 
 export interface SevenDaysServerConfig {
@@ -27,23 +24,11 @@ export interface SevenDaysServerConfig {
   WorldGenSize: SevenDaysWorldGenSize;
   GameName: string;
 
-  /* Blood Moon & Zombies */
-  GameDifficulty: SevenDaysGameDifficulty;
-  DayNightLength: number;
-  DayLightLength: number;
-  BloodMoonFrequency: number;
-  BloodMoonRange: number;
-  BloodMoonEnemyCount: number;
+  /* Sandbox Rules (V3.x) */
+  SandboxCode: string;
   MaxSpawnedZombies: number;
-  ZombieMove: SevenDaysZombieSpeed;
-  ZombieMoveNight: SevenDaysZombieSpeed;
-  ZombieBMMove: SevenDaysZombieSpeed;
 
-  /* Loot & Survival */
-  XPMultiplier: number;
-  LootAbundance: number;
-  LootRespawnDays: number;
-  DropOnDeath: SevenDaysDropOnDeath;
+  /* Survival & Land Claims */
   PlayerKillingMode: SevenDaysPlayerKillingMode;
   LandClaimSize: number;
   LandClaimDeadZone: number;
@@ -57,18 +42,12 @@ export interface SevenDaysServerConfig {
   WebDashboardPort: number;
 }
 
+export const SEVEN_DAYS_DEFAULT_SANDBOX_CODE = 'AAAJABJACJADJARFBNC';
+
 export const SEVEN_DAYS_CONFIG_LIMITS = {
   port: { min: 1, max: 65535 },
   maxPlayers: { min: 1, max: 64 },
-  dayNightLength: { min: 10, max: 240 },
-  daylightLength: { min: 0, max: 24 },
-  bloodMoonFrequency: { min: 0, max: 30 },
-  bloodMoonRange: { min: 0, max: 14 },
-  bloodMoonEnemyCount: { min: 1, max: 64 },
   maxSpawnedZombies: { min: 8, max: 256 },
-  xpMultiplier: { min: 10, max: 1000 },
-  lootAbundance: { min: 10, max: 500 },
-  lootRespawnDays: { min: 0, max: 365 },
   landClaimSize: { min: 1, max: 200 },
   landClaimDeadZone: { min: 0, max: 100 },
   landClaimExpiryTime: { min: 0, max: 365 },
@@ -90,12 +69,6 @@ export const SEVEN_DAYS_WORLD_SIZE_OPTIONS: readonly SevenDaysWorldGenSize[] = [
 
 export const SEVEN_DAYS_VISIBILITY_OPTIONS: readonly SevenDaysServerVisibility[] = [2, 1, 0];
 
-export const SEVEN_DAYS_DIFFICULTY_OPTIONS: readonly SevenDaysGameDifficulty[] = [0, 1, 2, 3, 4, 5];
-
-export const SEVEN_DAYS_ZOMBIE_SPEED_OPTIONS: readonly SevenDaysZombieSpeed[] = [0, 1, 2, 3, 4];
-
-export const SEVEN_DAYS_DROP_ON_DEATH_OPTIONS: readonly SevenDaysDropOnDeath[] = [0, 1, 2, 3, 4];
-
 export const SEVEN_DAYS_PLAYER_KILLING_OPTIONS: readonly SevenDaysPlayerKillingMode[] = [
   0, 1, 2, 3,
 ];
@@ -113,20 +86,8 @@ export function getDefaultSevenDaysConfig(): SevenDaysServerConfig {
     WorldGenSeed: '',
     WorldGenSize: 6144,
     GameName: 'SrvCraftWorld',
-    GameDifficulty: 1,
-    DayNightLength: 60,
-    DayLightLength: 18,
-    BloodMoonFrequency: 7,
-    BloodMoonRange: 0,
-    BloodMoonEnemyCount: 8,
+    SandboxCode: SEVEN_DAYS_DEFAULT_SANDBOX_CODE,
     MaxSpawnedZombies: 64,
-    ZombieMove: 0,
-    ZombieMoveNight: 1,
-    ZombieBMMove: 3,
-    XPMultiplier: 100,
-    LootAbundance: 100,
-    LootRespawnDays: 7,
-    DropOnDeath: 1,
     PlayerKillingMode: 3,
     LandClaimSize: 41,
     LandClaimDeadZone: 30,
@@ -149,6 +110,11 @@ function sanitizeText(value: string): string {
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
     .replace(/[\r\n]+/g, ' ')
     .trim();
+}
+
+function sanitizeSandboxCode(value: string): string {
+  const cleaned = sanitizeText(value).replace(/\s+/g, '');
+  return cleaned || SEVEN_DAYS_DEFAULT_SANDBOX_CODE;
 }
 
 function escapeXml(value: string): string {
@@ -206,55 +172,7 @@ export function serializeSevenDaysConfig(config: SevenDaysServerConfig): string 
       SEVEN_DAYS_WORLD_SIZE_OPTIONS.includes(config.WorldGenSize) ? config.WorldGenSize : 6144,
     ),
     property('GameName', sanitizeText(config.GameName) || 'SrvCraftWorld'),
-    property(
-      'GameDifficulty',
-      SEVEN_DAYS_DIFFICULTY_OPTIONS.includes(config.GameDifficulty) ? config.GameDifficulty : 1,
-    ),
-    property(
-      'DayNightLength',
-      clampInt(
-        config.DayNightLength,
-        SEVEN_DAYS_CONFIG_LIMITS.dayNightLength.min,
-        SEVEN_DAYS_CONFIG_LIMITS.dayNightLength.max,
-        60,
-      ),
-    ),
-    property(
-      'DayLightLength',
-      clampInt(
-        config.DayLightLength,
-        SEVEN_DAYS_CONFIG_LIMITS.daylightLength.min,
-        SEVEN_DAYS_CONFIG_LIMITS.daylightLength.max,
-        18,
-      ),
-    ),
-    property(
-      'BloodMoonFrequency',
-      clampInt(
-        config.BloodMoonFrequency,
-        SEVEN_DAYS_CONFIG_LIMITS.bloodMoonFrequency.min,
-        SEVEN_DAYS_CONFIG_LIMITS.bloodMoonFrequency.max,
-        7,
-      ),
-    ),
-    property(
-      'BloodMoonRange',
-      clampInt(
-        config.BloodMoonRange,
-        SEVEN_DAYS_CONFIG_LIMITS.bloodMoonRange.min,
-        SEVEN_DAYS_CONFIG_LIMITS.bloodMoonRange.max,
-        0,
-      ),
-    ),
-    property(
-      'BloodMoonEnemyCount',
-      clampInt(
-        config.BloodMoonEnemyCount,
-        SEVEN_DAYS_CONFIG_LIMITS.bloodMoonEnemyCount.min,
-        SEVEN_DAYS_CONFIG_LIMITS.bloodMoonEnemyCount.max,
-        8,
-      ),
-    ),
+    property('SandboxCode', sanitizeSandboxCode(config.SandboxCode)),
     property(
       'MaxSpawnedZombies',
       clampInt(
@@ -263,51 +181,6 @@ export function serializeSevenDaysConfig(config: SevenDaysServerConfig): string 
         SEVEN_DAYS_CONFIG_LIMITS.maxSpawnedZombies.max,
         64,
       ),
-    ),
-    property(
-      'ZombieMove',
-      SEVEN_DAYS_ZOMBIE_SPEED_OPTIONS.includes(config.ZombieMove) ? config.ZombieMove : 0,
-    ),
-    property(
-      'ZombieMoveNight',
-      SEVEN_DAYS_ZOMBIE_SPEED_OPTIONS.includes(config.ZombieMoveNight)
-        ? config.ZombieMoveNight
-        : 1,
-    ),
-    property(
-      'ZombieBMMove',
-      SEVEN_DAYS_ZOMBIE_SPEED_OPTIONS.includes(config.ZombieBMMove) ? config.ZombieBMMove : 3,
-    ),
-    property(
-      'XPMultiplier',
-      clampInt(
-        config.XPMultiplier,
-        SEVEN_DAYS_CONFIG_LIMITS.xpMultiplier.min,
-        SEVEN_DAYS_CONFIG_LIMITS.xpMultiplier.max,
-        100,
-      ),
-    ),
-    property(
-      'LootAbundance',
-      clampInt(
-        config.LootAbundance,
-        SEVEN_DAYS_CONFIG_LIMITS.lootAbundance.min,
-        SEVEN_DAYS_CONFIG_LIMITS.lootAbundance.max,
-        100,
-      ),
-    ),
-    property(
-      'LootRespawnDays',
-      clampInt(
-        config.LootRespawnDays,
-        SEVEN_DAYS_CONFIG_LIMITS.lootRespawnDays.min,
-        SEVEN_DAYS_CONFIG_LIMITS.lootRespawnDays.max,
-        7,
-      ),
-    ),
-    property(
-      'DropOnDeath',
-      SEVEN_DAYS_DROP_ON_DEATH_OPTIONS.includes(config.DropOnDeath) ? config.DropOnDeath : 1,
     ),
     property(
       'PlayerKillingMode',

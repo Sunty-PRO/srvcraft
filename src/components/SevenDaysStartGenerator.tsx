@@ -343,6 +343,11 @@ export default function SevenDaysStartGenerator({
             </div>
 
             <div className="mt-5 space-y-4">
+              <div className="rounded-lg border border-white/[0.10] bg-red-400/[0.06] p-3 text-xs leading-relaxed text-gray-300">
+                <p className="font-semibold text-gray-100">{t.notice.title}</p>
+                <p className="mt-1">{t.notice.text}</p>
+              </div>
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label

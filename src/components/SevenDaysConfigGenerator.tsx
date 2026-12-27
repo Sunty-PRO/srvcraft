@@ -4,13 +4,10 @@ import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
 import {
   SEVEN_DAYS_CONFIG_LIMITS,
-  SEVEN_DAYS_DIFFICULTY_OPTIONS,
-  SEVEN_DAYS_DROP_ON_DEATH_OPTIONS,
   SEVEN_DAYS_PLAYER_KILLING_OPTIONS,
   SEVEN_DAYS_VISIBILITY_OPTIONS,
   SEVEN_DAYS_WORLD_OPTIONS,
   SEVEN_DAYS_WORLD_SIZE_OPTIONS,
-  SEVEN_DAYS_ZOMBIE_SPEED_OPTIONS,
   getDefaultSevenDaysConfig,
   serializeSevenDaysConfig,
   type SevenDaysServerConfig,
@@ -663,188 +660,91 @@ export default function SevenDaysConfigGenerator({
             </div>
           </section>
 
-          <section aria-labelledby="sdtd-bloodmoon-heading" className={sectionCardClassName}>
+          <section aria-labelledby="sdtd-sandbox-heading" className={sectionCardClassName}>
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true" />
-              <h2 id="sdtd-bloodmoon-heading" className={sectionHeadingClassName}>
-                {t.sections.bloodMoon}
+              <h2 id="sdtd-sandbox-heading" className={sectionHeadingClassName}>
+                {t.sections.sandbox}
               </h2>
             </div>
 
             <div className="mt-5 space-y-3">
-              <SelectCard
-                id="sdtd-GameDifficulty"
-                label={f.GameDifficulty.label}
-                keyName="GameDifficulty"
-                description={f.GameDifficulty.description}
-                value={config.GameDifficulty}
-                options={SEVEN_DAYS_DIFFICULTY_OPTIONS}
-                optionLabels={f.GameDifficulty.options}
-                onChange={(value) => update('GameDifficulty', value)}
-              />
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <NumberCard
-                  id="sdtd-DayNightLength"
-                  label={f.DayNightLength.label}
-                  keyName="DayNightLength"
-                  description={f.DayNightLength.description}
-                  value={config.DayNightLength}
-                  min={SEVEN_DAYS_CONFIG_LIMITS.dayNightLength.min}
-                  max={SEVEN_DAYS_CONFIG_LIMITS.dayNightLength.max}
-                  onChange={(value) => update('DayNightLength', value)}
+              <div className="rounded-lg border border-white/[0.10] bg-[#16181d] p-4">
+                <label
+                  htmlFor="sdtd-SandboxCode"
+                  className="block cursor-pointer text-sm font-semibold text-gray-100"
+                >
+                  {f.SandboxCode.label}
+                </label>
+                <code className="mt-0.5 block break-all font-mono text-xs text-red-300/80">
+                  SandboxCode
+                </code>
+                <textarea
+                  id="sdtd-SandboxCode"
+                  rows={3}
+                  value={config.SandboxCode}
+                  placeholder={f.SandboxCode.placeholder}
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-describedby="sdtd-SandboxCode-description sdtd-SandboxCode-hint"
+                  onChange={(event) => update('SandboxCode', event.target.value)}
+                  className={`mt-3 ${fieldControlClassName} break-all font-mono`}
                 />
-                <NumberCard
-                  id="sdtd-DayLightLength"
-                  label={f.DayLightLength.label}
-                  keyName="DayLightLength"
-                  description={f.DayLightLength.description}
-                  value={config.DayLightLength}
-                  min={SEVEN_DAYS_CONFIG_LIMITS.daylightLength.min}
-                  max={SEVEN_DAYS_CONFIG_LIMITS.daylightLength.max}
-                  onChange={(value) => update('DayLightLength', value)}
-                />
-                <NumberCard
-                  id="sdtd-BloodMoonFrequency"
-                  label={f.BloodMoonFrequency.label}
-                  keyName="BloodMoonFrequency"
-                  description={f.BloodMoonFrequency.description}
-                  value={config.BloodMoonFrequency}
-                  min={SEVEN_DAYS_CONFIG_LIMITS.bloodMoonFrequency.min}
-                  max={SEVEN_DAYS_CONFIG_LIMITS.bloodMoonFrequency.max}
-                  onChange={(value) => update('BloodMoonFrequency', value)}
-                />
-                <NumberCard
-                  id="sdtd-BloodMoonRange"
-                  label={f.BloodMoonRange.label}
-                  keyName="BloodMoonRange"
-                  description={f.BloodMoonRange.description}
-                  value={config.BloodMoonRange}
-                  min={SEVEN_DAYS_CONFIG_LIMITS.bloodMoonRange.min}
-                  max={SEVEN_DAYS_CONFIG_LIMITS.bloodMoonRange.max}
-                  onChange={(value) => update('BloodMoonRange', value)}
-                />
-                <NumberCard
-                  id="sdtd-BloodMoonEnemyCount"
-                  label={f.BloodMoonEnemyCount.label}
-                  keyName="BloodMoonEnemyCount"
-                  description={f.BloodMoonEnemyCount.description}
-                  value={config.BloodMoonEnemyCount}
-                  min={SEVEN_DAYS_CONFIG_LIMITS.bloodMoonEnemyCount.min}
-                  max={SEVEN_DAYS_CONFIG_LIMITS.bloodMoonEnemyCount.max}
-                  onChange={(value) => update('BloodMoonEnemyCount', value)}
-                />
-                <NumberCard
-                  id="sdtd-MaxSpawnedZombies"
-                  label={f.MaxSpawnedZombies.label}
-                  keyName="MaxSpawnedZombies"
-                  description={f.MaxSpawnedZombies.description}
-                  value={config.MaxSpawnedZombies}
-                  min={SEVEN_DAYS_CONFIG_LIMITS.maxSpawnedZombies.min}
-                  max={SEVEN_DAYS_CONFIG_LIMITS.maxSpawnedZombies.max}
-                  onChange={(value) => update('MaxSpawnedZombies', value)}
-                />
+                <p
+                  id="sdtd-SandboxCode-description"
+                  className="mt-2 text-xs leading-relaxed text-gray-400"
+                >
+                  {f.SandboxCode.description}
+                </p>
+                <div
+                  id="sdtd-SandboxCode-hint"
+                  className="mt-3 rounded-lg border border-red-400/20 bg-red-400/[0.06] p-3 text-xs leading-relaxed text-gray-300"
+                >
+                  <p>{f.SandboxCode.hint}</p>
+                  <p className="mt-2 text-amber-200/90">{f.SandboxCode.encodingNote}</p>
+                </div>
               </div>
 
-              <div className="grid gap-3">
-                <SelectCard
-                  id="sdtd-ZombieMove"
-                  label={f.ZombieMove.label}
-                  keyName="ZombieMove"
-                  description={f.ZombieMove.description}
-                  value={config.ZombieMove}
-                  options={SEVEN_DAYS_ZOMBIE_SPEED_OPTIONS}
-                  optionLabels={f.ZombieMove.options}
-                  onChange={(value) => update('ZombieMove', value)}
-                />
-                <SelectCard
-                  id="sdtd-ZombieMoveNight"
-                  label={f.ZombieMoveNight.label}
-                  keyName="ZombieMoveNight"
-                  description={f.ZombieMoveNight.description}
-                  value={config.ZombieMoveNight}
-                  options={SEVEN_DAYS_ZOMBIE_SPEED_OPTIONS}
-                  optionLabels={f.ZombieMoveNight.options}
-                  onChange={(value) => update('ZombieMoveNight', value)}
-                />
-                <SelectCard
-                  id="sdtd-ZombieBMMove"
-                  label={f.ZombieBMMove.label}
-                  keyName="ZombieBMMove"
-                  description={f.ZombieBMMove.description}
-                  value={config.ZombieBMMove}
-                  options={SEVEN_DAYS_ZOMBIE_SPEED_OPTIONS}
-                  optionLabels={f.ZombieBMMove.options}
-                  onChange={(value) => update('ZombieBMMove', value)}
-                />
+              <NumberCard
+                id="sdtd-MaxSpawnedZombies"
+                label={f.MaxSpawnedZombies.label}
+                keyName="MaxSpawnedZombies"
+                description={f.MaxSpawnedZombies.description}
+                value={config.MaxSpawnedZombies}
+                min={SEVEN_DAYS_CONFIG_LIMITS.maxSpawnedZombies.min}
+                max={SEVEN_DAYS_CONFIG_LIMITS.maxSpawnedZombies.max}
+                onChange={(value) => update('MaxSpawnedZombies', value)}
+              />
+
+              <div className="rounded-lg border border-white/[0.10] bg-[#16181d] p-4">
+                <p className="text-sm font-semibold text-gray-100">{t.reference.title}</p>
+                <p className="mt-1 text-xs leading-relaxed text-gray-400">
+                  {t.reference.description}
+                </p>
+                <ul className="mt-3 space-y-1.5">
+                  {t.reference.items.map((item) => (
+                    <li
+                      key={item.old}
+                      className="flex flex-col gap-0.5 text-xs leading-relaxed sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
+                    >
+                      <code className="font-mono text-red-300/80">{item.old}</code>
+                      <span className="text-gray-400">{item.option}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </section>
 
-          <section aria-labelledby="sdtd-loot-heading" className={sectionCardClassName}>
+          <section aria-labelledby="sdtd-survival-heading" className={sectionCardClassName}>
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true" />
-              <h2 id="sdtd-loot-heading" className={sectionHeadingClassName}>
-                {t.sections.loot}
+              <h2 id="sdtd-survival-heading" className={sectionHeadingClassName}>
+                {t.sections.survival}
               </h2>
             </div>
 
             <div className="mt-5 space-y-3">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <NumberCard
-                  id="sdtd-XPMultiplier"
-                  label={f.XPMultiplier.label}
-                  keyName="XPMultiplier"
-                  description={f.XPMultiplier.description}
-                  value={config.XPMultiplier}
-                  min={SEVEN_DAYS_CONFIG_LIMITS.xpMultiplier.min}
-                  max={SEVEN_DAYS_CONFIG_LIMITS.xpMultiplier.max}
-                  step={10}
-                  onChange={(value) => update('XPMultiplier', value)}
-                />
-                <NumberCard
-                  id="sdtd-LootAbundance"
-                  label={f.LootAbundance.label}
-                  keyName="LootAbundance"
-                  description={f.LootAbundance.description}
-                  value={config.LootAbundance}
-                  min={SEVEN_DAYS_CONFIG_LIMITS.lootAbundance.min}
-                  max={SEVEN_DAYS_CONFIG_LIMITS.lootAbundance.max}
-                  step={10}
-                  onChange={(value) => update('LootAbundance', value)}
-                />
-                <NumberCard
-                  id="sdtd-LootRespawnDays"
-                  label={f.LootRespawnDays.label}
-                  keyName="LootRespawnDays"
-                  description={f.LootRespawnDays.description}
-                  value={config.LootRespawnDays}
-                  min={SEVEN_DAYS_CONFIG_LIMITS.lootRespawnDays.min}
-                  max={SEVEN_DAYS_CONFIG_LIMITS.lootRespawnDays.max}
-                  onChange={(value) => update('LootRespawnDays', value)}
-                />
-                <NumberCard
-                  id="sdtd-LandClaimExpiryTime"
-                  label={f.LandClaimExpiryTime.label}
-                  keyName="LandClaimExpiryTime"
-                  description={f.LandClaimExpiryTime.description}
-                  value={config.LandClaimExpiryTime}
-                  min={SEVEN_DAYS_CONFIG_LIMITS.landClaimExpiryTime.min}
-                  max={SEVEN_DAYS_CONFIG_LIMITS.landClaimExpiryTime.max}
-                  onChange={(value) => update('LandClaimExpiryTime', value)}
-                />
-              </div>
-
-              <SelectCard
-                id="sdtd-DropOnDeath"
-                label={f.DropOnDeath.label}
-                keyName="DropOnDeath"
-                description={f.DropOnDeath.description}
-                value={config.DropOnDeath}
-                options={SEVEN_DAYS_DROP_ON_DEATH_OPTIONS}
-                optionLabels={f.DropOnDeath.options}
-                onChange={(value) => update('DropOnDeath', value)}
-              />
               <SelectCard
                 id="sdtd-PlayerKillingMode"
                 label={f.PlayerKillingMode.label}
@@ -876,6 +776,16 @@ export default function SevenDaysConfigGenerator({
                   min={SEVEN_DAYS_CONFIG_LIMITS.landClaimDeadZone.min}
                   max={SEVEN_DAYS_CONFIG_LIMITS.landClaimDeadZone.max}
                   onChange={(value) => update('LandClaimDeadZone', value)}
+                />
+                <NumberCard
+                  id="sdtd-LandClaimExpiryTime"
+                  label={f.LandClaimExpiryTime.label}
+                  keyName="LandClaimExpiryTime"
+                  description={f.LandClaimExpiryTime.description}
+                  value={config.LandClaimExpiryTime}
+                  min={SEVEN_DAYS_CONFIG_LIMITS.landClaimExpiryTime.min}
+                  max={SEVEN_DAYS_CONFIG_LIMITS.landClaimExpiryTime.max}
+                  onChange={(value) => update('LandClaimExpiryTime', value)}
                 />
               </div>
             </div>
