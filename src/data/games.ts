@@ -301,7 +301,7 @@ export const GAMES: Game[] = [
           'docker-compose',
           'valheim',
           'вальхейм',
-          'lloesche',
+          'community-valheim-tools',
           'bepinex',
           'backup',
           'бэкап',

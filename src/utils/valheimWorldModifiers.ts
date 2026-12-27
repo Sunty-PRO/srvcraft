@@ -29,7 +29,14 @@ export type ValheimWorldRaids = 'default' | 'none' | 'muchless' | 'less' | 'more
 
 export type ValheimWorldPortals = 'default' | 'casual' | 'hard' | 'veryhard';
 
-export type ValheimWorldKey = 'nobuildcost' | 'playerevents' | 'passivemobs' | 'nomap' | 'fire';
+export type ValheimWorldKey =
+  | 'nobuildcost'
+  | 'playerevents'
+  | 'passivemobs'
+  | 'nomap'
+  | 'fire'
+  | 'noportals'
+  | 'teleportall';
 
 export interface ValheimWorldModifiersState {
   preset: ValheimWorldPreset;
@@ -38,6 +45,7 @@ export interface ValheimWorldModifiersState {
   resources: ValheimWorldResources;
   raids: ValheimWorldRaids;
   portals: ValheimWorldPortals;
+  crossplay: boolean;
   keys: Record<ValheimWorldKey, boolean>;
 }
 
@@ -99,6 +107,8 @@ export const VALHEIM_WORLD_KEY_ORDER: readonly ValheimWorldKey[] = [
   'passivemobs',
   'nomap',
   'fire',
+  'noportals',
+  'teleportall',
 ];
 
 export const VALHEIM_WORLD_MODIFIERS_DEFAULTS: ValheimWorldModifiersState = {
@@ -108,12 +118,15 @@ export const VALHEIM_WORLD_MODIFIERS_DEFAULTS: ValheimWorldModifiersState = {
   resources: 'default',
   raids: 'default',
   portals: 'default',
+  crossplay: false,
   keys: {
     nobuildcost: false,
     playerevents: false,
     passivemobs: false,
     nomap: false,
     fire: false,
+    noportals: false,
+    teleportall: false,
   },
 };
 
@@ -127,9 +140,7 @@ export function createValheimWorldModifiersState(): ValheimWorldModifiersState {
 export function buildValheimWorldFlags(state: ValheimWorldModifiersState): string[] {
   const flags: string[] = [];
 
-  if (state.preset !== 'normal') {
-    flags.push(`-preset ${state.preset}`);
-  }
+  flags.push(`-preset ${state.preset}`);
   if (state.combat !== 'default') {
     flags.push(`-modifier combat ${state.combat}`);
   }
@@ -159,7 +170,7 @@ export function generateValheimCliFlags(state: ValheimWorldModifiersState): stri
 }
 
 export function generateValheimDockerServerArgs(state: ValheimWorldModifiersState): string {
-  const flags = ['-crossplay', ...buildValheimWorldFlags(state)];
+  const flags = [...(state.crossplay ? ['-crossplay'] : []), ...buildValheimWorldFlags(state)];
   return `SERVER_ARGS="${flags.join(' ')}"`;
 }
 

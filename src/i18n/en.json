@@ -181,7 +181,7 @@
         "badge": "Docker Compose",
         "title": "Docker Compose & Admin Lists Generator",
         "output": "docker-compose.yml",
-        "description": "Generate a production-ready lloesche/valheim-server docker-compose.yml with backups, BepInEx, Discord webhooks, and adminlist.txt."
+        "description": "Generate a production-ready ghcr.io/community-valheim-tools/valheim-server docker-compose.yml with backups, BepInEx, Discord webhooks, and adminlist.txt."
       },
       "worldModifiers": {
         "badge": "-modifier Flags",
@@ -192,7 +192,7 @@
       "ramCalculator": {
         "badge": "RAM & Network",
         "title": "RAM & Bandwidth Calculator",
-        "output": "start_headless_server.sh / docker",
+        "output": "start_server.sh / docker",
         "description": "Calculate Valheim dedicated server RAM, minimum upload bandwidth (Mbps), and vCPU for co-op, BepInEx modpacks, and high-instance bases."
       }
     },
@@ -1262,7 +1262,7 @@
   "valheimGenerator": {
     "meta": {
       "title": "Valheim Dedicated Server Start Script & World Modifiers Generator — SrvCraft",
-      "description": "Generate a Valheim dedicated server start_server.sh, start_server.bat or docker-compose.yml with world modifiers, crossplay, backup intervals and save paths. Copy or download the files."
+      "description": "Generate a Valheim dedicated server start_server.sh, start_server.bat or docker-compose.yml with world modifiers, crossplay and backups."
     },
     "title": "Valheim Start Script & World Modifiers",
     "description": "Configure your Valheim dedicated server, pick world modifiers or a quick preset, and copy a ready-to-run start_server.sh, start_server.bat or docker-compose.yml.",
@@ -1291,7 +1291,7 @@
       "publicServer": "Public Server",
       "publicServerHint": "List the server in the in-game server browser. Disable for a private server.",
       "crossplay": "Crossplay (PlayFab)",
-      "crossplayHint": "Allow Xbox and Microsoft Store players to join via PlayFab instead of Steam."
+      "crossplayHint": "Allow Xbox and Microsoft Store players to join via PlayFab relay; no port forwarding is required in crossplay mode."
     },
     "validation": {
       "passwordTooShort": "Valheim requires a password of at least 5 characters.",
@@ -1319,7 +1319,6 @@
         "default": "Default (preset)",
         "veryeasy": "Very Easy",
         "easy": "Easy",
-        "normal": "Normal",
         "hard": "Hard",
         "veryhard": "Very Hard"
       },
@@ -1328,7 +1327,6 @@
         "casual": "Casual (no skill loss)",
         "veryeasy": "Very Easy",
         "easy": "Easy",
-        "normal": "Normal",
         "hard": "Hard",
         "hardcore": "Hardcore"
       },
@@ -1336,7 +1334,6 @@
         "default": "Default (preset)",
         "muchless": "Much Less (0.5x)",
         "less": "Less (0.75x)",
-        "normal": "Normal (1x)",
         "more": "More (1.5x)",
         "muchmore": "Much More (2x)",
         "most": "Most (3x)"
@@ -1346,14 +1343,12 @@
         "none": "None",
         "muchless": "Much Less",
         "less": "Less",
-        "normal": "Normal",
         "more": "More",
         "muchmore": "Much More"
       },
       "portalOptions": {
         "default": "Default (preset)",
         "casual": "Casual — Allow Metals / Ore",
-        "normal": "Normal",
         "hard": "Hard",
         "veryhard": "Very Hard"
       },
@@ -1415,7 +1410,7 @@
       },
       {
         "q": "Which UDP ports do I need to open for a Valheim dedicated server, and how does -crossplay work?",
-        "a": "Open UDP 2456–2457: 2456 is the default game port and 2457 is the query port one above it. On some routers or hosts you may also need UDP 2458, so opening 2456–2458/udp covers all three. The `-crossplay` flag switches the server from Steam to PlayFab so Xbox and Microsoft Store players can join alongside Steam players — they connect with the join code shown in the server log, and the same UDP ports must be forwarded."
+        "a": "Open UDP 2456-2457: 2456 is the default game port and 2457 is the query port one above it. UDP 2458 (game port + 2) is needed only for mods with custom RPC. With `-crossplay`, Valheim relays multiplayer traffic through PlayFab, so port forwarding is not required — players join with the join code from the server log, by public IP and port, or via the server browser, but local/loopback IPs do not work in crossplay mode. Leave crossplay off for Steam-only direct connections."
       },
       {
         "q": "Why does my Valheim server fail to start with a password error?",
@@ -2049,7 +2044,7 @@
   "valheimDockerGenerator": {
     "meta": {
       "title": "Valheim Docker Compose & Admin Lists Generator — SrvCraft",
-      "description": "Generate a production-ready lloesche/valheim-server docker-compose.yml with backups, BepInEx, Discord webhooks, adminlist.txt and permittedlist.txt."
+      "description": "Generate a production-ready ghcr.io/community-valheim-tools/valheim-server docker-compose.yml with backups, BepInEx and admin lists."
     },
     "quickPresets": {
       "label": "Quick presets",
@@ -2087,7 +2082,8 @@
       "serverArgs": {
         "label": "SERVER_ARGS",
         "placeholder": "-crossplay -modifier portals casual -modifier resources more",
-        "hint": "Extra Valheim arguments: -crossplay, -modifier portals casual, -modifier resources more, etc."
+        "hint": "Extra Valheim arguments: -crossplay, -modifier portals casual, -modifier resources more, etc.",
+        "duplicateWarning": "SERVER_ARGS contains {fields}, which duplicate the form fields above. Remove them from SERVER_ARGS to avoid conflicting values."
       },
       "bepinex": {
         "label": "BEPINEX",
@@ -2134,12 +2130,12 @@
       "adminIds": {
         "label": "Admin IDs → adminlist.txt",
         "placeholder": "76561198012345678\nSteam_76561198012345678",
-        "hint": "One SteamID64 or PlayFab ID per line. Whitespace is trimmed and duplicates are removed."
+        "hint": "One SteamID64 or PlayFab ID per line. Non-empty input is passed as ADMINLIST_IDS (space-separated) and overrides ./config/adminlist.txt."
       },
       "permittedIds": {
         "label": "Permitted IDs → permittedlist.txt",
         "placeholder": "76561198012345678\nXbox_2535412345678901",
-        "hint": "One ID per line. A non-empty list makes the server allowlist-only — include admins too."
+        "hint": "One ID per line. Passed as PERMITTEDLIST_IDS (space-separated) and overrides ./config/permittedlist.txt. A non-empty list makes the server allowlist-only — include admins too."
       }
     },
     "validation": {
@@ -2162,15 +2158,15 @@
     "faq": [
       {
         "q": "Where do adminlist.txt and permittedlist.txt go in the Docker volumes?",
-        "a": "In lloesche/valheim-server the host `./config` folder is mounted at `/config` inside the container, so create or edit `./config/adminlist.txt` and `./config/permittedlist.txt` next to `./config/worlds_local/`. Each file holds one SteamID64 or PlayFab-prefixed ID per line; edits are picked up while the server runs, and a non-empty `permittedlist.txt` switches the server to allowlist-only — include admins there too."
+        "a": "In ghcr.io/community-valheim-tools/valheim-server the host `./config` folder is mounted at `/config` inside the container, so you can create or edit `./config/adminlist.txt` and `./config/permittedlist.txt` next to `./config/worlds_local/`. The generator also passes non-empty lists as the `ADMINLIST_IDS` / `PERMITTEDLIST_IDS` environment variables, which override the files. A non-empty permitted list switches the server to allowlist-only — include admins there too."
       },
       {
-        "q": "How does BEPINEX=true work in lloesche/valheim-server?",
+        "q": "How does BEPINEX=true work in ghcr.io/community-valheim-tools/valheim-server?",
         "a": "With `BEPINEX: \"true\"` the container installs or updates BepInExPack_Valheim and syncs plugins from `./config/bepinex/plugins` into the server directory on start. Keep `VALHEIM_PLUS: \"false\"` (do not enable both), restart after adding mods, and install matching mod versions on every client — Xbox/Microsoft Store crossplay clients usually cannot join modded servers."
       },
       {
         "q": "Which UDP ports does Valheim use and what should I open?",
-        "a": "Valheim uses UDP 2456 for game traffic and UDP 2457 for the Steam query port when the server runs on 2456. The generated Compose file publishes `2456-2457/udp`; also allow these ports in ufw and your provider firewall. Mods using custom RPC may need UDP 2458 as well."
+        "a": "Valheim uses UDP 2456 for game traffic and UDP 2457 for the Steam query port when the server runs on 2456. The generated Compose file publishes `2456-2457/udp`; also allow these ports in ufw and your provider firewall. Mods using custom RPC may need UDP 2458 as well. With `CROSSPLAY=true` traffic is relayed through PlayFab and port forwarding is not required."
       },
       {
         "q": "How do I restore a world from the Docker backups?",
@@ -2366,7 +2362,7 @@
       "hammer": "Hammer Mode"
     },
     "presetFlags": {
-      "normal": "No flags needed",
+      "normal": "-preset normal (explicit reset)",
       "casual": "-preset casual",
       "easy": "-preset easy",
       "hard": "-preset hard",
@@ -2437,9 +2433,17 @@
       "fire": {
         "label": "Fire Spread Outside Ashlands",
         "hint": "Allows fire to spread outside the Ashlands biome."
+      },
+      "noportals": {
+        "label": "Disable Portals",
+        "hint": "Disables all portals in the world."
+      },
+      "teleportall": {
+        "label": "Teleport All",
+        "hint": "Allows teleporting all items, including ore and metals, through portals."
       }
     },
-    "note": "-preset and individual -modifier flags are applied to the world save on boot and override in-game defaults. Restart the server after changing them.",
+    "note": "-preset and individual -modifier flags are applied to the world save on boot and override in-game defaults. Modifiers persist in the world; use explicit -preset normal or the in-game menu to reset. Restart the server after changing them.",
     "output": {
       "title": "Generated Flags",
       "tabs": {
@@ -2450,7 +2454,7 @@
       "emptyCli": "# Vanilla defaults — no -preset or -modifier flags needed",
       "hints": {
         "cli": "Append to valheim_server.x86_64 (Linux) or valheim_server.exe (Windows).",
-        "docker": "Paste into environment: of lloesche/valheim-server docker-compose.yml — -crossplay is included for Xbox / PlayFab players."
+        "docker": "Paste into environment: of ghcr.io/community-valheim-tools/valheim-server docker-compose.yml — toggle Crossplay to add -crossplay."
       },
       "summary": {
         "preset": "Preset",
@@ -2478,13 +2482,17 @@
       },
       {
         "q": "Where do I put SERVER_ARGS in Docker?",
-        "a": "In the `lloesche/valheim-server` `docker-compose.yml`, add the generated line under the service's `environment:` block, for example `SERVER_ARGS=\"-crossplay -modifier portals casual\"`. Quote the value so the whole argument string is passed to `valheim_server`; then run `docker compose up -d` to recreate the container."
+        "a": "In the `ghcr.io/community-valheim-tools/valheim-server` `docker-compose.yml`, add the generated line under the service's `environment:` block, for example `SERVER_ARGS=\"-crossplay -modifier portals casual\"`. Quote the value so the whole argument string is passed to `valheim_server`; then run `docker compose up -d` to recreate the container."
       },
       {
         "q": "How do I reset world modifiers back to default?",
-        "a": "Remove every `-preset`, `-modifier` and `-setkey` flag (or pick Normal (Default)) and restart the server. The next boot writes default modifiers back into the world save; keep the rest of your launch arguments such as `-name`, `-world` and `-password` unchanged."
+        "a": "World modifiers are stored inside the world save, so simply removing `-preset`, `-modifier` and `-setkey` flags may not reset them. For a reliable reset either launch once with an explicit `-preset normal` (the generator outputs it when Normal is selected) or reset modifiers in the in-game world modifier menu. Keep `-name`, `-world` and `-password` unchanged."
       }
-    ]
+    ],
+    "crossplay": {
+      "label": "Crossplay (Docker SERVER_ARGS)",
+      "hint": "Add -crossplay to the Docker SERVER_ARGS output. Crossplay routes traffic through PlayFab relay and does not require port forwarding."
+    }
   },
   "palworldRconRestBuilder": {
     "meta": {
@@ -2797,15 +2805,15 @@
       "title": "Server launch output",
       "tabsLabel": "Output format",
       "tabs": {
-        "headless": "start_headless_server.sh",
+        "headless": "start_server.sh",
         "docker": "Docker (memory & args)"
       },
       "copy": "Copy",
       "copied": "Copied!",
       "copyFailed": "Copy failed",
       "download": "Download",
-      "headlessNote": "Save as start_headless_server.sh beside valheim_server.x86_64 and chmod +x it. Keep -crossplay only when console players need to join.",
-      "dockerNote": "Use with lloesche/valheim-server. mem_limit matches the recommended RAM; SERVER_ARGS carries -crossplay when enabled."
+      "headlessNote": "Save as start_server.sh beside valheim_server.x86_64 and chmod +x it. Keep -crossplay only when console players need to join.",
+      "dockerNote": "Use with ghcr.io/community-valheim-tools/valheim-server. mem_limit matches the recommended RAM; SERVER_ARGS carries -crossplay when enabled."
     },
     "faq": [
       {
@@ -2822,7 +2830,7 @@
       },
       {
         "q": "How does -crossplay change Valheim server traffic?",
-        "a": "With -crossplay enabled, Valheim relays multiplayer traffic through PlayFab backend services so Xbox and Microsoft Store players can join Steam worlds. The server still listens on UDP 2456–2457, but crossplay adds relay overhead and can increase latency or bandwidth use depending on player locations. Leave -crossplay off for Steam-only groups, and keep 10 Mbps+ upload even on a Crossplay server."
+        "a": "With -crossplay enabled, Valheim relays multiplayer traffic through PlayFab, so port forwarding is not required and Xbox and Microsoft Store players can join Steam worlds. Crossplay adds relay overhead and can increase latency or bandwidth use depending on player locations. Leave -crossplay off for Steam-only groups, and keep 10 Mbps+ upload even on a Crossplay server."
       }
     ]
   },
@@ -3995,7 +4003,8 @@
       "gameTcp": "Game — TCP (--transport tcp)",
       "kenshiRcon": "RCON — example port (Meitou has no default)",
       "kenshiWebAdmin": "Web admin — example port (Meitou has no default)",
-      "zomboidRcon": "Project Zomboid RCON — admin only (optional)"
+      "zomboidRcon": "Project Zomboid RCON — admin only (optional)",
+      "valheimRpc": "Only for mods with RPC (game port + 2)"
     },
     "ui": {
       "setupHeading": "Game preset & network",
@@ -4008,7 +4017,7 @@
       "rulesHint": "Toggle each port on or off. You can edit the port or range, protocol and rule name, and add custom rows.",
       "ruleName": "Rule name",
       "portLabel": "Port / range",
-      "portPlaceholder": "25565 or 2456-2458",
+      "portPlaceholder": "25565 or 2456-2457",
       "protocolLabel": "Protocol",
       "protocols": {
         "tcp": "TCP",
@@ -4018,7 +4027,7 @@
       "enableRule": "Enable {name}",
       "removeRule": "Remove {name}",
       "addRule": "Add custom port",
-      "invalidPort": "Enter a port from 1 to 65535 or a range like 2456-2458.",
+      "invalidPort": "Enter a port from 1 to 65535 or a range like 2456-2457.",
       "ruleFallback": "Port {port}",
       "noRulesYet": "No port rules yet — add a custom port to start.",
       "emptyRules": "No enabled ports. Toggle a port on or add a custom row.",

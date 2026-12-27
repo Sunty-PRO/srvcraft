@@ -9,20 +9,13 @@ export type ValheimPreset =
   | 'immersive'
   | 'hammer';
 
-export type ValheimCombat =
-  | 'default'
-  | 'veryeasy'
-  | 'easy'
-  | 'normal'
-  | 'hard'
-  | 'veryhard';
+export type ValheimCombat = 'default' | 'veryeasy' | 'easy' | 'hard' | 'veryhard';
 
 export type ValheimDeathPenalty =
   | 'default'
   | 'casual'
   | 'veryeasy'
   | 'easy'
-  | 'normal'
   | 'hard'
   | 'hardcore';
 
@@ -30,21 +23,13 @@ export type ValheimResources =
   | 'default'
   | 'muchless'
   | 'less'
-  | 'normal'
   | 'more'
   | 'muchmore'
   | 'most';
 
-export type ValheimRaids =
-  | 'default'
-  | 'none'
-  | 'muchless'
-  | 'less'
-  | 'normal'
-  | 'more'
-  | 'muchmore';
+export type ValheimRaids = 'default' | 'none' | 'muchless' | 'less' | 'more' | 'muchmore';
 
-export type ValheimPortals = 'default' | 'casual' | 'normal' | 'hard' | 'veryhard';
+export type ValheimPortals = 'default' | 'casual' | 'hard' | 'veryhard';
 
 export interface ValheimConfig {
   serverName: string;
@@ -348,7 +333,7 @@ export function generateDockerCompose(cfg: ValheimConfig, toolUrl?: string): str
   const lines: string[] = [
     'services:',
     '  valheim:',
-    '    image: lloesche/valheim-server:latest',
+    '    image: ghcr.io/community-valheim-tools/valheim-server:latest',
     '    ports:',
     `      - "${port}-${port + 1}:${port}-${port + 1}/udp"`,
     '    environment:',
@@ -357,6 +342,7 @@ export function generateDockerCompose(cfg: ValheimConfig, toolUrl?: string): str
     '      - ./config:/config',
     '      - ./data:/opt/valheim',
     '    restart: unless-stopped',
+    '    stop_grace_period: 2m',
   ];
 
   return addHashAttribution(`${lines.join('\n')}\n`, toolUrl);

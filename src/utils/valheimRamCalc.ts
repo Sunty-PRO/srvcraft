@@ -130,7 +130,7 @@ export function generateValheimStartScript(
     `# Profile: ${players} players | ${MODDING_LABEL[input.modding]} | ${WORLD_LABEL[input.world]}`,
     'export SteamAppId=892970',
     'export SteamGameId=892970',
-    'export LD_LIBRARY_PATH="./linux64:$LD_LIBRARY_PATH"',
+    'export LD_LIBRARY_PATH="./linux64:${LD_LIBRARY_PATH:-}"',
     '',
     './valheim_server.x86_64 -nographics -batchmode \\',
     '  -name "SrvCraft Valheim" \\',
@@ -150,29 +150,37 @@ export function generateValheimDockerConfig(
   vcpu: number,
   toolUrl?: string,
 ): string {
-  const serverArgs = input.crossplay ? '-public 1 -crossplay' : '-public 1';
+  const lines = [
+    '# ghcr.io/community-valheim-tools/valheim-server sizing from SrvCraft',
+    `# Recommended: ${recommendedRamGb} GB RAM | ${uploadBandwidthMbps} Mbps upload | ${vcpu} vCPU`,
+    'services:',
+    '  valheim:',
+    '    image: ghcr.io/community-valheim-tools/valheim-server:latest',
+    '    container_name: valheim',
+    `    mem_limit: ${recommendedRamGb}g`,
+    '    ports:',
+    '      - "2456-2457:2456-2457/udp"',
+    '    environment:',
+    '      SERVER_NAME: "SrvCraft Valheim"',
+    '      WORLD_NAME: "Dedicated"',
+    '      SERVER_PASS: "CHANGE_ME_LONG_PASSWORD"',
+    '      SERVER_PORT: "2456"',
+    '      SERVER_PUBLIC: "true"',
+  ];
 
-  return addHashAttribution(
-    [
-      '# lloesche/valheim-server sizing from SrvCraft',
-      `# Recommended: ${recommendedRamGb} GB RAM | ${uploadBandwidthMbps} Mbps upload | ${vcpu} vCPU`,
-      'services:',
-      '  valheim:',
-      '    image: lloesche/valheim-server:latest',
-      '    container_name: valheim',
-      `    mem_limit: ${recommendedRamGb}g`,
-      '    ports:',
-      '      - "2456-2457:2456-2457/udp"',
-      '    environment:',
-      '      SERVER_NAME: "SrvCraft Valheim"',
-      '      WORLD_NAME: "Dedicated"',
-      '      SERVER_PASS: "CHANGE_ME_LONG_PASSWORD"',
-      '      SERVER_PUBLIC: "true"',
-      `      SERVER_ARGS: "${serverArgs}"`,
-      '    restart: unless-stopped',
-    ].join('\n'),
-    toolUrl,
+  if (input.crossplay) {
+    lines.push('      SERVER_ARGS: "-crossplay"');
+  }
+
+  lines.push(
+    '    volumes:',
+    '      - ./config:/config',
+    '      - ./data:/opt/valheim',
+    '    restart: unless-stopped',
+    '    stop_grace_period: 2m',
   );
+
+  return addHashAttribution(lines.join('\n'), toolUrl);
 }
 
 export function calculateValheimRam(

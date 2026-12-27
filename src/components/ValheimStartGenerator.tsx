@@ -49,7 +49,6 @@ const COMBAT_OPTIONS: readonly ValheimCombat[] = [
   'default',
   'veryeasy',
   'easy',
-  'normal',
   'hard',
   'veryhard',
 ];
@@ -59,7 +58,6 @@ const DEATH_PENALTY_OPTIONS: readonly ValheimDeathPenalty[] = [
   'casual',
   'veryeasy',
   'easy',
-  'normal',
   'hard',
   'hardcore',
 ];
@@ -68,7 +66,6 @@ const RESOURCE_OPTIONS: readonly ValheimResources[] = [
   'default',
   'muchless',
   'less',
-  'normal',
   'more',
   'muchmore',
   'most',
@@ -79,7 +76,6 @@ const RAID_OPTIONS: readonly ValheimRaids[] = [
   'none',
   'muchless',
   'less',
-  'normal',
   'more',
   'muchmore',
 ];
@@ -87,7 +83,6 @@ const RAID_OPTIONS: readonly ValheimRaids[] = [
 const PORTAL_OPTIONS: readonly ValheimPortals[] = [
   'default',
   'casual',
-  'normal',
   'hard',
   'veryhard',
 ];

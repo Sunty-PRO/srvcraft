@@ -12,7 +12,7 @@ const steamCmdCode = [
 const dockerComposeCode = [
   'services:',
   '  valheim:',
-  '    image: lloesche/valheim-server:latest',
+  '    image: ghcr.io/community-valheim-tools/valheim-server:latest',
   '    container_name: valheim',
   '    ports:',
   '      - "2456-2457:2456-2457/udp"',
@@ -112,11 +112,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'docker-compose',
-      text: 'Option B — Docker Compose with lloesche/valheim-server',
+      text: 'Option B — Docker Compose with community-valheim-tools/valheim-server',
     },
     {
       type: 'paragraph',
-      text: 'The `lloesche/valheim-server` image bundles SteamCMD, scheduled world backups, BepInEx mod support and the server process itself. It stores configuration and backups in `/config` and server files plus world saves in `/opt/valheim`; mount both so worlds survive container recreation and image updates.',
+      text: 'The `ghcr.io/community-valheim-tools/valheim-server` image bundles SteamCMD, scheduled world backups, BepInEx mod support and the server process itself. It stores configuration and backups in `/config` and server files plus world saves in `/opt/valheim`; mount both so worlds survive container recreation and image updates.',
     },
     {
       type: 'code',
@@ -179,7 +179,7 @@ const content: GuideContent = {
       items: [
         '`-modifier portals casual` lets players carry metal ore and ingots through portals — the most popular quality-of-life change for co-op servers.',
         '`-modifier resources more` gives 1.5x resource drops. Use `muchmore` for 2x, `most` for 3x, `less` for 0.75x or `muchless` for 0.5x.',
-        '`-modifier combat`, `-modifier deathpenalty`, `-modifier raids` and `-modifier portals` accept values such as `easy`, `normal`, `hard`, `hardcore` or `casual` depending on the modifier.',
+        '`-modifier combat` accepts `veryeasy`, `easy`, `hard`, `veryhard`; `-modifier deathpenalty` accepts `casual`, `veryeasy`, `easy`, `hard`, `hardcore`; `-modifier resources` accepts `muchless`, `less`, `more`, `muchmore`, `most`; `-modifier raids` accepts `none`, `muchless`, `less`, `more`, `muchmore`; `-modifier portals` accepts `casual`, `hard`, `veryhard`. There is no `normal` value for individual modifiers — use `-preset normal` for the full default.',
         '`-preset casual`, `-preset hard`, `-preset hardcore`, `-preset immersive` and `-preset hammer` apply a full set of modifiers; explicit `-modifier` flags let you adjust individual values.',
         '`-crossplay` allows Xbox and Microsoft Store players to join via PlayFab instead of Steam. Leave it off if your community is Steam-only, and test joining before announcing the server as crossplay.',
       ],
@@ -189,6 +189,12 @@ const content: GuideContent = {
       filename: 'start_server.sh',
       lang: 'bash',
       code: startServerCode,
+    },
+    {
+      type: 'callout',
+      variant: 'warning',
+      title: 'Edit a copy of the start script',
+      text: 'Steam updates overwrite the original `start_headless_server.bat` and `start_server.sh` shipped with the dedicated server. Keep your own copy (for example `start_server_custom.sh` or `start_server_custom.bat`) and point systemd or your launch shortcut at that copy, or your modifiers and credentials will be lost after an update.',
     },
     {
       type: 'toolCard',
@@ -347,11 +353,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'docker-compose',
-      text: 'Вариант B — Docker Compose с lloesche/valheim-server',
+      text: 'Вариант B — Docker Compose с community-valheim-tools/valheim-server',
     },
     {
       type: 'paragraph',
-      text: 'Образ `lloesche/valheim-server` объединяет SteamCMD, бэкапы мира по расписанию, поддержку модов BepInEx и сам сервер. Конфигурация и бэкапы хранятся в `/config`, а файлы сервера и сохранения мира — в `/opt/valheim`. Смонтируйте оба каталога, чтобы миры переживали пересоздание контейнера и обновления образа.',
+      text: 'Образ `ghcr.io/community-valheim-tools/valheim-server` объединяет SteamCMD, бэкапы мира по расписанию, поддержку модов BepInEx и сам сервер. Конфигурация и бэкапы хранятся в `/config`, а файлы сервера и сохранения мира — в `/opt/valheim`. Смонтируйте оба каталога, чтобы миры переживали пересоздание контейнера и обновления образа.',
     },
     {
       type: 'code',
@@ -414,7 +420,7 @@ const content: GuideContent = {
       items: [
         '`-modifier portals casual` позволяет переносить руду и слитки металлов через порталы — самое популярное улучшение удобства для кооперативных серверов.',
         '`-modifier resources more` даёт 1,5x добычи ресурсов. `muchmore` — 2x, `most` — 3x, `less` — 0,75x, `muchless` — 0,5x.',
-        '`-modifier combat`, `-modifier deathpenalty`, `-modifier raids` и `-modifier portals` принимают значения вроде `easy`, `normal`, `hard`, `hardcore` или `casual` в зависимости от модификатора.',
+        '`-modifier combat` принимает `veryeasy`, `easy`, `hard`, `veryhard`; `-modifier deathpenalty` — `casual`, `veryeasy`, `easy`, `hard`, `hardcore`; `-modifier resources` — `muchless`, `less`, `more`, `muchmore`, `most`; `-modifier raids` — `none`, `muchless`, `less`, `more`, `muchmore`; `-modifier portals` — `casual`, `hard`, `veryhard`. Значения `normal` для отдельных модификаторов нет — используйте `-preset normal` для полного сброса к стандарту.',
         '`-preset casual`, `-preset hard`, `-preset hardcore`, `-preset immersive` и `-preset hammer` задают полный набор модификаторов; явные флаги `-modifier` позволяют скорректировать отдельные значения.',
         '`-crossplay` разрешает игрокам с Xbox и Microsoft Store подключаться через PlayFab вместо Steam. Не включайте его, если ваше сообщество только в Steam, и проверьте вход до того, как объявите сервер кроссплейным.',
       ],
@@ -424,6 +430,12 @@ const content: GuideContent = {
       filename: 'start_server.sh',
       lang: 'bash',
       code: startServerCode,
+    },
+    {
+      type: 'callout',
+      variant: 'warning',
+      title: 'Редактируйте копию скрипта запуска',
+      text: 'Steam-обновления перезаписывают оригинальные `start_headless_server.bat` и `start_server.sh`, поставляемые с выделенным сервером. Держите собственную копию (например, `start_server_custom.sh` или `start_server_custom.bat`) и указывайте на неё в systemd или ярлыке запуска, иначе после обновления модификаторы и пароль потеряются.',
     },
     {
       type: 'toolCard',

@@ -101,7 +101,6 @@ const COMBAT_OPTIONS: readonly ValheimCombat[] = [
   'default',
   'veryeasy',
   'easy',
-  'normal',
   'hard',
   'veryhard',
 ];
@@ -111,7 +110,6 @@ const DEATH_PENALTY_OPTIONS: readonly ValheimDeathPenalty[] = [
   'casual',
   'veryeasy',
   'easy',
-  'normal',
   'hard',
   'hardcore',
 ];
@@ -120,7 +118,6 @@ const RESOURCE_OPTIONS: readonly ValheimResources[] = [
   'default',
   'muchless',
   'less',
-  'normal',
   'more',
   'muchmore',
   'most',
@@ -131,7 +128,6 @@ const RAID_OPTIONS: readonly ValheimRaids[] = [
   'none',
   'muchless',
   'less',
-  'normal',
   'more',
   'muchmore',
 ];
@@ -139,7 +135,6 @@ const RAID_OPTIONS: readonly ValheimRaids[] = [
 const PORTAL_OPTIONS: readonly ValheimPortals[] = [
   'default',
   'casual',
-  'normal',
   'hard',
   'veryhard',
 ];
@@ -524,6 +519,13 @@ export default function ValheimUnifiedGenerator({
     }),
     [config],
   );
+
+  const serverArgsDuplicateFlags = useMemo(() => {
+    const tokens = config.serverArgs.trim().split(/\s+/).filter(Boolean);
+    return ['-name', '-world', '-password', '-port', '-public'].filter((flag) =>
+      tokens.includes(flag),
+    );
+  }, [config.serverArgs]);
 
   const dockerServerArgs = useMemo(() => {
     const cleaned = config.serverArgs
@@ -1248,6 +1250,20 @@ export default function ValheimUnifiedGenerator({
                   >
                     {dt.fields.serverArgs.hint}
                   </p>
+                  {serverArgsDuplicateFlags.length > 0 && (
+                    <p
+                      role="alert"
+                      className="mt-2 flex items-start gap-2 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs leading-relaxed text-amber-200"
+                    >
+                      <WarningIcon />
+                      <span>
+                        {dt.fields.serverArgs.duplicateWarning.replace(
+                          '{fields}',
+                          serverArgsDuplicateFlags.join(', '),
+                        )}
+                      </span>
+                    </p>
+                  )}
                 </div>
               </section>
 

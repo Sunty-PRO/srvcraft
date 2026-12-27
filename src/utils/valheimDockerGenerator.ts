@@ -158,16 +158,28 @@ export function generateValheimDockerCompose(
     3,
   );
 
+  const adminIds = normalizeValheimIdList(config.adminIds);
+  const permittedIds = normalizeValheimIdList(config.permittedIds);
+
   const environment: Array<[string, string]> = [
     ['SERVER_NAME', config.serverName],
     ['WORLD_NAME', config.worldName],
     ['SERVER_PASS', config.serverPass],
+    ['SERVER_PORT', String(port)],
     ['SERVER_PUBLIC', config.serverPublic ? 'true' : 'false'],
     ['SERVER_ARGS', config.serverArgs.trim()],
     ['BEPINEX', config.bepinex ? 'true' : 'false'],
     ['VALHEIM_PLUS', config.valheimPlus ? 'true' : 'false'],
     ['BACKUPS', config.backups ? 'true' : 'false'],
   ];
+
+  if (adminIds.length > 0) {
+    environment.push(['ADMINLIST_IDS', adminIds.join(' ')]);
+  }
+
+  if (permittedIds.length > 0) {
+    environment.push(['PERMITTEDLIST_IDS', permittedIds.join(' ')]);
+  }
 
   if (config.backups) {
     environment.push(['BACKUPS_CRON', config.backupsCron.trim() || '0 */6 * * *']);
@@ -193,7 +205,7 @@ export function generateValheimDockerCompose(
   const lines: string[] = [
     'services:',
     '  valheim:',
-    '    image: lloesche/valheim-server:latest',
+    '    image: ghcr.io/community-valheim-tools/valheim-server:latest',
     '    container_name: valheim',
     '    ports:',
     `      - "${port}-${port + 1}:${port}-${port + 1}/udp"`,

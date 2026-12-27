@@ -26,10 +26,11 @@ const folderCheckCode = [
 const dockerComposeCode = [
   'services:',
   '  valheim:',
-  '    image: lloesche/valheim-server:latest',
+  '    image: ghcr.io/community-valheim-tools/valheim-server:latest',
   '    container_name: valheim',
   '    ports:',
-  '      - "2456-2458:2456-2458/udp"',
+  '      - "2456-2457:2456-2457/udp"',
+  '      # - "2458:2458/udp"  # only for mods with RPC (game port + 2)',
   '    environment:',
   '      SERVER_NAME: "SrvCraft Valheim"',
   '      WORLD_NAME: "Midgard"',
@@ -146,7 +147,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The `lloesche/valheim-server` image manages BepInEx for you. Set `BEPINEX: "true"` (do not enable `VALHEIM_PLUS` at the same time), mount `/config` and `/opt/valheim`, and place plugins on the host under `./config/bepinex/plugins/`. The container installs/updates BepInExPack on start and syncs plugins and patchers from `/config` into the server directory. The sync is one-way, so remove a plugin from `./config/bepinex/plugins/` and restart to uninstall it.',
+      text: 'The `ghcr.io/community-valheim-tools/valheim-server` image manages BepInEx for you. Set `BEPINEX: "true"` (do not enable `VALHEIM_PLUS` at the same time), mount `/config` and `/opt/valheim`, and place plugins on the host under `./config/bepinex/plugins/`. The container installs/updates BepInExPack on start and syncs plugins and patchers from `/config` into the server directory. The sync is one-way, so remove a plugin from `./config/bepinex/plugins/` and restart to uninstall it.',
     },
     {
       type: 'code',
@@ -334,7 +335,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Образ `lloesche/valheim-server` сам управляет BepInEx. Задайте `BEPINEX: "true"` (не включайте одновременно `VALHEIM_PLUS`), смонтируйте `/config` и `/opt/valheim` и кладите плагины на хосте в `./config/bepinex/plugins/`. Контейнер устанавливает и обновляет BepInExPack при старте и синхронизирует плагины и патчеры из `/config` в каталог сервера. Синхронизация односторонняя: чтобы удалить плагин, уберите его из `./config/bepinex/plugins/` и перезапустите контейнер.',
+      text: 'Образ `ghcr.io/community-valheim-tools/valheim-server` сам управляет BepInEx. Задайте `BEPINEX: "true"` (не включайте одновременно `VALHEIM_PLUS`), смонтируйте `/config` и `/opt/valheim` и кладите плагины на хосте в `./config/bepinex/plugins/`. Контейнер устанавливает и обновляет BepInExPack при старте и синхронизирует плагины и патчеры из `/config` в каталог сервера. Синхронизация односторонняя: чтобы удалить плагин, уберите его из `./config/bepinex/plugins/` и перезапустите контейнер.',
     },
     {
       type: 'code',

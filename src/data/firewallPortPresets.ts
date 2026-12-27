@@ -19,6 +19,7 @@ export type FirewallRuleNameKey =
   | 'kenshiRcon'
   | 'query'
   | 'valheimGame'
+  | 'valheimRpc'
   | 'game'
   | 'gameTcp'
   | 'directSteam'
@@ -54,7 +55,10 @@ export const FIREWALL_PORT_PRESETS: readonly FirewallGamePreset[] = [
   },
   {
     id: 'valheim',
-    rules: [{ key: 'valheimGame', ports: '2456-2458', protocol: 'udp', enabled: true }],
+    rules: [
+      { key: 'valheimGame', ports: '2456-2457', protocol: 'udp', enabled: true },
+      { key: 'valheimRpc', ports: '2458', protocol: 'udp', enabled: false },
+    ],
   },
   {
     id: 'project-zomboid',

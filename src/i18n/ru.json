@@ -181,7 +181,7 @@
         "badge": "Docker Compose",
         "title": "Генератор Docker Compose и списков доступа",
         "output": "docker-compose.yml",
-        "description": "Готовый docker-compose.yml (lloesche/valheim-server) с автобэкапами, BepInEx, вебхуками Discord и файлами adminlist.txt."
+        "description": "Готовый docker-compose.yml (ghcr.io/community-valheim-tools/valheim-server) с бэкапами, BepInEx, вебхуками Discord и adminlist.txt."
       },
       "worldModifiers": {
         "badge": "Флаги -modifier",
@@ -192,7 +192,7 @@
       "ramCalculator": {
         "badge": "RAM и сеть",
         "title": "Калькулятор RAM и канала сети",
-        "output": "start_headless_server.sh / docker",
+        "output": "start_server.sh / docker",
         "description": "Расчёт ОЗУ, минимального исходящего канала (Мбит/с) и vCPU для выделенного сервера Valheim под кооператив, BepInEx и крупные базы."
       }
     },
@@ -1262,7 +1262,7 @@
   "valheimGenerator": {
     "meta": {
       "title": "Генератор скрипта запуска и модификаторов мира Valheim — SrvCraft",
-      "description": "Создайте start_server.sh, start_server.bat или docker-compose.yml для выделенного сервера Valheim с модификаторами мира, кроссплеем, интервалами бэкапов и путём сохранений. Копируйте или скачивайте файлы."
+      "description": "Создайте start_server.sh, start_server.bat или docker-compose.yml для сервера Valheim с модификаторами, кроссплеем и бэкапами."
     },
     "title": "Скрипт запуска и модификаторы мира Valheim",
     "description": "Настройте выделенный сервер Valheim, выберите модификаторы мира или быстрый пресет и получите готовый start_server.sh, start_server.bat или docker-compose.yml.",
@@ -1291,7 +1291,7 @@
       "publicServer": "Публичный сервер",
       "publicServerHint": "Показывать сервер в игровом списке серверов. Отключите для приватного сервера.",
       "crossplay": "Кроссплей (PlayFab)",
-      "crossplayHint": "Разрешить вход игрокам с Xbox и Microsoft Store через PlayFab вместо Steam."
+      "crossplayHint": "Разрешает игрокам Xbox и Microsoft Store подключаться через PlayFab relay; в режиме кроссплея проброс портов не требуется."
     },
     "validation": {
       "passwordTooShort": "Valheim требует пароль длиной не менее 5 символов.",
@@ -1319,7 +1319,6 @@
         "default": "По умолчанию (из пресета)",
         "veryeasy": "Очень легко",
         "easy": "Легко",
-        "normal": "Обычно",
         "hard": "Сложно",
         "veryhard": "Очень сложно"
       },
@@ -1328,7 +1327,6 @@
         "casual": "Казуальный (без потери навыков)",
         "veryeasy": "Очень легко",
         "easy": "Легко",
-        "normal": "Обычно",
         "hard": "Сложно",
         "hardcore": "Хардкор"
       },
@@ -1336,7 +1334,6 @@
         "default": "По умолчанию (из пресета)",
         "muchless": "Гораздо меньше (0.5x)",
         "less": "Меньше (0.75x)",
-        "normal": "Обычно (1x)",
         "more": "Больше (1.5x)",
         "muchmore": "Гораздо больше (2x)",
         "most": "Максимум (3x)"
@@ -1346,14 +1343,12 @@
         "none": "Нет",
         "muchless": "Гораздо реже",
         "less": "Реже",
-        "normal": "Обычно",
         "more": "Чаще",
         "muchmore": "Гораздо чаще"
       },
       "portalOptions": {
         "default": "По умолчанию (из пресета)",
         "casual": "Казуальный (руда через порталы)",
-        "normal": "Обычно",
         "hard": "Сложно",
         "veryhard": "Очень сложно"
       },
@@ -1415,7 +1410,7 @@
       },
       {
         "q": "Какие UDP-порты открыть для выделенного сервера Valheim и как работает -crossplay?",
-        "a": "Откройте UDP 2456–2457: 2456 — игровой порт по умолчанию, а 2457 — следующий за ним query-порт. На некоторых роутерах и хостингах может понадобиться и UDP 2458, поэтому диапазон 2456–2458/udp закрывает все три порта. Флаг `-crossplay` переключает сервер со Steam на PlayFab, чтобы игроки с Xbox и Microsoft Store могли заходить вместе со Steam-игроками: они подключаются по коду приглашения из лога сервера, а те же UDP-порты должны быть проброшены."
+        "a": "Откройте UDP 2456-2457: 2456 — стандартный игровой порт, 2457 — query-порт на единицу выше. UDP 2458 (игровой порт + 2) нужен только модам с собственным RPC. При `-crossplay` Valheim передаёт мультиплеерный трафик через PlayFab, поэтому проброс портов не требуется — игроки подключаются по коду из лога сервера, по публичному IP и порту или через браузер серверов, но локальный/loopback IP в режиме кроссплея не работает. Для Steam-only прямых подключений оставляйте кроссплей выключенным."
       },
       {
         "q": "Почему сервер Valheim не запускается с ошибкой пароля?",
@@ -2049,7 +2044,7 @@
   "valheimDockerGenerator": {
     "meta": {
       "title": "Генератор Docker Compose и списков доступа Valheim — SrvCraft",
-      "description": "Готовый docker-compose.yml (lloesche/valheim-server) с автобэкапами, BepInEx, вебхуками Discord, adminlist.txt и permittedlist.txt."
+      "description": "Готовый docker-compose.yml (ghcr.io/community-valheim-tools/valheim-server) с автобэкапами, BepInEx, вебхуками Discord и adminlist."
     },
     "quickPresets": {
       "label": "Быстрые пресеты",
@@ -2087,7 +2082,8 @@
       "serverArgs": {
         "label": "SERVER_ARGS",
         "placeholder": "-crossplay -modifier portals casual -modifier resources more",
-        "hint": "Дополнительные аргументы Valheim: -crossplay, -modifier portals casual, -modifier resources more и другие."
+        "hint": "Дополнительные аргументы Valheim: -crossplay, -modifier portals casual, -modifier resources more и другие.",
+        "duplicateWarning": "SERVER_ARGS содержит {fields} — эти флаги дублируют поля формы выше. Уберите их из SERVER_ARGS, чтобы избежать конфликта значений."
       },
       "bepinex": {
         "label": "BEPINEX",
@@ -2134,12 +2130,12 @@
       "adminIds": {
         "label": "ID админов → adminlist.txt",
         "placeholder": "76561198012345678\nSteam_76561198012345678",
-        "hint": "По одному SteamID64 или PlayFab ID на строку. Пробелы обрезаются, дубликаты удаляются."
+        "hint": "По одному SteamID64 или PlayFab ID на строку. Непустой список передаётся как ADMINLIST_IDS (через пробел) и переопределяет ./config/adminlist.txt."
       },
       "permittedIds": {
         "label": "Разрешённые ID → permittedlist.txt",
         "placeholder": "76561198012345678\nXbox_2535412345678901",
-        "hint": "По одному ID на строку. Непустой список переводит сервер в режим белого списка — добавьте туда и админов."
+        "hint": "По одному ID на строку. Передаётся как PERMITTEDLIST_IDS (через пробел) и переопределяет ./config/permittedlist.txt. Непустой список включает режим только по белому списку — добавьте туда и админов."
       }
     },
     "validation": {
@@ -2162,15 +2158,15 @@
     "faq": [
       {
         "q": "Куда класть adminlist.txt и permittedlist.txt в Docker-томах?",
-        "a": "В `lloesche/valheim-server` папка `./config` с хоста монтируется в `/config` контейнера, поэтому создавайте и редактируйте `./config/adminlist.txt` и `./config/permittedlist.txt` рядом с `./config/worlds_local/`. В каждом файле по одному SteamID64 или PlayFab ID с префиксом на строку; изменения подхватываются на лету, а непустой `permittedlist.txt` переводит сервер в режим белого списка — не забудьте включить туда админов."
+        "a": "В `ghcr.io/community-valheim-tools/valheim-server` хостовый каталог `./config` смонтирован в `/config` внутри контейнера, поэтому создайте или правьте `./config/adminlist.txt` и `./config/permittedlist.txt` рядом с `./config/worlds_local/`. Генератор также передаёт непустые списки переменными `ADMINLIST_IDS` / `PERMITTEDLIST_IDS`, которые переопределяют файлы. Непустой permittedlist.txt включает режим только по белому списку — не забудьте добавить туда админов."
       },
       {
-        "q": "Как работает BEPINEX=true в lloesche/valheim-server?",
+        "q": "Как работает BEPINEX=true в ghcr.io/community-valheim-tools/valheim-server?",
         "a": "При `BEPINEX: \"true\"` контейнер устанавливает или обновляет BepInExPack_Valheim и при старте синхронизирует плагины из `./config/bepinex/plugins` в каталог сервера. Оставьте `VALHEIM_PLUS: \"false\"` (не включайте оба флага), перезапускайте сервер после добавления модов и ставьте одинаковые версии модов всем игрокам — клиенты Xbox/Microsoft Store в кроссплее обычно не могут зайти на сервер с модами."
       },
       {
         "q": "Какие UDP-порты использует Valheim и что открывать?",
-        "a": "Valheim использует UDP 2456 для игрового трафика и UDP 2457 для Steam query, когда сервер работает на 2456. Сгенерированный Compose публикует `2456-2457/udp`; откройте эти порты также в ufw и файрволе провайдера. Модам с собственным RPC может понадобиться UDP 2458."
+        "a": "Valheim использует UDP 2456 для игрового трафика и UDP 2457 для Steam query, когда сервер работает на 2456. Сгенерированный Compose публикует `2456-2457/udp`; откройте эти порты также в ufw и файрволе провайдера. Модам с собственным RPC может понадобиться UDP 2458. При `CROSSPLAY=true` трафик идёт через PlayFab relay, поэтому проброс портов не требуется."
       },
       {
         "q": "Как восстановить мир из Docker-бэкапов?",
@@ -2366,7 +2362,7 @@
       "hammer": "Режим молота"
     },
     "presetFlags": {
-      "normal": "Флаги не нужны",
+      "normal": "-preset normal (явный сброс)",
       "casual": "-preset casual",
       "easy": "-preset easy",
       "hard": "-preset hard",
@@ -2437,9 +2433,17 @@
       "fire": {
         "label": "Распространение огня вне Ашленда",
         "hint": "Позволяет огню распространяться за пределами биома Ашленд."
+      },
+      "noportals": {
+        "label": "Отключить порталы",
+        "hint": "Полностью отключает порталы в мире."
+      },
+      "teleportall": {
+        "label": "Телепорт всего",
+        "hint": "Позволяет переносить через порталы все предметы, включая руду и металлы."
       }
     },
-    "note": "Флаги -preset и отдельные -modifier применяются к сохранению мира при запуске и переопределяют настройки игры по умолчанию. После изменения флагов перезапустите сервер.",
+    "note": "Флаги -preset и отдельные -modifier применяются к сохранению мира при запуске и переопределяют настройки игры по умолчанию. Модификаторы сохраняются в мире; для сброса используйте явный -preset normal или игровое меню. После изменения флагов перезапустите сервер.",
     "output": {
       "title": "Сгенерированные флаги",
       "tabs": {
@@ -2450,7 +2454,7 @@
       "emptyCli": "# Ванильные значения по умолчанию — флаги -preset и -modifier не нужны",
       "hints": {
         "cli": "Добавьте в конец команды запуска valheim_server.x86_64 (Linux) или valheim_server.exe (Windows).",
-        "docker": "Вставьте в блок environment: файла docker-compose.yml для lloesche/valheim-server — -crossplay добавлен для игроков Xbox / PlayFab."
+        "docker": "Вставьте в блок environment: файла docker-compose.yml для ghcr.io/community-valheim-tools/valheim-server — включите переключатель Crossplay, чтобы добавить -crossplay."
       },
       "summary": {
         "preset": "Пресет",
@@ -2478,13 +2482,17 @@
       },
       {
         "q": "Куда вставить SERVER_ARGS в Docker?",
-        "a": "В `docker-compose.yml` для `lloesche/valheim-server` добавьте сгенерированную строку в блок `environment:` сервиса, например `SERVER_ARGS=\"-crossplay -modifier portals casual\"`. Заключите значение в кавычки, чтобы вся строка аргументов передалась в `valheim_server`, затем выполните `docker compose up -d`, чтобы пересоздать контейнер."
+        "a": "В `docker-compose.yml` для `ghcr.io/community-valheim-tools/valheim-server` добавьте сгенерированную строку в блок `environment:` сервиса, например `SERVER_ARGS=\"-crossplay -modifier portals casual\"`. Заключите значение в кавычки, чтобы вся строка аргументов передалась в `valheim_server`, затем выполните `docker compose up -d`, чтобы пересоздать контейнер."
       },
       {
         "q": "Как вернуть модификаторы мира к значениям по умолчанию?",
-        "a": "Удалите все флаги `-preset`, `-modifier` и `-setkey` (или выберите Normal (Default)) и перезапустите сервер. При следующем запуске в сохранение мира запишутся стандартные модификаторы; остальные аргументы запуска вроде `-name`, `-world` и `-password` не трогайте."
+        "a": "Модификаторы мира сохраняются внутри сохранения мира, поэтому простое удаление флагов `-preset`, `-modifier` и `-setkey` может их не сбросить. Для надёжного сброса запустите сервер один раз с явным `-preset normal` (генератор выводит его при выборе Normal) или сбросьте модификаторы в игровом меню мира. Флаги `-name`, `-world` и `-password` не меняйте."
       }
-    ]
+    ],
+    "crossplay": {
+      "label": "Кроссплей (Docker SERVER_ARGS)",
+      "hint": "Добавляет -crossplay в Docker-вывод SERVER_ARGS. Кроссплей идёт через PlayFab relay и не требует проброса портов."
+    }
   },
   "palworldRconRestBuilder": {
     "meta": {
@@ -2797,15 +2805,15 @@
       "title": "Команды запуска сервера",
       "tabsLabel": "Формат вывода",
       "tabs": {
-        "headless": "start_headless_server.sh",
+        "headless": "start_server.sh",
         "docker": "Docker (память и аргументы)"
       },
       "copy": "Копировать",
       "copied": "Скопировано!",
       "copyFailed": "Ошибка копирования",
       "download": "Скачать",
-      "headlessNote": "Сохраните как start_headless_server.sh рядом с valheim_server.x86_64 и выполните chmod +x. Оставляйте -crossplay только если нужен вход с консолей.",
-      "dockerNote": "Используйте с lloesche/valheim-server. mem_limit соответствует рекомендуемому ОЗУ; SERVER_ARGS содержит -crossplay при включённом кроссплее."
+      "headlessNote": "Сохраните как start_server.sh рядом с valheim_server.x86_64 и выполните chmod +x. Оставляйте -crossplay только если нужен вход с консолей.",
+      "dockerNote": "Используйте с ghcr.io/community-valheim-tools/valheim-server. mem_limit соответствует рекомендуемому ОЗУ; SERVER_ARGS содержит -crossplay при включённом кроссплее."
     },
     "faq": [
       {
@@ -2822,7 +2830,7 @@
       },
       {
         "q": "Как -crossplay меняет трафик сервера Valheim?",
-        "a": "С флагом -crossplay Valheim передаёт мультиплеерный трафик через сервисы PlayFab, чтобы игроки Xbox и Microsoft Store могли заходить в Steam-миры. Сервер по-прежнему слушает UDP 2456–2457, но кроссплей добавляет накладные расходы relay и может повышать задержку или расход канала в зависимости от расположения игроков. Отключайте -crossplay для Steam-компании и держите от 10 Мбит/с upload даже на сервере с кроссплеем."
+        "a": "С флагом -crossplay Valheim передаёт мультиплеерный трафик через PlayFab, поэтому проброс портов не требуется, а игроки Xbox и Microsoft Store могут заходить в Steam-миры. Кроссплей добавляет накладные расходы relay и может повышать задержку или расход канала в зависимости от расположения игроков. Отключайте -crossplay для Steam-компании и держите от 10 Мбит/с upload даже на сервере с кроссплеем."
       }
     ]
   },
@@ -3995,7 +4003,8 @@
       "gameTcp": "Игра — TCP (--transport tcp)",
       "kenshiRcon": "RCON — пример порта (у Meitou нет порта по умолчанию)",
       "kenshiWebAdmin": "Веб-админка — пример порта (у Meitou нет порта по умолчанию)",
-      "zomboidRcon": "Project Zomboid RCON — только для админов (опционально)"
+      "zomboidRcon": "Project Zomboid RCON — только для админов (опционально)",
+      "valheimRpc": "Только для модов с RPC (игровой порт + 2)"
     },
     "ui": {
       "setupHeading": "Пресет игры и сеть",
@@ -4008,7 +4017,7 @@
       "rulesHint": "Включайте и отключайте порты, меняйте номер или диапазон, протокол и название правила, а также добавляйте свои строки.",
       "ruleName": "Название правила",
       "portLabel": "Порт / диапазон",
-      "portPlaceholder": "25565 или 2456-2458",
+      "portPlaceholder": "25565 или 2456-2457",
       "protocolLabel": "Протокол",
       "protocols": {
         "tcp": "TCP",
@@ -4018,7 +4027,7 @@
       "enableRule": "Включить {name}",
       "removeRule": "Удалить {name}",
       "addRule": "Добавить свой порт",
-      "invalidPort": "Укажите порт от 1 до 65535 или диапазон вроде 2456-2458.",
+      "invalidPort": "Введите порт от 1 до 65535 или диапазон вроде 2456-2457.",
       "ruleFallback": "Порт {port}",
       "noRulesYet": "Правил пока нет — добавьте свой порт, чтобы начать.",
       "emptyRules": "Нет включённых портов. Включите порт или добавьте свою строку.",

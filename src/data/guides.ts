@@ -315,11 +315,11 @@ export const GUIDES: GuideMeta[] = [
     relatedTools: ['start-generator', 'docker-compose', 'world-modifiers', 'ram-calculator'],
     officialLinks: [
       {
-        label: 'lloesche/valheim-server',
-        url: 'https://github.com/lloesche/valheim-server',
+        label: 'community-valheim-tools/valheim-server',
+        url: 'https://github.com/community-valheim-tools/valheim-server-docker',
         note: {
-          en: 'Docker image with SteamCMD updates, scheduled backups and BepInEx mod support.',
-          ru: 'Docker-образ с обновлениями через SteamCMD, бэкапами по расписанию и поддержкой модов BepInEx.',
+          en: 'Docker image (ghcr.io/community-valheim-tools/valheim-server) with SteamCMD updates, scheduled backups and BepInEx mod support.',
+          ru: 'Docker-образ (ghcr.io/community-valheim-tools/valheim-server) с обновлениями через SteamCMD, бэкапами по расписанию и поддержкой модов BepInEx.',
         },
       },
       {
@@ -352,8 +352,8 @@ export const GUIDES: GuideMeta[] = [
       ru: 'Настройка сервера Valheim: права админа, автобэкапы и кроссплей PlayFab',
     },
     summary: {
-      en: 'Manage adminlist.txt, bannedlist.txt and permittedlist.txt, tune -saveinterval and -backups flags, restore .db and .fwl world saves safely and fix crossplay join codes.',
-      ru: 'Управляйте adminlist.txt, bannedlist.txt и permittedlist.txt, настройте флаги -saveinterval и -backups, безопасно восстанавливайте .db/.fwl и исправьте коды подключения кроссплея.',
+      en: 'Manage Valheim admin lists, tune -saveinterval and -backups, restore .db/.fwl saves safely and fix crossplay join codes.',
+      ru: 'Управляйте списками админов Valheim, настройте -saveinterval и -backups, восстанавливайте .db/.fwl и чините коды кроссплея.',
     },
     tag: { en: 'Administration', ru: 'Администрирование' },
     keywords: [
@@ -376,11 +376,11 @@ export const GUIDES: GuideMeta[] = [
     relatedTools: ['start-generator', 'docker-compose'],
     officialLinks: [
       {
-        label: 'lloesche/valheim-server',
-        url: 'https://github.com/lloesche/valheim-server',
+        label: 'community-valheim-tools/valheim-server',
+        url: 'https://github.com/community-valheim-tools/valheim-server-docker',
         note: {
-          en: 'Docker image with scheduled backups, update checks and crossplay configuration.',
-          ru: 'Docker-образ с бэкапами по расписанию, проверкой обновлений и настройкой кроссплея.',
+          en: 'Docker image (ghcr.io/community-valheim-tools/valheim-server) with scheduled backups, update checks and crossplay configuration.',
+          ru: 'Docker-образ (ghcr.io/community-valheim-tools/valheim-server) с бэкапами по расписанию, проверкой обновлений и настройкой кроссплея.',
         },
       },
       {
@@ -405,8 +405,8 @@ export const GUIDES: GuideMeta[] = [
       ru: 'Моды на сервер Valheim: установка BepInEx, Thunderstore и синхронизация конфигов',
     },
     summary: {
-      en: 'Install BepInExPack_Valheim on Linux or Docker with BEPINEX=true, separate server-side and client-side mods, enforce settings with ServerSync and update after Valheim patches without corrupting saves.',
-      ru: 'Установите BepInExPack_Valheim на Linux или в Docker с BEPINEX=true, разделите серверные и клиентские моды, закрепите настройки через ServerSync и безопасно обновляйтесь после патчей Valheim.',
+      en: 'Install BepInExPack_Valheim on Linux or Docker, split server and client mods, sync configs with ServerSync and update safely.',
+      ru: 'Установите BepInExPack_Valheim на Linux или в Docker, разделите серверные и клиентские моды и обновляйтесь после патчей.',
     },
     tag: { en: 'Mods', ru: 'Моды' },
     keywords: [
