@@ -1,0 +1,12 @@
+services:
+  kenshi:
+    image: ghcr.io/vlcekm/meitou-server:latest
+    container_name: kenshi
+    restart: unless-stopped
+    ports:
+      - "27015:27015/udp"
+    environment:
+      TZ: "UTC"
+    volumes:
+      - ./kenshi:/kenshi:ro
+      - ./data:/data

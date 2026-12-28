@@ -1,0 +1,353 @@
+---
+import ToolCallout from './ToolCallout.astro';
+import type { Game } from '../data/games';
+import type { GuideBlock } from '../data/guides';
+import { renderInline } from '../utils/guideMarkup';
+import type { Lang, Translations } from '../i18n';
+
+interface Props {
+  blocks: GuideBlock[];
+  game: Game;
+  lang: Lang;
+  t: Translations;
+  idPrefix?: string;
+}
+
+const { blocks, game, lang, t, idPrefix = '' } = Astro.props;
+const basePrefix = idPrefix ? `${idPrefix}-` : '';
+---
+
+{
+  blocks.map((block, index) => {
+    const blockPrefix = `${basePrefix}${index}`;
+
+    if (block.type === 'heading') {
+      return (
+        <h2
+          id={block.id}
+          class="mt-10 scroll-mt-28 border-t border-white/[0.08] pt-8 font-display text-xl font-semibold tracking-tight text-gray-100 first:mt-0 first:border-t-0 first:pt-0 sm:text-2xl"
+        >
+          {block.text}
+        </h2>
+      );
+    }
+
+    if (block.type === 'paragraph') {
+      const isLead = idPrefix === '' && index === 0;
+      return (
+        <p
+          class:list={[
+            isLead
+              ? 'text-base leading-8 text-gray-300 sm:text-[17px]'
+              : 'mt-4 text-[15px] leading-7 text-gray-300',
+          ]}
+          set:html={renderInline(block.text)}
+        />
+      );
+    }
+
+    if (block.type === 'list') {
+      if (block.ordered) {
+        return (
+          <ol class="mt-4 list-decimal space-y-2.5 pl-5 text-[15px] leading-7 text-gray-300 marker:font-mono marker:text-xs marker:text-gray-500">
+            {block.items.map((item) => (
+              <li set:html={renderInline(item)} />
+            ))}
+          </ol>
+        );
+      }
+      return (
+        <ul class="mt-4 list-disc space-y-2.5 pl-5 text-[15px] leading-7 text-gray-300 marker:text-gray-600">
+          {block.items.map((item) => (
+            <li set:html={renderInline(item)} />
+          ))}
+        </ul>
+      );
+    }
+
+    if (block.type === 'table') {
+      return (
+        <div class="mt-5 overflow-x-auto rounded-xl border border-white/[0.10] bg-panel shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+          <table class="w-full min-w-[34rem] border-collapse text-left">
+            <thead>
+              <tr class="border-b border-white/[0.10]">
+                {block.headers.map((header) => (
+                  <th
+                    scope="col"
+                    class="px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-gray-500"
+                  >
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row) => (
+                <tr class="border-b border-white/[0.06] last:border-b-0">
+                  {row.map((cell) => (
+                    <td
+                      class="px-4 py-2.5 align-top text-[13px] leading-relaxed text-gray-300 [overflow-wrap:anywhere]"
+                      set:html={renderInline(cell)}
+                    />
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
+
+    if (block.type === 'code') {
+      const codeId = `guide-code-${blockPrefix}`;
+      const filename = block.filename ?? block.lang;
+      return (
+        <figure class="my-6 overflow-hidden rounded-xl border border-white/[0.10] bg-recessed shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+          <figcaption class="flex items-center justify-between gap-3 border-b border-white/[0.08] bg-[#16181d]/70 px-3.5 py-2">
+            <span class="flex min-w-0 items-center gap-2">
+              <span
+                class:list={['h-1.5 w-1.5 shrink-0 rounded-full', game.dot]}
+                aria-hidden="true"
+              />
+              <span class="truncate font-mono text-[11px] font-medium text-gray-300">
+                {filename}
+              </span>
+              <span class="shrink-0 rounded border border-white/[0.08] bg-white/[0.03] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-gray-500">
+                {block.lang}
+              </span>
+            </span>
+            <button
+              type="button"
+              data-copy-code
+              data-copy-target={codeId}
+              data-copied-label={t.guides.copied}
+              data-copy-failed-label={t.guides.copyFailed}
+              aria-label={`${t.guides.copyCode}: ${filename}`}
+              class="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-white/[0.10] bg-white/[0.03] px-2 py-1 font-mono text-[10px] font-medium text-gray-400 transition-colors hover:border-white/[0.18] hover:bg-surface hover:text-gray-100"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="h-3 w-3 shrink-0"
+                aria-hidden="true"
+              >
+                <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                <path d="M5 15V6a2 2 0 0 1 2-2h9"></path>
+              </svg>
+              <span data-copy-label>{t.guides.copy}</span>
+            </button>
+          </figcaption>
+          <pre class="overflow-x-auto p-4 text-[13px] leading-relaxed text-gray-200"><code id={codeId} class={`language-${block.lang}`}>{block.code}</code></pre>
+        </figure>
+      );
+    }
+
+    if (block.type === 'callout') {
+      const isWarning = block.variant === 'warning';
+      const calloutTitle = block.title ?? t.guides.callouts[block.variant];
+      return (
+        <aside
+          class:list={[
+            'my-6 flex gap-3 rounded-xl border p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]',
+            isWarning
+              ? 'border-amber-400/30 bg-amber-400/[0.06]'
+              : 'border-white/[0.10] bg-panel',
+          ]}
+          aria-label={calloutTitle}
+        >
+          <span
+            class:list={[
+              'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border',
+              isWarning
+                ? 'border-amber-400/30 bg-amber-400/10 text-amber-300'
+                : 'border-white/[0.10] bg-white/[0.03]',
+              !isWarning && game.text,
+            ]}
+            aria-hidden="true"
+          >
+            {isWarning ? (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="h-3.5 w-3.5"
+              >
+                <path d="M12 4 3.5 19h17z"></path>
+                <path d="M12 9v4"></path>
+                <path d="M12 16h.01"></path>
+              </svg>
+            ) : (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="h-3.5 w-3.5"
+              >
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 11v5"></path>
+                <path d="M12 8h.01"></path>
+              </svg>
+            )}
+          </span>
+          <div class="min-w-0">
+            <p
+              class:list={[
+                'font-mono text-[10px] font-medium uppercase tracking-[0.16em]',
+                isWarning ? 'text-amber-300' : 'text-gray-500',
+              ]}
+            >
+              {calloutTitle}
+            </p>
+            <p class="mt-1 text-sm leading-relaxed text-gray-300" set:html={renderInline(block.text)} />
+          </div>
+        </aside>
+      );
+    }
+
+    if (block.type === 'toolCard') {
+      const tool = game.tools.find((item) => item.slug === block.toolSlug);
+      if (!tool) return null;
+      return <ToolCallout lang={lang} game={game} tool={tool} t={t} />;
+    }
+
+    if (block.type === 'downloads') {
+      return (
+        <div class="my-4 flex flex-wrap gap-2">
+          {block.items.map((item) => (
+            <a
+              href={item.href}
+              download={item.filename ?? item.label}
+              aria-label={`${t.guides.downloadFile}: ${item.label}`}
+              class:list={[
+                'group inline-flex min-w-0 items-center gap-2.5 rounded-lg border border-white/[0.10] bg-panel px-3 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-white/[0.18] hover:bg-surface/70 motion-reduce:transform-none',
+                game.hoverBorder,
+              ]}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class:list={['h-4 w-4 shrink-0', game.text]}
+                aria-hidden="true"
+              >
+                <path d="M12 4v11"></path>
+                <path d="m7 10 5 5 5-5"></path>
+                <path d="M5 19h14"></path>
+              </svg>
+              <span class="min-w-0">
+                <span class="block truncate font-mono text-xs font-semibold text-gray-100">
+                  {item.label}
+                </span>
+                {item.note && (
+                  <span class="mt-0.5 block text-[11px] leading-snug text-gray-400">
+                    {item.note}
+                  </span>
+                )}
+              </span>
+            </a>
+          ))}
+        </div>
+      );
+    }
+
+    if (block.type === 'details') {
+      return (
+        <details class="group my-5 rounded-xl border border-white/[0.10] bg-panel shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-gray-200 transition-colors hover:text-white [&::-webkit-details-marker]:hidden">
+            <span>{block.summary}</span>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="h-4 w-4 shrink-0 text-gray-500 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </summary>
+          <div class="border-t border-white/[0.08] px-4 pb-4 pt-1">
+            <Astro.self
+              blocks={block.blocks}
+              game={game}
+              lang={lang}
+              t={t}
+              idPrefix={blockPrefix}
+            />
+          </div>
+        </details>
+      );
+    }
+
+    if (block.type === 'tabs') {
+      return (
+        <div class="my-5" data-guide-tabs>
+          <div
+            role="tablist"
+            aria-label={block.label}
+            class="flex flex-wrap gap-1.5 rounded-xl border border-white/[0.10] bg-panel p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+          >
+            {block.tabs.map((tab, tabIndex) => (
+              <button
+                type="button"
+                role="tab"
+                id={`guide-tab-${block.id}-${tab.id}`}
+                aria-controls={`guide-panel-${block.id}-${tab.id}`}
+                aria-selected={tabIndex === 0 ? 'true' : 'false'}
+                tabindex={tabIndex === 0 ? '0' : '-1'}
+                data-guide-tab={tab.id}
+                class:list={[
+                  'inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg border px-3.5 py-2 font-mono text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 motion-reduce:transition-none sm:flex-none',
+                  'border-transparent text-gray-400 hover:border-white/[0.10] hover:bg-[#272b34]/60 hover:text-gray-100',
+                  'aria-selected:border-white/[0.18] aria-selected:bg-surface aria-selected:text-white',
+                ]}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          {block.tabs.map((tab, tabIndex) => (
+            <div
+              role="tabpanel"
+              id={`guide-panel-${block.id}-${tab.id}`}
+              aria-labelledby={`guide-tab-${block.id}-${tab.id}`}
+              data-guide-panel={tab.id}
+              hidden={tabIndex !== 0}
+              class="pt-1"
+            >
+              <Astro.self
+                blocks={tab.blocks}
+                game={game}
+                lang={lang}
+                t={t}
+                idPrefix={`${blockPrefix}-${tab.id}`}
+              />
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    return null;
+  })
+}

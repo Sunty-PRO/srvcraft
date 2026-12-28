@@ -1,0 +1,7 @@
+{
+  "serverName": "srvcraft.pro",
+  "listen": 27015,
+  "playerMode": "clans",
+  "maxPlayers": 8,
+  "serverPassword": "1234"
+}

@@ -19,6 +19,7 @@ export interface GuideMeta {
   slug: string;
   gameSlug: GameSlug;
   stage: GuideStage;
+  isQuickstart?: boolean;
   status: GuideStatus;
   readTimeMin: number;
   updatedAt: '2026-12-25' | '2026-12-28' | '2026-12-29';
@@ -30,6 +31,19 @@ export interface GuideMeta {
   officialLinks: GuideOfficialLink[];
 }
 
+export interface GuideDownloadItem {
+  href: string;
+  label: string;
+  filename?: string;
+  note?: string;
+}
+
+export interface GuideTab {
+  id: string;
+  label: string;
+  blocks: GuideBlock[];
+}
+
 export type GuideBlock =
   | { type: 'heading'; id: string; text: string }
   | { type: 'paragraph'; text: string }
@@ -37,7 +51,10 @@ export type GuideBlock =
   | { type: 'table'; headers: string[]; rows: string[][] }
   | { type: 'code'; filename?: string; lang: string; code: string }
   | { type: 'callout'; variant: 'tip' | 'warning'; title?: string; text: string }
-  | { type: 'toolCard'; toolSlug: string };
+  | { type: 'toolCard'; toolSlug: string }
+  | { type: 'downloads'; items: GuideDownloadItem[] }
+  | { type: 'details'; summary: string; blocks: GuideBlock[] }
+  | { type: 'tabs'; id: string; label: string; tabs: GuideTab[] };
 
 export interface GuideContent {
   en: GuideBlock[];
@@ -1712,16 +1729,17 @@ export const GUIDES: GuideMeta[] = [
     slug: 'kenshi-beginner-quickstart',
     gameSlug: 'kenshi',
     stage: 1,
+    isQuickstart: true,
     status: 'published',
-    readTimeMin: 8,
+    readTimeMin: 10,
     updatedAt: '2026-12-29',
     title: {
-      en: 'Kenshi Multiplayer Quick Start for Beginners: Ready Files & 7 Steps',
-      ru: 'Быстрый старт сервера Kenshi с нуля для новичков: готовые файлы и 7 шагов',
+      en: 'Kenshi Multiplayer Quick Start for Beginners: Ready Files for Windows, Docker & Linux',
+      ru: 'Быстрый старт сервера Kenshi для новичков: готовые файлы для Windows, Docker и Linux',
     },
     summary: {
-      en: 'Start a Kenshi multiplayer server from scratch with ready files: meitou.server.json, a Windows .bat or Docker Compose, UDP 27015 and 7 simple steps to join.',
-      ru: 'Быстрый старт сервера Kenshi с нуля: готовые meitou.server.json, .bat для Windows и Docker Compose, открытие UDP 27015 и 7 простых шагов до входа в игру.',
+      en: 'Start a Kenshi multiplayer server on Windows, Docker or Linux with ready files: meitou.server.json, start scripts, UDP 27015 and SteamCMD.',
+      ru: 'Быстрый старт сервера Kenshi на Windows, Docker или Linux: готовые файлы, meitou.server.json, скрипты запуска и порт UDP 27015.',
     },
     tag: { en: 'Quick Start', ru: 'Для новичков' },
     keywords: [
@@ -1732,7 +1750,12 @@ export const GUIDES: GuideMeta[] = [
       'windows',
       'docker',
       'docker compose',
+      'linux',
+      'steamcmd',
+      '233860',
       'start_server.bat',
+      'start_server.sh',
+      'docker-compose.yml',
       'meitou.server.json',
       '27015',
       'udp',
@@ -1743,6 +1766,7 @@ export const GUIDES: GuideMeta[] = [
       'запуск',
       'windows',
       'docker',
+      'linux',
       'файрвол',
       'сохранения',
       'кенши',
@@ -1753,8 +1777,8 @@ export const GUIDES: GuideMeta[] = [
         label: 'MeitouClient Releases & Meitou Launcher',
         url: 'https://github.com/VlcekM/MeitouClient/releases',
         note: {
-          en: 'Download the matching Windows or Linux build of MeitouClient 0.53.0 and the launcher for player PCs.',
-          ru: 'Скачайте подходящую сборку MeitouClient 0.53.0 для Windows или Linux и лаунчер для компьютеров игроков.',
+          en: 'Download the latest Windows x64 or Linux x64 MeitouClient release (not Meitou Launcher) for the server and every player; all builds must match.',
+          ru: 'Скачайте актуальную сборку MeitouClient для Windows x64 или Linux x64 (не Meitou Launcher) для сервера и всех игроков; версии должны совпадать.',
         },
       },
       {

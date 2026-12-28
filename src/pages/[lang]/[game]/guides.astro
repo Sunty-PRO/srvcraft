@@ -179,7 +179,7 @@ const countLabel = t.guides.count.replace('{count}', String(gameGuides.length));
                 >
                   <span class="flex items-center justify-between gap-2">
                     <span class="truncate font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-gray-500">
-                      {stage.number} · {stage.name}
+                      {guide.isQuickstart ? t.guides.quickstartEyebrow : `${stage.number} · ${stage.name}`}
                     </span>
                     <span
                       class:list={[

@@ -17,8 +17,9 @@ export function renderInline(text: string): string {
     '<code class="rounded border border-white/[0.10] bg-recessed px-1.5 py-0.5 font-mono text-[0.85em] text-gray-100">$1</code>',
   );
   const withLinks = withCode.replace(
-    /\[([^\]]+)\]\((\/(?:en|ru)\/[A-Za-z0-9\-_/]+(?:\?[A-Za-z0-9\-_=&%]*)?)\)/g,
-    '<a href="$2" class="font-medium text-gray-100 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-white/60">$1</a>',
+    /\[([^\]]+)\]\(((?:\/(?:en|ru)\/[A-Za-z0-9\-_/]+(?:\?[A-Za-z0-9\-_=&%]*)?)|https:\/\/[^\s)]+)\)/g,
+    (_, label: string, href: string) =>
+      `<a href="${href}"${href.startsWith('https://') ? ' target="_blank" rel="noopener noreferrer"' : ''} class="font-medium text-gray-100 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-white/60">${label}</a>`,
   );
   return withLinks.replace(
     /\*\*([^*]+)\*\*/g,

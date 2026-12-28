@@ -1,12 +1,12 @@
 import type { GuideContent } from '../guides';
 
-const minimalConfigCode = [
+const configJson = [
   '{',
-  '  "serverName": "Kenshi Friends",',
+  '  "serverName": "srvcraft.pro",',
   '  "listen": 27015,',
   '  "playerMode": "clans",',
   '  "maxPlayers": 8,',
-  '  "serverPassword": "change-me"',
+  '  "serverPassword": "1234"',
   '}',
 ].join('\n');
 
@@ -15,6 +15,14 @@ const windowsBatCode = [
   'setlocal',
   'title Kenshi Server (MeitouClient)',
   'cd /d "%~dp0"',
+  '',
+  'if not exist "%~dp0MeitouClient.exe" (',
+  '  echo MeitouClient.exe not found in %~dp0',
+  '  echo Unpack the whole release archive into this folder next to data: MeitouClient.exe, DLLs, assets and locale.',
+  '  pause',
+  '  exit /b 1',
+  ')',
+  '',
   'set "KENSHI_PATH=C:\\Program Files (x86)\\Steam\\steamapps\\common\\Kenshi"',
   'set "MEITOU_DATA_DIR=%~dp0data"',
   'set "LISTEN_PORT=27015"',
@@ -23,6 +31,7 @@ const windowsBatCode = [
   ':loop',
   'set "WORLD_ARGS=--new-game"',
   'for /f "delims=" %%A in (\'dir /b /ad "%MEITOU_DATA_DIR%\\save" 2^>nul\') do set "WORLD_ARGS=--continue"',
+  'echo Starting Kenshi server on port %LISTEN_PORT% (%WORLD_ARGS%)...',
   '"MeitouClient.exe" --server --no-gpu --listen %LISTEN_PORT% %WORLD_ARGS%',
   'if "%errorlevel%"=="0" goto :eof',
   'echo Server stopped with code %errorlevel%. Restarting in 5 seconds...',
@@ -30,240 +39,353 @@ const windowsBatCode = [
   'goto loop',
 ].join('\n');
 
-const windowsFirewallCode = [
-  'New-NetFirewallRule -DisplayName "Kenshi MeitouClient UDP 27015" -Direction Inbound -Protocol UDP -LocalPort 27015 -Action Allow',
+const linuxShCode = [
+  '#!/usr/bin/env bash',
+  'set -u',
+  '',
+  'SERVER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"',
+  'cd "$SERVER_DIR" || exit 1',
+  '',
+  'export KENSHI_PATH="${KENSHI_PATH:-/opt/kenshi}"',
+  'export MEITOU_DATA_DIR="${MEITOU_DATA_DIR:-$SERVER_DIR/data}"',
+  'LISTEN_PORT=27015',
+  'mkdir -p "$MEITOU_DATA_DIR"',
+  '',
+  'if [ ! -x "./MeitouClient" ]; then',
+  '  echo "MeitouClient not found in $SERVER_DIR. Unpack the whole Linux x64 release archive into this folder next to data, then run: chmod +x MeitouClient" >&2',
+  '  exit 1',
+  'fi',
+  '',
+  'while true; do',
+  '  WORLD_ARGS="--new-game"',
+  '  if [ -n "$(find "$MEITOU_DATA_DIR/save" -mindepth 1 -maxdepth 1 -type d -print -quit 2>/dev/null)" ]; then',
+  '    WORLD_ARGS="--continue"',
+  '  fi',
+  '  echo "Starting Kenshi server on port $LISTEN_PORT ($WORLD_ARGS)..."',
+  '  ./MeitouClient --server --no-gpu --listen "$LISTEN_PORT" $WORLD_ARGS',
+  '  EXIT_CODE=$?',
+  '  if [ "$EXIT_CODE" -eq 0 ]; then',
+  '    break',
+  '  fi',
+  '  echo "Server stopped with code $EXIT_CODE. Restarting in 5 seconds..."',
+  '  sleep 5',
+  'done',
 ].join('\n');
 
 const dockerComposeCode = [
   'services:',
   '  kenshi:',
-  '    image: ghcr.io/vlcekm/meitou-server:0.53.0',
+  '    image: ghcr.io/vlcekm/meitou-server:latest',
   '    container_name: kenshi',
   '    restart: unless-stopped',
   '    ports:',
   '      - "27015:27015/udp"',
+  '    environment:',
+  '      TZ: "UTC"',
   '    volumes:',
   '      - ./kenshi:/kenshi:ro',
   '      - ./data:/data',
 ].join('\n');
 
-const dockerRunCode = [
-  'mkdir -p kenshi data',
-  'sudo chown -R 1000:1000 ./data',
+const windowsFirewallCode = [
+  'New-NetFirewallRule -DisplayName "Kenshi MeitouClient UDP 27015" -Direction Inbound -Protocol UDP -LocalPort 27015 -Action Allow',
+].join('\n');
+
+const windowsVerifyCode = [
+  'Get-NetUDPEndpoint -LocalPort 27015',
+  'Select-String -Path "C:\\Servers\\Kenshi\\log.txt","C:\\Servers\\Kenshi\\data\\logs\\*" -Pattern "listening on|cannot listen" -ErrorAction SilentlyContinue',
+].join('\n');
+
+const steamcmdWindowsCode = [
+  'steamcmd +force_install_dir "C:\\KenshiServer\\game" +login YOUR_STEAM_LOGIN +app_update 233860 validate +quit',
+].join('\n');
+
+const steamcmdLinuxCode = [
+  'steamcmd +force_install_dir /opt/kenshi +@sSteamCmdForcePlatformType windows +login YOUR_STEAM_LOGIN +app_update 233860 validate +quit',
+].join('\n');
+
+const dockerCommandsCode = [
+  'mkdir -p /opt/kenshi-server/kenshi /opt/kenshi-server/data',
+  'sudo chown -R 1000:1000 /opt/kenshi-server/data',
+  'sudo ufw allow 27015/udp',
   'docker compose up -d',
+  'docker compose logs -f kenshi',
+  'sudo ss -lunp | grep 27015',
 ].join('\n');
 
-const windowsTreeEn = [
-  'C:\\Servers\\Kenshi\\',
-  '|-- MeitouClient.exe          <- put MeitouClient.exe here',
-  '|-- start_server.bat          <- ready launch file',
-  '|-- update_server.ps1         <- optional auto-update script',
-  '`-- data\\',
-  '    |-- meitou.server.json    <- your settings',
-  '    `-- save\\                 <- saves will appear here',
-].join('\n');
-
-const dockerTreeEn = [
-  '/opt/kenshi-server/',
-  '|-- docker-compose.yml        <- ready launch file',
-  '|-- kenshi/                   <- copy of the Kenshi game',
-  '`-- data/',
-  '    |-- meitou.server.json    <- your settings',
-  '    `-- save/                 <- saves will appear here',
-].join('\n');
-
-const windowsTreeRu = [
-  'C:\\Servers\\Kenshi\\',
-  '|-- MeitouClient.exe          ← сюда положите MeitouClient.exe',
-  '|-- start_server.bat          ← готовый файл запуска',
-  '|-- update_server.ps1         ← необязательное автообновление',
-  '`-- data\\',
-  '    |-- meitou.server.json    ← ваши настройки',
-  '    `-- save\\                 ← здесь появятся сейвы',
-].join('\n');
-
-const dockerTreeRu = [
-  '/opt/kenshi-server/',
-  '|-- docker-compose.yml        ← готовый файл запуска',
-  '|-- kenshi/                   ← копия игры Kenshi',
-  '`-- data/',
-  '    |-- meitou.server.json    ← ваши настройки',
-  '    `-- save/                 ← здесь появятся сейвы',
+const linuxCommandsCode = [
+  'sudo mkdir -p /opt/kenshi-server/data',
+  'sudo chown -R "$USER":"$USER" /opt/kenshi-server',
+  'cd /opt/kenshi-server',
+  'chmod +x MeitouClient start_server.sh',
+  'sudo ufw allow 27015/udp',
+  'tmux new -s kenshi',
+  './start_server.sh',
+  'sudo ss -lunp | grep 27015',
 ].join('\n');
 
 const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'Want to play Kenshi with friends without reading a long manual? This quick start gives you ready files and seven short steps: copy, change two lines, launch and invite friends. Everything is checked on MeitouClient `v0.53.0`.',
+      text: 'Want to play Kenshi with friends without reading a long manual? Pick Windows, Docker or Linux below, download the ready files and follow the short steps. The server and every player must run the same latest release of MeitouClient.',
     },
     {
       type: 'heading',
       id: 'what-you-need',
-      text: 'What you need (a 30-second list)',
+      text: 'What you need',
     },
     {
       type: 'list',
       items: [
-        'A legal copy of **Kenshi** on the server.',
-        'The same MeitouClient version `v0.53.0` on the server and on every friend PC.',
+        'An official installed copy of **Kenshi** on the server (the SteamCMD mini-guide is under the spoiler below).',
+        'The latest release of **MeitouClient** on the server and on every player PC — the same build everywhere. Different versions cannot join each other.',
         'About 8–12 GB RAM for 4–8 players.',
-        'UDP port `27015` open on the server.',
+        'UDP port `27015` open on the server, router or hosting provider.',
+      ],
+    },
+    {
+      type: 'details',
+      summary: 'How to download Kenshi with SteamCMD (Steam App ID 233860)',
+      blocks: [
+        {
+          type: 'paragraph',
+          text: 'Kenshi’s Steam App ID is `233860`. SteamCMD downloads it only when you sign in with a Steam account that owns Kenshi — the `anonymous` login does not work for a paid game. SteamCMD asks for the password and Steam Guard code interactively, so never save your password inside a script. See the official [SteamCMD guide](https://developer.valvesoftware.com/wiki/SteamCMD) if SteamCMD is not installed yet.',
+        },
+        {
+          type: 'code',
+          filename: 'SteamCMD — Windows',
+          lang: 'powershell',
+          code: steamcmdWindowsCode,
+        },
+        {
+          type: 'code',
+          filename: 'SteamCMD — Linux (Windows game files)',
+          lang: 'bash',
+          code: steamcmdLinuxCode,
+        },
+        {
+          type: 'paragraph',
+          text: 'On Linux, `+ @sSteamCmdForcePlatformType windows` is required: Kenshi ships Windows game files, and SteamCMD on Linux must download that build. Point `KENSHI_PATH` (and Docker’s `./kenshi` folder) at the folder with the downloaded game.',
+        },
       ],
     },
     {
       type: 'heading',
-      id: 'folders',
-      text: 'Where everything goes (folder tree)',
+      id: 'quick-start',
+      text: 'Quick start: Windows, Docker or Linux',
     },
     {
       type: 'paragraph',
-      text: 'Create one folder for the server. Keep the launch files in it and a `data` folder for settings and saves.',
+      text: 'Choose your setup tab. All three panels stay on the page, so you can switch tabs or use Ctrl+F. Ready files are attached to each step and shown in full in the code blocks below.',
     },
     {
-      type: 'code',
-      filename: 'Windows: C:\\Servers\\Kenshi\\',
-      lang: 'text',
-      code: windowsTreeEn,
-    },
-    {
-      type: 'code',
-      filename: 'Docker: /opt/kenshi-server/',
-      lang: 'text',
-      code: dockerTreeEn,
+      type: 'tabs',
+      id: 'os-setup',
+      label: 'Server operating system',
+      tabs: [
+        {
+          id: 'windows',
+          label: 'Windows',
+          blocks: [
+            {
+              type: 'list',
+              ordered: true,
+              items: [
+                '**Download the latest release** from [MeitouClient Releases](https://github.com/VlcekM/MeitouClient/releases). Make sure you download the Windows x64 game archive named `Meitou-*-win-x64.zip` — not Meitou Launcher and not an archive for another OS.',
+                '**Create the server folder** `C:\\Servers\\Kenshi\\` and a `data` folder inside it.',
+                '**Unpack the release archive** so `MeitouClient.exe`, all DLLs, assets and locale folders are directly in `C:\\Servers\\Kenshi\\` next to `data`, not inside a nested subfolder.',
+                '**Download `meitou.server.json`** and put it in `data\\`. The default name is `srvcraft.pro` and the password is `1234`. Open it in a text editor and change the name, player limit and password. `playerMode` is `clans` (everyone has their own clan) or `coop` (one shared faction). If you delete `serverPassword`, also remove the comma at the end of the previous line!',
+                '**Download `start_server.bat`** and put it in `C:\\Servers\\Kenshi\\` next to `data`. If Kenshi is not installed in the default Steam folder (for example on drive `D:\\`), change `KENSHI_PATH` inside the file.',
+                '**Create a shortcut to `start_server.bat`** and move the shortcut to a convenient place. Do not move the actual `.bat` file out of the server folder.',
+                '**Allow UDP 27015**: open PowerShell as Administrator once and run the command below. Also forward UDP `27015` on your router or open it in your hosting panel.',
+                '**Run `start_server.bat` and verify the port is really listening** — do not trust only the top of the console. Wait for a `loaded in ...` line and scroll the window to the very bottom. If you clicked inside the window and output froze because of QuickEdit, press `Esc`. Look for the confirmed listening line `hub       listening on ...` with no `cannot listen` error. The fallback exact check in PowerShell is below.',
+                '**Check UDP 27015 from outside.** Build the exact firewall and router rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=kenshi). Online port checkers are often wrong for UDP (and the port stays silent while the server is stopped). If your ISP gives you a gray IP or CGNAT, router port forwarding will not help — use a VPN tunnel such as Radmin VPN or ZeroTier, or host on a VPS.',
+                '**Join the game.** On the same PC connect to `127.0.0.1:27015`; give friends your external `IP:27015` and the server password.',
+              ],
+            },
+            {
+              type: 'downloads',
+              items: [
+                {
+                  href: '/downloads/kenshi/meitou.server.json',
+                  label: 'meitou.server.json',
+                  note: 'data\\',
+                },
+                {
+                  href: '/downloads/kenshi/start_server.bat',
+                  label: 'start_server.bat',
+                  note: 'next to data',
+                },
+              ],
+            },
+            {
+              type: 'code',
+              filename: 'meitou.server.json',
+              lang: 'json',
+              code: configJson,
+            },
+            {
+              type: 'code',
+              filename: 'start_server.bat',
+              lang: 'bat',
+              code: windowsBatCode,
+            },
+            {
+              type: 'code',
+              filename: 'firewall.ps1',
+              lang: 'powershell',
+              code: windowsFirewallCode,
+            },
+            {
+              type: 'code',
+              filename: 'verify.ps1',
+              lang: 'powershell',
+              code: windowsVerifyCode,
+            },
+            {
+              type: 'callout',
+              variant: 'tip',
+              text: 'On Windows, MeitouClient writes `log.txt` next to `MeitouClient.exe` (`C:\\Servers\\Kenshi\\log.txt`). Docker writes the same log to `/data/logs/log.txt` inside the container.',
+            },
+          ],
+        },
+        {
+          id: 'docker',
+          label: 'Docker',
+          blocks: [
+            {
+              type: 'list',
+              ordered: true,
+              items: [
+                '**Create `/opt/kenshi-server/kenshi` and `/opt/kenshi-server/data`** and put your legal copy of the Kenshi game (its `data` folder) into `/opt/kenshi-server/kenshi`. On Linux, download the Windows game files with SteamCMD using `+ @sSteamCmdForcePlatformType windows` as shown in the spoiler above.',
+                '**Download `meitou.server.json`** into `/opt/kenshi-server/data/`. In Docker the `listen` key is ignored: the container always listens on `27015` inside, so to use another host port change the left number in `"27016:27015/udp"` of the Compose file instead.',
+                '**Download `docker-compose.yml`** into `/opt/kenshi-server/`. The file uses `ghcr.io/vlcekm/meitou-server:latest`, which follows the newest server image. If you need a fixed build matching your players, replace `:latest` with the exact release tag (for example, the same version as the client release); the server and every client must use the same build.',
+                '**Fix data permissions:** run `sudo chown -R 1000:1000 /opt/kenshi-server/data` — the server inside the container runs as uid `1000`.',
+                '**Open UDP 27015** with `sudo ufw allow 27015/udp` and in your hosting provider’s firewall panel.',
+                '**Start the container** with `docker compose up -d` in `/opt/kenshi-server`.',
+                '**Verify the server:** watch `docker compose logs -f kenshi` for the confirmed `hub       listening on ...` line with no `cannot listen` error, and check the UDP socket with `sudo ss -lunp | grep 27015`.',
+                '**Join the game:** connect the same MeitouClient version to your server’s `IP:27015` (or `127.0.0.1:27015` on the server host) with the password from `meitou.server.json`.',
+              ],
+            },
+            {
+              type: 'downloads',
+              items: [
+                {
+                  href: '/downloads/kenshi/meitou.server.json',
+                  label: 'meitou.server.json',
+                  note: 'data/',
+                },
+                {
+                  href: '/downloads/kenshi/docker-compose.yml',
+                  label: 'docker-compose.yml',
+                  note: '/opt/kenshi-server/',
+                },
+              ],
+            },
+            {
+              type: 'code',
+              filename: 'meitou.server.json',
+              lang: 'json',
+              code: configJson,
+            },
+            {
+              type: 'code',
+              filename: 'docker-compose.yml',
+              lang: 'yaml',
+              code: dockerComposeCode,
+            },
+            {
+              type: 'code',
+              filename: 'docker.sh',
+              lang: 'bash',
+              code: dockerCommandsCode,
+            },
+          ],
+        },
+        {
+          id: 'linux',
+          label: 'Linux',
+          blocks: [
+            {
+              type: 'list',
+              ordered: true,
+              items: [
+                '**Download the latest Linux x64 release** from [MeitouClient Releases](https://github.com/VlcekM/MeitouClient/releases) — the archive named `Meitou-*-linux-x64.zip`, not the launcher.',
+                '**Create `/opt/kenshi-server/data`** and unpack the contents of the release archive into `/opt/kenshi-server/` next to `data`, so `MeitouClient`, its libraries, assets and locale folders are directly in that folder. Put the Kenshi game files in `/opt/kenshi` (or your own folder for `KENSHI_PATH`).',
+                '**Make it executable:** run `chmod +x MeitouClient`.',
+                '**Download `meitou.server.json`** into `/opt/kenshi-server/data/` and edit the name, player limit and password. Clean JSON only: no comments and no trailing commas.',
+                '**Download `start_server.sh`** into `/opt/kenshi-server/` next to `data` and run `chmod +x start_server.sh`. The script uses `KENSHI_PATH=/opt/kenshi` and `MEITOU_DATA_DIR=/opt/kenshi-server/data` by default; export your own `KENSHI_PATH` before starting if the game is elsewhere.',
+                '**Open UDP 27015** with `sudo ufw allow 27015/udp` and in your hosting provider’s firewall panel.',
+                '**Start the server over SSH inside `tmux` or `screen`** so it keeps running after you disconnect: `tmux new -s kenshi`, then `./start_server.sh`.',
+                '**Verify the server:** run `sudo ss -lunp | grep 27015` and check `/opt/kenshi-server/log.txt` for `hub       listening on ...` with no `cannot listen` error.',
+                '**Join the game:** connect the same MeitouClient release to `IP:27015` with the password from `meitou.server.json`.',
+              ],
+            },
+            {
+              type: 'downloads',
+              items: [
+                {
+                  href: '/downloads/kenshi/meitou.server.json',
+                  label: 'meitou.server.json',
+                  note: 'data/',
+                },
+                {
+                  href: '/downloads/kenshi/start_server.sh',
+                  label: 'start_server.sh',
+                  note: 'next to data',
+                },
+              ],
+            },
+            {
+              type: 'code',
+              filename: 'meitou.server.json',
+              lang: 'json',
+              code: configJson,
+            },
+            {
+              type: 'code',
+              filename: 'start_server.sh',
+              lang: 'bash',
+              code: linuxShCode,
+            },
+            {
+              type: 'code',
+              filename: 'linux.sh',
+              lang: 'bash',
+              code: linuxCommandsCode,
+            },
+          ],
+        },
+      ],
     },
     {
       type: 'heading',
-      id: 'ready-files',
-      text: 'Ready files (copy and change 2–3 lines)',
-    },
-    {
-      type: 'paragraph',
-      text: 'First, `meitou.server.json`. This is clean JSON with no comments: copy it and change only the values described right below.',
-    },
-    {
-      type: 'code',
-      filename: 'meitou.server.json',
-      lang: 'json',
-      code: minimalConfigCode,
-    },
-    {
-      type: 'paragraph',
-      text: 'Change `serverName`, `maxPlayers` and `serverPassword` (or delete the `serverPassword` line if you want an open server). Leave `listen` at `27015` and `playerMode` at `"clans"` as is. Put the file in the `data` folder: `C:\\Servers\\Kenshi\\data\\meitou.server.json` on Windows or `/opt/kenshi-server/data/meitou.server.json` in Docker. Do not leave `//` comments in the file: JSON does not understand them and the server may not start — always copy the clean block above.',
-    },
-    {
-      type: 'paragraph',
-      text: '**Windows (option 1).** Change the path in `KENSHI_PATH` if Kenshi is not installed in the default Steam folder.',
-    },
-    {
-      type: 'code',
-      filename: 'start_server.bat',
-      lang: 'bat',
-      code: windowsBatCode,
-    },
-    {
-      type: 'paragraph',
-      text: 'Open UDP `27015` once in PowerShell as Administrator:',
-    },
-    {
-      type: 'code',
-      filename: 'firewall.ps1',
-      lang: 'powershell',
-      code: windowsFirewallCode,
-    },
-    {
-      type: 'paragraph',
-      text: '**Docker on Linux (option 2).** Put your copy of Kenshi in `./kenshi` and `meitou.server.json` in `./data`, then save `docker-compose.yml` in `/opt/kenshi-server`:',
-    },
-    {
-      type: 'code',
-      filename: 'docker-compose.yml',
-      lang: 'yaml',
-      code: dockerComposeCode,
-    },
-    {
-      type: 'paragraph',
-      text: 'Run these three commands in `/opt/kenshi-server`:',
-    },
-    {
-      type: 'code',
-      filename: 'run.sh',
-      lang: 'bash',
-      code: dockerRunCode,
-    },
-    {
-      type: 'paragraph',
-      text: 'Linux without Docker: unpack the Linux build of MeitouClient and start it with your `KENSHI_PATH` and `MEITOU_DATA_DIR` — the ready launcher is in the [Kenshi dedicated server setup guide](/en/kenshi/guides/kenshi-dedicated-server-setup/). Optional auto-update scripts `update_server.ps1` (Windows) and `update_server.sh` (Linux) are there too; you can skip them for the first start.',
-    },
-    {
-      type: 'heading',
-      id: 'steps',
-      text: 'From zero to playing (7 steps)',
+      id: 'quick-answers',
+      text: 'Quick answers',
     },
     {
       type: 'list',
-      ordered: true,
       items: [
-        '**Create the folders.** Windows: `C:\\Servers\\Kenshi\\data`. Docker: `/opt/kenshi-server/kenshi` and `/opt/kenshi-server/data`. **How to check:** both folders exist.',
-        '**Add the files.** Windows: put `MeitouClient.exe` and `start_server.bat` into `C:\\Servers\\Kenshi`. Docker: copy your Kenshi game folder into `./kenshi`. **How to check:** `MeitouClient.exe` sits next to `start_server.bat`; in Docker, `./kenshi` contains the game `data` folder.',
-        '**Paste `meitou.server.json`.** Put the file into the `data` folder with your 2–3 changed lines saved. **How to check:** the file is valid JSON with no `//` comments and no trailing commas.',
-        '**Open UDP `27015`.** On Windows run the PowerShell command above as Administrator. On Linux run `sudo ufw allow 27015/udp`, or build rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=kenshi). Also open UDP `27015` in the router or hosting provider panel. **How to check:** the rule is listed in the firewall and the port is open at the provider.',
-        '**Start the server.** Windows: double-click `start_server.bat`. Docker: run `docker compose up -d` in `/opt/kenshi-server`. **How to check:** the Windows window stays open, or `docker compose ps` shows `kenshi` as `Up`.',
-        '**Find `listening on`.** Look in the server window or logs (`docker compose logs -f kenshi`) for the line with `listening on`. **How to check:** `listening on` is there and there is no `cannot listen` error.',
-        '**Join from the client.** Open the same MeitouClient `v0.53.0`, use direct connect and enter `IP:27015`. Enter the password from `meitou.server.json` if you set one, and accept the rules if `rules.txt` exists. **How to check:** you see the world and a friend can join with the same version.',
-      ],
-    },
-    {
-      type: 'heading',
-      id: 'stop-save',
-      text: 'How to stop the server and save the world',
-    },
-    {
-      type: 'paragraph',
-      text: 'Do not close the server window with the X button and do not run `docker stop`: the server autosaves only every 10 minutes, so progress since the last save is lost. Stop it properly: in the web dashboard (Server tab) or through RCON run `save`, wait for confirmation, then run `stop`. After the server exits, copy the whole `data` folder into your backup (`C:\\Servers\\Kenshi\\data` on Windows or `/opt/kenshi-server/data` in Docker) — it holds the settings and all saves. Enabling the web dashboard or RCON is described in the [meitou.server.json settings guide](/en/kenshi/guides/kenshi-server-json-settings-explained/).',
-    },
-    {
-      type: 'heading',
-      id: 'troubleshooting',
-      text: 'If it does not start — 4 common errors',
-    },
-    {
-      type: 'table',
-      headers: ['What you see', 'Why', 'What to do'],
-      rows: [
-        [
-          '`unknown key` (exit code `2`)',
-          'A typo, an extra key or `//` comments in `meitou.server.json`.',
-          'Copy the clean JSON block above again: only `serverName`, `listen`, `playerMode`, `maxPlayers` and `serverPassword`. Check quotes and commas.',
-        ],
-        [
-          'The port is busy (exit code `8`)',
-          'UDP `27015` is already used by another server or program.',
-          'Stop the old server or change the port in `meitou.server.json`, in the firewall and in the Docker port mapping.',
-        ],
-        [
-          'The server stays in the main menu with no ticks',
-          'No world was chosen: the server was started without a save or a new game.',
-          'Start it with `start_server.bat` or `docker compose up -d`. They choose the save or a new game for you. If you run `MeitouClient.exe` by hand, add `--continue` or `--new-game`.',
-        ],
-        [
-          'A friend cannot join',
-          'Different MeitouClient versions, different mods, or UDP `27015` is closed.',
-          'Install `v0.53.0` on both sides, use the same mods in the same order and open UDP `27015` in the server firewall, router and provider.',
-        ],
+        '**Server says a different version than the client?** Update MeitouClient on the server or on that player’s PC to the same build — the latest release for everyone.',
+        '**Want mods?** See the [Kenshi RAM, CPU and mod sync guide](/en/kenshi/guides/kenshi-ram-cpu-mod-sync-backup/).',
+        '**The server is in another language?** Check `settings.cfg` in the Kenshi game folder (`KENSHI_PATH`) and set the language there.',
+        '**How to update the server?** Stop it cleanly, download the fresh release and unpack it over the old server files without touching `data`, then start again. Or set up auto-update — see the [updates section](/en/kenshi/guides/kenshi-dedicated-server-setup/#update).',
+        '**How to shut down and save the world?** For a first test you can close the server after an autosave (it autosaves every 10 minutes); for regular play enable the web admin dashboard or RCON and run `save` then `stop` — see the [meitou.server.json guide](/en/kenshi/guides/kenshi-server-json-settings-explained/).',
+        '**Exit code 2 or 8?** Code `2` means a typo, comment or trailing comma in `meitou.server.json`; code `8` means UDP `27015` is already busy on the machine.',
       ],
     },
     {
       type: 'heading',
       id: 'next',
-      text: 'Where to go next',
+      text: 'More detailed setup in the guide series',
     },
     {
       type: 'list',
       items: [
-        'More detail on Windows, Docker and Linux: [Kenshi dedicated server setup](/en/kenshi/guides/kenshi-dedicated-server-setup/).',
-        'Every setting explained: [meitou.server.json settings](/en/kenshi/guides/kenshi-server-json-settings-explained/).',
-        'RAM, mods and backups: [Kenshi RAM, CPU and mod sync guide](/en/kenshi/guides/kenshi-ram-cpu-mod-sync-backup/).',
+        'Full Windows, Docker and Linux setup with auto-update: [Kenshi dedicated server setup](/en/kenshi/guides/kenshi-dedicated-server-setup/).',
+        'Every `meitou.server.json` key, RCON and web admin: [meitou.server.json settings explained](/en/kenshi/guides/kenshi-server-json-settings-explained/).',
+        'RAM and CPU sizing, mod sync and backups: [Kenshi RAM, CPU and mod sync guide](/en/kenshi/guides/kenshi-ram-cpu-mod-sync-backup/).',
         'Tools: [meitou.server.json generator](/en/kenshi/config-generator/), [start script and Docker generator](/en/kenshi/start-script-generator/), [RAM and CPU calculator](/en/kenshi/ram-calculator/).',
         'Firewall and router rules: [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=kenshi).',
       ],
@@ -272,175 +394,264 @@ const content: GuideContent = {
   ru: [
     {
       type: 'paragraph',
-      text: 'Хотите поиграть в Kenshi с друзьями без чтения длинных инструкций? Здесь всё готово: копируйте файлы, меняйте две строки, запускайте сервер и зовите друзей. Всё проверено на MeitouClient `v0.53.0`.',
+      text: 'Хотите поиграть в Kenshi с друзьями без чтения длинных инструкций? Выберите Windows, Docker или Linux ниже, скачайте готовые файлы и пройдите короткие шаги. На сервере и у всех игроков должен стоять один и тот же актуальный релиз MeitouClient.',
     },
     {
       type: 'heading',
       id: 'what-you-need',
-      text: 'Что понадобится (список на 30 секунд)',
+      text: 'Что понадобится',
     },
     {
       type: 'list',
       items: [
-        'Легальная копия **Kenshi** на сервере.',
-        'Одинаковая версия MeitouClient `v0.53.0` на сервере и у всех друзей.',
+        'Официальная установленная копия **Kenshi** на сервере (мини-гайд по SteamCMD — под спойлером ниже).',
+        'Актуальная версия **MeitouClient** на сервере и на компьютере у каждого игрока — одинаковая сборка у всех. С разными версиями подключиться не получится.',
         'Примерно 8–12 ГБ RAM на 4–8 игроков.',
-        'Открытый порт UDP `27015` на сервере.',
+        'Открытый порт UDP `27015` на сервере, роутере или у хостинг-провайдера.',
+      ],
+    },
+    {
+      type: 'details',
+      summary: 'Как скачать Kenshi через SteamCMD (Steam App ID 233860)',
+      blocks: [
+        {
+          type: 'paragraph',
+          text: 'Steam App ID игры Kenshi — `233860`. SteamCMD скачает её только после входа под Steam-аккаунтом, на котором куплен Kenshi: вход `anonymous` для платной игры не работает. Пароль и код Steam Guard SteamCMD запросит в консоли, поэтому не сохраняйте пароль в скриптах. Если SteamCMD ещё не установлен, смотрите официальную [инструкцию SteamCMD](https://developer.valvesoftware.com/wiki/SteamCMD).',
+        },
+        {
+          type: 'code',
+          filename: 'SteamCMD — Windows',
+          lang: 'powershell',
+          code: steamcmdWindowsCode,
+        },
+        {
+          type: 'code',
+          filename: 'SteamCMD — Linux (файлы Windows-версии)',
+          lang: 'bash',
+          code: steamcmdLinuxCode,
+        },
+        {
+          type: 'paragraph',
+          text: 'На Linux параметр `+ @sSteamCmdForcePlatformType windows` обязателен: Kenshi поставляется с файлами Windows-версии, и SteamCMD на Linux должен скачать именно её. Укажите на скачанную папку с игрой в `KENSHI_PATH` (и в папке `./kenshi` для Docker).',
+        },
       ],
     },
     {
       type: 'heading',
-      id: 'folders',
-      text: 'Где что лежит (дерево папок)',
+      id: 'quick-start',
+      text: 'Быстрый старт: Windows, Docker или Linux',
     },
     {
       type: 'paragraph',
-      text: 'Создайте одну папку для сервера. Положите в неё файлы запуска, а внутри `data` будут настройки и сохранения.',
+      text: 'Выберите свою вкладку. Все три панели остаются на странице, поэтому можно переключаться или искать по тексту через Ctrl+F. Готовые файлы прикреплены к шагам и полностью показаны в блоках кода ниже.',
     },
     {
-      type: 'code',
-      filename: 'Windows: C:\\Servers\\Kenshi\\',
-      lang: 'text',
-      code: windowsTreeRu,
-    },
-    {
-      type: 'code',
-      filename: 'Docker: /opt/kenshi-server/',
-      lang: 'text',
-      code: dockerTreeRu,
+      type: 'tabs',
+      id: 'os-setup',
+      label: 'Операционная система сервера',
+      tabs: [
+        {
+          id: 'windows',
+          label: 'Windows',
+          blocks: [
+            {
+              type: 'list',
+              ordered: true,
+              items: [
+                '**Скачайте актуальный релиз** со страницы [MeitouClient Releases](https://github.com/VlcekM/MeitouClient/releases). Убедитесь, что это архив игры для Windows x64 с именем `Meitou-*-win-x64.zip`, а не Meitou Launcher и не архив для другой ОС.',
+                '**Создайте папку сервера** `C:\\Servers\\Kenshi\\` и внутри неё папку `data`.',
+                '**Распакуйте содержимое архива релиза** так, чтобы `MeitouClient.exe`, все DLL, папки assets и locale лежали прямо в `C:\\Servers\\Kenshi\\` рядом с `data`, а не во вложенной подпапке.',
+                '**Скачайте `meitou.server.json`** и положите в `data\\`. Имя по умолчанию — `srvcraft.pro`, пароль — `1234`. Откройте файл текстовым редактором и поменяйте имя, лимит игроков и пароль. `playerMode` — это `clans` (у каждого свой клан) или `coop` (общая фракция). Если удаляете `serverPassword`, уберите и запятую в конце предыдущей строки!',
+                '**Скачайте `start_server.bat`** и положите в `C:\\Servers\\Kenshi\\` рядом с `data`. Если игра стоит не в стандартной папке Steam (например, на диске `D:\\`), измените `KENSHI_PATH` внутри файла.',
+                '**Создайте ярлык для `start_server.bat`** и вынесите его в удобное место. Сам `.bat` из папки сервера не переносите!',
+                '**Откройте UDP 27015**: один раз запустите PowerShell от имени администратора и выполните команду ниже. Также пробросьте UDP `27015` на роутере или откройте его в панели хостинга.',
+                '**Запустите `start_server.bat` и проверьте, что сервер реально слушает порт** — не полагайтесь только на верх консоли. Дождитесь строки `loaded in ...` и прокрутите окно в самый низ. Если кликнули внутрь окна и вывод замер из-за QuickEdit — нажмите `Esc`. Ищите подтверждённую строку прослушивания `hub       listening on ...` и отсутствие ошибки `cannot listen`. Запасная точная проверка в PowerShell — ниже.',
+                '**Проверьте UDP 27015 снаружи.** Соберите точные правила файрвола и роутера в [генераторе правил файрвола](/ru/tools/firewall-port-generator/?game=kenshi). Онлайн-чекеры часто ошибаются на UDP (и при выключенном сервере порт молчит). Если у провайдера серый IP или CGNAT, проброс на роутере не поможет — нужен VPN-туннель (Radmin VPN, ZeroTier) или VPS.',
+                '**Как зайти:** с того же ПК — `127.0.0.1:27015`; друзьям дайте ваш внешний `IP:27015` и пароль.',
+              ],
+            },
+            {
+              type: 'downloads',
+              items: [
+                {
+                  href: '/downloads/kenshi/meitou.server.json',
+                  label: 'meitou.server.json',
+                  note: 'data\\',
+                },
+                {
+                  href: '/downloads/kenshi/start_server.bat',
+                  label: 'start_server.bat',
+                  note: 'рядом с data',
+                },
+              ],
+            },
+            {
+              type: 'code',
+              filename: 'meitou.server.json',
+              lang: 'json',
+              code: configJson,
+            },
+            {
+              type: 'code',
+              filename: 'start_server.bat',
+              lang: 'bat',
+              code: windowsBatCode,
+            },
+            {
+              type: 'code',
+              filename: 'firewall.ps1',
+              lang: 'powershell',
+              code: windowsFirewallCode,
+            },
+            {
+              type: 'code',
+              filename: 'verify.ps1',
+              lang: 'powershell',
+              code: windowsVerifyCode,
+            },
+            {
+              type: 'callout',
+              variant: 'tip',
+              text: 'В Windows MeitouClient пишет `log.txt` рядом с `MeitouClient.exe` (`C:\\Servers\\Kenshi\\log.txt`). В Docker тот же лог лежит в `/data/logs/log.txt` внутри контейнера.',
+            },
+          ],
+        },
+        {
+          id: 'docker',
+          label: 'Docker',
+          blocks: [
+            {
+              type: 'list',
+              ordered: true,
+              items: [
+                '**Создайте `/opt/kenshi-server/kenshi` и `/opt/kenshi-server/data`** и положите легальную копию игры Kenshi (её папку `data`) в `/opt/kenshi-server/kenshi`. На Linux скачайте файлы Windows-версии через SteamCMD с `+ @sSteamCmdForcePlatformType windows`, как показано в спойлере выше.',
+                '**Скачайте `meitou.server.json`** в `/opt/kenshi-server/data/`. В Docker ключ `listen` игнорируется: контейнер всегда слушает `27015` внутри, поэтому для другого порта снаружи меняйте левое число в `"27016:27015/udp"` в Compose-файле.',
+                '**Скачайте `docker-compose.yml`** в `/opt/kenshi-server/`. В файле указан `ghcr.io/vlcekm/meitou-server:latest` — образ следует за свежими релизами. Если нужна фиксированная сборка под клиентов, замените `:latest` на точный тег релиза (тот же номер, что у клиентов); версия сервера и всех клиентов должна совпадать.',
+                '**Настройте права на data:** выполните `sudo chown -R 1000:1000 /opt/kenshi-server/data` — внутри контейнера сервер работает от uid `1000`.',
+                '**Откройте UDP 27015** командой `sudo ufw allow 27015/udp` и в панели файрвола хостинг-провайдера.',
+                '**Запустите контейнер:** `docker compose up -d` в папке `/opt/kenshi-server`.',
+                '**Проверьте сервер:** смотрите `docker compose logs -f kenshi` — должна быть подтверждённая строка `hub       listening on ...` без ошибки `cannot listen`, а сокет проверьте через `sudo ss -lunp | grep 27015`.',
+                '**Зайдите в игру:** подключите тот же MeitouClient к `IP:27015` сервера (или `127.0.0.1:27015` на самом сервере) с паролем из `meitou.server.json`.',
+              ],
+            },
+            {
+              type: 'downloads',
+              items: [
+                {
+                  href: '/downloads/kenshi/meitou.server.json',
+                  label: 'meitou.server.json',
+                  note: 'data/',
+                },
+                {
+                  href: '/downloads/kenshi/docker-compose.yml',
+                  label: 'docker-compose.yml',
+                  note: '/opt/kenshi-server/',
+                },
+              ],
+            },
+            {
+              type: 'code',
+              filename: 'meitou.server.json',
+              lang: 'json',
+              code: configJson,
+            },
+            {
+              type: 'code',
+              filename: 'docker-compose.yml',
+              lang: 'yaml',
+              code: dockerComposeCode,
+            },
+            {
+              type: 'code',
+              filename: 'docker.sh',
+              lang: 'bash',
+              code: dockerCommandsCode,
+            },
+          ],
+        },
+        {
+          id: 'linux',
+          label: 'Linux',
+          blocks: [
+            {
+              type: 'list',
+              ordered: true,
+              items: [
+                '**Скачайте актуальный релиз для Linux x64** со страницы [MeitouClient Releases](https://github.com/VlcekM/MeitouClient/releases) — архив `Meitou-*-linux-x64.zip`, не лаунчер.',
+                '**Создайте `/opt/kenshi-server/data`** и распакуйте содержимое архива релиза в `/opt/kenshi-server/` рядом с `data`, чтобы `MeitouClient`, библиотеки, assets и папки locale лежали прямо в этой папке. Файлы игры Kenshi положите в `/opt/kenshi` (или в свою папку для `KENSHI_PATH`).',
+                '**Сделайте файл исполняемым:** выполните `chmod +x MeitouClient`.',
+                '**Скачайте `meitou.server.json`** в `/opt/kenshi-server/data/` и измените имя, лимит игроков и пароль. Только чистый JSON: без комментариев и висячих запятых.',
+                '**Скачайте `start_server.sh`** в `/opt/kenshi-server/` рядом с `data` и выполните `chmod +x start_server.sh`. По умолчанию скрипт использует `KENSHI_PATH=/opt/kenshi` и `MEITOU_DATA_DIR=/opt/kenshi-server/data`; если игра лежит в другом месте, экспортируйте свой `KENSHI_PATH` перед запуском.',
+                '**Откройте UDP 27015** командой `sudo ufw allow 27015/udp` и в панели файрвола хостинг-провайдера.',
+                '**Запускайте сервер по SSH внутри `tmux` или `screen`**, чтобы он работал после отключения: `tmux new -s kenshi`, затем `./start_server.sh`.',
+                '**Проверьте сервер:** выполните `sudo ss -lunp | grep 27015` и проверьте `/opt/kenshi-server/log.txt` — там должна быть строка `hub       listening on ...` без `cannot listen`.',
+                '**Зайдите в игру:** подключите тот же релиз MeitouClient к `IP:27015` с паролем из `meitou.server.json`.',
+              ],
+            },
+            {
+              type: 'downloads',
+              items: [
+                {
+                  href: '/downloads/kenshi/meitou.server.json',
+                  label: 'meitou.server.json',
+                  note: 'data/',
+                },
+                {
+                  href: '/downloads/kenshi/start_server.sh',
+                  label: 'start_server.sh',
+                  note: 'рядом с data',
+                },
+              ],
+            },
+            {
+              type: 'code',
+              filename: 'meitou.server.json',
+              lang: 'json',
+              code: configJson,
+            },
+            {
+              type: 'code',
+              filename: 'start_server.sh',
+              lang: 'bash',
+              code: linuxShCode,
+            },
+            {
+              type: 'code',
+              filename: 'linux.sh',
+              lang: 'bash',
+              code: linuxCommandsCode,
+            },
+          ],
+        },
+      ],
     },
     {
       type: 'heading',
-      id: 'ready-files',
-      text: 'Готовые файлы (скопируйте и поменяйте 2–3 строки)',
-    },
-    {
-      type: 'paragraph',
-      text: 'Сначала `meitou.server.json`. Это чистый JSON без комментариев: скопируйте его и поменяйте только значения, описанные сразу под блоком.',
-    },
-    {
-      type: 'code',
-      filename: 'meitou.server.json',
-      lang: 'json',
-      code: minimalConfigCode,
-    },
-    {
-      type: 'paragraph',
-      text: 'Поменяйте `serverName`, `maxPlayers` и `serverPassword` (или удалите строку `serverPassword`, если хотите сервер без пароля). `listen` оставьте `27015`, а `playerMode` — `"clans"`. Положите файл в папку `data`: `C:\\Servers\\Kenshi\\data\\meitou.server.json` на Windows или `/opt/kenshi-server/data/meitou.server.json` в Docker. Не оставляйте в файле комментарии `//`: JSON их не понимает, и сервер может не запуститься — копируйте чистый блок выше.',
-    },
-    {
-      type: 'paragraph',
-      text: '**Вариант 1 — Windows.** Измените путь в `KENSHI_PATH`, если Kenshi стоит не в стандартной папке Steam.',
-    },
-    {
-      type: 'code',
-      filename: 'start_server.bat',
-      lang: 'bat',
-      code: windowsBatCode,
-    },
-    {
-      type: 'paragraph',
-      text: 'Один раз откройте UDP `27015` в PowerShell от имени администратора:',
-    },
-    {
-      type: 'code',
-      filename: 'firewall.ps1',
-      lang: 'powershell',
-      code: windowsFirewallCode,
-    },
-    {
-      type: 'paragraph',
-      text: '**Вариант 2 — Docker (Linux).** Положите копию Kenshi в `./kenshi`, а `meitou.server.json` — в `./data`, затем сохраните `docker-compose.yml` в `/opt/kenshi-server`:',
-    },
-    {
-      type: 'code',
-      filename: 'docker-compose.yml',
-      lang: 'yaml',
-      code: dockerComposeCode,
-    },
-    {
-      type: 'paragraph',
-      text: 'Выполните три команды в папке `/opt/kenshi-server`:',
-    },
-    {
-      type: 'code',
-      filename: 'run.sh',
-      lang: 'bash',
-      code: dockerRunCode,
-    },
-    {
-      type: 'paragraph',
-      text: 'Linux без Docker: распакуйте Linux-сборку MeitouClient и запустите её со своими `KENSHI_PATH` и `MEITOU_DATA_DIR` — готовый скрипт запуска описан в [гайде по запуску сервера Kenshi](/ru/kenshi/guides/kenshi-dedicated-server-setup/). Там же лежат необязательные скрипты автообновления `update_server.ps1` (Windows) и `update_server.sh` (Linux); для первого запуска они не нужны.',
-    },
-    {
-      type: 'heading',
-      id: 'steps',
-      text: 'Порядок действий от нуля до игры',
+      id: 'quick-answers',
+      text: 'Быстрые ответы',
     },
     {
       type: 'list',
-      ordered: true,
       items: [
-        '**Создайте папки.** Windows: `C:\\Servers\\Kenshi\\data`. Docker: `/opt/kenshi-server/kenshi` и `/opt/kenshi-server/data`. **Как проверить:** обе папки существуют.',
-        '**Положите файлы.** Windows: `MeitouClient.exe` и `start_server.bat` в `C:\\Servers\\Kenshi`. Docker: скопируйте папку с игрой Kenshi в `./kenshi`. **Как проверить:** `MeitouClient.exe` лежит рядом с `start_server.bat`; в Docker внутри `./kenshi` есть папка игры `data`.',
-        '**Вставьте `meitou.server.json`.** Положите файл в папку `data` с уже изменёнными 2–3 строками. **Как проверить:** файл — корректный JSON без комментариев `//` и лишних запятых.',
-        '**Откройте UDP `27015`.** В Windows выполните команду PowerShell выше от администратора. В Linux — `sudo ufw allow 27015/udp` или соберите правила в [генераторе правил файрвола](/ru/tools/firewall-port-generator/?game=kenshi). Если сервер за роутером или у хостинга, откройте UDP `27015` и там. **Как проверить:** правило есть в файрволе, а порт открыт в панели провайдера.',
-        '**Запустите сервер.** Windows: двойной клик по `start_server.bat`. Docker: `docker compose up -d` в `/opt/kenshi-server`. **Как проверить:** окно в Windows не закрывается, а в Docker команда `docker compose ps` показывает `kenshi` в статусе `Up`.',
-        '**Найдите строку `listening on`.** Посмотрите окно сервера или логи (`docker compose logs -f kenshi`) и найдите строку с `listening on`. **Как проверить:** строка `listening on` есть, а ошибки `cannot listen` нет.',
-        '**Зайдите с клиента.** Откройте тот же MeitouClient `v0.53.0`, выберите прямое подключение и введите `IP:27015`. Введите пароль из `meitou.server.json`, если вы его задали, и примите правила, если есть `rules.txt`. **Как проверить:** вы видите мир, и друг может зайти с той же версией.',
-      ],
-    },
-    {
-      type: 'heading',
-      id: 'stop-save',
-      text: 'Как выключить сервер и сохранить мир',
-    },
-    {
-      type: 'paragraph',
-      text: 'Не закрывайте окно сервера крестиком и не запускайте `docker stop`: сервер сам сохраняется только раз в 10 минут, поэтому прогресс после последнего сохранения пропадёт. Выключайте правильно: в веб-админке (вкладка Server) или через RCON выполните `save`, дождитесь подтверждения, затем `stop`. После остановки скопируйте в бэкап всю папку `data` (`C:\\Servers\\Kenshi\\data` в Windows или `/opt/kenshi-server/data` в Docker) — там настройки и все сохранения. Как включить веб-админку или RCON, описано в [гайде по настройке meitou.server.json](/ru/kenshi/guides/kenshi-server-json-settings-explained/).',
-    },
-    {
-      type: 'heading',
-      id: 'troubleshooting',
-      text: 'Если не запускается — 4 частые ошибки',
-    },
-    {
-      type: 'table',
-      headers: ['Что видите', 'Почему', 'Что сделать'],
-      rows: [
-        [
-          '`unknown key` (код `2`)',
-          'Опечатка, лишний ключ или комментарии `//` в `meitou.server.json`.',
-          'Скопируйте чистый JSON выше заново: только `serverName`, `listen`, `playerMode`, `maxPlayers` и `serverPassword`. Проверьте кавычки и запятые.',
-        ],
-        [
-          'Порт занят (код `8`)',
-          'UDP `27015` уже занят другим сервером или программой.',
-          'Остановите старый сервер или смените порт в `meitou.server.json`, в файрволе и в пробросе портов Docker.',
-        ],
-        [
-          'Сервер висит в главном меню, тиков нет',
-          'Не выбран мир: сервер запущен без сохранения или новой игры.',
-          'Запускайте через `start_server.bat` или `docker compose up -d` — они сами выберут сохранение или новую игру. Если запускаете `MeitouClient.exe` вручную, добавьте `--continue` или `--new-game`.',
-        ],
-        [
-          'Друг не может зайти',
-          'Разные версии MeitouClient, разные моды или закрыт UDP `27015`.',
-          'Поставьте `v0.53.0` всем, включите одинаковые моды в одном порядке и откройте UDP `27015` в файрволе сервера, роутере и панели провайдера.',
-        ],
+        '**Разные версии у сервера и клиента?** Обновите MeitouClient на сервере или у этого игрока до одной и той же сборки — актуального релиза у всех.',
+        '**Хочу моды?** Смотрите [гайд по RAM, CPU и синхронизации модов](/ru/kenshi/guides/kenshi-ram-cpu-mod-sync-backup/).',
+        '**На сервере другой язык?** Проверьте `settings.cfg` в папке с самой игрой Kenshi (`KENSHI_PATH`) и задайте язык там.',
+        '**Как обновлять сервер?** Остановите его, скачайте свежий релиз, распакуйте поверх старых файлов сервера, не трогая `data`, и запустите снова. Либо настройте автообновление — см. [раздел обновлений](/ru/kenshi/guides/kenshi-dedicated-server-setup/#update).',
+        '**Как выключить и сохранить мир?** Для первого теста можно закрыть сервер после автосохранения (оно раз в 10 минут); для постоянной игры включите веб-админку или RCON и выполняйте `save`, затем `stop` — см. [гайд по meitou.server.json](/ru/kenshi/guides/kenshi-server-json-settings-explained/).',
+        '**Ошибка кода 2 или 8?** Код `2` — запятая, комментарий или опечатка в `meitou.server.json`; код `8` — порт UDP `27015` уже занят на машине.',
       ],
     },
     {
       type: 'heading',
       id: 'next',
-      text: 'Куда идти дальше',
+      text: 'Более детальная настройка в серии гайдов',
     },
     {
       type: 'list',
       items: [
-        'Подробно про Windows, Docker и Linux: [гайд по запуску сервера Kenshi](/ru/kenshi/guides/kenshi-dedicated-server-setup/).',
-        'Все настройки: [разбор meitou.server.json](/ru/kenshi/guides/kenshi-server-json-settings-explained/).',
-        'RAM, моды и бэкапы: [гайд по RAM, CPU и синхронизации модов](/ru/kenshi/guides/kenshi-ram-cpu-mod-sync-backup/).',
+        'Подробно про Windows, Docker и Linux с автообновлением: [гайд по запуску сервера Kenshi](/ru/kenshi/guides/kenshi-dedicated-server-setup/).',
+        'Все ключи `meitou.server.json`, RCON и веб-админка: [разбор meitou.server.json](/ru/kenshi/guides/kenshi-server-json-settings-explained/).',
+        'RAM, CPU, моды и бэкапы: [гайд по RAM, CPU и синхронизации модов](/ru/kenshi/guides/kenshi-ram-cpu-mod-sync-backup/).',
         'Инструменты: [генератор meitou.server.json](/ru/kenshi/config-generator/), [генератор скриптов запуска и Docker](/ru/kenshi/start-script-generator/), [калькулятор RAM и CPU](/ru/kenshi/ram-calculator/).',
         'Правила файрвола и роутера: [генератор правил файрвола](/ru/tools/firewall-port-generator/?game=kenshi).',
       ],

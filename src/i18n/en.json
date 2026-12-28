@@ -1997,6 +1997,7 @@
     "copied": "Copied!",
     "copyFailed": "Copy failed",
     "copyCode": "Copy code",
+    "downloadFile": "Download file",
     "callouts": {
       "tip": "Tip",
       "warning": "Warning"
@@ -2005,6 +2006,8 @@
     "roadmap": "Series Roadmap",
     "roadmapSubtitle": "The full {game} server-admin series, from first launch to advanced customization.",
     "currentGuide": "Current guide",
+    "quickstartEyebrow": "Start · For beginners",
+    "quickstartPrompt": "Need to just launch from scratch? Quick start with ready files",
     "stages": {
       "1": {
         "number": "01",
