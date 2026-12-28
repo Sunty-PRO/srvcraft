@@ -301,19 +301,19 @@
         "badge": "Config Generator",
         "title": "meitou.server.json Generator",
         "output": "meitou.server.json",
-        "description": "Build a strict JSON server config with network, player, world, RCON, admin dashboard and password settings."
+        "description": "Build a strict JSON server config with network, player mode, world, RCON, admin dashboard and password fields."
       },
       "startScriptGenerator": {
         "badge": "Startup Generator",
         "title": "Start Script & Docker Generator",
         "output": "docker-compose.yml / start.bat / .sh",
-        "description": "Generate a Docker Compose stack with the GHCR meitou-server image or Windows and Linux launchers with ports, restart and memory limits."
+        "description": "Generate a Docker Compose stack with ghcr.io/vlcekm/meitou-server:0.53.0 or Windows and Linux launchers with ports, restart mode and memory limits."
       },
       "ramCalculator": {
         "badge": "RAM / CPU",
         "title": "Kenshi RAM & CPU Calculator",
         "output": "RAM / vCPU / NVMe",
-        "description": "Estimate dedicated server RAM, vCPU cores and NVMe disk from players, active loaded zones, modpack size and OS overhead."
+        "description": "Estimate server RAM, vCPU cores and NVMe disk from players, active loaded zones, modpack size and OS overhead."
       }
     }
   },
@@ -1934,12 +1934,12 @@
       },
       "kenshi": {
         "title": "Kenshi Dedicated Server Tools",
-        "short": "meitou.server.json generator, Docker and native startup scripts, and RAM calculator for Kenshi multiplayer servers on MeitouClient.",
-        "description": "Configure a Kenshi multiplayer dedicated server on MeitouClient: generate meitou.server.json, Docker Compose and Windows or Linux startup scripts, open UDP 27015 and size RAM and CPU.",
+        "short": "meitou.server.json generator, Docker and native startup scripts, firewall ports and RAM calculator for Kenshi servers on MeitouClient.",
+        "description": "Configure a Kenshi dedicated server on MeitouClient: generate meitou.server.json, Docker Compose and Windows or Linux startup scripts, open UDP 27015 and size RAM and CPU.",
         "metaTitle": "Kenshi Dedicated Server Tools (MeitouClient) — SrvCraft",
-        "metaDescription": "Kenshi MeitouClient server tools: meitou.server.json generator, Docker and startup scripts, firewall ports and RAM calculator for multiplayer.",
-        "toolsMetaDescription": "Kenshi MeitouClient server tools: meitou.server.json config generator, Docker Compose and Windows/Linux scripts, firewall ports and RAM sizing.",
-        "guidesMetaDescription": "Kenshi MeitouClient server guides: dedicated setup with Docker and Windows, meitou.server.json keys, RCON, RAM sizing and mod sync."
+        "metaDescription": "Kenshi MeitouClient tools: meitou.server.json generator, Docker and startup scripts, firewall ports and RAM calculator for multiplayer servers.",
+        "toolsMetaDescription": "Kenshi MeitouClient tools: meitou.server.json config generator, Docker Compose and Windows/Linux startup scripts, firewall rules and RAM sizing.",
+        "guidesMetaDescription": "Kenshi MeitouClient guides: dedicated server setup, meitou.server.json keys, RCON, RAM sizing, mods, safe backups and server updates."
       }
     }
   },
@@ -4006,7 +4006,7 @@
       "kenshi": [
         {
           "q": "How much RAM does a Kenshi dedicated server need?",
-          "a": "The calculator starts at 4 GB, adds 0.5 GB per player, adds 0 GB for Compact, 3 GB for Spread out or 8 GB for Wide-spread active zones and squads, adds 0 GB for Vanilla, 2 GB for Light mods or 6 GB for a Heavy modpack, then adds 1 GB on Linux or 2 GB on Windows and rounds up to 6, 8, 12, 16, 24, 32, 48 or 64 GB. Example: 8 players, Spread out zones, Vanilla on Linux needs 4 + 4 + 3 + 0 + 1 = 12 GB."
+          "a": "The calculator starts at 4 GB, adds 0.5 GB per player, adds 0 GB for Compact, 3 GB for Spread out or 8 GB for Wide-spread active zones and squads, adds 0 GB for Vanilla, 2 GB for Light mods or 6 GB for a Heavy modpack, then adds 1 GB on Linux or 2 GB on Windows and rounds up to 6, 8, 12, 16, 24, 32, 48 or 64 GB. Example: 8 players, Spread out zones, Vanilla on Linux needs 4 + 4 + 3 + 0 + 1 = 12 GB. Keep 15–20% RAM headroom for save writes, logs and container overhead."
         },
         {
           "q": "Why do active loaded zones and squad spread increase load?",
@@ -4018,7 +4018,7 @@
         },
         {
           "q": "Do mods affect RAM, disk and client sync?",
-          "a": "Yes. Light mods add about 2 GB RAM and heavy modpacks about 6 GB, plus extra NVMe space for mod files and saves. Both server and every client must load the same mods from data/mods.cfg; use server-only code plugins under /data/plugins with serverOnly: true when you do not want clients to install a mod."
+          "a": "Yes. Light mods add about 2 GB RAM and 5 GB NVMe, heavy modpacks about 6 GB RAM and 15 GB NVMe, plus extra space for saves and backups. Keep live saves on local NVMe, not on a network share. Both server and every client must load the same mods from data/mods.cfg; server-only code plugins under /data/plugins with serverOnly: true are not checked against clients."
         }
       ]
     },
@@ -4117,7 +4117,7 @@
         "enshrouded": "Official baseline is 6+ cores at 3.5 GHz+: voxel terrain edits and world ticks are limited by single-thread speed.",
         "vRising": "Pick 3.5 GHz+ cores: AI, castle updates and physics favour fast single-core clock over core count.",
         "sevenDays": "Choose 3.5 GHz+ cores: zombie AI and horde ticks are sensitive to single-thread speed.",
-        "kenshi": "Prioritise 3.5 GHz+ cores: zone simulation, AI and replication ticks are sensitive to single-thread speed."
+        "kenshi": "Prioritise 3.5 GHz+ cores, keep 15–20% RAM headroom and store live saves on local NVMe, not on a network share."
       }
     }
   },
@@ -4251,10 +4251,10 @@
   "kenshiConfigGenerator": {
     "meta": {
       "title": "Kenshi MeitouClient meitou.server.json Generator — SrvCraft",
-      "description": "Build a valid meitou.server.json for your Kenshi dedicated server on MeitouClient: network, ports, spawnTowns, noOfflineBreakIns, RCON and admin password."
+      "description": "Build a valid meitou.server.json for a Kenshi server on MeitouClient: network, world and Clans/Co-op limits, RCON, admin dashboard and secrets."
     },
     "title": "Kenshi meitou.server.json Generator",
-    "description": "Configure a dedicated Kenshi server on MeitouClient. The generated meitou.server.json uses valid camelCase keys including binds, pluginsDir and file-only secrets; command-line flags still override matching keys, and non-empty MEITOU_* environment variables override passwords and tokens.",
+    "description": "Configure a dedicated Kenshi server on MeitouClient. The generated meitou.server.json uses valid camelCase keys including binds, pluginsDir and file-only secrets; command-line flags still override matching keys, and non-empty MEITOU_* variables override passwords and tokens.",
     "sections": {
       "server": "Server & Network",
       "gameplay": "Gameplay & World",
@@ -4268,16 +4268,16 @@
       },
       "listen": {
         "label": "Game port",
-        "description": "UDP port from --listen (default 27015). The Docker image always passes --listen 27015, so this key is skipped inside ghcr.io/vlcekm/meitou-server."
+        "description": "Game port from --listen (default 27015). The Docker image always passes --listen 27015, so this key is ignored in the container; use the host port mapping instead."
       },
       "listenBind": {
         "label": "Listen bind address",
         "placeholder": "Empty = all interfaces",
-        "description": "Interface the game listener binds to (listenBind). Leave empty for automatic binding on all interfaces (for example 0.0.0.0); 127.0.0.1 limits access to local tunnels."
+        "description": "Interface the game listener binds to (listenBind). Leave empty for automatic binding on all interfaces (for example 0.0.0.0); 127.0.0.1 limits access to local tunnels. For UDP use an IPv4 address; not used with steam transport."
       },
       "transport": {
         "label": "Transport",
-        "description": "UDP is the default and is required for --public server listing. TCP switches the game listener to TCP, so update firewall and Docker port mappings too.",
+        "description": "UDP is the default and required for --public server listing. TCP switches the game listener to TCP and disables public listing, so update firewall and Docker port mappings too.",
         "options": {
           "udp": "UDP (default)",
           "tcp": "TCP"
@@ -4311,7 +4311,7 @@
       "motd": {
         "label": "Message of the day",
         "placeholder": "Welcome to SrvCraft Kenshi!",
-        "description": "Text shown to players when they join (--motd)."
+        "description": "Text shown to players when they join (--motd). Join rules live in <MEITOU_DATA_DIR>/multiplayer/rules.txt and players can list them in chat with /rules."
       },
       "spawnTowns": {
         "label": "Extra spawn towns",
@@ -4320,11 +4320,11 @@
       },
       "noOfflineBreakIns": {
         "label": "Block offline break-ins",
-        "hint": "Stop NPCs from bashing doors, gates and walls or picking locks to enter an offline faction's base (--no-offline-break-ins on|off). Defaults to on."
+        "hint": "Stop NPCs from bashing doors, gates and walls or picking locks to enter an offline faction base (--no-offline-break-ins on|off). Defaults to on."
       },
       "freezeOffline": {
         "label": "Freeze offline factions",
-        "hint": "Suspend offline factions' characters and bases, including inside loaded zones (--freeze-offline)."
+        "hint": "Suspend offline factions characters and bases, including inside loaded zones (--freeze-offline)."
       },
       "noOfflineRaids": {
         "label": "Block offline raids",
@@ -4336,30 +4336,46 @@
       },
       "charactersPerPlayer": {
         "label": "Characters per player",
-        "description": "How many characters each player adds to their faction cap in Clans mode (1–2048, default 10, --characters-per-player)."
+        "description": "Clans only: how many characters each player adds to their faction cap (1–2048, default 10, --characters-per-player). Hidden and omitted in Co-op."
+      },
+      "coopFactionSize": {
+        "label": "Co-op faction size",
+        "description": "Co-op only: total character limit of the shared faction (1–2048, default 30, --coop-faction-size)."
+      },
+      "coopSquadSize": {
+        "label": "Co-op squad size",
+        "description": "Co-op only: maximum members in one squad (1–2048, default 20, --coop-squad-size)."
+      },
+      "coopMaxSquads": {
+        "label": "Co-op max squads",
+        "description": "Co-op only: maximum squads the shared faction may create (1–2048, default 10, --coop-max-squads)."
       },
       "maxHousesPerTown": {
         "label": "Max houses per town",
-        "description": "Maximum houses one human faction may own or rent in one town in Clans mode (0–1000; 0 = no cap, default 1, --max-houses-per-town)."
+        "description": "Clans only: maximum houses one human faction may own or rent in one town (0–1000; 0 = no cap, default 1, --max-houses-per-town). Hidden and omitted in Co-op."
+      },
+      "bossAttackSlots": {
+        "label": "Boss attack slots",
+        "description": "Maximum simultaneous melee attackers per NPC boss in 0.53.0 (1–5, default 1, --boss-attack-slots)."
       },
       "adminPassword": {
         "label": "Admin password",
-        "placeholder": "Change this secret",
-        "description": "File-only secret (adminPassword). Used for F10 admin login and the web dashboard; non-empty MEITOU_ADMIN_PASSWORD overrides it. Leave empty to omit."
+        "placeholder": "Leave empty to disable the dashboard",
+        "description": "File-only secret (adminPassword). Used for F10 admin login and the web dashboard; non-empty MEITOU_ADMIN_PASSWORD overrides it. Leave empty to omit — without a password the dashboard does not start."
       },
       "adminPort": {
         "label": "Web admin port",
-        "description": "Web dashboard TCP port (--admin-port), e.g. 8080. Always written to meitou.server.json even when the password field is empty, so it works together with MEITOU_ADMIN_PASSWORD. Without adminPassword in JSON or MEITOU_ADMIN_PASSWORD the dashboard does not start. Binds 127.0.0.1 by default."
+        "description": "Web dashboard TCP port (--admin-port), e.g. 8080. Always written to meitou.server.json so it works together with MEITOU_ADMIN_PASSWORD. Without adminPassword in JSON or MEITOU_ADMIN_PASSWORD the dashboard does not start. Binds 127.0.0.1 by default."
       },
       "adminBind": {
         "label": "Web dashboard bind address",
         "placeholder": "Empty = 127.0.0.1",
-        "description": "Interface the web dashboard binds to (adminBind). Empty means 127.0.0.1. In Docker set 0.0.0.0 when you publish the port to the host, and publish it only on 127.0.0.1."
+        "description": "Interface the web dashboard binds to (adminBind). Default 127.0.0.1. In Docker set 0.0.0.0 only when publishing 127.0.0.1:<port>:<port>/tcp on the host and using an SSH tunnel."
       },
       "rconPassword": {
         "label": "RCON password",
-        "placeholder": "Change this secret",
-        "description": "File-only secret (rconPassword) for Source RCON. Non-empty MEITOU_RCON_PASSWORD overrides it. Leave empty to omit."
+        "placeholder": "Leave empty to disable RCON",
+        "description": "File-only secret (rconPassword) for Source RCON. Non-empty MEITOU_RCON_PASSWORD overrides it. Leave empty to omit — without a password RCON does not start."
       },
       "rconPort": {
         "label": "RCON port",
@@ -4368,7 +4384,7 @@
       "rconBind": {
         "label": "RCON bind address",
         "placeholder": "Empty = 127.0.0.1",
-        "description": "Interface Source RCON binds to (rconBind). Empty means 127.0.0.1. In Docker set 0.0.0.0 when you publish the port to the host, and publish it only on 127.0.0.1."
+        "description": "Interface Source RCON binds to (rconBind). Default 127.0.0.1. In Docker set 0.0.0.0 only when publishing 127.0.0.1:<port>:<port>/tcp on the host and using an SSH tunnel."
       },
       "hostToken": {
         "label": "Host token",
@@ -4383,7 +4399,8 @@
       "pluginsDir": {
         "label": "Plugins directory",
         "placeholder": "Empty = <data>/plugins, or off",
-        "description": "Path to the server-only plugins folder (pluginsDir). Leave empty for <data>/plugins, or set off to disable server-only plugins."
+        "description": "Path to the server-only plugins folder (pluginsDir). Leave empty for <data>/plugins, or set off to disable server-only plugins.",
+        "linkLabel": "Manifest format (meitou.json)"
       }
     },
     "output": {
@@ -4401,7 +4418,7 @@
       },
       {
         "q": "Do command-line flags or meitou.server.json win?",
-        "a": "Command-line flags win. MeitouClient turns each JSON key into a launch option and puts them ahead of the flags you pass, then skips any key whose option is also on the command line. A switch set to true in the file cannot be turned off from the CLI; set it to false or remove it. In the Docker image --listen 27015 is always passed, so the file's listen key is skipped."
+        "a": "Command-line flags win. MeitouClient turns each JSON key into a launch option and puts them ahead of the flags you pass, then skips any key whose option is also on the command line. A true/false switch set in the file cannot be turned off from the CLI; set it to false or remove it. In the Docker image --listen 27015 is always passed, so the file listen key is skipped."
       },
       {
         "q": "Do environment variables override passwords and tokens?",
@@ -4410,6 +4427,10 @@
       {
         "q": "How do RCON and the web admin dashboard get enabled?",
         "a": "Source RCON starts when rconPort is set together with a password (rconPassword in JSON or MEITOU_RCON_PASSWORD) and the server listens with --server --listen. The generator always writes adminPort and rconPort even when the matching password fields are empty, so ports still work when the secret comes from an environment variable; without a password the service does not start. The web dashboard starts when adminPort is set together with adminPassword or MEITOU_ADMIN_PASSWORD; sign in as admin. Both bind 127.0.0.1 by default because HTTP Basic and RCON passwords travel in clear text — use an SSH tunnel or VPN, or set rconBind/adminBind to 0.0.0.0 in meitou.server.json (or --rcon-bind/--admin-bind in Docker) and publish only to 127.0.0.1."
+      },
+      {
+        "q": "How are Clans and Co-op fields handled, and what does Reset do?",
+        "a": "In Clans mode the JSON includes charactersPerPlayer and maxHousesPerTown and omits coopFactionSize, coopSquadSize and coopMaxSquads. In Co-op mode it does the opposite, so the two sets are never mixed. bossAttackSlots is clamped to 1–5 for 0.53.0, public is forced off for TCP, and password fields start empty. Reset restores all defaults and produces valid JSON."
       }
     ],
     "placementNotice": {
@@ -4425,14 +4446,14 @@
   "kenshiStartGenerator": {
     "meta": {
       "title": "Kenshi Start Script & Docker Compose Generator (MeitouClient) — SrvCraft",
-      "description": "Generate a docker-compose.yml with ghcr.io/vlcekm/meitou-server:0.53.0 or Windows .bat and Linux .sh launch scripts for a Kenshi MeitouClient dedicated server."
+      "description": "Generate a docker-compose.yml with ghcr.io/vlcekm/meitou-server:0.53.0 or Windows .bat and Linux .sh launch scripts for a Kenshi MeitouClient server."
     },
     "title": "Kenshi Start Script & Docker Generator",
     "description": "Generate the launch wrapper for a MeitouClient dedicated server: docker-compose.yml pinned to ghcr.io/vlcekm/meitou-server:0.53.0 or Windows .bat and Linux .sh scripts. Server name, slots, rules, passwords, ports and binds live in meitou.server.json.",
     "configNotice": {
-      "prefix": "Server name, mode (coop/clans), slots, public listing, world rules, passwords, and RCON/admin ports and binds are configured in",
+      "prefix": "Server name, player mode (coop/clans), player limit, public listing, world rules, passwords and RCON/admin ports and binds are configured in",
       "linkLabel": "meitou.server.json",
-      "suffix": "— here only the launch wrapper is generated without overwriting your config."
+      "suffix": "— this generator only builds the launch wrapper and does not overwrite your config."
     },
     "sections": {
       "docker": "Docker Compose",
@@ -4481,7 +4502,7 @@
       },
       "hostGamePort": {
         "label": "Host game port",
-        "hint": "Host port forwarded to the container's fixed 27015 port. Default 27015; open this port with the selected protocol in your firewall."
+        "hint": "Host port forwarded to the container fixed 27015 port. Default 27015; open this port with the selected protocol in your firewall."
       },
       "publicOnCustomPort": {
         "label": "Public server on a non-standard external port",
@@ -4536,7 +4557,7 @@
       },
       "worldMode": {
         "label": "World selection",
-        "hint": "The dedicated server needs --new-game, --continue or --load <folder>; without it the process listens on the port but stays in the main menu with 0 ticks. Auto matches the Docker entrypoint.",
+        "hint": "The dedicated server needs --new-game, --continue or --load <folder>; without them it listens on the port but stays in the main game menu with 0 ticks. Auto matches the Docker entrypoint.",
         "options": {
           "auto": "Auto (like Docker) — --continue if a save exists, otherwise --new-game",
           "continue": "Continue latest (--continue)",
@@ -4556,10 +4577,27 @@
       },
       "restartOnCrash": {
         "label": "Restart after exit or crash",
-        "hint": "Docker uses restart: unless-stopped; Windows and Linux scripts loop and restart the server 5 seconds after it exits."
+        "hint": "Docker uses restart: unless-stopped. Windows and Linux scripts loop after the server exits; choose the loop mode below."
+      },
+      "restartMode": {
+        "label": "Script restart mode",
+        "hint": "Only on crash exits the script on code 0 and restarts only on failure. Always restarts after any exit, including RCON stop. In the always loop, press Ctrl+C during the 5-second pause to stop the window.",
+        "options": {
+          "crash": "Only on crash (exit code ≠ 0)",
+          "always": "Always (including RCON stop)"
+        }
       }
     },
     "dockerEntrypointNote": "entrypoint.sh in the Docker image already starts the server with --server --no-gpu --listen 27015 and automatically adds --continue when /data/save contains a save, otherwise --new-game.",
+    "dockerStopNote": "Run sudo chown -R 1000:1000 ./data before the first start so saves and logs are writable. Stop the server through RCON or the web dashboard with save, then stop — do not use docker stop, because it exits without a final save.",
+    "nextSteps": {
+      "heading": "What to do next",
+      "steps": [
+        "Start the server and look for \"listening on\" in the logs.",
+        "Join from MeitouClient at IP:27015 (or your chosen host port).",
+        "Stop safely through RCON or the web dashboard: save, then stop — never docker stop."
+      ]
+    },
     "output": {
       "title": "Generated Files",
       "tabs": {
@@ -4575,7 +4613,7 @@
     "faq": [
       {
         "q": "How do I run the Kenshi Docker server?",
-        "a": "Save docker-compose.yml, create ./kenshi with your own Kenshi install (mounted read-only on /kenshi) and ./data for saves, logs and meitou.server.json (must be writable by uid 1000 because the container runs as ubuntu). The generator pins ghcr.io/vlcekm/meitou-server:0.53.0 by default so server and clients match; run docker compose up -d and watch docker compose logs -f kenshi. entrypoint.sh already starts the server with --server --no-gpu --listen 27015 and adds --continue when /data/save has a save, otherwise --new-game."
+        "a": "Save docker-compose.yml, create ./kenshi with your own Kenshi install (mounted read-only on /kenshi) and ./data for saves, logs and meitou.server.json (run sudo chown -R 1000:1000 ./data because the container runs as ubuntu). The generator pins ghcr.io/vlcekm/meitou-server:0.53.0 by default so server and clients match; run docker compose up -d and watch docker compose logs -f kenshi. entrypoint.sh already starts the server with --server --no-gpu --listen 27015 and adds --continue when /data/save has a save, otherwise --new-game."
       },
       {
         "q": "Which ports must be open for Kenshi?",
@@ -4587,7 +4625,11 @@
       },
       {
         "q": "How do clients connect and stay in sync?",
-        "a": "Run the matching MeitouClient release on the client and server: multiplayer protocol updates often require both to update, so pin the server image to :0.53.0 until clients are updated. Both sides must load the same mods from data/mods.cfg; server-only plugins are excluded from parity. On Windows the script sets KENSHI_PATH to the default Steam path when unset and stores data in ./data."
+        "a": "Run the matching MeitouClient release on the client and server: multiplayer protocol updates often require both to update, so pin the server image to :0.53.0 until clients are updated. Both sides must load the same mods from data/mods.cfg; server-only plugins are not checked against clients. On Windows the script sets KENSHI_PATH to the default Steam path when unset and stores data in ./data."
+      },
+      {
+        "q": "Which script restart mode should I choose?",
+        "a": "Choose Only on crash when an RCON stop or web dashboard stop should end the script cleanly, for example during an update. Choose Always for 24/7 servers and update flows that stop the server and let the script start it again. In the always loop, press Ctrl+C during the 5-second pause to stop the window."
       }
     ]
   }

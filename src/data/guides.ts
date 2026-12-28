@@ -1720,8 +1720,8 @@ export const GUIDES: GuideMeta[] = [
       ru: 'Как запустить выделенный сервер Kenshi на MeitouClient на Linux и Windows',
     },
     summary: {
-      en: 'Set up a Kenshi dedicated server with MeitouClient 0.53.0 on Docker, Windows or Linux: open UDP 27015, configure the world and match client versions.',
-      ru: 'Запустите выделенный сервер Kenshi на MeitouClient 0.53.0 в Docker, Windows или Linux: откройте UDP 27015, настройте мир и сверяйте версии клиентов.',
+      en: 'Set up a Kenshi server with MeitouClient 0.53.0 on Docker, Windows or Linux: copy Kenshi, open UDP 27015, configure meitou.server.json and update safely.',
+      ru: 'Запустите сервер Kenshi на MeitouClient 0.53.0 в Docker, Windows или Linux: откройте UDP 27015, настройте meitou.server.json и обновляйте без потери сохранений.',
     },
     tag: { en: 'Launch', ru: 'Запуск' },
     keywords: [
@@ -1797,8 +1797,8 @@ export const GUIDES: GuideMeta[] = [
       ru: 'Настройка meitou.server.json для сервера Kenshi: порты, RCON и админка',
     },
     summary: {
-      en: 'Configure meitou.server.json for Kenshi 0.53.0: valid keys, listenBind, rconBind, adminBind, file-only secrets, CLI precedence and RCON commands.',
-      ru: 'Настройте meitou.server.json для Kenshi 0.53.0: валидные ключи, привязки, секреты из файла, приоритет CLI, RCON и отличия master.',
+      en: 'Configure meitou.server.json for Kenshi 0.53.0: network, world and Clans/Co-op keys, switch types, secrets, RCON commands and the web admin dashboard.',
+      ru: 'Настройте meitou.server.json для Kenshi 0.53.0: сеть, мир и лимиты Clans/Co-op, типы переключателей, секреты, RCON-команды и веб-админку.',
     },
     tag: { en: 'Config', ru: 'Конфиг' },
     keywords: [
@@ -1872,8 +1872,8 @@ export const GUIDES: GuideMeta[] = [
       ru: 'RAM, CPU и синхронизация модов для выделенного сервера Kenshi',
     },
     summary: {
-      en: 'Plan Kenshi server RAM and vCPU, tune the login queue and performance flags, sync mods with Meitou Launcher and automate RCON-safe /data backups.',
-      ru: 'Рассчитайте RAM и vCPU для сервера Kenshi, настройте очередь входа и флаги производительности, синхронизацию модов и бэкапы /data через RCON.',
+      en: 'Size a Kenshi server with the RAM, vCPU and NVMe formula, tune performance flags, add mods with mods.cfg and Meitou Launcher, and automate safe RCON backups.',
+      ru: 'Рассчитайте RAM, vCPU и NVMe для сервера Kenshi, настройте производительность, добавьте моды через mods.cfg и Meitou Launcher и автоматизируйте бэкапы.',
     },
     tag: { en: 'Hardware & Backups', ru: 'Железо и бэкапы' },
     keywords: [

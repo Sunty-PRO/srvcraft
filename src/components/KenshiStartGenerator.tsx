@@ -5,6 +5,7 @@ import FirewallPortLink from './FirewallPortLink';
 import {
   KENSHI_DOCKER_TAGS,
   KENSHI_DOCKER_TRANSPORT_OPTIONS,
+  KENSHI_RESTART_MODE_OPTIONS,
   KENSHI_WORLD_MODE_OPTIONS,
   KENSHI_START_LIMITS,
   buildKenshiStartToolUrl,
@@ -14,6 +15,7 @@ import {
   getDefaultKenshiStartConfig,
   type KenshiDockerTag,
   type KenshiDockerTransport,
+  type KenshiRestartMode,
   type KenshiStartConfig,
   type KenshiStartFormat,
   type KenshiWorldMode,
@@ -708,6 +710,9 @@ export default function KenshiStartGenerator({
               <p className="rounded-lg border border-white/[0.10] bg-[#16181d] px-4 py-3 text-xs leading-relaxed text-gray-400">
                 {t.dockerEntrypointNote}
               </p>
+              <p className="rounded-lg border border-white/[0.10] bg-[#16181d] px-4 py-3 text-xs leading-relaxed text-gray-400">
+                {t.dockerStopNote}
+              </p>
             </div>
           </section>
         )}
@@ -818,6 +823,18 @@ export default function KenshiStartGenerator({
                 checked={config.restartOnCrash}
                 onToggle={() => updateConfig('restartOnCrash', !config.restartOnCrash)}
               />
+
+              {config.restartOnCrash && (
+                <SelectField<KenshiRestartMode>
+                  id="kenshi-start-restart-mode"
+                  label={f.restartMode.label}
+                  hint={f.restartMode.hint}
+                  value={config.restartMode}
+                  options={KENSHI_RESTART_MODE_OPTIONS}
+                  optionLabels={f.restartMode.options}
+                  onChange={(value) => updateConfig('restartMode', value)}
+                />
+              )}
             </div>
           </section>
         )}
@@ -831,6 +848,17 @@ export default function KenshiStartGenerator({
             <h2 id="kenshi-start-output-heading" className={sectionHeadingClassName}>
               {t.output.title}
             </h2>
+          </div>
+
+          <div className="mt-4 rounded-lg border border-white/[0.10] bg-[#16181d] px-4 py-3">
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-gray-500">
+              {t.nextSteps.heading}
+            </p>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs leading-relaxed text-gray-400">
+              {t.nextSteps.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
           </div>
 
           <div className="mt-4 overflow-hidden rounded-xl border border-white/[0.10] bg-[#111317] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">

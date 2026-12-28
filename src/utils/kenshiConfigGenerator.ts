@@ -21,7 +21,11 @@ export interface KenshiServerConfig {
   noOfflineRaids: boolean;
   noOfflineWar: boolean;
   charactersPerPlayer: number;
+  coopFactionSize: number;
+  coopSquadSize: number;
+  coopMaxSquads: number;
   maxHousesPerTown: number;
+  bossAttackSlots: number;
 
   /* Admin, RCON & Web Dashboard (file-only secrets) */
   adminPassword: string;
@@ -39,7 +43,11 @@ export const KENSHI_CONFIG_LIMITS = {
   port: { min: 1, max: 65535 },
   maxPlayers: { min: 0, max: 200 },
   charactersPerPlayer: { min: 1, max: 2048 },
+  coopFactionSize: { min: 1, max: 2048 },
+  coopSquadSize: { min: 1, max: 2048 },
+  coopMaxSquads: { min: 1, max: 2048 },
   maxHousesPerTown: { min: 0, max: 1000 },
+  bossAttackSlots: { min: 1, max: 5 },
 } as const;
 
 export const KENSHI_TRANSPORT_OPTIONS: readonly KenshiTransport[] = ['udp', 'tcp'];
@@ -64,7 +72,11 @@ export function getDefaultKenshiServerConfig(): KenshiServerConfig {
     noOfflineRaids: false,
     noOfflineWar: false,
     charactersPerPlayer: 10,
+    coopFactionSize: 30,
+    coopSquadSize: 20,
+    coopMaxSquads: 10,
     maxHousesPerTown: 1,
+    bossAttackSlots: 1,
     adminPassword: '',
     adminPort: 8080,
     adminBind: '',
@@ -150,16 +162,44 @@ export function serializeKenshiServerConfig(config: KenshiServerConfig): string 
   output.freezeOffline = Boolean(config.freezeOffline);
   output.noOfflineRaids = Boolean(config.noOfflineRaids);
   output.noOfflineWar = Boolean(config.noOfflineWar);
-  output.charactersPerPlayer = clampInt(
-    config.charactersPerPlayer,
-    KENSHI_CONFIG_LIMITS.charactersPerPlayer.min,
-    KENSHI_CONFIG_LIMITS.charactersPerPlayer.max,
-    10,
-  );
-  output.maxHousesPerTown = clampInt(
-    config.maxHousesPerTown,
-    KENSHI_CONFIG_LIMITS.maxHousesPerTown.min,
-    KENSHI_CONFIG_LIMITS.maxHousesPerTown.max,
+  const playerMode = output.playerMode;
+  if (playerMode === 'clans') {
+    output.charactersPerPlayer = clampInt(
+      config.charactersPerPlayer,
+      KENSHI_CONFIG_LIMITS.charactersPerPlayer.min,
+      KENSHI_CONFIG_LIMITS.charactersPerPlayer.max,
+      10,
+    );
+    output.maxHousesPerTown = clampInt(
+      config.maxHousesPerTown,
+      KENSHI_CONFIG_LIMITS.maxHousesPerTown.min,
+      KENSHI_CONFIG_LIMITS.maxHousesPerTown.max,
+      1,
+    );
+  } else {
+    output.coopFactionSize = clampInt(
+      config.coopFactionSize,
+      KENSHI_CONFIG_LIMITS.coopFactionSize.min,
+      KENSHI_CONFIG_LIMITS.coopFactionSize.max,
+      30,
+    );
+    output.coopSquadSize = clampInt(
+      config.coopSquadSize,
+      KENSHI_CONFIG_LIMITS.coopSquadSize.min,
+      KENSHI_CONFIG_LIMITS.coopSquadSize.max,
+      20,
+    );
+    output.coopMaxSquads = clampInt(
+      config.coopMaxSquads,
+      KENSHI_CONFIG_LIMITS.coopMaxSquads.min,
+      KENSHI_CONFIG_LIMITS.coopMaxSquads.max,
+      10,
+    );
+  }
+  output.bossAttackSlots = clampInt(
+    config.bossAttackSlots,
+    KENSHI_CONFIG_LIMITS.bossAttackSlots.min,
+    KENSHI_CONFIG_LIMITS.bossAttackSlots.max,
     1,
   );
 

@@ -286,6 +286,7 @@ function TextFieldCard({
   mono = false,
   placeholder,
   description,
+  link,
   value,
   onChange,
 }: {
@@ -294,6 +295,7 @@ function TextFieldCard({
   mono?: boolean;
   placeholder?: string;
   description: string;
+  link?: { href: string; label: string };
   value: string;
   onChange: (value: string) => void;
 }) {
@@ -315,6 +317,17 @@ function TextFieldCard({
       />
       <p id={`${id}-description`} className="text-xs leading-relaxed text-gray-400">
         {description}
+        {link && (
+          <>
+            {' '}
+            <a
+              href={link.href}
+              className="font-medium text-amber-300 underline decoration-amber-300/30 underline-offset-4 transition-colors hover:text-amber-200 hover:decoration-amber-200/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60 motion-reduce:transition-none"
+            >
+              {link.label}
+            </a>
+          </>
+        )}
       </p>
     </div>
   );
@@ -646,26 +659,68 @@ export default function KenshiConfigGenerator({
                 />
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <NumberCard
-                  id="kenshi-charactersPerPlayer"
-                  label={f.charactersPerPlayer.label}
-                  description={f.charactersPerPlayer.description}
-                  value={config.charactersPerPlayer}
-                  min={KENSHI_CONFIG_LIMITS.charactersPerPlayer.min}
-                  max={KENSHI_CONFIG_LIMITS.charactersPerPlayer.max}
-                  onChange={(value) => update('charactersPerPlayer', value)}
-                />
-                <NumberCard
-                  id="kenshi-maxHousesPerTown"
-                  label={f.maxHousesPerTown.label}
-                  description={f.maxHousesPerTown.description}
-                  value={config.maxHousesPerTown}
-                  min={KENSHI_CONFIG_LIMITS.maxHousesPerTown.min}
-                  max={KENSHI_CONFIG_LIMITS.maxHousesPerTown.max}
-                  onChange={(value) => update('maxHousesPerTown', value)}
-                />
-              </div>
+              {config.playerMode === 'clans' ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <NumberCard
+                    id="kenshi-charactersPerPlayer"
+                    label={f.charactersPerPlayer.label}
+                    description={f.charactersPerPlayer.description}
+                    value={config.charactersPerPlayer}
+                    min={KENSHI_CONFIG_LIMITS.charactersPerPlayer.min}
+                    max={KENSHI_CONFIG_LIMITS.charactersPerPlayer.max}
+                    onChange={(value) => update('charactersPerPlayer', value)}
+                  />
+                  <NumberCard
+                    id="kenshi-maxHousesPerTown"
+                    label={f.maxHousesPerTown.label}
+                    description={f.maxHousesPerTown.description}
+                    value={config.maxHousesPerTown}
+                    min={KENSHI_CONFIG_LIMITS.maxHousesPerTown.min}
+                    max={KENSHI_CONFIG_LIMITS.maxHousesPerTown.max}
+                    onChange={(value) => update('maxHousesPerTown', value)}
+                  />
+                </div>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <NumberCard
+                    id="kenshi-coopFactionSize"
+                    label={f.coopFactionSize.label}
+                    description={f.coopFactionSize.description}
+                    value={config.coopFactionSize}
+                    min={KENSHI_CONFIG_LIMITS.coopFactionSize.min}
+                    max={KENSHI_CONFIG_LIMITS.coopFactionSize.max}
+                    onChange={(value) => update('coopFactionSize', value)}
+                  />
+                  <NumberCard
+                    id="kenshi-coopSquadSize"
+                    label={f.coopSquadSize.label}
+                    description={f.coopSquadSize.description}
+                    value={config.coopSquadSize}
+                    min={KENSHI_CONFIG_LIMITS.coopSquadSize.min}
+                    max={KENSHI_CONFIG_LIMITS.coopSquadSize.max}
+                    onChange={(value) => update('coopSquadSize', value)}
+                  />
+                  <NumberCard
+                    id="kenshi-coopMaxSquads"
+                    label={f.coopMaxSquads.label}
+                    description={f.coopMaxSquads.description}
+                    value={config.coopMaxSquads}
+                    min={KENSHI_CONFIG_LIMITS.coopMaxSquads.min}
+                    max={KENSHI_CONFIG_LIMITS.coopMaxSquads.max}
+                    onChange={(value) => update('coopMaxSquads', value)}
+                  />
+                </div>
+              )}
+
+              <NumberCard
+                id="kenshi-bossAttackSlots"
+                label={f.bossAttackSlots.label}
+                description={f.bossAttackSlots.description}
+                value={config.bossAttackSlots}
+                min={KENSHI_CONFIG_LIMITS.bossAttackSlots.min}
+                max={KENSHI_CONFIG_LIMITS.bossAttackSlots.max}
+                onChange={(value) => update('bossAttackSlots', value)}
+              />
             </div>
           </section>
 
@@ -761,6 +816,10 @@ export default function KenshiConfigGenerator({
                 label={f.pluginsDir.label}
                 placeholder={f.pluginsDir.placeholder}
                 description={f.pluginsDir.description}
+                link={{
+                  href: `/${lang}/kenshi/guides/kenshi-ram-cpu-mod-sync-backup/#mod-sync`,
+                  label: f.pluginsDir.linkLabel,
+                }}
                 value={config.pluginsDir}
                 mono
                 onChange={(value) => update('pluginsDir', value)}

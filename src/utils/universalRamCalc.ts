@@ -223,13 +223,12 @@ const UNIVERSAL_RAM_CONFIGS: Record<UniversalRamGameSlug, UniversalRamConfig> = 
       return 8;
     },
     diskGb: (state) => {
-      const zonesDisk: Record<string, number> = { light: 0, medium: 5, heavy: 15 };
+      const zonesDisk: Record<string, number> = { light: 5, medium: 10, heavy: 15 };
       const modsDisk: Record<string, number> = { vanilla: 0, light: 5, heavy: 15 };
       return (
         35 +
-        (zonesDisk[state.selections.world] ?? 5) +
-        (modsDisk[state.selections.mods] ?? 0) +
-        Math.ceil(state.players * 0.5)
+        (zonesDisk[state.selections.world] ?? 10) +
+        (modsDisk[state.selections.mods] ?? 0)
       );
     },
   },

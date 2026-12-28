@@ -5,6 +5,7 @@ export type KenshiStartFormat = 'docker' | 'windows' | 'linux';
 export type KenshiDockerTag = '0.53.0' | 'latest' | 'nightly';
 export type KenshiDockerTransport = 'udp' | 'tcp';
 export type KenshiWorldMode = 'auto' | 'continue' | 'new' | 'load';
+export type KenshiRestartMode = 'crash' | 'always';
 
 export const KENSHI_DOCKER_TAGS: readonly KenshiDockerTag[] = ['0.53.0', 'latest', 'nightly'];
 export const KENSHI_DOCKER_TRANSPORT_OPTIONS: readonly KenshiDockerTransport[] = ['udp', 'tcp'];
@@ -14,6 +15,7 @@ export const KENSHI_WORLD_MODE_OPTIONS: readonly KenshiWorldMode[] = [
   'new',
   'load',
 ];
+export const KENSHI_RESTART_MODE_OPTIONS: readonly KenshiRestartMode[] = ['crash', 'always'];
 
 export interface KenshiStartConfig {
   /* Docker */
@@ -29,6 +31,7 @@ export interface KenshiStartConfig {
   memoryLimit: string;
   timezone: string;
   restartOnCrash: boolean;
+  restartMode: KenshiRestartMode;
 
   /* Native Windows / Linux */
   windowsKenshiPath: string;
@@ -65,6 +68,7 @@ export function getDefaultKenshiStartConfig(lang: KenshiStartLang = 'en'): Kensh
     memoryLimit: '12g',
     timezone: lang === 'ru' ? 'Europe/Moscow' : 'UTC',
     restartOnCrash: true,
+    restartMode: 'crash',
     windowsKenshiPath: KENSHI_WINDOWS_DEFAULT_KENSHI_PATH,
     windowsDataDir: KENSHI_WINDOWS_DEFAULT_DATA_DIR,
     linuxKenshiPath: KENSHI_LINUX_DEFAULT_KENSHI_PATH,
@@ -134,6 +138,7 @@ interface ResolvedStartConfig {
   memoryLimit: string;
   timezone: string;
   restartOnCrash: boolean;
+  restartMode: KenshiRestartMode;
   windowsKenshiPath: string;
   windowsDataDir: string;
   linuxKenshiPath: string;
@@ -158,6 +163,9 @@ function resolveStartConfig(config: KenshiStartConfig): ResolvedStartConfig {
   const worldMode = KENSHI_WORLD_MODE_OPTIONS.includes(config.worldMode)
     ? config.worldMode
     : 'auto';
+  const restartMode = KENSHI_RESTART_MODE_OPTIONS.includes(config.restartMode)
+    ? config.restartMode
+    : 'crash';
 
   return {
     dockerTag,
@@ -183,6 +191,7 @@ function resolveStartConfig(config: KenshiStartConfig): ResolvedStartConfig {
     memoryLimit: sanitizeMemoryLimit(config.memoryLimit),
     timezone: sanitizeTimezone(config.timezone),
     restartOnCrash: Boolean(config.restartOnCrash),
+    restartMode,
     windowsKenshiPath: sanitizeBatchPath(
       config.windowsKenshiPath,
       KENSHI_WINDOWS_DEFAULT_KENSHI_PATH,
@@ -236,15 +245,17 @@ export function generateKenshiDockerCompose(
   lines.push(
     '    environment:',
     `      TZ: "${timezone}"`,
-    '      # Optional secrets: set them in meitou.server.json or uncomment here (or use a .env file):',
-    '      # MEITOU_ADMIN_PASSWORD: "change-me"',
-    '      # MEITOU_RCON_PASSWORD: "change-me"',
-    '      # MEITOU_SERVER_PASSWORD: "change-me"',
-    '      # MEITOU_HOST_TOKEN: "change-me"',
-    '      # MEITOU_CHAT_TRANSLATION_KEY: "change-me"',
+    '      # Optional secrets - replace values; real secrets are safer in ./data/meitou.server.json:',
+    '      # MEITOU_ADMIN_PASSWORD: "use-a-long-random-secret"',
+    '      # MEITOU_RCON_PASSWORD: "use-a-long-random-secret"',
+    '      # MEITOU_SERVER_PASSWORD: "use-a-long-random-secret"',
+    '      # MEITOU_HOST_TOKEN: "use-a-long-random-secret"',
+    '      # MEITOU_CHAT_TRANSLATION_KEY: "use-a-long-random-secret"',
     '    volumes:',
     '      - ./kenshi:/kenshi:ro',
     '      - ./data:/data',
+    '    # Make host ./data writable by uid 1000: sudo chown -R 1000:1000 ./data',
+    '    # Stop safely through RCON or the web dashboard: save, then stop (never docker stop).',
     '    # entrypoint.sh already runs: --server --no-gpu --listen 27015 and adds',
     '    # --continue (existing save in /data/save) or --new-game automatically.',
   );
@@ -296,11 +307,11 @@ export function generateKenshiWindowsScript(
     `set "LISTEN_PORT=${config.listenPort}"`,
     '',
     'REM Optional secrets - better set them in %MEITOU_DATA_DIR%\\meitou.server.json (never CLI flags):',
-    'REM set "MEITOU_ADMIN_PASSWORD=change-me"',
-    'REM set "MEITOU_RCON_PASSWORD=change-me"',
-    'REM set "MEITOU_SERVER_PASSWORD=change-me"',
-    'REM set "MEITOU_HOST_TOKEN=change-me"',
-    'REM set "MEITOU_CHAT_TRANSLATION_KEY=change-me"',
+    'REM set "MEITOU_ADMIN_PASSWORD=use-a-long-random-secret"',
+    'REM set "MEITOU_RCON_PASSWORD=use-a-long-random-secret"',
+    'REM set "MEITOU_SERVER_PASSWORD=use-a-long-random-secret"',
+    'REM set "MEITOU_HOST_TOKEN=use-a-long-random-secret"',
+    'REM set "MEITOU_CHAT_TRANSLATION_KEY=use-a-long-random-secret"',
     '',
   ];
 
@@ -330,16 +341,34 @@ export function generateKenshiWindowsScript(
   );
 
   if (config.restartOnCrash) {
-    lines.push(':loop');
+    lines.push(
+      ':loop',
+      'REM Optional update hook: update_server.ps1 is your own script, not shipped with MeitouClient.',
+      'REM It only runs when the file exists; update clients the same day to avoid version mismatch.',
+      `REM See https://srvcraft.pro/${lang}/kenshi/guides/kenshi-dedicated-server-setup/#update`,
+      'REM if exist "%SERVER_DIR%update_server.ps1" powershell -NoProfile -ExecutionPolicy Bypass -File "%SERVER_DIR%update_server.ps1"',
+    );
     if (config.worldMode === 'auto') lines.push(...autoWorldLines);
     lines.push(
       'echo Starting Kenshi server on port %LISTEN_PORT% (%WORLD_ARGS%). Settings come from meitou.server.json.',
       '"MeitouClient.exe" --server --no-gpu --listen %LISTEN_PORT% %WORLD_ARGS%',
-      'if errorlevel 1 echo Kenshi server exited with code %errorlevel%.',
-      'echo Server stopped. Restarting in 5 seconds...',
-      'timeout /t 5 /nobreak >nul',
-      'goto loop',
     );
+    if (config.restartMode === 'crash') {
+      lines.push(
+        'if "%errorlevel%"=="0" goto :eof',
+        'echo Kenshi server exited with code %errorlevel%. Restarting in 5 seconds...',
+        'REM Press Ctrl+C during the 5-second pause to stop the loop.',
+        'timeout /t 5 /nobreak >nul',
+        'goto loop',
+      );
+    } else {
+      lines.push(
+        'if errorlevel 1 echo Kenshi server exited with code %errorlevel%.',
+        'echo Server stopped. Restarting in 5 seconds...',
+        'timeout /t 5 /nobreak >nul',
+        'goto loop',
+      );
+    }
   } else {
     lines.push(
       'echo Starting Kenshi server on port %LISTEN_PORT% (%WORLD_ARGS%). Settings come from meitou.server.json.',
@@ -381,11 +410,11 @@ export function generateKenshiLinuxScript(
     `LISTEN_PORT=${config.listenPort}`,
     '',
     '# Optional secrets - better set them in "$MEITOU_DATA_DIR/meitou.server.json" (never CLI flags):',
-    '# export MEITOU_ADMIN_PASSWORD="change-me"',
-    '# export MEITOU_RCON_PASSWORD="change-me"',
-    '# export MEITOU_SERVER_PASSWORD="change-me"',
-    '# export MEITOU_HOST_TOKEN="change-me"',
-    '# export MEITOU_CHAT_TRANSLATION_KEY="change-me"',
+    '# export MEITOU_ADMIN_PASSWORD="use-a-long-random-secret"',
+    '# export MEITOU_RCON_PASSWORD="use-a-long-random-secret"',
+    '# export MEITOU_SERVER_PASSWORD="use-a-long-random-secret"',
+    '# export MEITOU_HOST_TOKEN="use-a-long-random-secret"',
+    '# export MEITOU_CHAT_TRANSLATION_KEY="use-a-long-random-secret"',
     '',
   ];
 
@@ -435,14 +464,31 @@ export function generateKenshiLinuxScript(
     if (config.worldMode === 'auto') {
       lines.push(...autoWorldLines.map((line) => `  ${line}`));
     }
-    lines.push(
-      '  echo "Starting Kenshi server on port $LISTEN_PORT (${WORLD_ARGS[*]}). Settings come from meitou.server.json."',
-      '  run_server || echo "Kenshi server exited with code $?."',
-      '  echo "Restarting in 5 seconds..."',
-      '  sleep 5',
-      'done',
-      '',
-    );
+    if (config.restartMode === 'crash') {
+      lines.push(
+        '  echo "Starting Kenshi server on port $LISTEN_PORT (${WORLD_ARGS[*]}). Settings come from meitou.server.json."',
+        '  set +e',
+        '  run_server',
+        '  EXIT_CODE=$?',
+        '  set -e',
+        '  if [ "$EXIT_CODE" -eq 0 ]; then',
+        '    break',
+        '  fi',
+        '  echo "Kenshi server exited with code $EXIT_CODE. Restarting in 5 seconds..."',
+        '  sleep 5',
+        'done',
+        '',
+      );
+    } else {
+      lines.push(
+        '  echo "Starting Kenshi server on port $LISTEN_PORT (${WORLD_ARGS[*]}). Settings come from meitou.server.json."',
+        '  run_server || echo "Kenshi server exited with code $?."',
+        '  echo "Restarting in 5 seconds..."',
+        '  sleep 5',
+        'done',
+        '',
+      );
+    }
   } else {
     lines.push(
       'echo "Starting Kenshi server on port $LISTEN_PORT (${WORLD_ARGS[*]}). Settings come from meitou.server.json."',
