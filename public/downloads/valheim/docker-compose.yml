@@ -1,0 +1,22 @@
+services:
+  valheim:
+    image: ghcr.io/community-valheim-tools/valheim-server:latest
+    container_name: valheim
+    restart: unless-stopped
+    stop_grace_period: 2m
+    ports:
+      - "2456-2457:2456-2457/udp"
+    environment:
+      # Edit server name, world name and password (min. 5 chars, not part of the server name).
+      SERVER_NAME: "SrvCraft Valheim"
+      WORLD_NAME: "Midgard"
+      SERVER_PASS: "change-me"
+      # SERVER_PUBLIC sets -public for you; do not add -public 1 to SERVER_ARGS.
+      SERVER_PUBLIC: "true"
+      SERVER_PORT: "2456"
+      # Set to "true" for crossplay and join codes (no port forwarding needed).
+      CROSSPLAY: "false"
+      TZ: "UTC"
+    volumes:
+      - ./config:/config
+      - ./data:/opt/valheim

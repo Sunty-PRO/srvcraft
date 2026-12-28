@@ -1,0 +1,17 @@
+services:
+  vrising:
+    image: trueosiris/vrising:latest
+    container_name: vrising
+    restart: unless-stopped
+    stop_grace_period: 120s
+    entrypoint: ["/bin/bash", "-c", "sed -i 's/\\r//g' /start.sh && exec /bin/bash /start.sh"]
+    ports:
+      - "9876:9876/udp"
+      - "9877:9877/udp"
+    environment:
+      TZ: "UTC"
+      SERVERNAME: "SrvCraft V Rising"
+      WINEDEBUG: "fixme-all"
+    volumes:
+      - ./server:/mnt/vrising/server
+      - ./persistentdata:/mnt/vrising/persistentdata

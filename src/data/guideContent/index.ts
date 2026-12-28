@@ -23,6 +23,14 @@ import vRisingRamPerformanceBackup from './v-rising-ram-performance-backup';
 import sevenDaysDedicatedServerSetup from './seven-days-to-die-dedicated-server-setup';
 import sevenDaysServerConfigXmlExplained from './seven-days-to-die-serverconfig-xml-explained';
 import sevenDaysRamPerformanceBackup from './seven-days-to-die-ram-performance-backup';
+import minecraftPaperBeginnerQuickstart from './minecraft-paper-beginner-quickstart';
+import valheimBeginnerQuickstart from './valheim-beginner-quickstart';
+import zomboidBeginnerQuickstart from './zomboid-beginner-quickstart';
+import palworldBeginnerQuickstart from './palworld-beginner-quickstart';
+import rustBeginnerQuickstart from './rust-beginner-quickstart';
+import enshroudedBeginnerQuickstart from './enshrouded-beginner-quickstart';
+import vRisingBeginnerQuickstart from './v-rising-beginner-quickstart';
+import sevenDaysBeginnerQuickstart from './seven-days-to-die-beginner-quickstart';
 import kenshiBeginnerQuickstart from './kenshi-beginner-quickstart';
 import kenshiDedicatedServerSetup from './kenshi-dedicated-server-setup';
 import kenshiServerJsonSettingsExplained from './kenshi-server-json-settings-explained';
@@ -53,6 +61,14 @@ export const GUIDE_CONTENTS: Record<string, GuideContent> = {
   'seven-days-to-die-dedicated-server-setup': sevenDaysDedicatedServerSetup,
   'seven-days-to-die-serverconfig-xml-explained': sevenDaysServerConfigXmlExplained,
   'seven-days-to-die-ram-performance-backup': sevenDaysRamPerformanceBackup,
+  'minecraft-paper-beginner-quickstart': minecraftPaperBeginnerQuickstart,
+  'valheim-beginner-quickstart': valheimBeginnerQuickstart,
+  'zomboid-beginner-quickstart': zomboidBeginnerQuickstart,
+  'palworld-beginner-quickstart': palworldBeginnerQuickstart,
+  'rust-beginner-quickstart': rustBeginnerQuickstart,
+  'enshrouded-beginner-quickstart': enshroudedBeginnerQuickstart,
+  'v-rising-beginner-quickstart': vRisingBeginnerQuickstart,
+  'seven-days-to-die-beginner-quickstart': sevenDaysBeginnerQuickstart,
   'kenshi-beginner-quickstart': kenshiBeginnerQuickstart,
   'kenshi-dedicated-server-setup': kenshiDedicatedServerSetup,
   'kenshi-server-json-settings-explained': kenshiServerJsonSettingsExplained,

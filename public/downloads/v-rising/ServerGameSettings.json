@@ -1,0 +1,23 @@
+{
+  "GameDifficulty": 1,
+  "GameModeType": 0,
+  "CastleDamageMode": 0,
+  "SiegeWeaponHealth": 4,
+  "PlayerDamageMode": 0,
+  "CastleHeartDamageMode": 1,
+  "PvPProtectionMode": 3,
+  "ClanSize": 4,
+  "TeleportBoundItems": true,
+  "BatBoundItems": false,
+  "BloodBoundEquipment": true,
+  "InventoryStacksModifier": 1.0,
+  "DropTableModifier_General": 1.0,
+  "DropTableModifier_Missions": 1.0,
+  "MaterialYieldModifier_Global": 1.0,
+  "CraftRateModifier": 1.0,
+  "RefinementRateModifier": 1.0,
+  "BloodDrainModifier": 1.0,
+  "DurabilityDrainModifier": 1.0,
+  "CastleDecayRateModifier": 1.0,
+  "CastleBloodEssenceDrainModifier": 1.0
+}

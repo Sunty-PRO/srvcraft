@@ -1,0 +1,25 @@
+# Paper 26.3 quick start with itzg/minecraft-server (Java 25 image).
+# Server data, world and configs live in ./data on the host.
+services:
+  minecraft:
+    image: itzg/minecraft-server:java25
+    container_name: minecraft
+    tty: true
+    stdin_open: true
+    ports:
+      - "25565:25565/tcp"
+    environment:
+      EULA: "TRUE"
+      TYPE: "PAPER"
+      VERSION: "LATEST"
+      MEMORY: "6G"
+      USE_AIKAR_FLAGS: "true"
+      ENABLE_WHITELIST: "true"
+      MOTD: "A Minecraft Server"
+      DIFFICULTY: "easy"
+      MAX_PLAYERS: "20"
+      TZ: "UTC"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+    stop_grace_period: 90s

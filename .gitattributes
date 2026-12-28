@@ -1,5 +1,11 @@
 # Keep line endings of downloadable scripts exact on every checkout.
-public/downloads/kenshi/*.bat text eol=crlf
-public/downloads/kenshi/*.sh text eol=lf
-public/downloads/kenshi/*.yml text eol=lf
-public/downloads/kenshi/*.json text eol=lf
+public/downloads/**/*.bat text eol=crlf
+public/downloads/**/*.sh text eol=lf
+public/downloads/**/*.yml text eol=lf
+public/downloads/**/*.json text eol=lf
+public/downloads/**/*.xml text eol=lf
+public/downloads/**/*.ini text eol=lf
+public/downloads/**/*.lua text eol=lf
+public/downloads/**/*.cfg text eol=lf
+public/downloads/**/*.properties text eol=lf
+public/downloads/**/*.txt text eol=lf

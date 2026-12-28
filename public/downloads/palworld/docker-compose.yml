@@ -1,0 +1,25 @@
+services:
+  palworld:
+    image: thijsvanloef/palworld-server-docker:latest
+    container_name: palworld-server
+    restart: unless-stopped
+    stop_grace_period: 30s
+    ports:
+      - "8211:8211/udp"
+      - "127.0.0.1:8212:8212/tcp"
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      PORT: "8211"
+      PLAYERS: "16"
+      SERVER_NAME: "SrvCraft Palworld"
+      SERVER_DESCRIPTION: "Friends Palworld server"
+      SERVER_PASSWORD: "change-me-join"
+      ADMIN_PASSWORD: "change-me-admin"
+      COMMUNITY: "false"
+      REST_API_ENABLED: "true"
+      REST_API_PORT: "8212"
+      UPDATE_ON_BOOT: "true"
+      TZ: "UTC"
+    volumes:
+      - ./palworld:/palworld/

@@ -1,0 +1,23 @@
+services:
+  sdtd:
+    image: vinanrra/7dtd-server:latest
+    container_name: sdtd
+    restart: unless-stopped
+    stop_grace_period: 120s
+    # The image reads ServerName, ServerPassword and ServerPort from ./serverfiles/sdtdserver.xml
+    ports:
+      - "26900:26900/tcp"
+      - "26900:26900/udp"
+      - "26901-26903:26901-26903/udp"
+    environment:
+      # START_MODE "1" starts the server. Use "3" once to update the server files, then return to "1".
+      START_MODE: "1"
+      VERSION: "stable"
+      PUID: "1000"
+      PGID: "1000"
+      TimeZone: "UTC"
+      MONITOR: "YES"
+    volumes:
+      - ./7DaysToDie:/home/sdtdserver/.local/share/7DaysToDie/
+      - ./serverfiles:/home/sdtdserver/serverfiles/
+      - ./logs:/home/sdtdserver/log/

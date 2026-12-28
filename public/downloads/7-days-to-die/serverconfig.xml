@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<!--
+  7 Days to Die V3.x dedicated server config (December 2026).
+  Edit ServerName, ServerPassword and GameName below, then save the file.
+  Keep values inside double quotes and escape & < > " as &amp; &lt; &gt; &quot;.
+  Gameplay rules (difficulty, Blood Moon, loot, XP) are NOT set here: open Sandbox Options
+  in the game, copy the Sandbox Code and paste it into SandboxCode below.
+-->
+<ServerSettings>
+  <!-- Server identity -->
+  <property name="ServerName" value="SrvCraft 7 Days to Die" />
+  <property name="ServerDescription" value="A 7 Days to Die server" />
+  <property name="ServerPassword" value="1234" />
+  <property name="Region" value="Europe" />
+  <property name="Language" value="English" />
+
+  <!-- Network -->
+  <property name="ServerPort" value="26900" />
+  <property name="ServerVisibility" value="2" />
+  <property name="ServerDisabledNetworkProtocols" value="SteamNetworking" />
+  <property name="ServerMaxPlayerCount" value="8" />
+
+  <!-- Admin interfaces: web dashboard off, Telnet on localhost only (empty password) -->
+  <property name="WebDashboardEnabled" value="false" />
+  <property name="WebDashboardPort" value="8080" />
+  <property name="TelnetEnabled" value="true" />
+  <property name="TelnetPort" value="8081" />
+  <property name="TelnetPassword" value="" />
+
+  <!-- World and save -->
+  <property name="EACEnabled" value="true" />
+  <property name="GameWorld" value="Navezgane" />
+  <property name="WorldGenSeed" value="MyGame" />
+  <property name="WorldGenSize" value="6144" />
+  <property name="GameName" value="SrvCraftWorld" />
+  <property name="GameMode" value="GameModeSurvival" />
+
+  <!-- Sandbox rules: default code = Adventurer preset (V3.0+) -->
+  <property name="SandboxCode" value="AAAJABJACJADJARFBNC" />
+
+  <!-- Performance -->
+  <property name="MaxSpawnedZombies" value="64" />
+
+  <!-- Multiplayer and land claims -->
+  <property name="PlayerKillingMode" value="3" />
+  <property name="LandClaimSize" value="41" />
+  <property name="LandClaimDeadZone" value="30" />
+  <property name="LandClaimExpiryTime" value="7" />
+</ServerSettings>

@@ -1,0 +1,28 @@
+services:
+  zomboid:
+    image: docker.io/renegademaster/zomboid-dedicated-server:3.0.0
+    container_name: zomboid
+    restart: unless-stopped
+    ports:
+      - "16261:16261/udp"
+      - "16262:16262/udp"
+    environment:
+      TZ: "UTC"
+      # Server profile and PublicName. Rename servertest.ini and servertest_SandboxVars.lua if you change it.
+      SERVER_NAME: "servertest"
+      ADMIN_USERNAME: "admin"
+      ADMIN_PASSWORD: "change-me-admin"
+      SERVER_PASSWORD: "change-me"
+      PUBLIC_SERVER: "true"
+      MAX_PLAYERS: "4"
+      MAX_RAM: "5120m"
+      DEFAULT_PORT: "16261"
+      UDP_PORT: "16262"
+      PAUSE_ON_EMPTY: "true"
+      # RCON_PORT "0" disables RCON, so TCP 27015 is not published.
+      RCON_PORT: "0"
+      GAME_VERSION: "public"
+      GC_CONFIG: "ZGC"
+    volumes:
+      - ./ZomboidConfig:/home/steam/Zomboid
+      - ./ZomboidDedicatedServer:/home/steam/ZomboidDedicatedServer
