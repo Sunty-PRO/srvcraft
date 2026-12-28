@@ -368,7 +368,7 @@ const content: GuideContent = {
       type: 'list',
       items: [
         '**Server says a different version than the client?** Update MeitouClient on the server or on that player’s PC to the same build — the latest release for everyone.',
-        '**Want mods?** See the [Kenshi RAM, CPU and mod sync guide](/en/kenshi/guides/kenshi-ram-cpu-mod-sync-backup/).',
+        '**How to install mods?** See the [Kenshi RAM, CPU and mod sync guide](/en/kenshi/guides/kenshi-ram-cpu-mod-sync-backup/).',
         '**The server is in another language?** Check `settings.cfg` in the Kenshi game folder (`KENSHI_PATH`) and set the language there.',
         '**How to update the server?** Stop it cleanly, download the fresh release and unpack it over the old server files without touching `data`, then start again. Or set up auto-update — see the [updates section](/en/kenshi/guides/kenshi-dedicated-server-setup/#update).',
         '**How to shut down and save the world?** For a first test you can close the server after an autosave (it autosaves every 10 minutes); for regular play enable the web admin dashboard or RCON and run `save` then `stop` — see the [meitou.server.json guide](/en/kenshi/guides/kenshi-server-json-settings-explained/).',
@@ -634,7 +634,7 @@ const content: GuideContent = {
       type: 'list',
       items: [
         '**Разные версии у сервера и клиента?** Обновите MeitouClient на сервере или у этого игрока до одной и той же сборки — актуального релиза у всех.',
-        '**Хочу моды?** Смотрите [гайд по RAM, CPU и синхронизации модов](/ru/kenshi/guides/kenshi-ram-cpu-mod-sync-backup/).',
+        '**Как поставить моды?** Смотрите [гайд по RAM, CPU и синхронизации модов](/ru/kenshi/guides/kenshi-ram-cpu-mod-sync-backup/).',
         '**На сервере другой язык?** Проверьте `settings.cfg` в папке с самой игрой Kenshi (`KENSHI_PATH`) и задайте язык там.',
         '**Как обновлять сервер?** Остановите его, скачайте свежий релиз, распакуйте поверх старых файлов сервера, не трогая `data`, и запустите снова. Либо настройте автообновление — см. [раздел обновлений](/ru/kenshi/guides/kenshi-dedicated-server-setup/#update).',
         '**Как выключить и сохранить мир?** Для первого теста можно закрыть сервер после автосохранения (оно раз в 10 минут); для постоянной игры включите веб-админку или RCON и выполняйте `save`, затем `stop` — см. [гайд по meitou.server.json](/ru/kenshi/guides/kenshi-server-json-settings-explained/).',
