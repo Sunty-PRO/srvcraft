@@ -304,12 +304,14 @@ export function generateKenshiWindowsScript(
     '',
   ];
 
+  const autoWorldLines = [
+    'REM World selection: auto -- --continue when the save folder has save directories, otherwise --new-game.',
+    'set "WORLD_ARGS=--new-game"',
+    'for /f "delims=" %%A in (\'dir /b /ad "%MEITOU_DATA_DIR%\\save" 2^>nul\') do set "WORLD_ARGS=--continue"',
+  ];
+
   if (config.worldMode === 'auto') {
-    lines.push(
-      'REM World selection: auto -- --continue when the save folder is non-empty, otherwise --new-game.',
-      'set "WORLD_ARGS=--new-game"',
-      'for /f "delims=" %%A in (\'dir /b /a "%MEITOU_DATA_DIR%\\save" 2^>nul\') do set "WORLD_ARGS=--continue"',
-    );
+    if (!config.restartOnCrash) lines.push(...autoWorldLines);
   } else if (config.worldMode === 'continue') {
     lines.push('set "WORLD_ARGS=--continue"');
   } else if (config.worldMode === 'new') {
@@ -325,12 +327,13 @@ export function generateKenshiWindowsScript(
   lines.push(
     '',
     `if not exist "%MEITOU_DATA_DIR%\\meitou.server.json" echo Tip: create "%MEITOU_DATA_DIR%\\meitou.server.json" at ${configUrl}.`,
-    'echo Starting Kenshi server on port %LISTEN_PORT%. Settings come from meitou.server.json.',
   );
 
   if (config.restartOnCrash) {
+    lines.push(':loop');
+    if (config.worldMode === 'auto') lines.push(...autoWorldLines);
     lines.push(
-      ':loop',
+      'echo Starting Kenshi server on port %LISTEN_PORT% (%WORLD_ARGS%). Settings come from meitou.server.json.',
       '"MeitouClient.exe" --server --no-gpu --listen %LISTEN_PORT% %WORLD_ARGS%',
       'if errorlevel 1 echo Kenshi server exited with code %errorlevel%.',
       'echo Server stopped. Restarting in 5 seconds...',
@@ -339,6 +342,7 @@ export function generateKenshiWindowsScript(
     );
   } else {
     lines.push(
+      'echo Starting Kenshi server on port %LISTEN_PORT% (%WORLD_ARGS%). Settings come from meitou.server.json.',
       '"MeitouClient.exe" --server --no-gpu --listen %LISTEN_PORT% %WORLD_ARGS%',
       'if errorlevel 1 echo Kenshi server exited with code %errorlevel%.',
       'echo Server stopped.',
@@ -385,15 +389,17 @@ export function generateKenshiLinuxScript(
     '',
   ];
 
+  const autoWorldLines = [
+    '# World selection: auto -- --continue when the save folder has save directories, otherwise --new-game.',
+    'if [ -d "$MEITOU_DATA_DIR/save" ] && [ -n "$(find "$MEITOU_DATA_DIR/save" -mindepth 1 -maxdepth 1 -type d -print -quit 2>/dev/null)" ]; then',
+    '  WORLD_ARGS=(--continue)',
+    'else',
+    '  WORLD_ARGS=(--new-game)',
+    'fi',
+  ];
+
   if (config.worldMode === 'auto') {
-    lines.push(
-      '# World selection: auto -- --continue when the save folder is non-empty, otherwise --new-game.',
-      'if [ -d "$MEITOU_DATA_DIR/save" ] && [ -n "$(ls -A "$MEITOU_DATA_DIR/save" 2>/dev/null)" ]; then',
-      '  WORLD_ARGS=(--continue)',
-      'else',
-      '  WORLD_ARGS=(--new-game)',
-      'fi',
-    );
+    if (!config.restartOnCrash) lines.push(...autoWorldLines);
   } else if (config.worldMode === 'continue') {
     lines.push('WORLD_ARGS=(--continue)');
   } else if (config.worldMode === 'new') {
@@ -418,7 +424,6 @@ export function generateKenshiLinuxScript(
     `  echo "Tip: create $MEITOU_DATA_DIR/meitou.server.json at ${configUrl}."`,
     'fi',
     '',
-    'echo "Starting Kenshi server on port $LISTEN_PORT. Settings come from meitou.server.json."',
     'run_server() {',
     '  ./MeitouClient --server --no-gpu --listen "$LISTEN_PORT" "${WORLD_ARGS[@]}"',
     '}',
@@ -426,8 +431,12 @@ export function generateKenshiLinuxScript(
   );
 
   if (config.restartOnCrash) {
+    lines.push('while true; do');
+    if (config.worldMode === 'auto') {
+      lines.push(...autoWorldLines.map((line) => `  ${line}`));
+    }
     lines.push(
-      'while true; do',
+      '  echo "Starting Kenshi server on port $LISTEN_PORT (${WORLD_ARGS[*]}). Settings come from meitou.server.json."',
       '  run_server || echo "Kenshi server exited with code $?."',
       '  echo "Restarting in 5 seconds..."',
       '  sleep 5',
@@ -435,7 +444,11 @@ export function generateKenshiLinuxScript(
       '',
     );
   } else {
-    lines.push('run_server', '');
+    lines.push(
+      'echo "Starting Kenshi server on port $LISTEN_PORT (${WORLD_ARGS[*]}). Settings come from meitou.server.json."',
+      'run_server',
+      '',
+    );
   }
 
   return addShellAttribution(lines.join('\n'), toolUrl ?? buildKenshiStartToolUrl(lang));
