@@ -21,7 +21,7 @@ export interface GuideMeta {
   stage: GuideStage;
   status: GuideStatus;
   readTimeMin: number;
-  updatedAt: '2026-12-25' | '2026-12-28';
+  updatedAt: '2026-12-25' | '2026-12-28' | '2026-12-29';
   title: LocalizedText;
   summary: LocalizedText;
   tag: LocalizedText;
@@ -1708,6 +1708,73 @@ export const GUIDES: GuideMeta[] = [
   /* ------------------------------------------------------------------ */
   /* Kenshi                                                              */
   /* ------------------------------------------------------------------ */
+  {
+    slug: 'kenshi-beginner-quickstart',
+    gameSlug: 'kenshi',
+    stage: 1,
+    status: 'published',
+    readTimeMin: 8,
+    updatedAt: '2026-12-29',
+    title: {
+      en: 'Kenshi Multiplayer Quick Start for Beginners: Ready Files & 7 Steps',
+      ru: 'Быстрый старт сервера Kenshi с нуля для новичков: готовые файлы и 7 шагов',
+    },
+    summary: {
+      en: 'Start a Kenshi multiplayer server from scratch with ready files: meitou.server.json, a Windows .bat or Docker Compose, UDP 27015 and 7 simple steps to join.',
+      ru: 'Быстрый старт сервера Kenshi с нуля: готовые meitou.server.json, .bat для Windows и Docker Compose, открытие UDP 27015 и 7 простых шагов до входа в игру.',
+    },
+    tag: { en: 'Quick Start', ru: 'Для новичков' },
+    keywords: [
+      'kenshi',
+      'meitouclient',
+      'quick start',
+      'beginner',
+      'windows',
+      'docker',
+      'docker compose',
+      'start_server.bat',
+      'meitou.server.json',
+      '27015',
+      'udp',
+      'firewall',
+      'быстрый старт',
+      'для новичков',
+      'сервер',
+      'запуск',
+      'windows',
+      'docker',
+      'файрвол',
+      'сохранения',
+      'кенши',
+    ],
+    relatedTools: ['config-generator', 'start-script-generator', 'ram-calculator'],
+    officialLinks: [
+      {
+        label: 'MeitouClient Releases & Meitou Launcher',
+        url: 'https://github.com/VlcekM/MeitouClient/releases',
+        note: {
+          en: 'Download the matching Windows or Linux build of MeitouClient 0.53.0 and the launcher for player PCs.',
+          ru: 'Скачайте подходящую сборку MeitouClient 0.53.0 для Windows или Linux и лаунчер для компьютеров игроков.',
+        },
+      },
+      {
+        label: 'MeitouClient Wiki — Hosting a dedicated server',
+        url: 'https://github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server',
+        note: {
+          en: 'Official guide for the dedicated server image, startup, options and RCON.',
+          ru: 'Официальное руководство по образу выделенного сервера, запуску, опциям и RCON.',
+        },
+      },
+      {
+        label: 'Kenshi — Official Site',
+        url: 'https://lofigames.com/',
+        note: {
+          en: 'MeitouClient ships no game assets; an installed legal copy of Kenshi is required.',
+          ru: 'MeitouClient не содержит игровых файлов; нужна установленная легальная копия Kenshi.',
+        },
+      },
+    ],
+  },
   {
     slug: 'kenshi-dedicated-server-setup',
     gameSlug: 'kenshi',
