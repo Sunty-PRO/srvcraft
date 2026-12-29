@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BreadcrumbPill from './BreadcrumbPill.astro';
+import GuideQuickstartBanner from './GuideQuickstartBanner.astro';
 import { getTranslations, type Lang } from '../i18n';
 import { getToolCopy, getToolCountLabel, type Game } from '../data/games';
 import { getGuidesByGame, getStageKey } from '../data/guides';
@@ -71,6 +72,8 @@ const tools = game.tools.map((tool) => ({
 }));
 
 const gameGuides = getGuidesByGame(game.slug);
+const quickstartGuides = gameGuides.filter((guide) => guide.isQuickstart);
+const coreGuides = gameGuides.filter((guide) => !guide.isQuickstart);
 const toolCountLabel = getToolCountLabel(t, game.tools.length);
 const toolGridClass = tools.length === 1 ? 'grid-cols-1' : 'sm:grid-cols-2 lg:grid-cols-3';
 ---
@@ -328,76 +331,92 @@ const toolGridClass = tools.length === 1 ? 'grid-cols-1' : 'sm:grid-cols-2 lg:gr
 
       {
         gameGuides.length > 0 ? (
-          <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-grid="hub-guides" data-page-size="9">
-            {gameGuides.map((guide) => {
-              const stage = t.guides.stages[getStageKey(guide.stage)];
-              const isPublished = guide.status === 'published';
-              return (
-                <a
-                  id={`hub-${guide.slug}`}
-                  data-grid-item
-                  href={
-                    isPublished
-                      ? `/${lang}/${game.slug}/guides/${guide.slug}/`
-                      : `/${lang}/${game.slug}/guides/#${guide.slug}`
-                  }
-                  class:list={[
-                    'group flex flex-col rounded-xl border p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition duration-200 motion-reduce:transform-none',
-                    isPublished
-                      ? 'border-white/[0.10] bg-[#1e2128] hover:-translate-y-0.5 hover:border-white/[0.18] hover:bg-surface/70'
-                      : 'border-dashed border-white/[0.10] bg-[#1e2128]/60',
-                    isPublished && game.hoverBorder,
-                  ]}
-                >
-                  <span class="flex items-center justify-between gap-2">
-                    <span class="truncate font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-gray-500">
-                      {stage.number} · {stage.name}
-                    </span>
-                    <span
-                      class:list={[
-                        'shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium',
+          <>
+            {quickstartGuides.length > 0 && (
+              <div class="mt-4 space-y-3" data-quickstart-list="hub-guides">
+                {quickstartGuides.map((guide) => (
+                  <GuideQuickstartBanner
+                    lang={lang}
+                    game={game}
+                    guide={guide}
+                    id={`hub-${guide.slug}`}
+                  />
+                ))}
+              </div>
+            )}
+            {coreGuides.length > 0 && (
+              <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-grid="hub-guides" data-page-size="9">
+                {coreGuides.map((guide) => {
+                  const stage = t.guides.stages[getStageKey(guide.stage)];
+                  const isPublished = guide.status === 'published';
+                  return (
+                    <a
+                      id={`hub-${guide.slug}`}
+                      data-grid-item
+                      href={
                         isPublished
-                          ? game.badge
-                          : 'border-white/[0.10] bg-white/[0.03] text-gray-500',
+                          ? `/${lang}/${game.slug}/guides/${guide.slug}/`
+                          : `/${lang}/${game.slug}/guides/#${guide.slug}`
+                      }
+                      class:list={[
+                        'group flex flex-col rounded-xl border p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition duration-200 motion-reduce:transform-none',
+                        isPublished
+                          ? 'border-white/[0.10] bg-[#1e2128] hover:-translate-y-0.5 hover:border-white/[0.18] hover:bg-surface/70'
+                          : 'border-dashed border-white/[0.10] bg-[#1e2128]/60',
+                        isPublished && game.hoverBorder,
                       ]}
                     >
-                      {isPublished ? t.guides.published : t.guides.soon}
-                    </span>
-                  </span>
-                  <span class="mt-2.5 block font-display text-sm font-semibold leading-snug tracking-tight text-gray-100 transition-colors group-hover:text-white">
-                    {guide.title[lang]}
-                  </span>
-                  <span class="mt-1.5 line-clamp-2 block flex-1 text-xs leading-relaxed text-gray-400">
-                    {guide.summary[lang]}
-                  </span>
-                  <span class="mt-3.5 flex items-center justify-between gap-2 border-t border-white/[0.08] pt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-gray-500">
-                    <span class="truncate">{guide.tag[lang]}</span>
-                    {isPublished ? (
-                      <span class:list={['inline-flex shrink-0 items-center gap-1', game.text]}>
-                        {t.guides.readTimeShort.replace('{min}', String(guide.readTimeMin))}
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.5"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          class="h-3 w-3 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none"
-                          aria-hidden="true"
+                      <span class="flex items-center justify-between gap-2">
+                        <span class="truncate font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-gray-500">
+                          {stage.number} · {stage.name}
+                        </span>
+                        <span
+                          class:list={[
+                            'shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium',
+                            isPublished
+                              ? game.badge
+                              : 'border-white/[0.10] bg-white/[0.03] text-gray-500',
+                          ]}
                         >
-                          <path d="M5 12h14"></path>
-                          <path d="m13 6 6 6-6 6"></path>
-                        </svg>
+                          {isPublished ? t.guides.published : t.guides.soon}
+                        </span>
                       </span>
-                    ) : (
-                      <span class="shrink-0">{t.guides.soon}</span>
-                    )}
-                  </span>
-                </a>
-              );
-            })}
-          </div>
+                      <span class="mt-2.5 block font-display text-sm font-semibold leading-snug tracking-tight text-gray-100 transition-colors group-hover:text-white">
+                        {guide.title[lang]}
+                      </span>
+                      <span class="mt-1.5 line-clamp-2 block flex-1 text-xs leading-relaxed text-gray-400">
+                        {guide.summary[lang]}
+                      </span>
+                      <span class="mt-3.5 flex items-center justify-between gap-2 border-t border-white/[0.08] pt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-gray-500">
+                        <span class="truncate">{guide.tag[lang]}</span>
+                        {isPublished ? (
+                          <span class:list={['inline-flex shrink-0 items-center gap-1', game.text]}>
+                            {t.guides.readTimeShort.replace('{min}', String(guide.readTimeMin))}
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.5"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              class="h-3 w-3 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none"
+                              aria-hidden="true"
+                            >
+                              <path d="M5 12h14"></path>
+                              <path d="m13 6 6 6-6 6"></path>
+                            </svg>
+                          </span>
+                        ) : (
+                          <span class="shrink-0">{t.guides.soon}</span>
+                        )}
+                      </span>
+                    </a>
+                  );
+                })}
+              </div>
+            )}
+          </>
         ) : (
           <p class="mt-4 text-sm text-gray-400">{t.guides.empty}</p>
         )
