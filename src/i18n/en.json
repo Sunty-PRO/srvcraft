@@ -417,7 +417,7 @@
       },
       {
         "q": "Why is white-list=true by default now?",
-        "a": "The current PaperMC server-properties.yml defaults white-list to true (Paper 26.3+), while older Paper versions and vanilla defaulted to false. On a fresh whitelisted server nobody can join until you add players with `/whitelist add <name>`; set white-list=false if you want an open server."
+        "a": "Minecraft Java Edition 26.3 changed white-list in server.properties to true by default, and Paper 26.3 and newer inherit that default, while older Minecraft and Paper versions defaulted to false. On a fresh 26.3 server nobody can join until you add players with `/whitelist add <name>`; set white-list=false if you want an open server."
       }
     ]
   },
@@ -2652,7 +2652,7 @@
       },
       "gcHint": "ZGC uses -XX:+UseZGC -XX:+AlwaysPreTouch -XX:-CreateCoredumpOnCrash -XX:-OmitStackTraceInFastThrow. G1GC uses -XX:+UseG1GC with a 200 ms pause target.",
       "windowsWarningTitle": "Windows launcher warning",
-      "windowsBatWarning": "The stock StartServer64.bat asks for 16 GB of Java heap, so it fails on smaller hosts. The generated Windows .bat is a complete standalone launcher with the calculated heap and the real java/*;java/;. classpath — save it as start_pz.bat next to StartServer64.bat, or use it as a drop-in StartServer64.bat replacement.",
+      "windowsBatWarning": "The stock StartServer64.bat asks for 16 GB of Java heap, so it fails on smaller hosts. The generated Windows .bat is a complete standalone launcher with the calculated heap and the real java/;java/projectzomboid.jar classpath — save it as start_pz.bat next to StartServer64.bat, or use it as a drop-in StartServer64.bat replacement.",
       "osBuffer": "Include OS & System Buffer (+2 GB, or +4 GB at 16 GB+ heap)",
       "osBufferHint": "Reserves 2 GB outside the JVM heap, or 4 GB when the heap is 16 GB or larger, for Linux/Windows, page cache, and off-heap memory."
     },
@@ -2679,12 +2679,12 @@
       "download": "Download",
       "jsonNote": "Linux: merge this vmArgs array into ProjectZomboid64.json in your server directory. Windows: use the Windows launcher tab instead (or keep this array as reference).",
       "scriptNote": "start-server.sh reads JVM heap and GC flags from ProjectZomboid64.json — keep -Xms and -Xmx matched to avoid GC stutter.",
-      "batNote": "Save this as start_pz.bat next to StartServer64.bat, or use it to replace StartServer64.bat. It is a complete standalone launcher: the calculated heap is already set and it uses the real java/*;java/;. classpath, so you do not need to edit the stock StartServer64.bat."
+      "batNote": "Save this as start_pz.bat next to StartServer64.bat, or use it to replace StartServer64.bat. It is a complete standalone launcher: the calculated heap is already set and it uses the real java/;java/projectzomboid.jar classpath, so you do not need to edit the stock StartServer64.bat."
     },
     "faq": [
       {
         "q": "Where do I find ProjectZomboid64.json and StartServer64.bat on Linux and Windows?",
-        "a": "Both ship in the dedicated server root: `~/pz-server/ProjectZomboid64.json` (or your SteamCMD install folder) and `StartServer64.bat` on Linux/Windows respectively. On Linux `start-server.sh` reads `ProjectZomboid64.json`, so edit the `vmArgs` array. On Windows the stock `StartServer64.bat` asks for 16 GB of heap; use the generated standalone Windows launcher (save as `start_pz.bat` next to `StartServer64.bat` or replace `StartServer64.bat`) with your calculated heap and the real `java/*;java/;.` classpath."
+        "a": "Both ship in the dedicated server root: `~/pz-server/ProjectZomboid64.json` (or your SteamCMD install folder) and `StartServer64.bat` on Linux/Windows respectively. On Linux `start-server.sh` reads `ProjectZomboid64.json`, so edit the `vmArgs` array. On Windows the stock `StartServer64.bat` asks for 16 GB of heap; use the generated standalone Windows launcher (save as `start_pz.bat` next to `StartServer64.bat` or replace `StartServer64.bat`) with your calculated heap and the real `java/;java/projectzomboid.jar` classpath."
       },
       {
         "q": "Why leave 2–4 GB outside the JVM heap instead of giving -Xmx all host RAM?",

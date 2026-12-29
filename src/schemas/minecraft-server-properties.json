@@ -313,8 +313,8 @@
         "ru": "Белый список"
       },
       "description": {
-        "en": "When enabled, only players listed in whitelist.json are allowed to join. Current PaperMC server-properties.yml defaults this to true (Paper 26.3+); older Paper versions and vanilla defaulted to false.",
-        "ru": "Если включено, заходить на сервер могут только игроки из whitelist.json. В актуальном server-properties.yml PaperMC по умолчанию true (Paper 26.3+); в старых версиях Paper и vanilla по умолчанию было false."
+        "en": "When enabled, only players listed in whitelist.json are allowed to join. Minecraft Java Edition 26.3 changed the white-list property in server.properties to true by default, and Paper 26.3 and newer inherit that default; older Minecraft and Paper versions defaulted to false.",
+        "ru": "Если включено, заходить на сервер могут только игроки из whitelist.json. В Minecraft Java Edition 26.3 параметр white-list в server.properties по умолчанию стал true, и Paper 26.3+ наследует это значение; в старых версиях Minecraft и Paper по умолчанию было false."
       }
     },
     {

@@ -126,7 +126,7 @@ const windowsStartBatCode = [
   '  exit /b 1',
   ')',
   '',
-  '".\\jre64\\bin\\java.exe" -Djava.awt.headless=true -Dzomboid.steam=1 -Dzomboid.znetlog=1 -XX:+UseZGC -XX:-CreateCoredumpOnCrash -XX:-OmitStackTraceInFastThrow -Xms%PZ_XMS% -Xmx%PZ_XMX% -Djava.library.path=natives/;natives/win64/;. -cp "java/*;java/;." zombie.network.GameServer -servername servertest -statistic 0 %*',
+  '".\\jre64\\bin\\java.exe" -Djava.awt.headless=true -Dzomboid.steam=1 -Dzomboid.znetlog=1 -XX:+UseZGC -XX:-CreateCoredumpOnCrash -XX:-OmitStackTraceInFastThrow -Xms%PZ_XMS% -Xmx%PZ_XMX% -Djava.library.path=natives/;natives/win64/;. -cp "java/;java/projectzomboid.jar" zombie.network.GameServer -servername servertest -statistic 0 %*',
   '',
   'echo.',
   'echo Server stopped.',
@@ -394,7 +394,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and install app `380870` into `C:\\Servers\\Zomboid` with the command below (`+login anonymous` is required). You can also install Project Zomboid Dedicated Server from the Steam Library > Tools tab and use its `steamapps\\common` folder instead. If the server fails to start with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`, install the Visual C++ Redistributable 2015–2022 x64. Create `servertest.ini` and `servertest_SandboxVars.lua` with the [Project Zomboid Config Generator](/en/project-zomboid/server-ini/) and sandbox generator, then launch the server with the standalone `start_pz.bat` below. It uses the real `java/*;java/;.` classpath and your chosen heap, so you do not need to edit the stock `StartServer64.bat`; set `PZ_XMS` and `PZ_XMX` to the RAM calculator result.',
+      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and install app `380870` into `C:\\Servers\\Zomboid` with the command below (`+login anonymous` is required). You can also install Project Zomboid Dedicated Server from the Steam Library > Tools tab and use its `steamapps\\common` folder instead. If the server fails to start with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`, install the Visual C++ Redistributable 2015–2022 x64. Create `servertest.ini` and `servertest_SandboxVars.lua` with the [Project Zomboid Config Generator](/en/project-zomboid/server-ini/) and sandbox generator, then launch the server with the standalone `start_pz.bat` below. It uses the same `java/;java/projectzomboid.jar` classpath as the stock `StartServer64.bat` and your chosen heap, so you do not need to edit the stock launcher; set `PZ_XMS` and `PZ_XMX` to the RAM calculator result.',
     },
     {
       type: 'code',
@@ -717,7 +717,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и установите app `380870` в `C:\\Servers\\Zomboid` командой ниже (`+login anonymous` обязателен). Также можно установить Project Zomboid Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common`. Если сервер не стартует из-за отсутствия `VCRUNTIME140.dll` или `MSVCP140.dll`, установите Visual C++ Redistributable 2015–2022 x64. Создайте `servertest.ini` и `servertest_SandboxVars.lua` в [генераторе конфига Project Zomboid](/ru/project-zomboid/server-ini/) и генераторе песочницы, затем запускайте сервер отдельным `start_pz.bat` ниже. Он использует реальный classpath `java/*;java/;.` и выбранный heap, поэтому править стандартный `StartServer64.bat` не нужно; задайте `PZ_XMS` и `PZ_XMX` по результату калькулятора RAM.',
+      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и установите app `380870` в `C:\\Servers\\Zomboid` командой ниже (`+login anonymous` обязателен). Также можно установить Project Zomboid Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common`. Если сервер не стартует из-за отсутствия `VCRUNTIME140.dll` или `MSVCP140.dll`, установите Visual C++ Redistributable 2015–2022 x64. Создайте `servertest.ini` и `servertest_SandboxVars.lua` в [генераторе конфига Project Zomboid](/ru/project-zomboid/server-ini/) и генераторе песочницы, затем запускайте сервер отдельным `start_pz.bat` ниже. Он использует тот же classpath `java/;java/projectzomboid.jar`, что и стоковый `StartServer64.bat`, и выбранный heap, поэтому править стандартный лаунчер не нужно; задайте `PZ_XMS` и `PZ_XMX` по результату калькулятора RAM.',
     },
     {
       type: 'code',

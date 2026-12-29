@@ -184,7 +184,7 @@ const windowsBatCode = [
   '  exit /b 1',
   ')',
   '',
-  '".\\jre64\\bin\\java.exe" -Djava.awt.headless=true -Dzomboid.steam=1 -Dzomboid.znetlog=1 -XX:+UseZGC -XX:-CreateCoredumpOnCrash -XX:-OmitStackTraceInFastThrow -Xms%PZ_XMS% -Xmx%PZ_XMX% -Djava.library.path=natives/;natives/win64/;. -cp "java/*;java/;." zombie.network.GameServer -servername servertest -statistic 0 %*',
+  '".\\jre64\\bin\\java.exe" -Djava.awt.headless=true -Dzomboid.steam=1 -Dzomboid.znetlog=1 -XX:+UseZGC -XX:-CreateCoredumpOnCrash -XX:-OmitStackTraceInFastThrow -Xms%PZ_XMS% -Xmx%PZ_XMX% -Djava.library.path=natives/;natives/win64/;. -cp "java/;java/projectzomboid.jar" zombie.network.GameServer -servername servertest -statistic 0 %*',
   '',
   'echo.',
   'echo Server stopped.',

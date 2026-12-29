@@ -417,7 +417,7 @@
       },
       {
         "q": "Почему white-list=true теперь по умолчанию?",
-        "a": "В актуальном server-properties.yml PaperMC параметр white-list по умолчанию равен true (Paper 26.3+), тогда как в старых версиях Paper и vanilla было false. На новом сервере с вайтлистом никто не сможет зайти, пока вы не добавите игроков командой `/whitelist add <ник>`; установите white-list=false, если нужен открытый сервер."
+        "a": "В Minecraft Java Edition 26.3 параметр white-list в server.properties по умолчанию стал true, и Paper 26.3+ наследует это значение, тогда как в старых версиях Minecraft и Paper было false. На новом сервере 26.3 никто не сможет зайти, пока вы не добавите игроков командой `/whitelist add <ник>`; установите white-list=false, если нужен открытый сервер."
       }
     ]
   },
@@ -2652,7 +2652,7 @@
       },
       "gcHint": "ZGC использует -XX:+UseZGC -XX:+AlwaysPreTouch -XX:-CreateCoredumpOnCrash -XX:-OmitStackTraceInFastThrow. G1GC использует -XX:+UseG1GC с целевой паузой 200 мс.",
       "windowsWarningTitle": "Внимание: лаунчер для Windows",
-      "windowsBatWarning": "Стандартный StartServer64.bat запрашивает 16 ГБ heap Java, поэтому не запускается на машинах послабее. Сгенерированный .bat для Windows — полноценный отдельный лаунчер с рассчитанным heap и реальным classpath java/*;java/;. — сохраните его как start_pz.bat рядом с StartServer64.bat или используйте как замену StartServer64.bat.",
+      "windowsBatWarning": "Стандартный StartServer64.bat запрашивает 16 ГБ heap Java, поэтому не запускается на машинах послабее. Сгенерированный .bat для Windows — полноценный отдельный лаунчер с рассчитанным heap и реальным classpath java/;java/projectzomboid.jar — сохраните его как start_pz.bat рядом с StartServer64.bat или используйте как замену StartServer64.bat.",
       "osBuffer": "Учитывать ОС и системный буфер (+2 ГБ или +4 ГБ при heap от 16 ГБ)",
       "osBufferHint": "Резервирует 2 ГБ вне heap JVM, или 4 ГБ при heap от 16 ГБ, для Linux/Windows, кэша страниц и внехиповой памяти."
     },
@@ -2679,12 +2679,12 @@
       "download": "Скачать",
       "jsonNote": "Linux: объедините этот массив vmArgs с ProjectZomboid64.json в папке сервера. Windows: используйте вкладку лаунчера для Windows (или оставьте массив как справку).",
       "scriptNote": "start-server.sh читает heap и флаги GC из ProjectZomboid64.json — держите -Xms и -Xmx одинаковыми, чтобы избежать фризов от GC.",
-      "batNote": "Сохраните этот файл как start_pz.bat рядом с StartServer64.bat или используйте как замену StartServer64.bat. Это полноценный отдельный лаунчер: рассчитанный heap уже задан, используется реальный classpath java/*;java/;., поэтому редактировать стандартный StartServer64.bat не нужно."
+      "batNote": "Сохраните этот файл как start_pz.bat рядом с StartServer64.bat или используйте как замену StartServer64.bat. Это полноценный отдельный лаунчер: рассчитанный heap уже задан, используется реальный classpath java/;java/projectzomboid.jar, поэтому редактировать стандартный StartServer64.bat не нужно."
     },
     "faq": [
       {
         "q": "Где найти ProjectZomboid64.json и StartServer64.bat в Linux и Windows?",
-        "a": "Оба файла лежат в корне выделенного сервера: `~/pz-server/ProjectZomboid64.json` (или папка установки SteamCMD) и `StartServer64.bat`. В Linux `start-server.sh` читает `ProjectZomboid64.json`, поэтому редактируйте массив `vmArgs`. В Windows стандартный `StartServer64.bat` запрашивает 16 ГБ heap; используйте сгенерированный отдельный лаунчер для Windows (сохраните как `start_pz.bat` рядом с `StartServer64.bat` или замените `StartServer64.bat`) с рассчитанным heap и реальным classpath `java/*;java/;.`."
+        "a": "Оба файла лежат в корне выделенного сервера: `~/pz-server/ProjectZomboid64.json` (или папка установки SteamCMD) и `StartServer64.bat`. В Linux `start-server.sh` читает `ProjectZomboid64.json`, поэтому редактируйте массив `vmArgs`. В Windows стандартный `StartServer64.bat` запрашивает 16 ГБ heap; используйте сгенерированный отдельный лаунчер для Windows (сохраните как `start_pz.bat` рядом с `StartServer64.bat` или замените `StartServer64.bat`) с рассчитанным heap и реальным classpath `java/;java/projectzomboid.jar`."
       },
       {
         "q": "Почему нужно оставлять 2–4 ГБ вне heap JVM, а не отдавать всю RAM хоста под -Xmx?",
