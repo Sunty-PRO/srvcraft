@@ -5,10 +5,15 @@ services:
     restart: unless-stopped
     stop_grace_period: 120s
     entrypoint: ["/bin/bash", "-c", "sed -i 's/\\r//g' /start.sh && exec /bin/bash /start.sh"]
+    # The image runs SteamCMD update on every container start; the image pull policy stays at its default.
     ports:
       - "9876:9876/udp"
       - "9877:9877/udp"
     environment:
+      # The image always passes -serverName (default "trueosiris-V" if SERVERNAME is unset), so
+      # SERVERNAME overrides Name in ServerHostSettings.json; keep it in sync with the JSON.
+      # All other settings come from ./persistentdata/Settings JSON files.
+      # Do not set optional port, world-name or per-setting env overrides: they take priority over JSON.
       TZ: "UTC"
       SERVERNAME: "SrvCraft V Rising"
       WINEDEBUG: "fixme-all"

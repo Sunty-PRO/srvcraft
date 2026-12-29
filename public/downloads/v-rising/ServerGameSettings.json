@@ -19,5 +19,8 @@
   "BloodDrainModifier": 1.0,
   "DurabilityDrainModifier": 1.0,
   "CastleDecayRateModifier": 1.0,
-  "CastleBloodEssenceDrainModifier": 1.0
+  "CastleBloodEssenceDrainModifier": 1.0,
+  "GameTimeModifiers": {
+    "DayDurationInSeconds": 1080
+  }
 }

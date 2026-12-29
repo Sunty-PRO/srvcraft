@@ -27,7 +27,7 @@
   <property name="TelnetPort" value="8081" />
   <property name="TelnetPassword" value="" />
 
-  <!-- World and save -->
+  <!-- World and save: GameWorld = Navezgane, RWG, Pregen06k01, Pregen06k02, Pregen08k01 or Pregen08k02 -->
   <property name="EACEnabled" value="true" />
   <property name="GameWorld" value="Navezgane" />
   <property name="WorldGenSeed" value="MyGame" />

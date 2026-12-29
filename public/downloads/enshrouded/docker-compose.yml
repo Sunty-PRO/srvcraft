@@ -16,3 +16,8 @@ services:
       - "BACKUP_CRON=0 4 * * *"
     volumes:
       - ./game:/opt/enshrouded
+    # Official recommended RAM is 16 GB.
+    deploy:
+      resources:
+        limits:
+          memory: "16g"

@@ -4,9 +4,10 @@ services:
     container_name: sdtd
     restart: unless-stopped
     stop_grace_period: 120s
-    # The image reads ServerName, ServerPassword and ServerPort from ./serverfiles/sdtdserver.xml
-    # The image README/EXPOSE lists query UDP 26901-26902, but 7 Days to Die uses 26901-26903; publish all three.
+    # The image README/EXPOSE lists query UDP 26901-26902, but 7 Days to Die uses three
+    # consecutive query ports derived from ServerPort (26901-26903 by default); publish all three.
     # Telnet (TCP 8081) is not published by default; use an SSH tunnel or publish it only to trusted IPs.
+    # The image reads ServerName, ServerPassword and ServerPort from ./serverfiles/sdtdserver.xml
     ports:
       - "26900:26900/tcp"
       - "26900:26900/udp"
@@ -23,3 +24,8 @@ services:
       - ./7DaysToDie:/home/sdtdserver/.local/share/7DaysToDie/
       - ./serverfiles:/home/sdtdserver/serverfiles/
       - ./logs:/home/sdtdserver/log/
+    # 16 GB matches the official recommended RAM for dedicated servers; 8 GB is minimum only.
+    deploy:
+      resources:
+        limits:
+          memory: "16g"
