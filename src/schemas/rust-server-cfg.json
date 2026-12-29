@@ -178,8 +178,8 @@
         "ru": "Размер мира"
       },
       "description": {
-        "en": "World size in metres (range 1000–6000). Larger maps need more RAM and CPU and take longer to generate; Facepunch recommends at least 12 GB free RAM and 15 GB free SSD/NVMe, and 6k maps need more.",
-        "ru": "Размер мира в метрах (диапазон 1000–6000). Большие карты требуют больше RAM и CPU и дольше генерируются; Facepunch рекомендует минимум 12 ГБ свободной RAM и 15 ГБ свободного SSD/NVMe, а картам 6000 нужно больше."
+        "en": "World size in metres (range 1000–6000). Larger maps need more RAM and CPU and take longer to generate; Facepunch lists as minimum 12 GB free RAM for the server process (6k maps need more) and 15 GB free SSD/NVMe — leave OS and map-generation headroom on the host.",
+        "ru": "Размер мира в метрах (диапазон 1000–6000). Большие карты требуют больше RAM и CPU и дольше генерируются; Facepunch указывает минимум 12 ГБ свободной RAM для процесса сервера (картам 6000 нужно больше) и 15 ГБ свободного SSD/NVMe — оставляйте на хосте запас для ОС и генерации карты."
       }
     },
     {
@@ -312,8 +312,8 @@
         "ru": "Порт RCON"
       },
       "description": {
-        "en": "TCP port used for RCON remote console access (default 28016). Restrict it with a firewall. Because server.cfg overrides command-line convars, configure RCON ports consistently in one place — usually the start script.",
-        "ru": "TCP-порт удалённой консоли RCON (по умолчанию 28016). Закройте его файрволом. Так как server.cfg переопределяет convar'ы командной строки, задавайте порты RCON в одном месте — обычно в скрипте запуска."
+        "en": "TCP port used for RCON remote console access (default 28016). Keep it closed to the internet and use localhost, an SSH tunnel/VPN or an admin-IP allowlist; never expose 28016/tcp publicly. Because server.cfg overrides command-line convars, configure RCON ports consistently in one place — usually the start script.",
+        "ru": "TCP-порт удалённой консоли RCON (по умолчанию 28016). Не открывайте его в интернет: используйте localhost, SSH-туннель/VPN или список разрешённых IP администратора; никогда не публикуйте 28016/tcp. Так как server.cfg переопределяет convar'ы командной строки, задавайте порты RCON в одном месте — обычно в скрипте запуска."
       }
     },
     {

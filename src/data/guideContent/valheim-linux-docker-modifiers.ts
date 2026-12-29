@@ -14,6 +14,8 @@ const dockerComposeCode = [
   '  valheim:',
   '    image: ghcr.io/community-valheim-tools/valheim-server:latest',
   '    container_name: valheim',
+  '    restart: unless-stopped',
+  '    stop_grace_period: 2m',
   '    ports:',
   '      - "2456-2457:2456-2457/udp"',
   '    environment:',
@@ -22,11 +24,11 @@ const dockerComposeCode = [
   '      SERVER_PASS: "viking123"',
   '      SERVER_PUBLIC: "true"',
   '      SERVER_PORT: "2456"',
-  '      SERVER_ARGS: "-crossplay -modifier portals casual -modifier resources more"',
+  '      CROSSPLAY: "true"',
+  '      SERVER_ARGS: "-modifier portals casual -modifier resources more"',
   '    volumes:',
   '      - ./config:/config',
   '      - ./data:/opt/valheim',
-  '    restart: unless-stopped',
 ].join('\n');
 
 const deployCode = ['docker compose up -d', 'docker compose logs -f valheim'].join('\n');
@@ -107,7 +109,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Create a `start_server.sh` in `~/valheim-server` that exports `SteamAppId=892970`, prepends `./linux64` to `LD_LIBRARY_PATH` and launches `./valheim_server.x86_64` with `-nographics -batchmode` plus your name, world, password and port. To update, stop the server and rerun the `steamcmd.sh` line — the `validate` flag repairs missing files.',
+      text: 'Create a `start_my_server.sh` in `~/valheim-server` (do not edit the original `start_server.sh`, which Steam resets on updates) that exports `SteamAppId=892970`, prepends `./linux64` to `LD_LIBRARY_PATH` safely, for example `export LD_LIBRARY_PATH="./linux64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"`, and launches `./valheim_server.x86_64` with `-nographics -batchmode` plus your name, world, password and port. To update, stop the server and rerun the `steamcmd.sh` line — the `validate` flag repairs missing files.',
     },
     {
       type: 'heading',
@@ -116,7 +118,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The `ghcr.io/community-valheim-tools/valheim-server` image bundles SteamCMD, scheduled world backups, BepInEx mod support and the server process itself. It stores configuration and backups in `/config` and server files plus world saves in `/opt/valheim`; mount both so worlds survive container recreation and image updates.',
+      text: 'The `ghcr.io/community-valheim-tools/valheim-server` image bundles SteamCMD, scheduled world backups, BepInEx mod support and the server process itself. It stores configuration, world saves and backups in `/config` (`/config/worlds_local`, `/config/backups`), while `/opt/valheim` holds the downloaded server files and SteamCMD depot cache. Mount both so worlds survive container recreation and image updates.',
     },
     {
       type: 'code',
@@ -126,7 +128,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Run `docker compose up -d` and follow the boot log with `docker compose logs -f valheim`. To update the server later, stop it cleanly, run `docker compose pull && docker compose up -d`, and confirm the world loaded from `/opt/valheim`.',
+      text: 'Run `docker compose up -d` and follow the boot log with `docker compose logs -f valheim`. To update the server later, stop it cleanly, run `docker compose pull && docker compose up -d`, and confirm the world loaded from `/config/worlds_local`.',
     },
     {
       type: 'code',
@@ -147,7 +149,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Valheim uses UDP 2456 for game traffic and UDP 2457 for the Steam query port when `SERVER_PORT` (or `-port`) is 2456. If you change the port, open `port` and `port+1`. On Ubuntu with ufw:',
+      text: 'Valheim uses UDP 2456 for game traffic and UDP 2457 for the Steam query port when `SERVER_PORT` (or `-port`) is 2456. If you change the port, open `port` and `port+1`. UDP 2458 is optional: the Docker image README mentions it for the crossplay backend and for mods with custom RPC (game port + 2), while the official manual only requires `port` and `port+1`. On Ubuntu with ufw:',
     },
     {
       type: 'code',
@@ -180,13 +182,13 @@ const content: GuideContent = {
         '`-modifier portals casual` lets players carry metal ore and ingots through portals — the most popular quality-of-life change for co-op servers.',
         '`-modifier resources more` gives 1.5x resource drops. Use `muchmore` for 2x, `most` for 3x, `less` for 0.75x or `muchless` for 0.5x.',
         '`-modifier combat` accepts `veryeasy`, `easy`, `hard`, `veryhard`; `-modifier deathpenalty` accepts `casual`, `veryeasy`, `easy`, `hard`, `hardcore`; `-modifier resources` accepts `muchless`, `less`, `more`, `muchmore`, `most`; `-modifier raids` accepts `none`, `muchless`, `less`, `more`, `muchmore`; `-modifier portals` accepts `casual`, `hard`, `veryhard`. There is no `normal` value for individual modifiers — use `-preset normal` for the full default.',
-        '`-preset casual`, `-preset hard`, `-preset hardcore`, `-preset immersive` and `-preset hammer` apply a full set of modifiers; explicit `-modifier` flags let you adjust individual values.',
-        '`-crossplay` allows Xbox and Microsoft Store players to join via PlayFab instead of Steam. Leave it off if your community is Steam-only, and test joining before announcing the server as crossplay.',
+        '`-preset casual`, `-preset easy`, `-preset hard`, `-preset hardcore`, `-preset immersive` and `-preset hammer` apply a full set of modifiers; explicit `-modifier` flags let you adjust individual values.',
+        '`-crossplay` allows Xbox and Microsoft Store players to join via PlayFab instead of Steam. In the Docker image set `CROSSPLAY: "true"` and do not also add `-crossplay` to `SERVER_ARGS`. Leave crossplay off if your community is Steam-only, and test joining before announcing the server as crossplay.',
       ],
     },
     {
       type: 'code',
-      filename: 'start_server.sh',
+      filename: 'start_my_server.sh',
       lang: 'bash',
       code: startServerCode,
     },
@@ -194,7 +196,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Edit a copy of the start script',
-      text: 'Steam updates overwrite the original `start_headless_server.bat` and `start_server.sh` shipped with the dedicated server. Keep your own copy (for example `start_server_custom.sh` or `start_server_custom.bat`) and point systemd or your launch shortcut at that copy, or your modifiers and credentials will be lost after an update.',
+      text: 'Steam updates overwrite the original `start_headless_server.bat` and `start_server.sh` shipped with the dedicated server. Keep your own `start_my_server.sh` / `start_my_server.bat` copy and point systemd or your launch shortcut at that copy, or your modifiers and credentials will be lost after an update.',
     },
     {
       type: 'toolCard',
@@ -216,7 +218,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'tip',
       title: 'Keep modifiers in the start command',
-      text: 'Modifiers are written into the world save, but keeping the same flags in `start_server.sh` or Docker `SERVER_ARGS` makes restarts, updates and migrations predictable. If you migrate a world, copy the flags with it.',
+      text: 'Modifiers are written into the world save, but keeping the same flags in `start_my_server.sh` or Docker `SERVER_ARGS` makes restarts, updates and migrations predictable. If you migrate a world, copy the flags with it.',
     },
     {
       type: 'heading',
@@ -248,7 +250,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and run the same anonymous install for app `896660` into `C:\\Servers\\Valheim`. You can also install Valheim Dedicated Server from the Steam Library > Tools tab and use that `steamapps\\common` folder instead of `C:\\Servers\\Valheim`. If the server exits with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`, install the Visual C++ Redistributable 2015–2022 x64. Build a `start_server.bat` with the [Valheim Startup Script Generator](/en/valheim/start-generator/) (choose the Windows `.bat` tab).',
+      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and run the same anonymous install for app `896660` into `C:\\Servers\\Valheim`. You can also install Valheim Dedicated Server from the Steam Library > Tools tab and use that `steamapps\\common` folder instead of `C:\\Servers\\Valheim`. If the server exits with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`, install the Visual C++ Redistributable 2015–2022 x64. Build a `start_my_server.bat` with the [Valheim Startup Script Generator](/en/valheim/start-generator/) (choose the Windows `.bat` tab).',
     },
     {
       type: 'code',
@@ -258,7 +260,7 @@ const content: GuideContent = {
     },
     {
       type: 'code',
-      filename: 'start_server.bat',
+      filename: 'start_my_server.bat',
       lang: 'bat',
       code: windowsStartBatCode,
     },
@@ -271,7 +273,7 @@ const content: GuideContent = {
       headers: ['Linux', 'Windows'],
       rows: [
         ['Server files: `/home/valheim/valheim-server/`', 'Server files: `C:\\Servers\\Valheim\\`'],
-        ['Start flags: `/home/valheim/valheim-server/start_server.sh`', 'Start flags: `C:\\Servers\\Valheim\\start_server.bat`'],
+        ['Start flags: `/home/valheim/valheim-server/start_my_server.sh`', 'Start flags: `C:\\Servers\\Valheim\\start_my_server.bat`'],
         [
           'World saves: `~/.config/unity3d/IronGate/Valheim/worlds_local/`',
           'World saves: `%USERPROFILE%\\AppData\\LocalLow\\IronGate\\Valheim\\worlds_local\\`',
@@ -281,6 +283,10 @@ const content: GuideContent = {
           'Admin & ban lists: `%USERPROFILE%\\AppData\\LocalLow\\IronGate\\Valheim\\`',
         ],
       ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Dedicated-server worlds always live in `worlds_local/`. The sibling `worlds/` folder belongs to the Steam client’s cloud saves and is not where the dedicated server stores worlds.',
     },
     {
       type: 'paragraph',
@@ -348,7 +354,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Создайте `start_server.sh` в `~/valheim-server`, который экспортирует `SteamAppId=892970`, добавляет `./linux64` в начало `LD_LIBRARY_PATH` и запускает `./valheim_server.x86_64` с `-nographics -batchmode`, а также вашими name, world, password и port. Для обновления остановите сервер и повторите строку с `steamcmd.sh` — флаг `validate` восстановит недостающие файлы.',
+      text: 'Создайте `start_my_server.sh` в `~/valheim-server` (не редактируйте оригинальный `start_server.sh`, который Steam сбрасывает при обновлениях), который экспортирует `SteamAppId=892970`, безопасно добавляет `./linux64` в начало `LD_LIBRARY_PATH`, например `export LD_LIBRARY_PATH="./linux64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"`, и запускает `./valheim_server.x86_64` с `-nographics -batchmode`, а также вашими name, world, password и port. Для обновления остановите сервер и повторите строку с `steamcmd.sh` — флаг `validate` восстановит недостающие файлы.',
     },
     {
       type: 'heading',
@@ -357,7 +363,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Образ `ghcr.io/community-valheim-tools/valheim-server` объединяет SteamCMD, бэкапы мира по расписанию, поддержку модов BepInEx и сам сервер. Конфигурация и бэкапы хранятся в `/config`, а файлы сервера и сохранения мира — в `/opt/valheim`. Смонтируйте оба каталога, чтобы миры переживали пересоздание контейнера и обновления образа.',
+      text: 'Образ `ghcr.io/community-valheim-tools/valheim-server` объединяет SteamCMD, бэкапы мира по расписанию, поддержку модов BepInEx и сам сервер. Конфигурация, сохранения мира и бэкапы хранятся в `/config` (`/config/worlds_local`, `/config/backups`), а в `/opt/valheim` лежат скачанные файлы сервера и кеш SteamCMD. Смонтируйте оба каталога, чтобы миры переживали пересоздание контейнера и обновления образа.',
     },
     {
       type: 'code',
@@ -367,7 +373,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Запустите `docker compose up -d` и следите за логом запуска через `docker compose logs -f valheim`. Чтобы обновить сервер позже, корректно остановите его, выполните `docker compose pull && docker compose up -d` и убедитесь, что мир загрузился из `/opt/valheim`.',
+      text: 'Запустите `docker compose up -d` и следите за логом запуска через `docker compose logs -f valheim`. Чтобы обновить сервер позже, корректно остановите его, выполните `docker compose pull && docker compose up -d` и убедитесь, что мир загрузился из `/config/worlds_local`.',
     },
     {
       type: 'code',
@@ -388,7 +394,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Valheim использует UDP 2456 для игрового трафика и UDP 2457 для Steam query, когда `SERVER_PORT` (или `-port`) равен 2456. Если меняете порт, открывайте `port` и `port+1`. На Ubuntu с ufw:',
+      text: 'Valheim использует UDP 2456 для игрового трафика и UDP 2457 для Steam query, когда `SERVER_PORT` (или `-port`) равен 2456. Если меняете порт, открывайте `port` и `port+1`. UDP 2458 необязателен: README Docker-образа упоминает его для crossplay-бэкенда и модов с собственным RPC (игровой порт + 2), а официальная инструкция требует только `port` и `port+1`. На Ubuntu с ufw:',
     },
     {
       type: 'code',
@@ -421,13 +427,13 @@ const content: GuideContent = {
         '`-modifier portals casual` позволяет переносить руду и слитки металлов через порталы — самое популярное улучшение удобства для кооперативных серверов.',
         '`-modifier resources more` даёт 1,5x добычи ресурсов. `muchmore` — 2x, `most` — 3x, `less` — 0,75x, `muchless` — 0,5x.',
         '`-modifier combat` принимает `veryeasy`, `easy`, `hard`, `veryhard`; `-modifier deathpenalty` — `casual`, `veryeasy`, `easy`, `hard`, `hardcore`; `-modifier resources` — `muchless`, `less`, `more`, `muchmore`, `most`; `-modifier raids` — `none`, `muchless`, `less`, `more`, `muchmore`; `-modifier portals` — `casual`, `hard`, `veryhard`. Значения `normal` для отдельных модификаторов нет — используйте `-preset normal` для полного сброса к стандарту.',
-        '`-preset casual`, `-preset hard`, `-preset hardcore`, `-preset immersive` и `-preset hammer` задают полный набор модификаторов; явные флаги `-modifier` позволяют скорректировать отдельные значения.',
-        '`-crossplay` разрешает игрокам с Xbox и Microsoft Store подключаться через PlayFab вместо Steam. Не включайте его, если ваше сообщество только в Steam, и проверьте вход до того, как объявите сервер кроссплейным.',
+        '`-preset casual`, `-preset easy`, `-preset hard`, `-preset hardcore`, `-preset immersive` и `-preset hammer` задают полный набор модификаторов; явные флаги `-modifier` позволяют скорректировать отдельные значения.',
+        '`-crossplay` разрешает игрокам с Xbox и Microsoft Store подключаться через PlayFab вместо Steam. В Docker-образе задайте `CROSSPLAY: "true"` и не добавляйте `-crossplay` в `SERVER_ARGS`. Не включайте его, если ваше сообщество только в Steam, и проверьте вход до того, как объявите сервер кроссплейным.',
       ],
     },
     {
       type: 'code',
-      filename: 'start_server.sh',
+      filename: 'start_my_server.sh',
       lang: 'bash',
       code: startServerCode,
     },
@@ -435,7 +441,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Редактируйте копию скрипта запуска',
-      text: 'Steam-обновления перезаписывают оригинальные `start_headless_server.bat` и `start_server.sh`, поставляемые с выделенным сервером. Держите собственную копию (например, `start_server_custom.sh` или `start_server_custom.bat`) и указывайте на неё в systemd или ярлыке запуска, иначе после обновления модификаторы и пароль потеряются.',
+      text: 'Steam-обновления перезаписывают оригинальные `start_headless_server.bat` и `start_server.sh`, поставляемые с выделенным сервером. Держите собственную пару `start_my_server.sh` / `start_my_server.bat` и указывайте на неё в systemd или ярлыке запуска, иначе после обновления модификаторы и пароль потеряются.',
     },
     {
       type: 'toolCard',
@@ -457,7 +463,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'tip',
       title: 'Храните модификаторы в команде запуска',
-      text: 'Модификаторы записываются в сохранение мира, но если те же флаги остаются в `start_server.sh` или Docker `SERVER_ARGS`, перезапуски, обновления и переносы становятся предсказуемыми. При переносе мира копируйте флаги вместе с ним.',
+      text: 'Модификаторы записываются в сохранение мира, но если те же флаги остаются в `start_my_server.sh` или Docker `SERVER_ARGS`, перезапуски, обновления и переносы становятся предсказуемыми. При переносе мира копируйте флаги вместе с ним.',
     },
     {
       type: 'heading',
@@ -489,7 +495,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и выполните ту же анонимную установку app `896660` в `C:\\Servers\\Valheim`. Также можно установить Valheim Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common` вместо `C:\\Servers\\Valheim`. Если сервер завершается с ошибкой об отсутствии `VCRUNTIME140.dll` или `MSVCP140.dll`, установите Visual C++ Redistributable 2015–2022 x64. Соберите `start_server.bat` в [генераторе скрипта запуска Valheim](/ru/valheim/start-generator/) (вкладка Windows `.bat`).',
+      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и выполните ту же анонимную установку app `896660` в `C:\\Servers\\Valheim`. Также можно установить Valheim Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common` вместо `C:\\Servers\\Valheim`. Если сервер завершается с ошибкой об отсутствии `VCRUNTIME140.dll` или `MSVCP140.dll`, установите Visual C++ Redistributable 2015–2022 x64. Соберите `start_my_server.bat` в [генераторе скрипта запуска Valheim](/ru/valheim/start-generator/) (вкладка Windows `.bat`).',
     },
     {
       type: 'code',
@@ -499,7 +505,7 @@ const content: GuideContent = {
     },
     {
       type: 'code',
-      filename: 'start_server.bat',
+      filename: 'start_my_server.bat',
       lang: 'bat',
       code: windowsStartBatCode,
     },
@@ -512,7 +518,7 @@ const content: GuideContent = {
       headers: ['Linux', 'Windows'],
       rows: [
         ['Файлы сервера: `/home/valheim/valheim-server/`', 'Файлы сервера: `C:\\Servers\\Valheim\\`'],
-        ['Флаги запуска: `/home/valheim/valheim-server/start_server.sh`', 'Флаги запуска: `C:\\Servers\\Valheim\\start_server.bat`'],
+        ['Флаги запуска: `/home/valheim/valheim-server/start_my_server.sh`', 'Флаги запуска: `C:\\Servers\\Valheim\\start_my_server.bat`'],
         [
           'Сохранения мира: `~/.config/unity3d/IronGate/Valheim/worlds_local/`',
           'Сохранения мира: `%USERPROFILE%\\AppData\\LocalLow\\IronGate\\Valheim\\worlds_local\\`',
@@ -522,6 +528,10 @@ const content: GuideContent = {
           'Списки админов и банов: `%USERPROFILE%\\AppData\\LocalLow\\IronGate\\Valheim\\`',
         ],
       ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Миры выделенного сервера всегда лежат в `worlds_local/`. Соседняя папка `worlds/` относится к облачным сохранениям клиента Steam и не используется выделенным сервером для хранения миров.',
     },
     {
       type: 'paragraph',

@@ -32,7 +32,7 @@ export const PAPER_BRANCH_JAVA: Record<PaperBranch, number> = {
 
 export const START_CONFIG_DEFAULTS: StartConfig = {
   mode: 'jvm',
-  ramGb: 4,
+  ramGb: 6,
   useAikar: true,
   os: 'linux',
   jarFile: 'server.jar',
@@ -136,18 +136,74 @@ export function generateJvmScript(config: StartConfig, toolUrl?: string): string
 
   const command = `java ${args.join(' ')}`;
   const requirement = getPaperRequirementComment(normalized.paperBranch);
+  const javaMajor = PAPER_BRANCH_JAVA[normalized.paperBranch];
+  const branchLabel =
+    normalized.paperBranch === 'modern' ? 'Paper 26.1+' : 'Paper 1.20-1.21.11';
+  const ramWarning =
+    normalized.ramGb < 6
+      ? `${normalized.ramGb}G heap is below PaperMC's 6-10 GB recommendation; use it for testing only.`
+      : null;
 
   if (normalized.os === 'windows') {
-    return addBatchAttribution(
-      `@echo off\nREM ${requirement}\n${command}\npause\n`,
-      toolUrl,
-    );
+    const lines = [
+      '@echo off',
+      `REM ${requirement}`,
+      ...(ramWarning ? [`REM WARNING: ${ramWarning}`] : []),
+      'cd /d "%~dp0"',
+      '',
+      'where java >nul 2>nul',
+      'if errorlevel 1 (',
+      '  echo Java was not found in PATH.',
+      `  echo Install Eclipse Temurin ${javaMajor} JRE: https://adoptium.net/temurin/releases/?version=${javaMajor}`,
+      '  echo Then close and reopen this window.',
+      '  pause',
+      '  exit /b 1',
+      ')',
+      '',
+      'set "JAVA_MAJOR="',
+      'for /f "tokens=3" %%V in (\'java -version 2^>^&1 ^| findstr /i "version"\') do (',
+      '  if not defined JAVA_MAJOR set "JAVA_MAJOR=%%~V"',
+      ')',
+      'for /f "tokens=1 delims=." %%A in ("%JAVA_MAJOR%") do set "JAVA_MAJOR=%%A"',
+      'if not defined JAVA_MAJOR (',
+      '  echo Could not detect the Java version. Run "java -version" in this window.',
+      '  pause',
+      '  exit /b 1',
+      ')',
+      `if %JAVA_MAJOR% LSS ${javaMajor} (`,
+      `  echo ${branchLabel} requires Java ${javaMajor}, but this window is using Java %JAVA_MAJOR%.`,
+      `  echo Install Eclipse Temurin ${javaMajor} JRE: https://adoptium.net/temurin/releases/?version=${javaMajor}`,
+      '  pause',
+      '  exit /b 1',
+      ')',
+      '',
+      command,
+      'pause',
+      '',
+    ];
+    return addBatchAttribution(lines.join('\n'), toolUrl);
   }
 
-  return addShellAttribution(
-    `#!/usr/bin/env bash\n# ${requirement}\n${command}\n`,
-    toolUrl,
-  );
+  const lines = [
+    '#!/usr/bin/env bash',
+    `# ${requirement}`,
+    ...(ramWarning ? [`# WARNING: ${ramWarning}`] : []),
+    'if ! command -v java >/dev/null 2>&1; then',
+    `  echo "Java was not found in PATH. Install Eclipse Temurin ${javaMajor} JRE: https://adoptium.net/temurin/releases/?version=${javaMajor}" >&2`,
+    '  exit 1',
+    'fi',
+    '',
+    `JAVA_MAJOR="$(java -version 2>&1 | awk -F'"' '/version/ {split($2, v, "."); print v[1]; exit}')"`,
+    `if [ "\${JAVA_MAJOR:-0}" -lt ${javaMajor} ]; then`,
+    `  echo "${branchLabel} requires Java ${javaMajor}, but java is version \${JAVA_MAJOR:-unknown}." >&2`,
+    `  echo "Install Eclipse Temurin ${javaMajor} JRE and make sure it is first in PATH." >&2`,
+    '  exit 1',
+    'fi',
+    '',
+    command,
+    '',
+  ];
+  return addShellAttribution(lines.join('\n'), toolUrl);
 }
 
 export function generateDockerCompose(config: StartConfig, toolUrl?: string): string {
@@ -158,18 +214,32 @@ export function generateDockerCompose(config: StartConfig, toolUrl?: string): st
     ['VERSION', normalized.mcVersion],
     ['SERVER_PORT', String(normalized.port)],
     ['MEMORY', `${normalized.ramGb}G`],
+    ['MOTD', 'A Minecraft Server'],
   ];
 
   if (normalized.useAikar) {
     environment.push(['USE_AIKAR_FLAGS', 'true']);
   }
 
+  const legacyPaper =
+    normalized.serverType === 'PAPER' && normalized.paperBranch === 'legacy';
+  const imageTag = legacyPaper ? 'java21' : 'java25';
+  const ramWarning =
+    normalized.ramGb < 6
+      ? `${normalized.ramGb}G heap is below PaperMC's 6-10 GB recommendation; use it for testing only.`
+      : null;
+
   const lines = [
     '# Keep the container port equal to server-port in server.properties.',
     '# SERVER_PORT and the port mapping below are synchronized with the Host Port field.',
+    '# PaperMC recommends 6-10 GB RAM even for a small server; lower MEMORY only for tests.',
+    ...(ramWarning ? [`# WARNING: ${ramWarning}`] : []),
+    ...(legacyPaper
+      ? ['# Legacy Paper 1.20-1.21.11: use java21 and pin VERSION to a 1.21.x release such as "1.21.11".']
+      : []),
     'services:',
     '  minecraft:',
-    '    image: itzg/minecraft-server',
+    `    image: itzg/minecraft-server:${imageTag}`,
     '    tty: true',
     '    stdin_open: true',
     `    ports: ["${normalized.port}:${normalized.port}"]`,
@@ -177,7 +247,8 @@ export function generateDockerCompose(config: StartConfig, toolUrl?: string): st
     ...environment.map(([key, value]) => `      ${key}: "${value}"`),
     '    volumes: ["./data:/data"]',
     '    restart: unless-stopped',
-    '    stop_grace_period: 30s',
+    '    # itzg STOP_DURATION defaults to 60s; 90s leaves time for the final save.',
+    '    stop_grace_period: 90s',
   ];
 
   return addHashAttribution(`${lines.join('\n')}\n`, toolUrl);

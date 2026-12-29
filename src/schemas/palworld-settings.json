@@ -115,8 +115,8 @@
         "ru": "Сложность"
       },
       "description": {
-        "en": "Legacy key kept in DefaultPalWorldSettings.ini. Difficulty is not listed among the documented 1.1 parameters; None matches the adjusted 1.0+ Normal defaults. Tune individual rates instead of relying on this preset.",
-        "ru": "Устаревший ключ, оставшийся в DefaultPalWorldSettings.ini. Difficulty не значится среди документированных параметров 1.1; None соответствует обновлённым значениям Normal в 1.0+. Настраивайте отдельные множители вместо ставки на этот пресет."
+        "en": "Legacy key still shipped in DefaultPalWorldSettings.ini with default None. The official 1.1 Configuration parameters page does not list Difficulty and notes that reserved and deprecated parameters exist, so tune individual multipliers instead of relying on this preset.",
+        "ru": "Устаревший ключ, который всё ещё присутствует в DefaultPalWorldSettings.ini со значением по умолчанию None. Официальная страница Configuration parameters 1.1 не перечисляет Difficulty и отмечает, что существуют зарезервированные и устаревшие параметры, поэтому настраивайте отдельные множители вместо ставки на этот пресет."
       },
       "options": [
         {

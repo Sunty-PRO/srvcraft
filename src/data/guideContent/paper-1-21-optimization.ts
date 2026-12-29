@@ -3,8 +3,8 @@ import type { GuideContent } from '../guides';
 const adoptiumRepoSetup = [
   'sudo apt update',
   'sudo apt install -y wget apt-transport-https gpg',
-  'wget -qO- https://packages.adoptium.net/artifactory/api/gpg/key/public | sudo gpg --dearmor -o /usr/share/keyrings/adoptium.gpg',
-  'echo "deb [signed-by=/usr/share/keyrings/adoptium.gpg] https://packages.adoptium.net/artifactory/deb $(. /etc/os-release && echo "$VERSION_CODENAME") main" | sudo tee /etc/apt/sources.list.d/adoptium.list',
+  'wget -qO - https://packages.adoptium.net/artifactory/api/gpg/key/public | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/adoptium.gpg > /dev/null',
+  'echo "deb https://packages.adoptium.net/artifactory/deb $(awk -F= \'/^VERSION_CODENAME/{print$2}\' /etc/os-release) main" | sudo tee /etc/apt/sources.list.d/adoptium.list',
   'sudo apt update',
 ].join('\n');
 
@@ -51,7 +51,8 @@ const startShCode = [
   '',
   '# Paper 26.1+ on Java 25. For legacy Paper 1.20-1.21.11 on Java 21,',
   '# remove -XX:+UseCompactObjectHeaders and install temurin-21-jre instead.',
-  'exec java -Xms4G -Xmx4G \\',
+  '# PaperMC recommends 6-10 GB RAM even for small servers; lower the heap only for tests.',
+  'exec java -Xms6G -Xmx6G \\',
   '  -XX:+AlwaysPreTouch -XX:+DisableExplicitGC -XX:+PerfDisableSharedMem \\',
   '  -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1HeapRegionSize=8M \\',
   '  -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 \\',

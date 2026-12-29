@@ -14,6 +14,9 @@ const pathsCode = [
   '  ./config/bannedlist.txt',
   '  ./config/permittedlist.txt',
   '  ./config/worlds_local/<WorldName>/',
+  '',
+  'Client cloud saves (not used by the dedicated server):',
+  '  <save base>/worlds/  — server worlds live in worlds_local/',
 ].join('\n');
 
 const listsCode = [
@@ -119,7 +122,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The three files are created on first start next to the `worlds_local` folder in the server’s save directory — not next to `valheim_server.x86_64`. On Linux that is `~/.config/unity3d/IronGate/Valheim/` for the user that runs the server, or the directory passed with `-savedir`. In the `ghcr.io/community-valheim-tools/valheim-server` Docker image the save directory is mounted at `/config`, so the lists live in `./config/` on the host.',
+      text: 'The three files are created on first start next to the `worlds_local` folder in the server’s save directory — not next to `valheim_server.x86_64`. On Linux that is `~/.config/unity3d/IronGate/Valheim/` for the user that runs the server, or the directory passed with `-savedir`. In the `ghcr.io/community-valheim-tools/valheim-server` Docker image the save directory is mounted at `/config`, so the lists live in `./config/` on the host. Dedicated-server worlds always live in `worlds_local/`; the sibling `worlds/` folder belongs to the Steam client’s cloud saves and is not where the dedicated server stores worlds.',
     },
     {
       type: 'code',
@@ -192,7 +195,7 @@ const content: GuideContent = {
     },
     {
       type: 'code',
-      filename: 'start_server.sh (excerpt)',
+      filename: 'start_my_server.sh (excerpt)',
       lang: 'bash',
       code: startArgsCode,
     },
@@ -206,7 +209,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Edit a copy of the start script',
-      text: 'Steam updates overwrite the original `start_headless_server.bat` and `start_server.sh` shipped with the dedicated server. Keep your own copy (for example `start_server_custom.sh` or `start_server_custom.bat`) and point systemd or your launch shortcut at that copy, so launch flags and backups settings survive updates.',
+      text: 'Steam updates overwrite the original `start_headless_server.bat` and `start_server.sh` shipped with the dedicated server. Keep your own `start_my_server.sh` / `start_my_server.bat` copy and point systemd or your launch shortcut at that copy, so launch flags and backups settings survive updates.',
     },
     {
       type: 'toolCard',
@@ -266,7 +269,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'With crossplay enabled (`-crossplay` in the start command or `CROSSPLAY=true` in `ghcr.io/community-valheim-tools/valheim-server`), Valheim uses PlayFab to connect Steam, Xbox and Microsoft Store clients, and the server prints a join code in its log. Players can join through Join Game → Join Code, by public IP and port, or through the server browser, but local/LAN and loopback IP addresses do not work in crossplay mode. Steam-only servers use the server browser or direct public IP:port instead.',
+      text: 'With crossplay enabled (`-crossplay` in the start command, or `CROSSPLAY: "true"` in `ghcr.io/community-valheim-tools/valheim-server` — do not also add `-crossplay` to Docker `SERVER_ARGS`), Valheim uses PlayFab to connect Steam, Xbox and Microsoft Store clients, and the server prints a join code in its log. Players can join through Join Game → Join Code, by public IP and port, or through the server browser, but local/LAN and loopback IP addresses do not work in crossplay mode. Steam-only servers use the server browser or direct public IP:port instead.',
     },
     {
       type: 'code',
@@ -282,7 +285,7 @@ const content: GuideContent = {
         'Open the log and copy the current join code exactly. The code changes when the server restarts, so old codes from Discord or screenshots stop working.',
         'You can connect to a crossplay server by join code, public IP and port, or the in-game server browser — but not via a local/LAN or loopback IP (such as 127.0.0.1 or 192.168.x.x).',
         'Check password spelling and server version: everyone must be on the same Valheim patch. If the server is modded, all crossplay players need matching mods/version (many BepInEx mods are not usable on Xbox).',
-        'Verify the server has outbound internet access to PlayFab and that the host firewall allows outbound traffic; with crossplay, traffic is relayed through PlayFab so port forwarding is not required. Keep UDP 2456–2457 open only for direct IP / Steam query connections, and open 2458/udp only if your mods use RPC on port+2.',
+        'Verify the server has outbound internet access to PlayFab and that the host firewall allows outbound traffic; with crossplay, traffic is relayed through PlayFab so port forwarding is not required. Keep UDP 2456–2457 open only for direct IP / Steam query connections. UDP 2458 (game port + 2) is optional — the Docker image README mentions it for the crossplay backend and mods with RPC; open it only if your mod documentation asks for it.',
         'If the join code still fails, restart the server once, copy the fresh code from the log, and test from a clean client with no mods before changing firewall or ports.',
       ],
     },
@@ -322,7 +325,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Три файла создаются при первом запуске рядом с папкой `worlds_local` в каталоге сохранений сервера — не рядом с `valheim_server.x86_64`. На Linux это `~/.config/unity3d/IronGate/Valheim/` для пользователя, запускающего сервер, или путь, заданный через `-savedir`. В Docker-образе `ghcr.io/community-valheim-tools/valheim-server` каталог сохранений смонтирован в `/config`, поэтому списки лежат в `./config/` на хосте.',
+      text: 'Три файла создаются при первом запуске рядом с папкой `worlds_local` в каталоге сохранений сервера — не рядом с `valheim_server.x86_64`. На Linux это `~/.config/unity3d/IronGate/Valheim/` для пользователя, запускающего сервер, или путь, заданный через `-savedir`. В Docker-образе `ghcr.io/community-valheim-tools/valheim-server` каталог сохранений смонтирован в `/config`, поэтому списки лежат в `./config/` на хосте. Миры выделенного сервера всегда лежат в `worlds_local/`; соседняя папка `worlds/` относится к облачным сохранениям клиента Steam и не используется выделенным сервером для хранения миров.',
     },
     {
       type: 'code',
@@ -395,7 +398,7 @@ const content: GuideContent = {
     },
     {
       type: 'code',
-      filename: 'start_server.sh (excerpt)',
+      filename: 'start_my_server.sh (excerpt)',
       lang: 'bash',
       code: startArgsCode,
     },
@@ -409,7 +412,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Редактируйте копию скрипта запуска',
-      text: 'Steam-обновления перезаписывают оригинальные `start_headless_server.bat` и `start_server.sh`, поставляемые с выделенным сервером. Держите собственную копию (например, `start_server_custom.sh` или `start_server_custom.bat`) и указывайте на неё в systemd или ярлыке запуска, чтобы флаги запуска и настройки бэкапов переживали обновления.',
+      text: 'Steam-обновления перезаписывают оригинальные `start_headless_server.bat` и `start_server.sh`, поставляемые с выделенным сервером. Держите собственную пару `start_my_server.sh` / `start_my_server.bat` и указывайте на неё в systemd или ярлыке запуска, чтобы флаги запуска и настройки бэкапов переживали обновления.',
     },
     {
       type: 'toolCard',
@@ -469,7 +472,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'При включённом кроссплее (`-crossplay` в команде запуска или `CROSSPLAY=true` в `ghcr.io/community-valheim-tools/valheim-server`) Valheim использует PlayFab для соединения клиентов Steam, Xbox и Microsoft Store, а сервер печатает в логе код подключения. Игроки могут подключаться по коду Join Game → Join Code, по публичному IP и порту или через браузер серверов, но локальный/LAN-адрес и loopback IP в режиме кроссплея не работают. Steam-only сервер использует список серверов или прямой вход по публичному IP:порт.',
+      text: 'При включённом кроссплее (`-crossplay` в команде запуска или `CROSSPLAY: "true"` в `ghcr.io/community-valheim-tools/valheim-server` — не добавляйте также `-crossplay` в Docker `SERVER_ARGS`) Valheim использует PlayFab для соединения клиентов Steam, Xbox и Microsoft Store, а сервер печатает в логе код подключения. Игроки могут подключаться по коду Join Game → Join Code, по публичному IP и порту или через браузер серверов, но локальный/LAN-адрес и loopback IP в режиме кроссплея не работают. Steam-only сервер использует список серверов или прямой вход по публичному IP:порт.',
     },
     {
       type: 'code',
@@ -485,7 +488,7 @@ const content: GuideContent = {
         'Откройте лог и скопируйте текущий код подключения точно. Код меняется после перезапуска сервера, поэтому старые коды из Discord или скриншотов перестают работать.',
         'К серверу с кроссплеем можно подключаться по коду подключения, по публичному IP и порту или через игровой браузер серверов — но нельзя по локальному/LAN-адресу или loopback IP (например, 127.0.0.1 или 192.168.x.x).',
         'Проверьте пароль и версию сервера: у всех должен быть один патч Valheim. Если сервер с модами, всем кроссплей-игрокам нужны совпадающие моды и версии (многие моды BepInEx недоступны на Xbox).',
-        'Убедитесь, что у сервера есть исходящий доступ в интернет к PlayFab и что файрвол хоста пропускает исходящий трафик; при кроссплее трафик идёт через PlayFab relay, поэтому проброс портов не требуется. Держите UDP 2456–2457 открытыми только для прямых подключений по IP / Steam query, а 2458/udp открывайте только если моды используют RPC на порту+2.',
+        'Убедитесь, что у сервера есть исходящий доступ в интернет к PlayFab и что файрвол хоста пропускает исходящий трафик; при кроссплее трафик идёт через PlayFab relay, поэтому проброс портов не требуется. Держите UDP 2456–2457 открытыми только для прямых подключений по IP / Steam query. UDP 2458 (игровой порт + 2) необязателен — README Docker-образа упоминает его для crossplay-бэкенда и модов с RPC; открывайте его, только если документация мода об этом просит.',
         'Если код всё равно не работает, перезапустите сервер один раз, скопируйте свежий код из лога и проверьте с чистого клиента без модов до изменения файрвола и портов.',
       ],
     },

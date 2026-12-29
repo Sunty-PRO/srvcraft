@@ -271,7 +271,7 @@ export const GAMES: Game[] = [
       {
         slug: 'start-generator',
         path: 'start-generator',
-        badge: 'start_server.sh / docker',
+        badge: 'start_my_server.sh / docker',
         i18nKey: 'startGenerator',
         keywords: [
           'valheim',

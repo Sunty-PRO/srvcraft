@@ -9,11 +9,7 @@ export interface PalworldDockerConfig {
   serverPassword: string;
   adminPassword: string;
   community: boolean;
-  multithreading: boolean;
   port: number;
-  queryPort: number;
-  rconEnabled: boolean;
-  rconPort: number;
   restApiEnabled: boolean;
   restApiPort: number;
   backupEnabled: boolean;
@@ -50,12 +46,8 @@ export function getPalworldDockerDefaults(lang: PalworldDockerLang): PalworldDoc
     serverPassword: 'palsword',
     adminPassword: 'ChangeMeAdmin123',
     community: false,
-    multithreading: false,
     port: 8211,
-    queryPort: 27015,
-    rconEnabled: false,
-    rconPort: 25575,
-    restApiEnabled: false,
+    restApiEnabled: true,
     restApiPort: 8212,
     backupEnabled: true,
     backupCronExpression: '0 */4 * * *',
@@ -76,8 +68,6 @@ export const PALWORLD_DOCKER_PRESETS: readonly PalworldDockerPreset[] = [
     values: {
       players: 8,
       community: false,
-      multithreading: false,
-      rconEnabled: false,
       restApiEnabled: false,
       backupEnabled: true,
       backupCronExpression: '0 */4 * * *',
@@ -94,8 +84,6 @@ export const PALWORLD_DOCKER_PRESETS: readonly PalworldDockerPreset[] = [
     values: {
       players: 24,
       community: true,
-      multithreading: false,
-      rconEnabled: false,
       restApiEnabled: true,
       backupEnabled: true,
       backupCronExpression: '0 */4 * * *',
@@ -112,8 +100,6 @@ export const PALWORLD_DOCKER_PRESETS: readonly PalworldDockerPreset[] = [
     values: {
       players: 16,
       community: true,
-      multithreading: false,
-      rconEnabled: false,
       restApiEnabled: true,
       backupEnabled: true,
       backupCronExpression: '0 */2 * * *',
@@ -177,8 +163,6 @@ export function generatePalworldDockerCompose(
     PALWORLD_DOCKER_LIMITS.port.max,
     8211,
   );
-  const queryPort = clampInt(config.queryPort, 1024, 65535, 27015);
-  const rconPort = clampInt(config.rconPort, 1024, 65535, 25575);
   const restApiPort = clampInt(config.restApiPort, 1024, 65535, 8212);
   const oldBackupDays = clampInt(
     config.oldBackupDays,
@@ -195,11 +179,10 @@ export function generatePalworldDockerCompose(
 
   const ports: string[] = [
     `      - "${port}:${port}/udp"`,
-    `      - "${queryPort}:${queryPort}/udp"`,
   ];
 
-  if (config.rconEnabled) {
-    ports.push(`      - "127.0.0.1:${rconPort}:${rconPort}/tcp"`);
+  if (config.community) {
+    ports.push('      - "27015:27015/udp" # Community servers tab only');
   }
 
   if (config.restApiEnabled) {
@@ -211,15 +194,11 @@ export function generatePalworldDockerCompose(
     ['PGID', '1000'],
     ['PLAYERS', String(players)],
     ['PORT', String(port)],
-    ['QUERY_PORT', String(queryPort)],
     ['SERVER_NAME', config.serverName],
     ['SERVER_DESCRIPTION', config.serverDescription],
     ['SERVER_PASSWORD', config.serverPassword],
     ['ADMIN_PASSWORD', config.adminPassword],
     ['COMMUNITY', config.community ? 'true' : 'false'],
-    ['MULTITHREADING', config.multithreading ? 'true' : 'false'],
-    ['RCON_ENABLED', config.rconEnabled ? 'true' : 'false'],
-    ['RCON_PORT', String(rconPort)],
     ['REST_API_ENABLED', config.restApiEnabled ? 'true' : 'false'],
     ['REST_API_PORT', String(restApiPort)],
     ['BACKUP_ENABLED', config.backupEnabled ? 'true' : 'false'],
@@ -234,6 +213,7 @@ export function generatePalworldDockerCompose(
     environment.push(['DELETE_OLD_BACKUPS', 'true']);
   }
 
+  environment.push(['UPDATE_ON_BOOT', config.autoUpdateEnabled ? 'true' : 'false']);
   environment.push(['AUTO_UPDATE_ENABLED', config.autoUpdateEnabled ? 'true' : 'false']);
   environment.push(['AUTO_REBOOT_ENABLED', config.autoRebootEnabled ? 'true' : 'false']);
 
@@ -287,7 +267,6 @@ export function generatePalworldWindowsScript(
     PALWORLD_DOCKER_LIMITS.port.max,
     8211,
   );
-  const queryPort = clampInt(config.queryPort, 1024, 65535, 27015);
 
   const lines: string[] = [
     '@echo off',
@@ -296,7 +275,6 @@ export function generatePalworldWindowsScript(
     'set "STEAMCMD=steamcmd.exe"',
     'set "INSTALL_DIR=%~dp0PalServer"',
     `set "PORT=${port}"`,
-    `set "QUERY_PORT=${queryPort}"`,
     `set "PLAYERS=${players}"`,
     '',
   ];
@@ -312,16 +290,11 @@ export function generatePalworldWindowsScript(
 
   const serverArgs = [
     `-port=${port}`,
-    `-queryport=${queryPort}`,
     `-players=${players}`,
   ];
 
   if (config.community) {
     serverArgs.push('-publiclobby');
-  }
-
-  if (config.multithreading) {
-    serverArgs.push('-useperfthreads', '-NoAsyncLoadingThread');
   }
 
   lines.push(

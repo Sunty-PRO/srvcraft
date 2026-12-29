@@ -545,20 +545,13 @@ export default function PalworldDockerGenerator({
                 </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3">
                 <ToggleCard
                   id="palworld-docker-community"
                   label={t.fields.community.label}
                   hint={t.fields.community.hint}
                   checked={config.community}
                   onToggle={() => updateConfig('community', !config.community)}
-                />
-                <ToggleCard
-                  id="palworld-docker-multithreading"
-                  label={t.fields.multithreading.label}
-                  hint={t.fields.multithreading.hint}
-                  checked={config.multithreading}
-                  onToggle={() => updateConfig('multithreading', !config.multithreading)}
                 />
               </div>
             </div>
@@ -597,54 +590,6 @@ export default function PalworldDockerGenerator({
                 </div>
                 <div>
                   <label
-                    htmlFor="palworld-docker-query-port"
-                    className="block font-mono text-sm font-medium text-gray-300"
-                  >
-                    {t.fields.queryPort.label}
-                  </label>
-                  <div className="mt-2">
-                    <NumberInput
-                      id="palworld-docker-query-port"
-                      value={config.queryPort}
-                      min={PALWORLD_DOCKER_LIMITS.port.min}
-                      max={PALWORLD_DOCKER_LIMITS.port.max}
-                      describedBy="palworld-docker-query-port-hint"
-                      onChange={(value) => updateConfig('queryPort', value)}
-                    />
-                  </div>
-                  <p
-                    id="palworld-docker-query-port-hint"
-                    className="mt-1.5 text-xs leading-relaxed text-gray-400"
-                  >
-                    {t.fields.queryPort.hint}
-                  </p>
-                </div>
-                <div>
-                  <label
-                    htmlFor="palworld-docker-rcon-port"
-                    className="block font-mono text-sm font-medium text-gray-300"
-                  >
-                    {t.fields.rconPort.label}
-                  </label>
-                  <div className="mt-2">
-                    <NumberInput
-                      id="palworld-docker-rcon-port"
-                      value={config.rconPort}
-                      min={PALWORLD_DOCKER_LIMITS.port.min}
-                      max={PALWORLD_DOCKER_LIMITS.port.max}
-                      describedBy="palworld-docker-rcon-port-hint"
-                      onChange={(value) => updateConfig('rconPort', value)}
-                    />
-                  </div>
-                  <p
-                    id="palworld-docker-rcon-port-hint"
-                    className="mt-1.5 text-xs leading-relaxed text-gray-400"
-                  >
-                    {t.fields.rconPort.hint}
-                  </p>
-                </div>
-                <div>
-                  <label
                     htmlFor="palworld-docker-rest-api-port"
                     className="block font-mono text-sm font-medium text-gray-300"
                   >
@@ -671,14 +616,7 @@ export default function PalworldDockerGenerator({
 
               <FirewallPortLink lang={lang} gameSlug="palworld" className="mt-3 text-xs leading-relaxed text-gray-400" />
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <ToggleCard
-                  id="palworld-docker-rcon-enabled"
-                  label={t.fields.rconEnabled.label}
-                  hint={t.fields.rconEnabled.hint}
-                  checked={config.rconEnabled}
-                  onToggle={() => updateConfig('rconEnabled', !config.rconEnabled)}
-                />
+              <div className="grid gap-3">
                 <ToggleCard
                   id="palworld-docker-rest-api-enabled"
                   label={t.fields.restApiEnabled.label}

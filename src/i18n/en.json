@@ -127,7 +127,7 @@
         "badge": "Docker Compose",
         "title": "Docker Compose & Auto-Restart Generator",
         "output": "docker-compose.yml",
-        "description": "Build a thijsvanloef/palworld-server-docker stack with RAM sizing, RCON/REST API, scheduled backups, and anti-leak auto-restarts."
+        "description": "Build a thijsvanloef/palworld-server-docker stack with RAM sizing, REST API, scheduled backups, and anti-leak auto-restarts."
       },
       "rconRestBuilder": {
         "badge": "REST API / RCON",
@@ -163,7 +163,7 @@
         "badge": "RAM & Entities",
         "title": "RAM, Worldsize & Entities Calculator",
         "output": "Startup flags / server.cfg",
-        "description": "Estimate Rust server RAM (12 GB minimum), peak entity count, and optimal gc.buffer by worldsize (1000–6000), player slots, Oxide/Carbon plugins, and wipe age."
+        "description": "Estimate Rust free RAM needs for the server process (Facepunch minimum: 12 GB free RAM, plus OS/map headroom), peak entity count, and optimal gc.buffer by worldsize (1000–6000), player slots, Oxide/Carbon plugins, and wipe age."
       }
     },
     "valheim": {
@@ -174,8 +174,8 @@
       "startGenerator": {
         "badge": "Startup Generator",
         "title": "Start Script & World Modifiers",
-        "output": "start_server.sh / docker",
-        "description": "Generate start_server.sh, start_server.bat or docker-compose.yml with world modifiers, quick presets and backup settings."
+        "output": "start_my_server.sh / docker",
+        "description": "Generate start_my_server.sh, start_my_server.bat or docker-compose.yml with world modifiers, quick presets and backup settings."
       },
       "dockerCompose": {
         "badge": "Docker Compose",
@@ -192,14 +192,14 @@
       "ramCalculator": {
         "badge": "RAM & Network",
         "title": "RAM & Bandwidth Calculator",
-        "output": "start_server.sh / docker",
+        "output": "start_my_server.sh / docker",
         "description": "Calculate Valheim dedicated server RAM, minimum upload bandwidth (Mbps), and vCPU for co-op, BepInEx modpacks, and high-instance bases."
       }
     },
     "zomboid": {
       "title": "Project Zomboid Server Tools",
-      "tag": "BUILD 42 · LEGACY 41",
-      "description": "Configure your Project Zomboid dedicated server (Build 42; Build 41 is the legacy -beta legacy41 branch) with player slots, PvP, safehouse rules and a smart Steam Workshop / Mods ID manager.",
+      "tag": "BUILD 42.23",
+      "description": "Configure your Project Zomboid Build 42.23 dedicated server with player slots, PvP, safehouse rules and a smart Steam Workshop / Mods ID manager.",
       "open": "Open tool",
       "serverIni": {
         "badge": "Config Generator",
@@ -496,7 +496,7 @@
       },
       {
         "q": "How do I run the generated docker-compose.yml?",
-        "a": "Save it as docker-compose.yml in an empty folder, then run `docker compose up -d`. The generated file includes stop_grace_period: 30s so the server can save and stop cleanly, and it keeps SERVER_PORT aligned with the host port. Make sure the internal container port matches server-port in server.properties. Use `docker compose logs -f` to follow the server log."
+        "a": "Save it as docker-compose.yml in an empty folder, then run `docker compose up -d`. The generated file uses `itzg/minecraft-server:java25` (or `:java21` for legacy Paper), `MEMORY: \"6G\"` (PaperMC recommends 6–10 GB even for a small server; lower only for tests), `MOTD`, `USE_AIKAR_FLAGS`, `stop_grace_period: 90s` (itzg’s default `STOP_DURATION` is 60s, so the grace period must be at least that long to avoid SIGKILL during save), and keeps `SERVER_PORT` aligned with the host port. Make sure the internal container port matches `server-port` in `server.properties`. Use `docker compose logs -f` to follow the server log."
       }
     ]
   },
@@ -556,7 +556,7 @@
   "palworldGenerator": {
     "meta": {
       "title": "Palworld PalWorldSettings.ini Generator — SrvCraft",
-      "description": "Build a Palworld 1.1 PalWorldSettings.ini with REST API keys, confirmed defaults and a live preview. Copy, download or share your setup with a link."
+      "description": "Build a Palworld 1.1.1 PalWorldSettings.ini with REST API keys, confirmed defaults and a live preview. Copy, download or share your setup with a link."
     },
     "title": "Palworld PalWorldSettings.ini Generator",
     "description": "Tune the essential Palworld dedicated server settings below. The generated OptionSettings line updates live — then copy it, download PalWorldSettings.ini, or share your setup via URL.",
@@ -587,7 +587,7 @@
       },
       {
         "q": "How do I set up AdminPassword and remote administration?",
-        "a": "Set a strong `AdminPassword` to use /AdminPassword in-game and for admin API auth. Prefer the REST API: set `RESTAPIEnabled=True` and `RESTAPIPort=8212` and keep TCP 8212 closed to the internet. RCON (`RCONEnabled`, `RCONPort`) is officially deprecated in 1.1 and scheduled to stop working in an upcoming update, so enable it only for legacy tools and restrict port 25575 with a firewall."
+        "a": "Set a strong `AdminPassword` to use /AdminPassword in-game and for admin API auth. Prefer the REST API: set `RESTAPIEnabled=True` and `RESTAPIPort=8212` and keep TCP 8212 closed to the internet. RCON (`RCONEnabled`, `RCONPort`) is officially deprecated in 1.1 (current release v1.1.1) and scheduled to stop working in an upcoming update, so enable it only for legacy tools and restrict port 25575 with a firewall."
       }
     ]
   },
@@ -625,14 +625,14 @@
       },
       {
         "q": "What worldsize should I use, and how much RAM does it need?",
-        "a": "server.worldsize accepts 1000–6000 (4000 is a standard community size). 1000–2000 suits small test or private servers, while 4000–6000 makes much larger maps. Facepunch’s official minimum host is 12 GB free RAM (6k maps use more) and 15 GB free disk (SSD/NVMe recommended). Bigger worlds use more RAM and CPU and take longer to generate: plan on at least 12 GB RAM for a small map, 16 GB+ for 3500–4500, and 32 GB for 6000 with many players or heavy plugins."
+        "a": "server.worldsize accepts 1000–6000 (4000 is a standard community size). 1000–2000 suits small test or private servers, while 4000–6000 makes much larger maps. Facepunch’s published minimum is 12 GB free RAM for the server process (6k maps use more) and 15 GB free disk (SSD/NVMe recommended). That 12 GB is free RAM for Rust, not total host RAM or a 12g container cap: leave OS and map-generation headroom. Practical host sizing: 16 GB+ total RAM for a small map, 24 GB+ for 3500–4500, and 32 GB+ for 6000 with many players or heavy plugins."
       }
     ]
   },
   "rustStartGenerator": {
     "meta": {
       "title": "Rust Start Script & SteamCMD Generator — SrvCraft",
-      "description": "Generate Rust start.sh, start.bat and rust.service with WebRCON, query port 28017, 12 GB RAM guidance and optional SteamCMD auto-update."
+      "description": "Generate Rust start.sh, start.bat and rust.service with WebRCON, query port 28017, localhost RCON, 12 GB free RAM guidance and optional SteamCMD auto-update."
     },
     "title": "Rust Start Script & SteamCMD Generator",
     "description": "Configure worldsize, seed, ports, WebRCON and auto-updates, then copy or download start.sh, start.bat and a systemd rust.service unit.",
@@ -670,15 +670,15 @@
       "port": "Game port",
       "portHint": "UDP game traffic. Default 28015.",
       "queryport": "Query port",
-      "queryportHint": "UDP server browser query port. Default 28017; if omitted Rust uses 1 + max(port, rcon port). Cannot match the game port or any other port.",
+      "queryportHint": "UDP server browser query port. Default 28017; if omitted Rust uses 1 + max(port, rcon port). Cannot match the game port or any other port. In didstopia/rust-server Docker, set RUST_SERVER_QUERYPORT=28017 explicitly — the README’s 28016 example conflicts with RCON 28016.",
       "useRecommendedQueryport": "Use recommended query port {port} (1 + max of game and RCON ports)",
       "portConflictError": "Ports must be unique: game, query, RCON and Rust+ ports cannot repeat. Duplicate value(s): {ports}.",
       "appPort": "Rust+ app port",
-      "appPortHint": "TCP port for the Rust+ mobile companion app. Default 28082 — needed only when players use the mobile app.",
+      "appPortHint": "TCP port for the Rust+ mobile companion app. Default 28082 (must be 10000 or higher) — optional; the generated Compose and firewall snippets keep it commented out unless players use the mobile app.",
       "rconWeb": "WebRCON (rcon.web)",
       "rconWebHint": "Recommended. Adds +rcon.web 1 (WebRCON on TCP 28016); turning it off uses legacy +rcon.web 0, which keeps RCON enabled on the legacy protocol.",
       "rconPort": "RCON port",
-      "rconPortHint": "TCP admin port. Default 28016 — restrict it to your admin IP.",
+      "rconPortHint": "TCP admin port. Default 28016 — keep it closed to the internet, use localhost or an SSH tunnel/VPN, and allow only your admin IP if you must open it.",
       "rconPassword": "RCON password",
       "rconPasswordHint": "Long random value. Anyone with it has full console access.",
       "generatePassword": "Generate",
@@ -696,9 +696,9 @@
       "exportLdLibraryPath": "Export LD_LIBRARY_PATH (Linux)",
       "exportLdLibraryPathHint": "Adds the RustDedicated_Data plugin directory for Linux plugin compatibility.",
       "memoryLimit": {
-        "label": "Docker memory limit",
-        "placeholder": "12g",
-        "hint": "Container memory limit such as 12g, 16g or 32g. Minimum host is 12 GB RAM and 15 GB SSD/NVMe (Facepunch); used by the generated docker-compose.yml."
+        "label": "Docker memory limit (optional)",
+        "placeholder": "Empty = no hard cap (e.g. 16g)",
+        "hint": "Optional hard container cap, e.g. 16g or 32g. Leave empty for no cap (default). Facepunch’s 12 GB is free/available RAM for the server process, not total host RAM or a 12g container limit; the host also needs OS and map-generation headroom. Only set a cap above that with spare RAM."
       }
     },
     "levels": {
@@ -719,7 +719,7 @@
       "copied": "Copied!",
       "copyFailed": "Copy failed",
       "download": "Download",
-      "dockerNote": "Uses didstopia/rust-server env vars from its README: RUST_SERVER_QUERYPORT sets the query port and RUST_RCON_WEB=0 selects legacy +rcon.web 0 (RCON stays enabled). The image installs/updates on startup in RUST_START_MODE=0; set auto-update off (RUST_START_MODE=2) for Oxide/Carbon servers."
+      "dockerNote": "Uses didstopia/rust-server env vars from its README. RUST_SERVER_QUERYPORT is set explicitly to the chosen query port (default 28017) because the README’s 28016 query-port example conflicts with RCON TCP 28016. RCON is bound to 127.0.0.1 for SSH tunneling, Rust+ stays commented out, and no hard memory cap is set by default (12 GB is free RAM for the server, not a 12g cap). RUST_START_MODE=0 updates on boot; use 2 for Oxide/Carbon."
     },
     "firewall": {
       "label": "UFW firewall hint"
@@ -731,11 +731,11 @@
       },
       {
         "q": "Which Rust ports must I open?",
-        "a": "Open UDP 28015 for game traffic and UDP 28017 for server-browser queries. If you enable WebRCON, open TCP 28016 only to your admin IP (or leave it closed and use an SSH tunnel), never to the whole internet. TCP 28082 is the Rust+ companion app port; open it only when players use Rust+. Keep `+rcon.web 1` enabled when you use WebRCON so modern clients can connect; legacy `0` is only for old tools."
+        "a": "Open only UDP 28015 for game traffic and UDP 28017 for server-browser queries to players. Keep WebRCON TCP 28016 closed to the internet by default and reach it through localhost or an SSH tunnel (only optionally allow a single admin IP). TCP 28082 is the optional Rust+ companion app port; open/comment it only when players use Rust+. Keep +rcon.web 1 enabled when you use WebRCON so modern clients can connect; legacy 0 is only for old tools."
       },
       {
         "q": "Why is +rcon.web 1 recommended?",
-        "a": "`+rcon.web 1` enables WebRCON, the standard remote console used by RustAdmin, rcon.io and modern admin panels over TCP 28016. With `+rcon.web 0` the server uses the old legacy RCON protocol, which many current tools no longer support or support less securely. WebRCON still needs a long random `+rcon.password`, and the RCON port should be firewalled to trusted admin addresses."
+        "a": "+rcon.web 1 enables WebRCON, the standard remote console used by RustAdmin, rcon.io and modern admin panels over TCP 28016. With +rcon.web 0 the server uses the old legacy RCON protocol, which many current tools no longer support or support less securely. WebRCON still needs a long random +rcon.password, and the RCON port should stay closed to the internet (SSH tunnel/VPN or a single admin-IP allowlist)."
       },
       {
         "q": "How do I trigger a wipe — map wipe vs blueprint wipe?",
@@ -1005,7 +1005,7 @@
       },
       {
         "q": "How do I apply whitelist.json or ops.json without restarting the server?",
-        "a": "Replace the file in the server root directory (or /data for the itzg/minecraft-server Docker image), then run `/whitelist reload` in the server console — it re-reads both whitelist.json and ops.json on the fly. If the whitelist is not enabled yet, run `/whitelist on` to turn it on without restarting (or set white-list=true in server.properties so it is enabled at startup). `/reload` only reloads datapacks, so use the whitelist commands instead."
+        "a": "Replace `whitelist.json` in the server root directory (or `/data` for the itzg/minecraft-server Docker image), then run `/whitelist reload` in the server console — it reloads `whitelist.json` from disk on the fly. `/whitelist reload` does not reload `ops.json`; use `/op` and `/deop` or restart the server after replacing `ops.json`. If the whitelist is not enabled yet, run `/whitelist on` (or set `white-list=true` in `server.properties`, which is also the default in Paper 26.3+). `/reload` only reloads datapacks, so use the whitelist commands instead."
       }
     ]
   },
@@ -1271,10 +1271,10 @@
   "valheimGenerator": {
     "meta": {
       "title": "Valheim Dedicated Server Start Script & World Modifiers Generator — SrvCraft",
-      "description": "Generate a Valheim dedicated server start_server.sh, start_server.bat or docker-compose.yml with world modifiers, crossplay and backups."
+      "description": "Generate a Valheim dedicated server start_my_server.sh, start_my_server.bat or docker-compose.yml with world modifiers, crossplay and backups."
     },
     "title": "Valheim Start Script & World Modifiers",
-    "description": "Configure your Valheim dedicated server, pick world modifiers or a quick preset, and copy a ready-to-run start_server.sh, start_server.bat or docker-compose.yml.",
+    "description": "Configure your Valheim dedicated server, pick world modifiers or a quick preset, and copy a ready-to-run start_my_server.sh, start_my_server.bat or docker-compose.yml.",
     "quickPresets": {
       "label": "Quick presets",
       "vanilla": "Vanilla Default",
@@ -1300,7 +1300,7 @@
       "publicServer": "Public Server",
       "publicServerHint": "List the server in the in-game server browser. Disable for a private server.",
       "crossplay": "Crossplay (PlayFab)",
-      "crossplayHint": "Allow Xbox and Microsoft Store players to join via PlayFab relay; no port forwarding is required in crossplay mode."
+      "crossplayHint": "Allow Xbox, Microsoft Store and other crossplay platforms to join via PlayFab relay. Start scripts use -crossplay; the Docker image uses CROSSPLAY: \"true\". No port forwarding is required in crossplay mode."
     },
     "validation": {
       "passwordTooShort": "Valheim requires a password of at least 5 characters.",
@@ -1393,13 +1393,13 @@
       "backupLongHint": "Seconds between long backups. Default 43200.",
       "saveDir": "Save Directory (optional)",
       "saveDirPlaceholder": "/home/valheim/save",
-      "saveDirHint": "Custom world save folder (-savedir). Leave empty for the default path."
+      "saveDirHint": "Custom world save folder (-savedir). Leave empty for the default path; server worlds are stored in its worlds_local/ subfolder (worlds/ is only for Steam client cloud saves)."
     },
     "output": {
       "title": "Generated Server Files",
       "tabs": {
-        "linux": "start_server.sh",
-        "windows": "start_server.bat",
+        "linux": "start_my_server.sh",
+        "windows": "start_my_server.bat",
         "docker": "docker-compose.yml"
       },
       "platformTabs": {
@@ -1419,7 +1419,7 @@
       },
       {
         "q": "Which UDP ports do I need to open for a Valheim dedicated server, and how does -crossplay work?",
-        "a": "Open UDP 2456-2457: 2456 is the default game port and 2457 is the query port one above it. UDP 2458 (game port + 2) is needed only for mods with custom RPC. With `-crossplay`, Valheim relays multiplayer traffic through PlayFab, so port forwarding is not required — players join with the join code from the server log, by public IP and port, or via the server browser, but local/loopback IPs do not work in crossplay mode. Leave crossplay off for Steam-only direct connections."
+        "a": "Open UDP 2456-2457: 2456 is the default game port and 2457 is the query port one above it. UDP 2458 (game port + 2) is optional — the Docker image README mentions it for the crossplay backend and mods with custom RPC, while the official manual only requires port and port+1. With `-crossplay` (or `CROSSPLAY: \"true\"` in Docker), Valheim relays multiplayer traffic through PlayFab, so port forwarding is not required — players join with the join code from the server log, by public IP and port, or via the server browser, but local/loopback IPs do not work in crossplay mode. Leave crossplay off for Steam-only direct connections."
       },
       {
         "q": "Why does my Valheim server fail to start with a password error?",
@@ -1583,8 +1583,8 @@
         "a": "WorkshopItems lists the numeric Steam Workshop item IDs — the digits after ?id= in the Workshop URL, such as 2169435993 — and Project Zomboid downloads those items automatically. Mods lists the internal Mod IDs that actually load inside the game, such as tsarslib, which are shown in the Workshop item description or its mod.info files. One Workshop item can contain several Mod IDs, and every Mod ID needs its matching Workshop ID in WorkshopItems or it will not load on a dedicated server."
       },
       {
-        "q": "Which UDP ports does a Project Zomboid Build 42 server require (Build 41 legacy -beta legacy41)?",
-        "a": "Open UDP 16261 and UDP 16262: 16261 is the main game port (DefaultPort) and 16262 is the direct connection port (UDPPort) in the default servertest.ini. Forward 16261-16262/udp on your firewall and router or hosting panel; Build 42 and the Build 41 legacy41 branch use the same defaults. If you change DefaultPort or UDPPort, forward those two UDP ports instead. RCONPort 27015 is TCP and only needs to be opened if you use RCON."
+        "q": "Which UDP ports does a Project Zomboid Build 42 server require?",
+        "a": "Open UDP 16261 and UDP 16262: 16261 is the main game port (DefaultPort) and 16262 is the direct connection port (UDPPort) in the default servertest.ini. Forward 16261-16262/udp on your firewall and router or hosting panel. If you change DefaultPort or UDPPort, forward those two UDP ports instead. RCONPort 27015 is TCP and only needs to be opened if you use RCON. The public legacy41 branch was removed with Build 42.23 on 14 December 2026; Build 41 is available only as the temporary hidden legacy41backup branch (password UseAtOwnRisk), unsupported and at your own risk. Stay on Build 42 for new servers."
       },
       {
         "q": "Where is servertest.ini on Linux and Windows, and why must Muldraugh, KY stay at the end of Map=?",
@@ -1872,7 +1872,7 @@
       "valheim": {
         "title": "Valheim Dedicated Server Tools",
         "short": "Start scripts, world modifiers and Docker Compose for Valheim dedicated servers.",
-        "description": "Generate start_server.sh, start_server.bat or docker-compose.yml for your Valheim dedicated server with world modifiers, presets, crossplay and backup settings.",
+        "description": "Generate start_my_server.sh, start_my_server.bat or docker-compose.yml for your Valheim dedicated server with world modifiers, presets, crossplay and backup settings.",
         "metaTitle": "Valheim Dedicated Server Start Script Generator — SrvCraft",
         "metaDescription": "Generate a Valheim dedicated server start script or docker-compose.yml with world modifiers, crossplay, backups and tuned defaults.",
         "toolsMetaDescription": "Valheim dedicated server tools: start script and Docker Compose generators, world modifiers, and a RAM and bandwidth calculator.",
@@ -1880,10 +1880,10 @@
       },
       "project-zomboid": {
         "title": "Project Zomboid Server Tools",
-        "short": "Build 42 servertest.ini, SandboxVars.lua and RAM calculators with Build 41 legacy notes.",
+        "short": "Build 42.23 servertest.ini, SandboxVars.lua and RAM/JVM calculators for Project Zomboid.",
         "description": "Configure your Project Zomboid Build 42 dedicated server with player slots, PvP, safehouse rules, loot multipliers, anti-cheat and a smart Steam Workshop / Mod ID manager.",
         "metaTitle": "Project Zomboid Server Tools & Configs — SrvCraft",
-        "metaDescription": "Build a Project Zomboid Build 42 servertest.ini, SandboxVars.lua and RAM plan with anti-cheat, loot multipliers, Workshop mods and legacy Build 41 notes.",
+        "metaDescription": "Build a Project Zomboid Build 42.23 servertest.ini, SandboxVars.lua and RAM/JVM plan with anti-cheat, loot multipliers and Workshop mods.",
         "toolsMetaDescription": "Project Zomboid Build 42 server tools: servertest.ini and SandboxVars.lua generators plus a RAM, JVM, player-slot and host sizing calculator.",
         "guidesMetaDescription": "Project Zomboid Build 42 server guides: Linux SteamCMD install, servertest.ini and Workshop mods, SandboxVars.lua tuning, admin commands and RCON."
       },
@@ -2093,8 +2093,8 @@
       },
       "serverArgs": {
         "label": "SERVER_ARGS",
-        "placeholder": "-crossplay -modifier portals casual -modifier resources more",
-        "hint": "Extra Valheim arguments: -crossplay, -modifier portals casual, -modifier resources more, etc.",
+        "placeholder": "-modifier portals casual -modifier resources more",
+        "hint": "Extra Valheim arguments: -modifier portals casual, -modifier resources more, etc. Use the crossplay setting (CROSSPLAY) instead of adding -crossplay here.",
         "duplicateWarning": "SERVER_ARGS contains {fields}, which duplicate the form fields above. Remove them from SERVER_ARGS to avoid conflicting values."
       },
       "bepinex": {
@@ -2170,7 +2170,7 @@
     "faq": [
       {
         "q": "Where do adminlist.txt and permittedlist.txt go in the Docker volumes?",
-        "a": "In ghcr.io/community-valheim-tools/valheim-server the host `./config` folder is mounted at `/config` inside the container, so you can create or edit `./config/adminlist.txt` and `./config/permittedlist.txt` next to `./config/worlds_local/`. The generator also passes non-empty lists as the `ADMINLIST_IDS` / `PERMITTEDLIST_IDS` environment variables, which override the files. A non-empty permitted list switches the server to allowlist-only — include admins there too."
+        "a": "In ghcr.io/community-valheim-tools/valheim-server the host `./config` folder is mounted at `/config` inside the container, so you can create or edit `./config/adminlist.txt` and `./config/permittedlist.txt` next to `./config/worlds_local/`. Server worlds live in `./config/worlds_local/`; `worlds/` is only for Steam client cloud saves. The generator also passes non-empty lists as the `ADMINLIST_IDS` / `PERMITTEDLIST_IDS` environment variables, which override the files. A non-empty permitted list switches the server to allowlist-only — include admins there too."
       },
       {
         "q": "How does BEPINEX=true work in ghcr.io/community-valheim-tools/valheim-server?",
@@ -2178,7 +2178,7 @@
       },
       {
         "q": "Which UDP ports does Valheim use and what should I open?",
-        "a": "Valheim uses UDP 2456 for game traffic and UDP 2457 for the Steam query port when the server runs on 2456. The generated Compose file publishes `2456-2457/udp`; also allow these ports in ufw and your provider firewall. Mods using custom RPC may need UDP 2458 as well. With `CROSSPLAY=true` traffic is relayed through PlayFab and port forwarding is not required."
+        "a": "Valheim uses UDP 2456 for game traffic and UDP 2457 for the Steam query port when the server runs on 2456. The generated Compose file publishes `2456-2457/udp`; also allow these ports in ufw and your provider firewall. Mods using custom RPC and the crossplay backend mentioned in the image README may use UDP 2458 as well. With `CROSSPLAY: \"true\"` traffic is relayed through PlayFab and port forwarding is not required."
       },
       {
         "q": "How do I restore a world from the Docker backups?",
@@ -2189,7 +2189,7 @@
   "palworldDockerGenerator": {
     "meta": {
       "title": "Palworld Docker Compose & Auto-Restart Generator — SrvCraft",
-      "description": "Build a Palworld 1.1 Docker Compose stack with RAM sizing, REST API, backups and auto-restarts, plus notes on the official Pocketpair image."
+      "description": "Build a Palworld 1.1.1 Docker Compose stack with RAM sizing, REST API, backups and auto-restarts, plus notes on the official Pocketpair image."
     },
     "quickPresets": {
       "label": "Quick presets",
@@ -2210,9 +2210,9 @@
       "webhook": "Discord Webhook"
     },
     "notices": {
-      "rconDeprecated": "RCON is officially deprecated in Palworld 1.1 and is scheduled to stop functioning in an upcoming update. Keep RCON_ENABLED off and use REST_API_ENABLED with a long AdminPassword; the generated stack binds admin ports to 127.0.0.1 only.",
-      "dockerEnvPriority": "For thijsvanloef/palworld-server-docker, Docker environment variables override matching keys in PalWorldSettings.ini (Docker env > PalWorldSettings.ini). Configure settings the image does not expose as env vars in PalWorldSettings.ini inside the mounted ./palworld volume.",
-      "officialImage": "Official image option: ghcr.io/pocketpairjp/palserver from Pocketpair. The sample Compose file mounts ./Saved to /pal/Package/Pal/Saved, passes runtime flags via command (-port, -useperfthreads, -NoAsyncLoadingThread, -UseMultithreadForDS) and edits ./Saved/Config/LinuxServer/PalWorldSettings.ini for game settings — there are no image environment variables for server name or passwords.",
+      "rconDeprecated": "RCON is officially deprecated in Palworld 1.1 (current release v1.1.1) and is scheduled to stop functioning in an upcoming update. The generator no longer emits RCON settings; use REST_API_ENABLED with a long ADMIN_PASSWORD. The REST API port is bound to 127.0.0.1 only.",
+      "dockerEnvPriority": "For thijsvanloef/palworld-server-docker, the image regenerates ./palworld/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini from its environment variables on every start, so manual INI edits are overwritten. Add DISABLE_GENERATE_SETTINGS: \"true\" to environment to edit the INI by hand; the image then stops applying those environment variables to the INI.",
+      "officialImage": "Official image option: ghcr.io/pocketpairjp/palserver from Pocketpair (sample tag v1.1.1.106792). Its sample compose.yaml sets entrypoint: /pal/helper.sh, so you must mount helper.sh from the repository at /pal/helper.sh read-only (./helper.sh:/pal/helper.sh:ro). It also mounts ./Saved to /pal/Package/Pal/Saved, passes -port=8211 via command and reads game settings from ./Saved/Config/LinuxServer/PalWorldSettings.ini — there are no image environment variables for server name or passwords.",
       "officialImageLink": "pocketpairjp/palworld-dedicated-server-docker",
       "dockerDesktopWarning": "Do not run the official image on Docker Desktop (Windows/macOS) in production: disk I/O is limited, increasing the risk of save corruption and malfunction. Use a Linux host or the Steam-based Windows server instead."
     },
@@ -2237,32 +2237,16 @@
       "adminPassword": {
         "label": "ADMIN_PASSWORD",
         "placeholder": "ChangeMeAdmin123",
-        "hint": "Long unique password for the REST API, legacy RCON and in-game admin commands."
+        "hint": "Long unique password for the REST API and in-game admin commands."
       },
       "generatePassword": "Generate",
       "community": {
         "label": "COMMUNITY",
-        "hint": "Setup server as a community server (COMMUNITY=true; adds -publiclobby to the Windows .bat). Pair with SERVER_PASSWORD."
-      },
-      "multithreading": {
-        "label": "MULTITHREADING",
-        "hint": "Adds -useperfthreads and -NoAsyncLoadingThread on Windows (MULTITHREADING=true in Docker). Official 1.1 Arguments note that in v1.0 and later leaving these unset may improve performance — enable only if you test a benefit."
+        "hint": "Setup server as a community server (COMMUNITY=true; adds -publiclobby to the Windows .bat and publishes UDP 27015/udp for the community servers tab in Docker). Pair with SERVER_PASSWORD."
       },
       "port": {
         "label": "PORT",
-        "hint": "Game UDP port, default 8211."
-      },
-      "queryPort": {
-        "label": "QUERY_PORT",
-        "hint": "Steam query UDP port, default 27015. -queryport / 27015/udp is not listed on the official 1.1 Arguments or Requirements pages and is kept for Steam/community images; the official ghcr.io/pocketpairjp/palserver sample publishes only 8211/udp."
-      },
-      "rconEnabled": {
-        "label": "RCON_ENABLED (deprecated)",
-        "hint": "Enable legacy Source RCON. Officially deprecated in 1.1 — use the REST API instead. The generated stack binds it to 127.0.0.1 only."
-      },
-      "rconPort": {
-        "label": "RCON_PORT (deprecated)",
-        "hint": "Legacy RCON TCP port, default 25575. Deprecated in 1.1; keep it firewalled and closed to the internet."
+        "hint": "Game UDP port, default 8211. UDP 27015 is only added when COMMUNITY is enabled (community servers tab); private servers need only 8211."
       },
       "restApiEnabled": {
         "label": "REST_API_ENABLED",
@@ -2323,7 +2307,7 @@
         "label": "SteamCMD auto-update (App ID 2394010)",
         "hint": "Runs SteamCMD +app_update 2394010 validate before each server start."
       },
-      "settingsNotice": "The .bat only passes -port, -queryport, -players and optional -publiclobby / multithreading flags. serverName, serverDescription, serverPassword, adminPassword and RCON/REST settings are NOT written to the script — configure them in PalWorldSettings.ini.",
+      "settingsNotice": "The .bat only passes -port, -players and optional -publiclobby. serverName, serverDescription, serverPassword, adminPassword and REST settings are NOT written to the script — configure them in PalWorldSettings.ini.",
       "restartLoopHint": "The generated start_palworld.bat restarts PalServer automatically after a crash or exit."
     },
     "output": {
@@ -2344,7 +2328,7 @@
     "faq": [
       {
         "q": "Why does Palworld need 16 GB+ RAM?",
-        "a": "Palworld runs on Unreal Engine 5 and simulates every active base, structure, worker Pal and explored region in memory. An 8–16 player server commonly needs 16 GB or more and can spike during raids or large base building; 24–32 GB is safer for 16–32 players. Swap or a 4–8 GB VPS only delays OOM kills, and lowering `BaseCampMaxNum`, `BaseCampWorkerMaxNum` and `PalSpawnNumRate` in `PalWorldSettings.ini` reduces pressure."
+        "a": "Palworld runs on Unreal Engine 5 and simulates every active base, structure, worker Pal and explored region in memory. Official requirements recommend 16 GB RAM (8 GB is only bootable with a high risk of out-of-memory crashes), and the Docker image README recommends over 32 GB for stable operation. A 4–8 GB VPS only delays OOM kills, and lowering `BaseCampMaxNum`, `BaseCampWorkerMaxNum` and `PalSpawnNumRate` in `PalWorldSettings.ini` reduces pressure."
       },
       {
         "q": "How does AUTO_REBOOT_ENABLED prevent memory leaks?",
@@ -2352,15 +2336,15 @@
       },
       {
         "q": "Which UDP ports must be open for Palworld?",
-        "a": "Players connect over UDP 8211 (`PORT`). Steam/community images also use UDP 27015 (`QUERY_PORT`) for Steam queries, but `-queryport` / `27015/udp` is not listed on the official 1.1 Arguments/Requirements pages; the official Pocketpair image publishes only `8211/udp`. The generated stack publishes both 8211 and 27015 for thijsvanloef/palworld-server-docker; open them in ufw and your provider firewall. The REST API (8212/tcp) and legacy RCON (25575/tcp, deprecated) are admin-only and bound to 127.0.0.1, never exposed publicly."
+        "a": "Players connect over UDP 8211 (`PORT`); private servers do not need a separate query port. The generated stack publishes UDP 8211 and, only when `COMMUNITY` is true, UDP 27015 for the community servers tab; open only the ports you use in ufw and your provider firewall. The REST API (8212/tcp) is admin-only and bound to 127.0.0.1, never exposed publicly. RCON is deprecated and no longer generated."
       },
       {
-        "q": "How do I keep RCON and the REST API off the public internet?",
-        "a": "The generated Compose file publishes admin ports only on `127.0.0.1`, so remote access requires an SSH tunnel such as `ssh -N -L 25575:127.0.0.1:25575 -L 8212:127.0.0.1:8212 user@server`. Do not change those mappings to `0.0.0.0` or open them in ufw; use a long unique `ADMIN_PASSWORD` and rotate it if it leaks, since both REST Basic Auth (`admin:<ADMIN_PASSWORD>`) and legacy RCON grant full admin control. RCON is deprecated in 1.1 — prefer the REST API."
+        "q": "How do I keep the REST API off the public internet?",
+        "a": "The generated Compose file publishes the REST API only on `127.0.0.1`, so remote access requires an SSH tunnel such as `ssh -N -L 8212:127.0.0.1:8212 user@server`. Do not change that mapping to `0.0.0.0` or open the port in ufw; use a long unique `ADMIN_PASSWORD` and rotate it if it leaks, since REST Basic Auth (`admin:<ADMIN_PASSWORD>`) grants full admin control. RCON is deprecated and not generated."
       },
       {
-        "q": "Should I use RCON or the REST API in Palworld 1.1, and which Docker image?",
-        "a": "Use the REST API: official 1.1 docs mark RCON as deprecated and say it is scheduled to stop functioning in an upcoming update. Enable `RESTAPIEnabled=True` with `RESTAPIPort=8212` and keep it on loopback. `thijsvanloef/palworld-server-docker` configures the server through Docker env vars, which override matching keys in `PalWorldSettings.ini`. Pocketpair also ships an official image, `ghcr.io/pocketpairjp/palserver`, with a sample compose file that mounts `./Saved` and reads game settings from `./Saved/Config/LinuxServer/PalWorldSettings.ini`; avoid Docker Desktop in production because disk I/O is limited."
+        "q": "Should I use RCON or the REST API, and which Docker image?",
+        "a": "Use the REST API: official 1.1 docs mark RCON as deprecated and say it is scheduled to stop functioning in an upcoming update. Enable `REST_API_ENABLED: \"true\"` with `REST_API_PORT: \"8212\"` and keep it on loopback. The `thijsvanloef/palworld-server-docker` image regenerates `PalWorldSettings.ini` from environment variables on every start — edit settings in Compose, or add `DISABLE_GENERATE_SETTINGS: \"true\"` to use a manual INI. Pocketpair also ships an official image, `ghcr.io/pocketpairjp/palserver`, whose sample Compose mounts `./helper.sh:/pal/helper.sh:ro` (required by `entrypoint: /pal/helper.sh`) and `./Saved:/pal/Package/Pal/Saved`, and reads settings from `./Saved/Config/LinuxServer/PalWorldSettings.ini`; avoid Docker Desktop in production because disk I/O is limited."
       }
     ]
   },
@@ -2479,7 +2463,7 @@
       "emptyCli": "# Vanilla defaults — no -preset or -modifier flags needed",
       "hints": {
         "cli": "Append to valheim_server.x86_64 (Linux) or valheim_server.exe (Windows).",
-        "docker": "Paste into environment: of ghcr.io/community-valheim-tools/valheim-server docker-compose.yml — toggle Crossplay to add -crossplay."
+        "docker": "Paste into the environment: block of ghcr.io/community-valheim-tools/valheim-server docker-compose.yml — with Crossplay enabled the output adds CROSSPLAY=\"true\" (do not also add -crossplay to SERVER_ARGS)."
       },
       "summary": {
         "preset": "Preset",
@@ -2507,7 +2491,7 @@
       },
       {
         "q": "Where do I put SERVER_ARGS in Docker?",
-        "a": "In the `ghcr.io/community-valheim-tools/valheim-server` `docker-compose.yml`, add the generated line under the service's `environment:` block, for example `SERVER_ARGS=\"-crossplay -modifier portals casual\"`. Quote the value so the whole argument string is passed to `valheim_server`; then run `docker compose up -d` to recreate the container."
+        "a": "In the `ghcr.io/community-valheim-tools/valheim-server` `docker-compose.yml`, add the generated lines under the service's `environment:` block, for example `SERVER_ARGS=\"-modifier portals casual\"` and `CROSSPLAY=\"true\"`. Quote the values so the whole argument string is passed to `valheim_server`; then run `docker compose up -d` to recreate the container. Do not also add -crossplay to SERVER_ARGS."
       },
       {
         "q": "How do I reset world modifiers back to default?",
@@ -2515,14 +2499,14 @@
       }
     ],
     "crossplay": {
-      "label": "Crossplay (Docker SERVER_ARGS)",
-      "hint": "Add -crossplay to the Docker SERVER_ARGS output. Crossplay routes traffic through PlayFab relay and does not require port forwarding."
+      "label": "Crossplay (Docker CROSSPLAY)",
+      "hint": "Adds CROSSPLAY=\"true\" to the Docker output instead of -crossplay in SERVER_ARGS. Crossplay routes traffic through PlayFab relay and does not require port forwarding."
     }
   },
   "palworldRconRestBuilder": {
     "meta": {
       "title": "Palworld REST API & RCON Command Builder — SrvCraft",
-      "description": "Generate Palworld 1.1 REST API requests (curl and PowerShell, Basic Auth) for settings, announce, save, shutdown and stop; RCON is marked deprecated."
+      "description": "Generate Palworld 1.1.1 REST API requests (curl and PowerShell, Basic Auth) for settings, announce, save, shutdown and stop; RCON is marked deprecated."
     },
     "sections": {
       "connection": "Connection Settings",
@@ -2539,7 +2523,7 @@
       "adminPassword": "Admin Password",
       "adminPasswordPlaceholder": "YourAdminPassword",
       "adminPasswordHint": "Base64-encoded automatically as admin:<password> for the Basic Auth header.",
-      "rconDeprecatedNotice": "RCON is officially deprecated in Palworld 1.1 and is scheduled to stop functioning in an upcoming update. Use the REST API (RESTAPIEnabled=True, RESTAPIPort=8212) as the primary admin interface; the RCON tab is kept only for legacy setups.",
+      "rconDeprecatedNotice": "RCON is officially deprecated in Palworld 1.1 (current release v1.1.1) and is scheduled to stop functioning in an upcoming update. Use the REST API (RESTAPIEnabled=True, RESTAPIPort=8212) as the primary admin interface; the RCON tab is kept only for legacy setups.",
       "privacyNote": "Credentials never leave your browser — requests are generated locally."
     },
     "actions": {
@@ -2596,7 +2580,7 @@
       "rconDeprecated": "DEPRECATED in 1.1 — scheduled to stop working in an upcoming update. Prefer the REST API tab.",
       "rconUnavailable": "# N/A — this action is available only through the REST API.",
       "hints": {
-        "curl": "Uses HTTP Basic Auth with username admin and your AdminPassword from PalWorldSettings.ini. Get /game-data requires the -enable-gamedata-api launch argument.",
+        "curl": "Uses HTTP Basic Auth with username admin and your AdminPassword from PalWorldSettings.ini. POST /v1/api/save and POST /v1/api/stop require no request body; GET /game-data requires the -enable-gamedata-api launch argument.",
         "rcon": "Ready ARRCON one-liner (gorcon). RCON is deprecated in 1.1 and scheduled to stop functioning; keep TCP 25575 closed to the public internet.",
         "powershell": "Run in Windows PowerShell 5.1+ on your admin workstation or through an SSH tunnel."
       },
@@ -2618,8 +2602,8 @@
         "a": "The REST API and legacy RCON can shut down, save, kick and ban players, so they grant full admin control. Keep TCP `8212` and `25575` closed in ufw and your provider firewall; bind them to `127.0.0.1` and reach them over an SSH tunnel such as `ssh -N -L 8212:127.0.0.1:8212 -L 25575:127.0.0.1:25575 user@server`."
       },
       {
-        "q": "Which endpoints were added in Palworld 1.1 and is RCON deprecated?",
-        "a": "Yes: official 1.1 docs mark RCON as deprecated and say it is scheduled to stop working in an upcoming update. Confirmed REST API endpoints include `GET /v1/api/settings` (current server settings), `POST /v1/api/stop` (force stop), `GET /v1/api/game-data` (world actor snapshot; requires the `-enable-gamedata-api` launch argument) and `POST /v1/api/announce` for chat announcements."
+        "q": "Which REST API endpoints are available and is RCON deprecated?",
+        "a": "Yes: official 1.1 docs mark RCON as deprecated and say it is scheduled to stop working in an upcoming update. Confirmed REST API endpoints include `GET /v1/api/settings` (current server settings), `POST /v1/api/save` (no request body), `POST /v1/api/stop` (force stop, no request body), `GET /v1/api/game-data` (world actor snapshot; requires the `-enable-gamedata-api` launch argument) and `POST /v1/api/announce` for chat announcements."
       },
       {
         "q": "How do I find a player's steam_ UserID?",
@@ -2667,8 +2651,8 @@
         "g1gc": "G1GC (classic pause-time profile)"
       },
       "gcHint": "ZGC uses -XX:+UseZGC -XX:+AlwaysPreTouch -XX:-CreateCoredumpOnCrash -XX:-OmitStackTraceInFastThrow. G1GC uses -XX:+UseG1GC with a 200 ms pause target.",
-      "windowsWarningTitle": "Windows StartServer64.bat warning",
-      "windowsBatWarning": "The stock StartServer64.bat hardcodes -Xms16g -Xmx16g. The server will not start on a machine with less RAM until you edit that java.exe line — use the generated StartServer64.bat output as the replacement command.",
+      "windowsWarningTitle": "Windows launcher warning",
+      "windowsBatWarning": "The stock StartServer64.bat asks for 16 GB of Java heap, so it fails on smaller hosts. The generated Windows .bat is a complete standalone launcher with the calculated heap and the real java/*;java/;. classpath — save it as start_pz.bat next to StartServer64.bat, or use it as a drop-in StartServer64.bat replacement.",
       "osBuffer": "Include OS & System Buffer (+2 GB, or +4 GB at 16 GB+ heap)",
       "osBufferHint": "Reserves 2 GB outside the JVM heap, or 4 GB when the heap is 16 GB or larger, for Linux/Windows, page cache, and off-heap memory."
     },
@@ -2693,14 +2677,14 @@
       "copied": "Copied!",
       "copyFailed": "Copy failed",
       "download": "Download",
-      "jsonNote": "Linux: merge this vmArgs array into ProjectZomboid64.json in your server directory. Windows: keep it as reference and edit the java.exe line in StartServer64.bat.",
+      "jsonNote": "Linux: merge this vmArgs array into ProjectZomboid64.json in your server directory. Windows: use the Windows launcher tab instead (or keep this array as reference).",
       "scriptNote": "start-server.sh reads JVM heap and GC flags from ProjectZomboid64.json — keep -Xms and -Xmx matched to avoid GC stutter.",
-      "batNote": "Replace the java.exe line in StartServer64.bat with this command. The stock file hardcodes -Xms16g -Xmx16g, and the server will not start on a host with less RAM until you change it."
+      "batNote": "Save this as start_pz.bat next to StartServer64.bat, or use it to replace StartServer64.bat. It is a complete standalone launcher: the calculated heap is already set and it uses the real java/*;java/;. classpath, so you do not need to edit the stock StartServer64.bat."
     },
     "faq": [
       {
         "q": "Where do I find ProjectZomboid64.json and StartServer64.bat on Linux and Windows?",
-        "a": "Both ship in the dedicated server root: `~/pz-server/ProjectZomboid64.json` (or your SteamCMD install folder) and `StartServer64.bat` on Linux/Windows respectively. On Linux `start-server.sh` reads `ProjectZomboid64.json`, so edit the `vmArgs` array. On Windows `StartServer64.bat` hardcodes `-Xms16g -Xmx16g` in its java.exe line, so edit those heap values and GC flags in the .bat (the server will not start on a host with less RAM until you do)."
+        "a": "Both ship in the dedicated server root: `~/pz-server/ProjectZomboid64.json` (or your SteamCMD install folder) and `StartServer64.bat` on Linux/Windows respectively. On Linux `start-server.sh` reads `ProjectZomboid64.json`, so edit the `vmArgs` array. On Windows the stock `StartServer64.bat` asks for 16 GB of heap; use the generated standalone Windows launcher (save as `start_pz.bat` next to `StartServer64.bat` or replace `StartServer64.bat`) with your calculated heap and the real `java/*;java/;.` classpath."
       },
       {
         "q": "Why leave 2–4 GB outside the JVM heap instead of giving -Xmx all host RAM?",
@@ -2737,7 +2721,7 @@
     "controls": {
       "heading": "Server inputs",
       "worldsize": "Map size (server.worldsize)",
-      "worldsizeHint": "1000–6000. Facepunch minimum host: 12 GB free RAM and 15 GB free SSD/NVMe (6k maps need more). Area scales quadratically: worldsize 6000 covers 4× the area of 3000 and needs much more base RAM.",
+      "worldsizeHint": "1000–6000. Facepunch’s published minimum is 12 GB free RAM for the server process and 15 GB free SSD/NVMe (6k maps need more); leave OS and map-generation headroom on the host. Area scales quadratically: worldsize 6000 covers 4× the area of 3000 and needs much more base RAM.",
       "maxPlayers": "Max players",
       "modding": "Modding framework",
       "moddingOptions": {
@@ -2754,12 +2738,12 @@
     },
     "results": {
       "title": "Recommended server profile",
-      "recommendedRam": "Recommended Server RAM",
+      "recommendedRam": "Recommended host RAM",
       "peakEntities": "Estimated Peak Entities",
       "gcBuffer": "Optimal gc.buffer",
       "cpuNote": "CPU Note",
-      "cpuValue": "High single-core clock priority — Ryzen 9 / Intel Core",
-      "cpuAdvice": "Rust’s main simulation thread benefits more from clock speed and IPC than from extra cores.",
+      "cpuValue": "Practical guidance (not an official Facepunch requirement): prioritize high single-core clock speed — e.g. modern Ryzen / Intel Core",
+      "cpuAdvice": "Facepunch does not publish an official CPU minimum or recommended CPU. In practice Rust’s main simulation thread benefits more from clock speed and IPC than from extra cores.",
       "gb": "GB",
       "mb": "MB"
     },
@@ -2792,7 +2776,7 @@
       },
       {
         "q": "Why does single-core CPU clock matter more than core count in Rust?",
-        "a": "Rust’s server update loop and physics run primarily on one main thread. Per-tick simulation speed depends on clock speed and IPC, not the number of cores. A fast Ryzen 9 or modern Intel Core with fewer, high-clock cores usually produces better tick rate and lower lag than a many-core server with low clock speeds."
+        "a": "Rust’s server update loop and physics run primarily on one main thread, so per-tick simulation speed in practice depends more on clock speed and IPC than core count. Facepunch does not publish an official CPU requirement; practical guidance is that a fast Ryzen or modern Intel Core with fewer high-clock cores often gives better tick rate and lower lag than a many-core server with low clock speeds."
       }
     ]
   },
@@ -2842,15 +2826,15 @@
       "title": "Server launch output",
       "tabsLabel": "Output format",
       "tabs": {
-        "headless": "start_server.sh",
+        "headless": "start_my_server.sh",
         "docker": "Docker (memory & args)"
       },
       "copy": "Copy",
       "copied": "Copied!",
       "copyFailed": "Copy failed",
       "download": "Download",
-      "headlessNote": "Save as start_server.sh beside valheim_server.x86_64 and chmod +x it. Keep -crossplay only when console players need to join.",
-      "dockerNote": "Use with ghcr.io/community-valheim-tools/valheim-server. mem_limit matches the recommended RAM; SERVER_ARGS carries -crossplay when enabled."
+      "headlessNote": "Save as start_my_server.sh beside valheim_server.x86_64 and chmod +x it. Keep -crossplay only when console players or join codes are needed.",
+      "dockerNote": "Use with ghcr.io/community-valheim-tools/valheim-server. mem_limit matches the recommended RAM; CROSSPLAY is set to \"true\" when enabled (do not also add -crossplay to SERVER_ARGS)."
     },
     "faq": [
       {
@@ -2874,7 +2858,7 @@
   "palworldRamCalculator": {
     "meta": {
       "title": "Palworld RAM & Auto-Restart Calculator — SrvCraft",
-      "description": "Estimate Palworld 1.1 server RAM by players, guild bases and working Pals (up to 50), and generate anti-leak auto-restart schedules for Docker and cron."
+      "description": "Estimate Palworld 1.1.1 server RAM by players, guild bases and working Pals (up to 50), and generate anti-leak auto-restart schedules for Docker and cron."
     },
     "title": "Palworld RAM & Auto-Restart Calculator",
     "description": "Pick active players, guild bases, working Pals and restart cadence to size server RAM, vCPU and anti-leak restart automation.",
@@ -2915,8 +2899,7 @@
         "mid": "6–8 vCPU",
         "high": "8–12 vCPU"
       },
-      "swapNote": "Add 8 GB swap as OOM safety net",
-      "officialRamNote": "Official Palworld 1.1 requirements recommend 16 GB RAM or more. 12 GB is below that recommendation, and 8 GB is only bootable with a high risk of server crashes due to out-of-memory."
+      "swapNote": "Add 8 GB swap as OOM safety net"
     },
     "output": {
       "title": "Restart automation output",
@@ -2929,13 +2912,13 @@
       "copied": "Copied!",
       "copyFailed": "Copy failed",
       "download": "Download",
-      "dockerNote": "Paste these variables into your thijsvanloef/palworld-server-docker environment block. The image warns players before rebooting.",
+      "dockerNote": "Paste these variables into your thijsvanloef/palworld-server-docker environment block (includes REST_API_ENABLED=true because auto-reboot uses the REST API). The image warns players before rebooting.",
       "scriptNote": "Enable RESTAPIEnabled=True and set a strong AdminPassword first. Install curl and base64, save as /home/palworld/restart.sh and chmod +x it."
     },
     "faq": [
       {
         "q": "Why does Palworld consume 16–32 GB RAM over time?",
-        "a": "Palworld is an Unreal Engine 5 server that keeps the open world, active bases, Pal pathfinding grids and items in memory. Over long uptimes, world partitions, base AI state and camp simulation accumulate without being fully released — the well-known Palworld memory leak. Official 1.1 requirements recommend 16 GB RAM or more; 8 GB is only bootable with a high risk of out-of-memory crashes, and 12 GB is still below the official recommendation. This calculator combines base 6.5 GB, per-player cost, base/Pal cost and 2.5–8 GB of leak headroom based on restart cadence."
+        "a": "Palworld is an Unreal Engine 5 server that keeps the open world, active bases, Pal pathfinding grids and items in memory. Over long uptimes, world partitions, base AI state and camp simulation accumulate without being fully released — the well-known Palworld memory leak. Official requirements recommend 16 GB RAM or more; 8 GB is only bootable with a high risk of out-of-memory crashes. This calculator never recommends less than 16 GB and combines base 6.5 GB, per-player cost, base/Pal cost and 2.5–8 GB of leak headroom based on restart cadence."
       },
       {
         "q": "How often should I auto-restart a 24/7 Palworld server?",
@@ -4172,7 +4155,7 @@
       "kenshiRcon": "RCON — example port (Meitou has no default)",
       "kenshiWebAdmin": "Web admin — example port (Meitou has no default)",
       "zomboidRcon": "Project Zomboid RCON — admin only (optional)",
-      "valheimRpc": "Only for mods with RPC (game port + 2)",
+      "valheimRpc": "Only for mods with RPC / crossplay backend (game port + 2)",
       "vRisingRcon": "RCON - only when Rcon.Enabled=true"
     },
     "ui": {

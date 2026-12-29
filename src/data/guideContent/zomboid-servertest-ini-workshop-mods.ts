@@ -53,7 +53,7 @@ const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'Project Zomboid Build 42 dedicated servers (Build 41 remains the legacy `-beta legacy41` branch) are configured almost entirely through one INI file, and modded servers live or die by two lists inside it: `WorkshopItems` and `Mods`. This guide covers both OS paths, the UDP ports, safe PvP and safehouse defaults, whitelist controls and the exact rules that keep Steam Workshop mods loading in the right order.',
+      text: 'Project Zomboid Build 42 dedicated servers (Build 42.23 stable since 14 December 2026; the public `legacy41` branch was removed on that date) are configured almost entirely through one INI file, and modded servers live or die by two lists inside it: `WorkshopItems` and `Mods`. This guide covers both OS paths, the UDP ports, safe PvP and safehouse defaults, whitelist controls and the exact rules that keep Steam Workshop mods loading in the right order.',
     },
     {
       type: 'heading',
@@ -222,7 +222,7 @@ const content: GuideContent = {
   ru: [
     {
       type: 'paragraph',
-      text: 'Выделенный сервер Project Zomboid Build 42 (Build 41 остаётся legacy-веткой `-beta legacy41`) настраивается почти полностью через один INI-файл, а серверы с модами держатся или рушатся из-за двух списков внутри него: `WorkshopItems` и `Mods`. Этот гайд разбирает пути для обеих ОС, UDP-порты, безопасные значения PvP и убежищ, вайтлист, а также точные правила, благодаря которым моды Steam Workshop загружаются в правильном порядке.',
+      text: 'Выделенный сервер Project Zomboid Build 42 (Build 42.23 стабильна с 14 декабря 2026 года; публичную ветку `legacy41` тогда же удалили) настраивается почти полностью через один INI-файл, а серверы с модами держатся или рушатся из-за двух списков внутри него: `WorkshopItems` и `Mods`. Этот гайд разбирает пути для обеих ОС, UDP-порты, безопасные значения PvP и убежищ, вайтлист, а также точные правила, благодаря которым моды Steam Workshop загружаются в правильном порядке.',
     },
     {
       type: 'heading',

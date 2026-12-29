@@ -8,6 +8,7 @@ export interface ValheimDockerConfig {
   serverPass: string;
   port?: number;
   serverPublic: boolean;
+  crossplay: boolean;
   serverArgs: string;
   bepinex: boolean;
   valheimPlus: boolean;
@@ -40,6 +41,7 @@ export function getValheimDockerDefaults(lang: ValheimDockerLang): ValheimDocker
     serverPass: 'viking123',
     port: 2456,
     serverPublic: true,
+    crossplay: false,
     serverArgs: '',
     bepinex: false,
     valheimPlus: false,
@@ -60,6 +62,7 @@ export const VALHEIM_DOCKER_PRESETS: readonly ValheimDockerPreset[] = [
     id: 'vanilla',
     values: {
       serverPublic: true,
+      crossplay: false,
       serverArgs: '',
       bepinex: false,
       valheimPlus: false,
@@ -74,6 +77,7 @@ export const VALHEIM_DOCKER_PRESETS: readonly ValheimDockerPreset[] = [
     id: 'bepinex',
     values: {
       serverPublic: false,
+      crossplay: false,
       serverArgs: '',
       bepinex: true,
       valheimPlus: false,
@@ -88,7 +92,8 @@ export const VALHEIM_DOCKER_PRESETS: readonly ValheimDockerPreset[] = [
     id: 'crossplay',
     values: {
       serverPublic: true,
-      serverArgs: '-crossplay -modifier portals casual -modifier resources more',
+      crossplay: true,
+      serverArgs: '-modifier portals casual -modifier resources more',
       bepinex: false,
       valheimPlus: false,
       backups: true,
@@ -146,6 +151,18 @@ function quoteYaml(value: string): string {
   return JSON.stringify(value);
 }
 
+function normalizeValheimServerArgs(raw: string): {
+  serverArgs: string;
+  hasCrossplayFlag: boolean;
+} {
+  const tokens = raw.trim().split(/\s+/).filter(Boolean);
+  const filtered = tokens.filter((token) => token !== '-crossplay');
+  return {
+    serverArgs: filtered.join(' '),
+    hasCrossplayFlag: filtered.length !== tokens.length,
+  };
+}
+
 export function generateValheimDockerCompose(
   config: ValheimDockerConfig,
   toolUrl?: string,
@@ -160,6 +177,8 @@ export function generateValheimDockerCompose(
 
   const adminIds = normalizeValheimIdList(config.adminIds);
   const permittedIds = normalizeValheimIdList(config.permittedIds);
+  const normalizedServerArgs = normalizeValheimServerArgs(config.serverArgs);
+  const crossplay = config.crossplay || normalizedServerArgs.hasCrossplayFlag;
 
   const environment: Array<[string, string]> = [
     ['SERVER_NAME', config.serverName],
@@ -167,7 +186,8 @@ export function generateValheimDockerCompose(
     ['SERVER_PASS', config.serverPass],
     ['SERVER_PORT', String(port)],
     ['SERVER_PUBLIC', config.serverPublic ? 'true' : 'false'],
-    ['SERVER_ARGS', config.serverArgs.trim()],
+    ['CROSSPLAY', crossplay ? 'true' : 'false'],
+    ['SERVER_ARGS', normalizedServerArgs.serverArgs],
     ['BEPINEX', config.bepinex ? 'true' : 'false'],
     ['VALHEIM_PLUS', config.valheimPlus ? 'true' : 'false'],
     ['BACKUPS', config.backups ? 'true' : 'false'],

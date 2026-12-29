@@ -82,7 +82,7 @@ export const FIREWALL_PORT_PRESETS: readonly FirewallGamePreset[] = [
     id: 'palworld',
     rules: [
       { key: 'game', ports: '8211', protocol: 'udp', enabled: true },
-      { key: 'query', ports: '27015', protocol: 'udp', enabled: true },
+      { key: 'query', ports: '27015', protocol: 'udp', enabled: false },
       { key: 'rcon', ports: '25575', protocol: 'tcp', enabled: false },
       { key: 'restApi', ports: '8212', protocol: 'tcp', enabled: false },
     ],

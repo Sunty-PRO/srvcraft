@@ -106,6 +106,7 @@ function snapRamGb(rawRamGb: number): number {
   return Math.ceil(rawRamGb / 8) * 8;
 }
 
+// Facepunch publishes 12 GB free/available RAM for the server process, not total host RAM.
 export const RUST_MIN_HOST_RAM_GB = 12;
 export const RUST_MIN_HOST_DISK_GB = 15;
 
@@ -126,9 +127,10 @@ export function generateRustStartupFlags(
 ): string {
   return [
     buildAttributionLine('#', toolUrl),
-    `# SrvCraft Rust startup flags (recommended host RAM: ${recommendedRamGb} GB)`,
-    `# Facepunch minimum: ${RUST_MIN_HOST_RAM_GB} GB free RAM and ${RUST_MIN_HOST_DISK_GB} GB free SSD/NVMe (6k maps need more RAM).`,
-    '# Verify +server.identity and all ports (28015/28017/28016/28082) with the Rust Start Script Generator.',
+    `# SrvCraft Rust startup flags (recommended host RAM: ${recommendedRamGb} GB, including OS headroom)`,
+    `# Facepunch minimum: ${RUST_MIN_HOST_RAM_GB} GB free RAM for the server process (6k maps need more) and ${RUST_MIN_HOST_DISK_GB} GB free SSD/NVMe.`,
+    '# The 12 GB is free/available RAM for Rust, not a 12g container cap: leave OS and map-generation headroom on the host.',
+    '# Verify +server.identity and all ports (28015/udp game, 28017/udp query, 28016/tcp RCON localhost only, 28082/tcp Rust+ optional) with the Rust Start Script Generator.',
     './RustDedicated -batchmode \\',
     '  +server.identity "my-rust" \\',
     '  +server.hostname "SrvCraft Rust" \\',
@@ -175,7 +177,10 @@ export function calculateRustRam(input: RustRamInput, toolUrl?: string): RustRam
     PLUGIN_RAM_GB[input.modding] +
     WIPE_RAM_GB[input.wipeStage] +
     OS_BUFFER_GB;
-  const recommendedRamGb = snapRamGb(rawRamGb);
+  // Facepunch's 12 GB is free RAM for the server process; add OS/map-generation headroom
+  // before rounding to a host RAM tier (12 GB free + 2 GB headroom rounds up to 16 GB).
+  const minimumHostRamGb = RUST_MIN_HOST_RAM_GB + OS_BUFFER_GB;
+  const recommendedRamGb = snapRamGb(Math.max(rawRamGb, minimumHostRamGb));
 
   const rawEntities =
     (areaFactor * 10000 + maxPlayers * 150) *

@@ -20,7 +20,7 @@ const steamClientFixCode = [
 
 const iniCode = [
   '[/Script/Pal.PalGameWorldSettings]',
-  'OptionSettings=(Difficulty=None,ServerName="SrvCraft Palworld",ServerDescription="Community server",AdminPassword="CHANGE_ME_LONG_ADMIN_PASSWORD",ServerPassword="CHANGE_ME_JOIN_PASSWORD",ServerPlayerMaxNum=16,PublicPort=8211,RCONEnabled=False,DeathPenalty=All)',
+  'OptionSettings=(ServerName="SrvCraft Palworld",ServerDescription="Community server",AdminPassword="CHANGE_ME_LONG_ADMIN_PASSWORD",ServerPassword="CHANGE_ME_JOIN_PASSWORD",ServerPlayerMaxNum=16,PublicPort=8211,RESTAPIEnabled=True,RESTAPIPort=8212,RCONEnabled=False,DeathPenalty=All)',
 ].join('\n');
 
 const firstStartCode = [
@@ -28,7 +28,7 @@ const firstStartCode = [
   'cp DefaultPalWorldSettings.ini PalWorldSettings.ini 2>/dev/null || true',
   '# Edit PalWorldSettings.ini as shown below, then start:',
   'cd ~/palworld-server',
-  './PalServer.sh -port=8211 -queryport=27015 -useperfthreads -NoAsyncLoadingThread -UseMultithreadForDS',
+  './PalServer.sh -port=8211',
 ].join('\n');
 
 const systemdUnitCode = [
@@ -41,7 +41,7 @@ const systemdUnitCode = [
   'User=palworld',
   'Group=palworld',
   'WorkingDirectory=/home/palworld/palworld-server',
-  'ExecStart=/home/palworld/palworld-server/PalServer.sh -port=8211 -queryport=27015 -useperfthreads -NoAsyncLoadingThread -UseMultithreadForDS',
+  'ExecStart=/home/palworld/palworld-server/PalServer.sh -port=8211',
   'Restart=always',
   'RestartSec=15',
   'TimeoutStopSec=60',
@@ -61,7 +61,8 @@ const systemctlCode = [
 const ufwCode = [
   "sudo ufw allow OpenSSH",
   "sudo ufw allow 8211/udp comment 'Palworld game port'",
-  "sudo ufw allow 27015/udp comment 'Palworld query port'",
+  "# Optional: only for COMMUNITY=true / -publiclobby (community server tab)",
+  "# sudo ufw allow 27015/udp comment 'Palworld community server port'",
   'sudo ufw enable',
   'sudo ufw status numbered',
 ].join('\n');
@@ -75,27 +76,50 @@ const dockerComposeCode = [
   '    stop_grace_period: 30s',
   '    ports:',
   '      - "8211:8211/udp"',
-  '      - "27015:27015/udp"',
+  '      - "127.0.0.1:8212:8212/tcp"',
+  '      # Add only for the community servers tab (COMMUNITY: "true"):',
+  '      # - "27015:27015/udp"',
   '    environment:',
   '      PUID: "1000"',
   '      PGID: "1000"',
   '      PORT: "8211"',
   '      PLAYERS: "16"',
   '      SERVER_NAME: "SrvCraft Palworld"',
+  '      SERVER_DESCRIPTION: "Friends Palworld server"',
   '      SERVER_PASSWORD: "CHANGE_ME_JOIN_PASSWORD"',
   '      ADMIN_PASSWORD: "CHANGE_ME_LONG_ADMIN_PASSWORD"',
+  '      COMMUNITY: "false"',
+  '      REST_API_ENABLED: "true"',
+  '      REST_API_PORT: "8212"',
   '      UPDATE_ON_BOOT: "true"',
   '      TZ: "UTC"',
   '    volumes:',
   '      - ./palworld:/palworld/',
 ].join('\n');
 
+const pocketpairDockerComposeCode = [
+  'services:',
+  '  palworld-server:',
+  '    image: ghcr.io/pocketpairjp/palserver:v1.1.1.106792',
+  '    entrypoint: /pal/helper.sh',
+  '    command:',
+  '      - -port=8211',
+  '    ports:',
+  '      - "8211:8211/udp"',
+  '    volumes:',
+  '      - ./helper.sh:/pal/helper.sh:ro',
+  '      - ./Saved:/pal/Package/Pal/Saved',
+].join('\n');
+
 const dockerDeployCode = [
-  'mkdir -p ~/palworld-docker && cd ~/palworld-docker',
-  '# Save the compose file above as docker-compose.yml, wait for first boot to create files,',
-  '# then edit ./palworld/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini and restart:',
+  'sudo mkdir -p /opt/palworld',
+  'cd /opt/palworld',
+  '# Save the compose file above as docker-compose.yml.',
+  '# palworld-server-docker regenerates Pal/Saved/Config/LinuxServer/PalWorldSettings.ini',
+  '# from environment variables on every start, so edit SERVER_NAME and passwords in compose.',
+  '# Manual INI mode instead: add DISABLE_GENERATE_SETTINGS: "true" to environment (env settings then stop applying).',
   'docker compose up -d',
-  'docker compose logs -f palworld-server',
+  'docker compose logs -f palworld',
 ].join('\n');
 
 const backupScriptCode = [
@@ -124,11 +148,13 @@ const backupCronCode = [
 ].join('\n');
 
 const verifyCode = [
-  "sudo ss -tulpn | grep -E '8211|27015'",
+  "sudo ss -tulpn | grep -E '8211'",
+  "# Optional: only if you enabled COMMUNITY / -publiclobby",
+  "# sudo ss -tulpn | grep -E '27015'",
   'sudo journalctl -u palworld -n 100 --no-pager',
   '# Docker:',
   'docker compose ps',
-  'docker compose logs --tail=100 palworld-server',
+  'docker compose logs --tail=100 palworld',
 ].join('\n');
 
 const modsIniCode = [
@@ -156,20 +182,21 @@ const windowsInstallCode = [
 const windowsStartBatCode = [
   '@echo off',
   'cd /d C:\\Servers\\Palworld',
-  'PalServer.exe -port=8211 -queryport=27015 -useperfthreads -NoAsyncLoadingThread -UseMultithreadForDS',
+  'PalServer.exe -port=8211',
   'pause',
 ].join('\n');
 
 const windowsFirewallCode = [
   'New-NetFirewallRule -DisplayName "Palworld Game UDP 8211" -Direction Inbound -Protocol UDP -LocalPort 8211 -Action Allow',
-  'New-NetFirewallRule -DisplayName "Palworld Query UDP 27015" -Direction Inbound -Protocol UDP -LocalPort 27015 -Action Allow',
+  '# Optional: only for COMMUNITY / -publiclobby (community server tab)',
+  '# New-NetFirewallRule -DisplayName "Palworld Community UDP 27015" -Direction Inbound -Protocol UDP -LocalPort 27015 -Action Allow',
 ].join('\n');
 
 const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'Palworld’s dedicated server is an Unreal Engine 5 build that loads a large open world and simulates every active base and Pal, so it needs more RAM and faster single-core CPU than a typical survival server. This guide installs Steam app `2394010` with SteamCMD, fixes the common `steamclient.so` failure on Linux, opens UDP `8211` and `27015`, shows a native systemd service or the `thijsvanloef/palworld-server-docker` Compose stack, and schedules automatic backups.',
+      text: 'Palworld’s dedicated server (current game release v1.1.1; official server docs describe 1.1) is an Unreal Engine 5 build that loads a large open world and simulates every active base and Pal, so it needs more RAM and faster single-core CPU than a typical survival server. This guide installs Steam app `2394010` with SteamCMD, fixes the common `steamclient.so` failure on Linux, opens UDP `8211` (UDP `27015` only when you use the community servers tab), shows a native systemd service or the `thijsvanloef/palworld-server-docker` Compose stack, and schedules automatic backups.',
     },
     {
       type: 'heading',
@@ -178,16 +205,16 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Plan for **16 GB RAM or more for 8–16 players** on default rates and base limits. Palworld memory use grows with player count, number of active bases, worker Pals and world exploration, so a 4 GB or 8 GB VPS quickly runs out of memory during raids or base building. CPU matters too: world simulation and entity updates lean on a fast core, while extra cores handle networking and background tasks.',
+      text: 'The official requirements recommend **16 GB RAM and 4 CPU cores**; 8 GB is also bootable but increases the risk of server crashes from out-of-memory, and the Docker image README recommends over 32 GB for stable operation. Palworld memory use grows with player count, number of active bases, worker Pals and world exploration, so an 8 GB VPS is only suitable for testing and can run out of memory during raids or base building. CPU matters too: world simulation and entity updates lean on a fast core, while extra cores handle networking and background tasks.',
     },
     {
       type: 'list',
       items: [
-        '2–4 players, low base limits: 8 GB RAM minimum, 4 vCPU, expect tight memory once several bases appear.',
-        '8–16 players, vanilla rates: 16 GB RAM recommended, 4 vCPU with strong single-core performance.',
-        '20+ players or raised base/Pal limits: 24–32 GB RAM, 6+ vCPU, and scheduled restarts.',
-        'Disk: 30–50 GB SSD/NVMe for the server files, saves, logs and archives; keep another 10 GB free for backups.',
-        'Network: open UDP `8211` for game traffic and UDP `27015` for Steam queries. Avoid running on burstable shared CPU plans.',
+        '2–4 players, low base limits: 16 GB RAM (official recommended baseline), 4 vCPU; 8 GB is only bootable and risks OOM crashes.',
+        '8–16 players, vanilla rates: 16–24 GB RAM, 4 vCPU with strong single-core performance.',
+        '20+ players or raised base/Pal limits: 32 GB RAM or more, 6+ vCPU, and scheduled restarts.',
+        'Disk: 30–50 GB SSD/NVMe for the server files, saves, logs and archives; the Docker image README lists 8 GB minimum, 20 GB recommended and recommends a fast SSD because slow storage can corrupt saves.',
+        'Network: open UDP `8211` for game traffic; UDP `27015` is only needed for the community servers tab. Avoid running on burstable shared CPU plans.',
       ],
     },
     {
@@ -259,7 +286,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'For rates, base caps, worker limits and the full one-line syntax, use the PalWorldSettings.ini Generator. Do not paste pretty-printed multi-line settings into `PalWorldSettings.ini`: the server ignores malformed `OptionSettings` and silently falls back to defaults. Keep RCON disabled — it is officially deprecated in 1.1 — and use the REST API (`RESTAPIEnabled=True`, `RESTAPIPort=8212`) behind a firewall once you have read the administration guide. The launch flags `-useperfthreads -NoAsyncLoadingThread -UseMultithreadForDS` are optional: official 1.1 Arguments note that in v1.0+ leaving them unset may improve performance.',
+      text: 'For rates, base caps, worker limits and the full one-line syntax, use the PalWorldSettings.ini Generator. Do not paste pretty-printed multi-line settings into `PalWorldSettings.ini`: the server ignores malformed `OptionSettings` and silently falls back to defaults. Keep RCON disabled — official 1.1 docs mark it as deprecated and scheduled to stop functioning in an upcoming update — and use the REST API (`RESTAPIEnabled=True`, `RESTAPIPort=8212`) behind a firewall once you have read the administration guide. The launch flags `-useperfthreads`, `-NoAsyncLoadingThread` and `-UseMultithreadForDS` are omitted from these examples: official 1.1 Arguments note that in v1.0 and later leaving them unset may improve performance. `Difficulty` is a legacy key in `DefaultPalWorldSettings.ini` and is not listed in the official configuration parameters, so tune individual rates instead.',
     },
     {
       type: 'toolCard',
@@ -280,7 +307,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Official 1.1 docs state that server-side mods work only on the Windows dedicated server edition. Mods are enabled through `Mods/PalModSettings.ini` next to `PalServer.exe`; the file is created automatically after the first server launch. Copy Workshop mods into `Mods/Workshop/<any folder name>/` with `Info.json` directly inside that folder, or point to a custom folder with `WorkshopRootDir=<absolute path>` in the INI or the `-workshopdir="<absolute path>"` launch argument.',
+      text: 'Official server docs (version 1.1) state that server-side mods work only on the Windows dedicated server edition. Mods are enabled through `Mods/PalModSettings.ini` next to `PalServer.exe`; the file is created automatically after the first server launch. Copy Workshop mods into `Mods/Workshop/<any folder name>/` with `Info.json` directly inside that folder, or point to a custom folder with `WorkshopRootDir=<absolute path>` in the INI or the `-workshopdir="<absolute path>"` launch argument.',
     },
     {
       type: 'code',
@@ -326,11 +353,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'firewall',
-      text: '6. Open UDP 8211 and 27015 with ufw',
+      text: '6. Open UDP 8211 with ufw (27015 only for community servers)',
     },
     {
       type: 'paragraph',
-      text: 'Players connect to UDP `8211` by default (the listening port is set by `-port=8211` or Docker `PORT`; `PublicPort` only advertises the external port for community servers). Steam/community images also use UDP `27015` for Steam queries, but `-queryport` and `27015/udp` are not listed on the official 1.1 Arguments or Requirements pages, and the official Pocketpair image publishes only `8211/udp`. Allow SSH first so you do not lock yourself out, then open the needed UDP ports. Open the same ports in your VPS provider’s firewall or security group as well. Generate matching UFW, firewalld, iptables, Windows or router rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=palworld).',
+      text: 'Players connect to UDP `8211` by default (the listening port is set by `-port=8211` or Docker `PORT`; `PublicPort` only advertises the external port for community servers). Private servers do not need a separate query port: the base game port is `8211/udp`, and `-queryport` is not listed on the official 1.1 Arguments or Requirements pages. UDP `27015` is only relevant for the community servers tab (the thijsvanloef image README marks `27015/udp` as required for the community servers tab; the official Pocketpair sample publishes only `8211/udp`). Allow SSH first so you do not lock yourself out, then open UDP `8211`; add UDP `27015` only if you enable `COMMUNITY=true` / `-publiclobby`. Open the same ports in your VPS provider’s firewall or security group as well. Generate matching UFW, firewalld, iptables, Windows or router rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=palworld).',
     },
     {
       type: 'code',
@@ -340,7 +367,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The REST API (`8212/tcp`) is the recommended remote-admin interface and is not needed for players to join. Legacy RCON (`25575/tcp`) is officially deprecated in 1.1. Leave both closed in ufw, or restrict them to your admin IP or an SSH tunnel as described in the administration guide.',
+      text: 'The REST API (`8212/tcp`) is the recommended remote-admin interface and is not needed for players to join. Legacy RCON (`25575/tcp`) is officially deprecated in 1.1 and scheduled to stop functioning in an upcoming update. Leave both closed in ufw, or restrict them to your admin IP or an SSH tunnel as described in the administration guide.',
     },
     {
       type: 'heading',
@@ -349,7 +376,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The `thijsvanloef/palworld-server-docker` image bundles SteamCMD, automatic updates and environment-based configuration. Use it when you prefer repeatable containers and easy image upgrades. Pin a known-good image tag in production rather than tracking `latest` blindly, and keep `./palworld` on an SSD volume so saves and updates persist. For this image, Docker environment variables take priority over matching keys in `PalWorldSettings.ini` (Docker env > PalWorldSettings.ini), so set values that have no env variable in the mounted INI.',
+      text: 'The `thijsvanloef/palworld-server-docker` image (release 2.8.4, 28 December 2026) bundles SteamCMD, automatic updates and environment-based configuration. Use it when you prefer repeatable containers and easy image upgrades. Pin a known-good image tag in production rather than tracking `latest` blindly, and keep `./palworld` on an SSD volume so saves and updates persist. By default the image regenerates `./palworld/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` from its environment variables on every start, so edit values such as `SERVER_NAME`, passwords, rates and admin settings in the Compose environment block; manual INI edits are overwritten unless you add `DISABLE_GENERATE_SETTINGS: "true"` to `environment`, and with that flag the image no longer applies those environment variables to the INI. The container mounts `./palworld` at `/palworld/`, publishes UDP `8211` and localhost-only REST API `127.0.0.1:8212`, and `stop_grace_period: 30s` gives it 30 seconds for a graceful stop.',
     },
     {
       type: 'code',
@@ -359,7 +386,13 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Pocketpair also publishes an official image, `ghcr.io/pocketpairjp/palserver`, with a sample `compose.yaml`: it mounts `./Saved:/pal/Package/Pal/Saved`, passes launch flags via `command`, and reads game settings from `./Saved/Config/LinuxServer/PalWorldSettings.ini`. Avoid running the official image on Docker Desktop (Windows/macOS), especially in production: disk I/O is limited and increases the risk of save corruption or malfunction; use a Linux host or the Steam-based Windows server instead.',
+      text: 'Pocketpair also publishes an official image, `ghcr.io/pocketpairjp/palserver` (sample tag `v1.1.1.106792`), with a sample `compose.yaml`. The sample sets `entrypoint: /pal/helper.sh`, so you must place `helper.sh` from the repository next to `compose.yaml` and mount it read-only at `/pal/helper.sh`; it also mounts `./Saved:/pal/Package/Pal/Saved`, passes launch arguments via `command` (the sample uses `-port=8211` plus optional threading flags; official 1.1 Arguments note that in v1.0+ leaving the threading flags unset may improve performance) and reads game settings from `./Saved/Config/LinuxServer/PalWorldSettings.ini` — there are no image environment variables for server name or passwords. Back up saves, run `docker compose down`, change the image tag and run `docker compose up -d` to update (official README). Avoid running the official image on Docker Desktop (Windows/macOS), especially in production: disk I/O is limited and increases the risk of save corruption or malfunction; use a Linux host or the Steam-based Windows server instead.',
+    },
+    {
+      type: 'code',
+      filename: 'compose.yaml (official Pocketpair image)',
+      lang: 'yaml',
+      code: pocketpairDockerComposeCode,
     },
     {
       type: 'code',
@@ -371,7 +404,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'tip',
       title: 'Pick one deployment method',
-      text: 'Run either the native systemd service or the Docker container, not both against the same UDP ports. If you switch later, stop and disable the old service, copy the save files into the new `Pal/Saved` volume and check that only one process listens on `8211` and `27015`.',
+      text: 'Run either the native systemd service or the Docker container, not both against the same UDP ports. If you switch later, stop and disable the old service, copy the save files into the new `Pal/Saved` volume and check that only one process listens on `8211` (and `27015` if you use the community servers tab).',
     },
     {
       type: 'heading',
@@ -442,7 +475,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Open UDP 8211 and 27015 in Windows Defender Firewall with PowerShell (run as Administrator), then generate router or provider rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=palworld).',
+      text: 'Open UDP 8211 in Windows Defender Firewall with PowerShell (run as Administrator); add UDP 27015 only if you enable `-publiclobby` for the community servers tab. Then generate router or provider rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=palworld).',
     },
     {
       type: 'code',
@@ -466,7 +499,7 @@ const content: GuideContent = {
       ordered: true,
       items: [
         'Confirm the service or container is running and the log shows the game server listening on port `8211` without Steam errors.',
-        'Check `ss` output for UDP `8211` and `27015`, then test connectivity from outside the VPS with your provider firewall open.',
+        'Check `ss` output for UDP `8211` (and `27015` only if you enabled the community servers tab), then test connectivity from outside the VPS with your provider firewall open.',
         'Search for the server name in the Palworld server browser and join with the join password.',
         'Log in with the admin password, confirm the world loads and verify a manual backup archive can be listed with `tar -tzf`.',
         'Check `free -h` after several players join to confirm RAM headroom before opening the server widely.',
@@ -476,7 +509,7 @@ const content: GuideContent = {
   ru: [
     {
       type: 'paragraph',
-      text: 'Выделенный сервер Palworld собран на Unreal Engine 5, загружает большой открытый мир и симулирует каждую активную базу и пала, поэтому ему нужно больше RAM и более быстрое одно ядро CPU, чем типичному survival-серверу. В этом руководстве установим Steam-приложение `2394010` через SteamCMD, исправим частую ошибку `steamclient.so` на Linux, откроем UDP `8211` и `27015`, покажем нативный systemd-сервис или Docker Compose на `thijsvanloef/palworld-server-docker` и настроим автоматические бэкапы.',
+      text: 'Выделенный сервер Palworld (актуальный релиз игры v1.1.1; официальная документация сервера описывает версию 1.1) собран на Unreal Engine 5, загружает большой открытый мир и симулирует каждую активную базу и пала, поэтому ему нужно больше RAM и более быстрое одно ядро CPU, чем типичному survival-серверу. В этом руководстве установим Steam-приложение `2394010` через SteamCMD, исправим частую ошибку `steamclient.so` на Linux, откроем UDP `8211` (UDP `27015` — только для вкладки серверов сообщества), покажем нативный systemd-сервис или Docker Compose на `thijsvanloef/palworld-server-docker` и настроим автоматические бэкапы.',
     },
     {
       type: 'heading',
@@ -485,16 +518,16 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Планируйте **от 16 ГБ RAM на 8–16 игроков** при стандартных рейтах и лимитах баз. Потребление памяти Palworld растёт вместе с числом игроков, активных баз, рабочих палов и исследованного мира, поэтому VPS на 4 или 8 ГБ быстро упирается в нехватку памяти во время рейдов и стройки. CPU тоже важен: симуляция мира и сущностей сильно зависит от быстрого ядра, а дополнительные ядра помогают с сетью и фоновыми задачами.',
+      text: 'Официальные требования рекомендуют **16 ГБ RAM и 4 ядра CPU**; сервер запустится и на 8 ГБ, но риск падения из-за нехватки памяти выше, а README Docker-образа рекомендует более 32 ГБ для стабильной работы. Потребление памяти Palworld растёт вместе с числом игроков, активных баз, рабочих палов и исследованного мира, поэтому VPS на 8 ГБ подходит только для тестов и может упасть из-за нехватки памяти во время рейдов и стройки. CPU тоже важен: симуляция мира и сущностей сильно зависит от быстрого ядра, а дополнительные ядра помогают с сетью и фоновыми задачами.',
     },
     {
       type: 'list',
       items: [
-        '2–4 игрока, низкие лимиты баз: минимум 8 ГБ RAM, 4 vCPU; после появления нескольких баз память будет впритык.',
-        '8–16 игроков, ванильные рейты: рекомендуется 16 ГБ RAM, 4 vCPU с высокой производительностью на ядро.',
-        '20+ игроков или повышенные лимиты баз/палов: 24–32 ГБ RAM, 6+ vCPU и перезапуски по расписанию.',
-        'Диск: 30–50 ГБ SSD/NVMe под сервер, сохранения, логи и архивы; ещё 10 ГБ свободного места под бэкапы.',
-        'Сеть: откройте UDP `8211` для игры и UDP `27015` для Steam-запросов. Не запускайте сервер на планах с урезанным общим CPU.',
+        '2–4 игрока, низкие лимиты баз: 16 ГБ RAM (официальная рекомендуемая база), 4 vCPU; 8 ГБ позволяют лишь запустить сервер с риском падения из-за нехватки памяти.',
+        '8–16 игроков, ванильные рейты: 16–24 ГБ RAM, 4 vCPU с высокой производительностью на ядро.',
+        '20+ игроков или повышенные лимиты баз/палов: 32 ГБ RAM или больше, 6+ vCPU и перезапуски по расписанию.',
+        'Диск: 30–50 ГБ SSD/NVMe под сервер, сохранения, логи и архивы; в README Docker-образа указано 8 ГБ минимум и 20 ГБ рекомендуемо, а медленный диск может повредить сохранения.',
+        'Сеть: откройте UDP `8211` для игры; UDP `27015` нужен только для вкладки серверов сообщества. Не запускайте сервер на планах с урезанным общим CPU.',
       ],
     },
     {
@@ -566,7 +599,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Для рейтов, лимитов баз, рабочих и полного синтаксиса одной строки используйте генератор PalWorldSettings.ini. Не вставляйте в `PalWorldSettings.ini` красиво отформатированные многострочные настройки: сервер проигнорирует сломанный `OptionSettings` и молча вернётся к значениям по умолчанию. Не включайте RCON — он официально устарел в 1.1 — и используйте REST API (`RESTAPIEnabled=True`, `RESTAPIPort=8212`) за файрволом после прочтения руководства по администрированию. Флаги запуска `-useperfthreads -NoAsyncLoadingThread -UseMultithreadForDS` опциональны: официальные Arguments 1.1 отмечают, что в v1.0+ без них производительность может быть выше.',
+      text: 'Для рейтов, лимитов баз, рабочих и полного синтаксиса одной строки используйте генератор PalWorldSettings.ini. Не вставляйте в `PalWorldSettings.ini` красиво отформатированные многострочные настройки: сервер проигнорирует сломанный `OptionSettings` и молча вернётся к значениям по умолчанию. Не включайте RCON — официальная документация 1.1 помечает его как устаревший и запланированный к отключению в одном из будущих обновлений — и используйте REST API (`RESTAPIEnabled=True`, `RESTAPIPort=8212`) за файрволом после прочтения руководства по администрированию. Флаги запуска `-useperfthreads`, `-NoAsyncLoadingThread` и `-UseMultithreadForDS` не включены в примеры: официальные Arguments 1.1 отмечают, что в v1.0 и новее без них производительность может быть выше. `Difficulty` — устаревший ключ в `DefaultPalWorldSettings.ini`, которого нет в официальном списке параметров конфигурации, поэтому настраивайте отдельные множители.',
     },
     {
       type: 'toolCard',
@@ -587,7 +620,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Официальная документация 1.1 сообщает, что серверные моды работают только на Windows-версии выделенного сервера. Моды включаются через `Mods/PalModSettings.ini` рядом с `PalServer.exe`; файл создаётся автоматически после первого запуска сервера. Скопируйте Workshop-моды в `Mods/Workshop/<любая папка>/` так, чтобы `Info.json` лежал прямо внутри этой папки, либо укажите свой каталог через `WorkshopRootDir=<абсолютный путь>` в INI или аргумент запуска `-workshopdir="<абсолютный путь>"`.',
+      text: 'Официальная документация сервера (версия 1.1) сообщает, что серверные моды работают только на Windows-версии выделенного сервера. Моды включаются через `Mods/PalModSettings.ini` рядом с `PalServer.exe`; файл создаётся автоматически после первого запуска сервера. Скопируйте Workshop-моды в `Mods/Workshop/<любая папка>/` так, чтобы `Info.json` лежал прямо внутри этой папки, либо укажите свой каталог через `WorkshopRootDir=<абсолютный путь>` в INI или аргумент запуска `-workshopdir="<абсолютный путь>"`.',
     },
     {
       type: 'code',
@@ -633,11 +666,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'firewall',
-      text: '6. Открываем UDP 8211 и 27015 через ufw',
+      text: '6. Открываем UDP 8211 через ufw (27015 — только для серверов сообщества)',
     },
     {
       type: 'paragraph',
-      text: 'Игроки по умолчанию подключаются по UDP `8211` (порт прослушивания задаётся через `-port=8211` или Docker `PORT`; `PublicPort` лишь объявляет внешний порт для community-сервера). Steam/community-образы также используют UDP `27015` как Steam query, но `-queryport` и `27015/udp` не указаны на официальных страницах Arguments и Requirements 1.1, а официальный образ Pocketpair публикует только `8211/udp`. Сначала разрешите SSH, чтобы не потерять доступ, затем откройте нужные UDP-порты. Откройте те же порты в файрволе или security group вашего VPS-провайдера. Сгенерируйте правила для UFW, firewalld, iptables, Windows или роутера в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=palworld).',
+      text: 'Игроки по умолчанию подключаются по UDP `8211` (порт прослушивания задаётся через `-port=8211` или Docker `PORT`; `PublicPort` лишь объявляет внешний порт для community-сервера). Приватным серверам отдельный query-порт не нужен: базовый игровой порт — `8211/udp`, а `-queryport` не указан на официальных страницах Arguments и Requirements 1.1. UDP `27015` нужен только для вкладки серверов сообщества (README образа thijsvanloef помечает `27015/udp` как обязательный для вкладки серверов сообщества; официальный пример Pocketpair публикует только `8211/udp`). Сначала разрешите SSH, чтобы не потерять доступ, затем откройте UDP `8211`; добавляйте UDP `27015`, только если включаете `COMMUNITY=true` / `-publiclobby`. Откройте те же порты в файрволе или security group вашего VPS-провайдера. Сгенерируйте правила для UFW, firewalld, iptables, Windows или роутера в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=palworld).',
     },
     {
       type: 'code',
@@ -647,7 +680,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'REST API (`8212/tcp`) — рекомендуемый интерфейс удалённого администрирования; игрокам он не нужен для входа. Устаревший RCON (`25575/tcp`) официально помечен как deprecated в 1.1. Держите оба закрытыми в ufw или ограничьте админским IP либо SSH-туннелем, как описано в руководстве по администрированию.',
+      text: 'REST API (`8212/tcp`) — рекомендуемый интерфейс удалённого администрирования; игрокам он не нужен для входа. Устаревший RCON (`25575/tcp`) официально помечен как deprecated в 1.1 и запланирован к отключению в одном из будущих обновлений. Держите оба закрытыми в ufw или ограничьте админским IP либо SSH-туннелем, как описано в руководстве по администрированию.',
     },
     {
       type: 'heading',
@@ -656,7 +689,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Образ `thijsvanloef/palworld-server-docker` объединяет SteamCMD, автообновления и настройку через переменные окружения. Используйте его, если нужны повторяемые контейнеры и простое обновление образа. В продакшене закрепите проверенный тег образа вместо слепого использования `latest` и храните `./palworld` на SSD-томе, чтобы сохранения и обновления переживали пересоздание контейнера. Для этого образа переменные окружения Docker имеют приоритет над одноимёнными ключами `PalWorldSettings.ini` (Docker env > PalWorldSettings.ini), поэтому параметры без env-переменной задавайте в смонтированном INI.',
+      text: 'Образ `thijsvanloef/palworld-server-docker` (релиз 2.8.4 от 28 декабря 2026) объединяет SteamCMD, автообновления и настройку через переменные окружения. Используйте его, если нужны повторяемые контейнеры и простое обновление образа. В продакшене закрепите проверенный тег образа вместо слепого использования `latest` и храните `./palworld` на SSD-томе, чтобы сохранения и обновления переживали пересоздание контейнера. По умолчанию образ заново создаёт `./palworld/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` из переменных окружения при каждом старте, поэтому задавайте `SERVER_NAME`, пароли, рейты и админ-настройки в блоке `environment` в Compose; ручные правки INI перезаписываются, если только не добавить `DISABLE_GENERATE_SETTINGS: "true"` в `environment` — при этом флаге образ перестаёт применять эти переменные окружения к INI. Контейнер монтирует `./palworld` в `/palworld/`, публикует UDP `8211` и REST API только на localhost `127.0.0.1:8212`, а `stop_grace_period: 30s` даёт ему 30 секунд на корректную остановку.',
     },
     {
       type: 'code',
@@ -666,7 +699,13 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Pocketpair также публикует официальный образ `ghcr.io/pocketpairjp/palserver` с примером `compose.yaml`: он монтирует `./Saved:/pal/Package/Pal/Saved`, передаёт флаги запуска через `command` и читает игровые настройки из `./Saved/Config/LinuxServer/PalWorldSettings.ini`. Не запускайте официальный образ на Docker Desktop (Windows/macOS), особенно в продакшене: диск ввода-вывода ограничен, что повышает риск повреждения сохранений и сбоев; используйте Linux-хост или Steam-сервер на Windows.',
+      text: 'Pocketpair также публикует официальный образ `ghcr.io/pocketpairjp/palserver` (тег примера `v1.1.1.106792`) с примером `compose.yaml`. В примере задан `entrypoint: /pal/helper.sh`, поэтому рядом с `compose.yaml` нужно положить `helper.sh` из репозитория и смонтировать его только для чтения в `/pal/helper.sh`; также монтируется `./Saved:/pal/Package/Pal/Saved`, аргументы запуска передаются через `command` (в примере `-port=8211` и опциональные флаги многопоточности; официальные Arguments 1.1 отмечают, что в v1.0+ без флагов многопоточности производительность может быть выше), а игровые настройки читаются из `./Saved/Config/LinuxServer/PalWorldSettings.ini` — env-переменных образа для имени сервера и паролей нет. Для обновления сделайте бэкап сохранений, выполните `docker compose down`, поменяйте тег образа и запустите `docker compose up -d` (официальный README). Не запускайте официальный образ на Docker Desktop (Windows/macOS), особенно в продакшене: диск ввода-вывода ограничен, что повышает риск повреждения сохранений и сбоев; используйте Linux-хост или Steam-сервер на Windows.',
+    },
+    {
+      type: 'code',
+      filename: 'compose.yaml (официальный образ Pocketpair)',
+      lang: 'yaml',
+      code: pocketpairDockerComposeCode,
     },
     {
       type: 'code',
@@ -678,7 +717,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'tip',
       title: 'Выберите один способ развёртывания',
-      text: 'Запускайте либо нативный systemd-сервис, либо Docker-контейнер, но не оба на одних UDP-портах. При переходе остановите и отключите старый сервис, перенесите сохранения в новый том `Pal/Saved` и проверьте, что порты `8211` и `27015` слушает только один процесс.',
+      text: 'Запускайте либо нативный systemd-сервис, либо Docker-контейнер, но не оба на одних UDP-портах. При переходе остановите и отключите старый сервис, перенесите сохранения в новый том `Pal/Saved` и проверьте, что порт `8211` (и `27015`, если используется вкладка серверов сообщества) слушает только один процесс.',
     },
     {
       type: 'heading',
@@ -749,7 +788,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Откройте UDP 8211 и 27015 в брандмауэре Windows Defender через PowerShell (от имени администратора), а правила для роутера или провайдера соберите в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=palworld).',
+      text: 'Откройте UDP 8211 в брандмауэре Windows Defender через PowerShell (от имени администратора); добавляйте UDP 27015, только если включаете `-publiclobby` для вкладки серверов сообщества. Правила для роутера или провайдера соберите в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=palworld).',
     },
     {
       type: 'code',
@@ -773,7 +812,7 @@ const content: GuideContent = {
       ordered: true,
       items: [
         'Убедитесь, что сервис или контейнер работает, а в логе сервер слушает порт `8211` без ошибок Steam.',
-        'Проверьте в выводе `ss` UDP-порты `8211` и `27015`, затем проверьте доступность снаружи VPS при открытом файрволе провайдера.',
+        'Проверьте в выводе `ss` UDP-порт `8211` (и `27015`, только если включена вкладка серверов сообщества), затем проверьте доступность снаружи VPS при открытом файрволе провайдера.',
         'Найдите сервер по имени в списке серверов Palworld и войдите с паролем подключения.',
         'Войдите с паролем администратора, убедитесь, что мир загружается, и проверьте ручной архив бэкапа командой `tar -tzf`.',
         'После входа нескольких игроков посмотрите `free -h` и убедитесь, что в RAM остаётся запас перед открытием сервера для всех.',

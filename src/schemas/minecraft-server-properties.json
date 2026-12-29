@@ -230,20 +230,6 @@
       }
     },
     {
-      "key": "pvp",
-      "type": "boolean",
-      "default": true,
-      "category": "gameplay",
-      "label": {
-        "en": "PvP",
-        "ru": "PvP"
-      },
-      "description": {
-        "en": "Allows players to damage each other.",
-        "ru": "Разрешает игрокам наносить урон друг другу."
-      }
-    },
-    {
       "key": "allow-flight",
       "type": "boolean",
       "default": false,
@@ -343,6 +329,20 @@
       "description": {
         "en": "Immediately disconnects players who are removed from whitelist.json while the server is running.",
         "ru": "Сразу отключает игроков, удалённых из whitelist.json во время работы сервера."
+      }
+    },
+    {
+      "key": "enforce-secure-profile",
+      "type": "boolean",
+      "default": true,
+      "category": "network",
+      "label": {
+        "en": "Enforce Secure Profile",
+        "ru": "Требовать защищённый профиль"
+      },
+      "description": {
+        "en": "Requires players to have a Mojang-signed public key to connect. Leave enabled for online-mode servers; disabling it lets clients without a signed key join with unsigned chat.",
+        "ru": "Требует у игроков открытый ключ, подписанный Mojang. Оставляйте включённым для серверов с online-mode; при отключении клиенты без подписанного ключа смогут заходить с неподписанным чатом."
       }
     },
     {
@@ -458,8 +458,8 @@
         "ru": "Лимит пакетов"
       },
       "description": {
-        "en": "Maximum packets per second a player can send before being kicked. 0 disables the limit (default).",
-        "ru": "Максимум пакетов в секунду от игрока до кика. 0 отключает лимит (по умолчанию)."
+        "en": "Maximum number of packets a player can send before being kicked. 0 disables the limit (default).",
+        "ru": "Максимальное число пакетов от игрока до кика. 0 отключает лимит (по умолчанию)."
       }
     },
     {

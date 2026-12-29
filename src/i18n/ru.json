@@ -127,7 +127,7 @@
         "badge": "Docker Compose",
         "title": "Генератор Docker Compose и авторестартов",
         "output": "docker-compose.yml",
-        "description": "Готовый docker-compose.yml (thijsvanloef/palworld-server-docker) с расчётом RAM, RCON/REST API, бэкапами и авторестартами от утечек памяти."
+        "description": "Соберите стек thijsvanloef/palworld-server-docker с расчётом RAM, REST API, плановыми бэкапами и авторестартами против утечек памяти."
       },
       "rconRestBuilder": {
         "badge": "REST API / RCON",
@@ -163,7 +163,7 @@
         "badge": "RAM и энтити",
         "title": "Калькулятор RAM по карте и энтити",
         "output": "Флаги запуска / server.cfg",
-        "description": "Расчёт ОЗУ сервера Rust (минимум 12 ГБ), числа энтити и оптимального gc.buffer по размеру карты (1000–6000), онлайну, плагинам Oxide/Carbon и дню вайпа."
+        "description": "Оцените потребность в свободной RAM для процесса сервера Rust (минимум Facepunch — 12 ГБ свободной RAM плюс запас для ОС и генерации карты), пиковое число энтити и оптимальный gc.buffer по размеру карты (1000–6000), онлайну, плагинам Oxide/Carbon и стадии вайпа."
       }
     },
     "valheim": {
@@ -174,8 +174,8 @@
       "startGenerator": {
         "badge": "Генератор запуска",
         "title": "Скрипт запуска и модификаторы мира",
-        "output": "start_server.sh / docker",
-        "description": "Создайте start_server.sh, start_server.bat или docker-compose.yml с модификаторами мира, пресетами и настройками бэкапов."
+        "output": "start_my_server.sh / docker",
+        "description": "Создайте start_my_server.sh, start_my_server.bat или docker-compose.yml с модификаторами мира, пресетами и настройками бэкапов."
       },
       "dockerCompose": {
         "badge": "Docker Compose",
@@ -192,14 +192,14 @@
       "ramCalculator": {
         "badge": "RAM и сеть",
         "title": "Калькулятор RAM и канала сети",
-        "output": "start_server.sh / docker",
+        "output": "start_my_server.sh / docker",
         "description": "Расчёт ОЗУ, минимального исходящего канала (Мбит/с) и vCPU для выделенного сервера Valheim под кооператив, BepInEx и крупные базы."
       }
     },
     "zomboid": {
       "title": "Инструменты для сервера Project Zomboid",
-      "tag": "BUILD 42 · LEGACY 41",
-      "description": "Настройте выделенный сервер Project Zomboid (Build 42; Build 41 — legacy-ветка -beta legacy41): слоты игроков, PvP, правила убежищ и умный менеджер Steam Workshop / Mod ID.",
+      "tag": "BUILD 42.23",
+      "description": "Настройте выделенный сервер Project Zomboid Build 42.23: слоты игроков, PvP, правила убежищ и умный менеджер Steam Workshop / Mod ID.",
       "open": "Открыть",
       "serverIni": {
         "badge": "Генератор конфигов",
@@ -496,7 +496,7 @@
       },
       {
         "q": "Как запустить сгенерированный docker-compose.yml?",
-        "a": "Сохраните его как docker-compose.yml в пустой папке и выполните `docker compose up -d`. В сгенерированный файл добавлен stop_grace_period: 30s, чтобы сервер успел сохраниться и корректно остановиться, а SERVER_PORT синхронизирован с портом хоста. Убедитесь, что внутренний порт контейнера совпадает с server-port в server.properties. Следить за логами можно командой `docker compose logs -f`."
+        "a": "Сохраните его как docker-compose.yml в пустой папке и выполните `docker compose up -d`. В сгенерированном файле используется `itzg/minecraft-server:java25` (или `:java21` для legacy Paper), `MEMORY: \"6G\"` (PaperMC рекомендует 6–10 ГБ даже для небольшого сервера; уменьшайте только для тестов), `MOTD`, `USE_AIKAR_FLAGS`, `stop_grace_period: 90s` (у itzg `STOP_DURATION` по умолчанию 60 секунд, поэтому grace period должен быть не меньше, иначе возможен SIGKILL во время сохранения), а `SERVER_PORT` синхронизирован с портом хоста. Убедитесь, что внутренний порт контейнера совпадает с `server-port` в `server.properties`. Следить за логами можно командой `docker compose logs -f`."
       }
     ]
   },
@@ -556,7 +556,7 @@
   "palworldGenerator": {
     "meta": {
       "title": "Генератор PalWorldSettings.ini для Palworld — SrvCraft",
-      "description": "Соберите PalWorldSettings.ini для Palworld 1.1 с REST API, проверенными значениями по умолчанию и живым предпросмотром. Копируйте или скачивайте файл."
+      "description": "Соберите PalWorldSettings.ini для Palworld 1.1.1 с REST API, проверенными значениями по умолчанию и живым предпросмотром. Копируйте или скачивайте файл."
     },
     "title": "Генератор PalWorldSettings.ini для Palworld",
     "description": "Настройте ключевые параметры выделенного сервера Palworld ниже. Строка OptionSettings обновляется в реальном времени — скопируйте её, скачайте PalWorldSettings.ini или поделитесь конфигурацией по ссылке.",
@@ -587,7 +587,7 @@
       },
       {
         "q": "Как настроить AdminPassword и удалённое администрирование?",
-        "a": "Задайте надёжный `AdminPassword` для /AdminPassword в игре и авторизации в админ-API. Предпочитайте REST API: включите `RESTAPIEnabled=True` и `RESTAPIPort=8212`, а TCP 8212 закройте от интернета. RCON (`RCONEnabled`, `RCONPort`) официально помечен как deprecated в 1.1 и запланирован к отключению в одном из будущих обновлений, поэтому включайте его только для старых инструментов и ограничьте порт 25575 файрволом."
+        "a": "Задайте надёжный `AdminPassword` для /AdminPassword в игре и авторизации в админ-API. Предпочитайте REST API: включите `RESTAPIEnabled=True` и `RESTAPIPort=8212`, а TCP 8212 закройте от интернета. RCON (`RCONEnabled`, `RCONPort`) официально помечен как deprecated в 1.1 (актуальный релиз v1.1.1) и запланирован к отключению в одном из будущих обновлений, поэтому включайте его только для старых инструментов и ограничьте порт 25575 файрволом."
       }
     ]
   },
@@ -625,14 +625,14 @@
       },
       {
         "q": "Какой worldsize выбрать и сколько RAM ему нужно?",
-        "a": "server.worldsize принимает значения 1000–6000 (4000 — стандартный размер для сообществ). 1000–2000 подойдёт для небольших тестовых или приватных серверов, а 4000–6000 создаёт гораздо более крупные карты. Официальный минимум Facepunch — 12 ГБ свободной RAM (для карт 6000 нужно больше) и 15 ГБ свободного диска (рекомендуется SSD/NVMe). Чем больше мир, тем больше RAM и CPU и тем дольше генерация: планируйте минимум 12 ГБ RAM для небольшой карты, 16 ГБ+ для 3500–4500 и 32 ГБ для 6000 с большим числом игроков или тяжёлыми плагинами."
+        "a": "server.worldsize принимает значения 1000–6000 (4000 — стандартный размер для сообществ). 1000–2000 подойдёт для небольших тестовых или приватных серверов, а 4000–6000 создаёт гораздо более крупные карты. Опубликованный минимум Facepunch — 12 ГБ свободной RAM для процесса сервера (для карт 6000 нужно больше) и 15 ГБ свободного диска (рекомендуется SSD/NVMe). Эти 12 ГБ — свободная память для Rust, а не общий объём RAM хоста и не лимит контейнера 12g: оставляйте запас для ОС и генерации карты. Практический подбор хоста: 16 ГБ+ общего объёма RAM для небольшой карты, 24 ГБ+ для 3500–4500 и 32 ГБ+ для 6000 с большим числом игроков или тяжёлыми плагинами."
       }
     ]
   },
   "rustStartGenerator": {
     "meta": {
       "title": "Генератор скрипта запуска и SteamCMD для Rust — SrvCraft",
-      "description": "Создайте start.sh, start.bat и rust.service для сервера Rust: WebRCON, порт запросов 28017, ориентир 12 ГБ RAM и автообновление SteamCMD."
+      "description": "Создайте start.sh, start.bat и rust.service для сервера Rust: WebRCON, порт запросов 28017, RCON только на localhost, ориентир 12 ГБ свободной RAM и автообновление SteamCMD."
     },
     "title": "Генератор скрипта запуска и SteamCMD для Rust",
     "description": "Настройте worldsize, seed, порты, WebRCON и автообновление, затем скопируйте или скачайте start.sh, start.bat и systemd-юнит rust.service.",
@@ -670,15 +670,15 @@
       "port": "Игровой порт",
       "portHint": "UDP-порт игрового трафика. По умолчанию 28015.",
       "queryport": "Порт запросов (query)",
-      "queryportHint": "UDP-порт запросов из браузера серверов. По умолчанию 28017; если не задан, Rust берёт 1 + max(игровой порт, порт RCON). Не может совпадать с игровым или любым другим портом.",
+      "queryportHint": "UDP-порт запросов из браузера серверов. По умолчанию 28017; если не задан, Rust берёт 1 + max(игровой порт, порт RCON). Не может совпадать с игровым или любым другим портом. В Docker didstopia/rust-server явно задавайте RUST_SERVER_QUERYPORT=28017 — пример 28016 в README конфликтует с RCON 28016.",
       "useRecommendedQueryport": "Использовать рекомендуемый query-порт {port} (1 + max игрового порта и RCON)",
       "portConflictError": "Порты должны быть уникальными: игровой, query, RCON и Rust+ не могут повторяться. Дублирующееся значение: {ports}.",
       "appPort": "Порт приложения Rust+",
-      "appPortHint": "TCP-порт мобильного приложения-компаньона Rust+. По умолчанию 28082 — нужен только если игроки пользуются мобильным приложением.",
+      "appPortHint": "TCP-порт мобильного приложения-компаньона Rust+. По умолчанию 28082 (должен быть не ниже 10000) — опционально; в сгенерированных Compose и правилах файрвола он закомментирован, если игроки не пользуются приложением.",
       "rconWeb": "WebRCON (rcon.web)",
       "rconWebHint": "Рекомендуется. Добавляет +rcon.web 1 (WebRCON на TCP 28016); при выключении используется legacy +rcon.web 0, то есть RCON остаётся включённым в устаревшем протоколе.",
       "rconPort": "Порт RCON",
-      "rconPortHint": "TCP-порт администрирования. По умолчанию 28016 — ограничьте его IP администратора.",
+      "rconPortHint": "TCP-порт администрирования. По умолчанию 28016 — держите его закрытым из интернета, используйте localhost или SSH-туннель/VPN, а если открываете, разрешайте только IP администратора.",
       "rconPassword": "Пароль RCON",
       "rconPasswordHint": "Длинное случайное значение. Тот, у кого оно есть, получает полный доступ к консоли.",
       "generatePassword": "Сгенерировать",
@@ -696,9 +696,9 @@
       "exportLdLibraryPath": "Экспорт LD_LIBRARY_PATH (Linux)",
       "exportLdLibraryPathHint": "Добавляет каталог плагинов RustDedicated_Data для совместимости с Linux-плагинами.",
       "memoryLimit": {
-        "label": "Лимит памяти Docker",
-        "placeholder": "12g",
-        "hint": "Лимит памяти контейнера, например 12g, 16g или 32g. Минимум для хоста — 12 ГБ RAM и 15 ГБ SSD/NVMe (Facepunch); используется в сгенерированном docker-compose.yml."
+        "label": "Лимит памяти Docker (необязательно)",
+        "placeholder": "Пусто = без жёсткого лимита (например, 16g)",
+        "hint": "Необязательный жёсткий лимит контейнера, например 16g или 32g. Оставьте пустым, чтобы не задавать лимит (по умолчанию). 12 ГБ Facepunch — это свободная/доступная RAM для процесса сервера, а не общий объём хоста и не лимит контейнера 12g; хосту также нужен запас для ОС и генерации карты. Ставьте лимит только при наличии запаса RAM."
       }
     },
     "levels": {
@@ -719,7 +719,7 @@
       "copied": "Скопировано!",
       "copyFailed": "Ошибка копирования",
       "download": "Скачать",
-      "dockerNote": "Используются переменные didstopia/rust-server из его README: RUST_SERVER_QUERYPORT задаёт query-порт, а RUST_RCON_WEB=0 включает legacy +rcon.web 0 (RCON не отключается). Образ устанавливает/обновляет сервер при старте в RUST_START_MODE=0; для серверов Oxide/Carbon отключите автообновление (RUST_START_MODE=2)."
+      "dockerNote": "Используются переменные didstopia/rust-server из его README. RUST_SERVER_QUERYPORT задаётся явно выбранным query-портом (по умолчанию 28017), потому что пример query-порта 28016 в README конфликтует с RCON TCP 28016. RCON привязан к 127.0.0.1 для SSH-туннеля, Rust+ остаётся закомментированным, а жёсткий лимит памяти по умолчанию не задаётся (12 ГБ — свободная RAM для сервера, а не лимит 12g). RUST_START_MODE=0 обновляет сервер при старте; для Oxide/Carbon используйте 2."
     },
     "firewall": {
       "label": "Подсказка для файрвола UFW"
@@ -731,11 +731,11 @@
       },
       {
         "q": "Какие порты Rust нужно открыть?",
-        "a": "Откройте UDP 28015 для игрового трафика и UDP 28017 для запросов из браузера серверов. Если включаете WebRCON, открывайте TCP 28016 только для IP администратора (или не открывайте его и используйте SSH-туннель), но никогда для всего интернета. TCP 28082 — порт приложения Rust+; открывайте его только если игроки пользуются Rust+. Оставляйте `+rcon.web 1`, если используете WebRCON, чтобы современные клиенты могли подключаться; legacy `0` нужен только старым инструментам."
+        "a": "Открывайте игрокам только UDP 28015 для игрового трафика и UDP 28017 для запросов из браузера серверов. WebRCON TCP 28016 по умолчанию держите закрытым из интернета и подключайтесь через localhost или SSH-туннель (при необходимости разрешите один админский IP). TCP 28082 — опциональный порт приложения Rust+; открывайте/раскомментируйте его только если игроки пользуются Rust+. Оставляйте +rcon.web 1 для WebRCON, чтобы современные клиенты могли подключаться; legacy 0 нужен только старым инструментам."
       },
       {
         "q": "Почему рекомендуется +rcon.web 1?",
-        "a": "`+rcon.web 1` включает WebRCON — стандартную удалённую консоль, которую используют RustAdmin, rcon.io и современные админ-панели по TCP 28016. С `+rcon.web 0` сервер применяет старый legacy-протокол RCON, который многие актуальные инструменты уже не поддерживают или поддерживают менее безопасно. Для WebRCON всё ещё нужен длинный случайный `+rcon.password`, а порт RCON стоит закрыть файрволом от доверенных адресов администраторов."
+        "a": "+rcon.web 1 включает WebRCON — стандартную удалённую консоль, которую используют RustAdmin, rcon.io и современные админ-панели по TCP 28016. С +rcon.web 0 сервер применяет старый legacy-протокол RCON, который многие актуальные инструменты уже не поддерживают или поддерживают менее безопасно. Для WebRCON всё ещё нужен длинный случайный +rcon.password, а порт RCON стоит держать закрытым из интернета (SSH-туннель/VPN или список разрешённых IP администратора)."
       },
       {
         "q": "Как запустить вайп — карты и чертежей?",
@@ -1005,7 +1005,7 @@
       },
       {
         "q": "Как применить whitelist.json или ops.json без перезапуска сервера?",
-        "a": "Замените файл в корневой папке сервера (или в /data для Docker-образа itzg/minecraft-server), затем выполните `/whitelist reload` в консоли сервера — команда заново читает и whitelist.json, и ops.json на лету. Если вайтлист ещё не включён, выполните `/whitelist on`, чтобы включить его без перезапуска (или задайте white-list=true в server.properties, чтобы он был активен сразу при старте). Команда `/reload` перезагружает только датапаки, поэтому используйте именно команды /whitelist."
+        "a": "Замените `whitelist.json` в корневой папке сервера (или в `/data` для Docker-образа itzg/minecraft-server), затем выполните `/whitelist reload` в консоли сервера — команда заново читает `whitelist.json` с диска на лету. `/whitelist reload` не перечитывает `ops.json`; после замены `ops.json` используйте `/op` и `/deop` или перезапустите сервер. Если вайтлист ещё не включён, выполните `/whitelist on` (или задайте `white-list=true` в `server.properties`, что также является значением по умолчанию в Paper 26.3+). Команда `/reload` перезагружает только датапаки, поэтому используйте именно команды /whitelist."
       }
     ]
   },
@@ -1271,10 +1271,10 @@
   "valheimGenerator": {
     "meta": {
       "title": "Генератор скрипта запуска и модификаторов мира Valheim — SrvCraft",
-      "description": "Создайте start_server.sh, start_server.bat или docker-compose.yml для сервера Valheim с модификаторами, кроссплеем и бэкапами."
+      "description": "Создайте start_my_server.sh, start_my_server.bat или docker-compose.yml для сервера Valheim с модификаторами, кроссплеем и бэкапами."
     },
     "title": "Скрипт запуска и модификаторы мира Valheim",
-    "description": "Настройте выделенный сервер Valheim, выберите модификаторы мира или быстрый пресет и получите готовый start_server.sh, start_server.bat или docker-compose.yml.",
+    "description": "Настройте выделенный сервер Valheim, выберите модификаторы мира или быстрый пресет и получите готовый start_my_server.sh, start_my_server.bat или docker-compose.yml.",
     "quickPresets": {
       "label": "Быстрые пресеты",
       "vanilla": "Ванильный сервер",
@@ -1300,7 +1300,7 @@
       "publicServer": "Публичный сервер",
       "publicServerHint": "Показывать сервер в игровом списке серверов. Отключите для приватного сервера.",
       "crossplay": "Кроссплей (PlayFab)",
-      "crossplayHint": "Разрешает игрокам Xbox и Microsoft Store подключаться через PlayFab relay; в режиме кроссплея проброс портов не требуется."
+      "crossplayHint": "Разрешает игрокам Xbox, Microsoft Store и других платформ подключаться через PlayFab relay. В скриптах запуска используется -crossplay, в Docker-образе — CROSSPLAY: \"true\". В режиме кроссплея проброс портов не требуется."
     },
     "validation": {
       "passwordTooShort": "Valheim требует пароль длиной не менее 5 символов.",
@@ -1393,13 +1393,13 @@
       "backupLongHint": "Секунды между длинными бэкапами. По умолчанию 43200.",
       "saveDir": "Папка сохранений (необязательно)",
       "saveDirPlaceholder": "/home/valheim/save",
-      "saveDirHint": "Своя папка сохранений мира (-savedir). Оставьте пустой для пути по умолчанию."
+      "saveDirHint": "Своя папка сохранений мира (-savedir). Оставьте пустой для пути по умолчанию; миры сервера хранятся в её подпапке worlds_local/ (worlds/ относится только к облачным сохранениям клиента Steam)."
     },
     "output": {
       "title": "Сгенерированные файлы сервера",
       "tabs": {
-        "linux": "start_server.sh",
-        "windows": "start_server.bat",
+        "linux": "start_my_server.sh",
+        "windows": "start_my_server.bat",
         "docker": "docker-compose.yml"
       },
       "platformTabs": {
@@ -1419,7 +1419,7 @@
       },
       {
         "q": "Какие UDP-порты открыть для выделенного сервера Valheim и как работает -crossplay?",
-        "a": "Откройте UDP 2456-2457: 2456 — стандартный игровой порт, 2457 — query-порт на единицу выше. UDP 2458 (игровой порт + 2) нужен только модам с собственным RPC. При `-crossplay` Valheim передаёт мультиплеерный трафик через PlayFab, поэтому проброс портов не требуется — игроки подключаются по коду из лога сервера, по публичному IP и порту или через браузер серверов, но локальный/loopback IP в режиме кроссплея не работает. Для Steam-only прямых подключений оставляйте кроссплей выключенным."
+        "a": "Откройте UDP 2456-2457: 2456 — стандартный игровой порт, 2457 — query-порт на единицу выше. UDP 2458 (игровой порт + 2) необязателен — README Docker-образа упоминает его для crossplay-бэкенда и модов с собственным RPC, а официальная инструкция требует только port и port+1. При `-crossplay` (или `CROSSPLAY: \"true\"` в Docker) Valheim передаёт мультиплеерный трафик через PlayFab, поэтому проброс портов не требуется — игроки подключаются по коду из лога сервера, по публичному IP и порту или через браузер серверов, но локальный/loopback IP в режиме кроссплея не работает. Для Steam-only прямых подключений оставляйте кроссплей выключенным."
       },
       {
         "q": "Почему сервер Valheim не запускается с ошибкой пароля?",
@@ -1583,8 +1583,8 @@
         "a": "WorkshopItems содержит числовые ID предметов Steam Workshop — цифры после ?id= в ссылке Workshop, например 2169435993 — по ним Project Zomboid автоматически скачивает предметы. Mods содержит внутренние Mod ID, которые реально загружаются в игре, например tsarslib; их указывают в описании предмета Workshop или в файлах mod.info. Один предмет Workshop может содержать несколько Mod ID, и для каждого Mod ID нужен соответствующий Workshop ID в WorkshopItems, иначе на выделенном сервере он не загрузится."
       },
       {
-        "q": "Какие UDP-порты нужны серверу Project Zomboid Build 42 (Build 41 — legacy-ветка -beta legacy41)?",
-        "a": "Откройте UDP 16261 и UDP 16262: 16261 — основной игровой порт (DefaultPort), 16262 — порт прямых подключений (UDPPort) в стандартном servertest.ini. Пробросьте 16261-16262/udp в файрволе и на роутере или в панели хостинга; в Build 42 и legacy-ветке Build 41 legacy41 значения по умолчанию одинаковые. Если вы изменили DefaultPort или UDPPort, пробросьте эти два UDP-порта. RCONPort 27015 работает по TCP и нужен только при использовании RCON."
+        "q": "Какие UDP-порты нужны серверу Project Zomboid Build 42?",
+        "a": "Откройте UDP 16261 и UDP 16262: 16261 — основной игровой порт (DefaultPort), 16262 — порт прямых подключений (UDPPort) в стандартном servertest.ini. Пробросьте 16261-16262/udp в файрволе и на роутере или в панели хостинга. Если вы изменили DefaultPort или UDPPort, пробросьте эти два UDP-порта. RCONPort 27015 работает по TCP и нужен только при использовании RCON. Публичную ветку legacy41 закрыли вместе с Build 42.23 14 декабря 2026 года; Build 41 доступен только как временная скрытая ветка legacy41backup (пароль UseAtOwnRisk), без поддержки и на свой риск. Для новых серверов выбирайте Build 42."
       },
       {
         "q": "Где находится servertest.ini в Linux и Windows и почему Muldraugh, KY должна оставаться в конце Map=?",
@@ -1872,7 +1872,7 @@
       "valheim": {
         "title": "Инструменты для выделенного сервера Valheim",
         "short": "Скрипты запуска, модификаторы мира и Docker Compose для сервера Valheim.",
-        "description": "Создайте start_server.sh, start_server.bat или docker-compose.yml для выделенного сервера Valheim с модификаторами мира, пресетами, кроссплеем и бэкапами.",
+        "description": "Создайте start_my_server.sh, start_my_server.bat или docker-compose.yml для выделенного сервера Valheim с модификаторами мира, пресетами, кроссплеем и бэкапами.",
         "metaTitle": "Генератор скрипта запуска сервера Valheim — SrvCraft",
         "metaDescription": "Создайте скрипт запуска или docker-compose.yml для выделенного сервера Valheim с модификаторами мира, кроссплеем, бэкапами и настройками по умолчанию.",
         "toolsMetaDescription": "Инструменты для выделенного сервера Valheim: генераторы скрипта запуска и Docker Compose, модификаторы мира и калькулятор RAM и канала.",
@@ -1880,10 +1880,10 @@
       },
       "project-zomboid": {
         "title": "Инструменты для сервера Project Zomboid",
-        "short": "Генераторы servertest.ini и SandboxVars.lua, калькулятор RAM для Build 42 с пометкой о legacy Build 41.",
+        "short": "Генераторы servertest.ini и SandboxVars.lua и калькулятор RAM/JVM для Project Zomboid Build 42.23.",
         "description": "Настройте выделенный сервер Project Zomboid Build 42: слоты игроков, PvP, правила убежищ, множители лута, античит и умный менеджер Steam Workshop / Mod ID.",
         "metaTitle": "Инструменты для сервера Project Zomboid — SrvCraft",
-        "metaDescription": "Создайте servertest.ini и SandboxVars.lua для Project Zomboid Build 42: античит, множители лута, моды Workshop, расчёт RAM и заметки о legacy Build 41.",
+        "metaDescription": "Создайте servertest.ini и SandboxVars.lua для Project Zomboid Build 42.23: античит, множители лута, моды Workshop и расчёт RAM/JVM.",
         "toolsMetaDescription": "Инструменты сервера Project Zomboid Build 42: генераторы servertest.ini и SandboxVars.lua, калькулятор RAM, JVM, слотов игроков и хостинга.",
         "guidesMetaDescription": "Гайды по серверу Project Zomboid Build 42: установка через SteamCMD, servertest.ini и моды Workshop, SandboxVars.lua, админ-команды и RCON."
       },
@@ -2093,8 +2093,8 @@
       },
       "serverArgs": {
         "label": "SERVER_ARGS",
-        "placeholder": "-crossplay -modifier portals casual -modifier resources more",
-        "hint": "Дополнительные аргументы Valheim: -crossplay, -modifier portals casual, -modifier resources more и другие.",
+        "placeholder": "-modifier portals casual -modifier resources more",
+        "hint": "Дополнительные аргументы Valheim: -modifier portals casual, -modifier resources more и другие. Включайте кроссплей через CROSSPLAY, а не флагом -crossplay здесь.",
         "duplicateWarning": "SERVER_ARGS содержит {fields} — эти флаги дублируют поля формы выше. Уберите их из SERVER_ARGS, чтобы избежать конфликта значений."
       },
       "bepinex": {
@@ -2170,7 +2170,7 @@
     "faq": [
       {
         "q": "Куда класть adminlist.txt и permittedlist.txt в Docker-томах?",
-        "a": "В `ghcr.io/community-valheim-tools/valheim-server` хостовый каталог `./config` смонтирован в `/config` внутри контейнера, поэтому создайте или правьте `./config/adminlist.txt` и `./config/permittedlist.txt` рядом с `./config/worlds_local/`. Генератор также передаёт непустые списки переменными `ADMINLIST_IDS` / `PERMITTEDLIST_IDS`, которые переопределяют файлы. Непустой permittedlist.txt включает режим только по белому списку — не забудьте добавить туда админов."
+        "a": "В `ghcr.io/community-valheim-tools/valheim-server` хостовый каталог `./config` смонтирован в `/config` внутри контейнера, поэтому создайте или правьте `./config/adminlist.txt` и `./config/permittedlist.txt` рядом с `./config/worlds_local/`. Миры сервера лежат в `./config/worlds_local/`; `worlds/` относится только к облачным сохранениям клиента Steam. Генератор также передаёт непустые списки переменными `ADMINLIST_IDS` / `PERMITTEDLIST_IDS`, которые переопределяют файлы. Непустой permittedlist.txt включает режим только по белому списку — не забудьте добавить туда админов."
       },
       {
         "q": "Как работает BEPINEX=true в ghcr.io/community-valheim-tools/valheim-server?",
@@ -2178,7 +2178,7 @@
       },
       {
         "q": "Какие UDP-порты использует Valheim и что открывать?",
-        "a": "Valheim использует UDP 2456 для игрового трафика и UDP 2457 для Steam query, когда сервер работает на 2456. Сгенерированный Compose публикует `2456-2457/udp`; откройте эти порты также в ufw и файрволе провайдера. Модам с собственным RPC может понадобиться UDP 2458. При `CROSSPLAY=true` трафик идёт через PlayFab relay, поэтому проброс портов не требуется."
+        "a": "Valheim использует UDP 2456 для игрового трафика и UDP 2457 для Steam query, когда сервер работает на 2456. Сгенерированный Compose публикует `2456-2457/udp`; откройте эти порты также в ufw и файрволе провайдера. Модам с собственным RPC и crossplay-бэкенду, упомянутому в README образа, может понадобиться UDP 2458. При `CROSSPLAY: \"true\"` трафик идёт через PlayFab relay, поэтому проброс портов не требуется."
       },
       {
         "q": "Как восстановить мир из Docker-бэкапов?",
@@ -2189,7 +2189,7 @@
   "palworldDockerGenerator": {
     "meta": {
       "title": "Генератор Docker Compose и авторестартов Palworld — SrvCraft",
-      "description": "Соберите Docker Compose для Palworld 1.1: расчёт RAM, REST API, бэкапы и авторестарты, а также заметки об официальном образе Pocketpair."
+      "description": "Соберите Docker Compose для Palworld 1.1.1: расчёт RAM, REST API, бэкапы и авторестарты, а также заметки об официальном образе Pocketpair."
     },
     "quickPresets": {
       "label": "Быстрые пресеты",
@@ -2210,9 +2210,9 @@
       "webhook": "Вебхук Discord"
     },
     "notices": {
-      "rconDeprecated": "RCON официально помечен как deprecated в Palworld 1.1 и запланирован к отключению в одном из будущих обновлений. Оставляйте RCON_ENABLED выключенным и используйте REST_API_ENABLED с длинным AdminPassword; сгенерированный стек привязывает админ-порты только к 127.0.0.1.",
-      "dockerEnvPriority": "В thijsvanloef/palworld-server-docker переменные окружения Docker имеют приоритет над одноимёнными ключами в PalWorldSettings.ini (Docker env > PalWorldSettings.ini). Параметры, которых нет среди env образа, задавайте в PalWorldSettings.ini внутри подключённого тома ./palworld.",
-      "officialImage": "Вариант с официальным образом: ghcr.io/pocketpairjp/palserver от Pocketpair. Пример Compose монтирует ./Saved в /pal/Package/Pal/Saved, задаёт флаги запуска через command (-port, -useperfthreads, -NoAsyncLoadingThread, -UseMultithreadForDS) и читает игровые настройки из ./Saved/Config/LinuxServer/PalWorldSettings.ini — env-переменных образа для имени сервера и паролей нет.",
+      "rconDeprecated": "RCON официально помечен как deprecated в Palworld 1.1 (актуальный релиз v1.1.1) и запланирован к отключению в одном из будущих обновлений. Генератор больше не добавляет настройки RCON; используйте REST_API_ENABLED с длинным ADMIN_PASSWORD. Порт REST API привязан только к 127.0.0.1.",
+      "dockerEnvPriority": "В thijsvanloef/palworld-server-docker образ заново создаёт ./palworld/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini из переменных окружения при каждом старте, поэтому ручные правки INI перезаписываются. Добавьте DISABLE_GENERATE_SETTINGS: \"true\" в environment, чтобы править INI вручную; тогда образ перестаёт применять эти переменные окружения к INI.",
+      "officialImage": "Вариант с официальным образом: ghcr.io/pocketpairjp/palserver от Pocketpair (тег примера v1.1.1.106792). В примере compose.yaml задан entrypoint: /pal/helper.sh, поэтому нужно смонтировать helper.sh из репозитория в /pal/helper.sh только для чтения (./helper.sh:/pal/helper.sh:ro). Также монтируется ./Saved в /pal/Package/Pal/Saved, через command передаётся -port=8211, а игровые настройки читаются из ./Saved/Config/LinuxServer/PalWorldSettings.ini — env-переменных образа для имени сервера и паролей нет.",
       "officialImageLink": "pocketpairjp/palworld-dedicated-server-docker",
       "dockerDesktopWarning": "Не запускайте официальный образ на Docker Desktop (Windows/macOS) в продакшене: диск ввода-вывода ограничен, что повышает риск повреждения сохранений и сбоев. Используйте Linux-хост или Steam-сервер на Windows."
     },
@@ -2237,32 +2237,16 @@
       "adminPassword": {
         "label": "ADMIN_PASSWORD",
         "placeholder": "ChangeMeAdmin123",
-        "hint": "Длинный уникальный пароль для REST API, устаревшего RCON и админ-команд в игре."
+        "hint": "Длинный уникальный пароль для REST API и админ-команд в игре."
       },
       "generatePassword": "Сгенерировать",
       "community": {
         "label": "COMMUNITY",
-        "hint": "Настроить сервер как community-сервер (COMMUNITY=true; добавляет -publiclobby в Windows .bat). Используйте вместе с SERVER_PASSWORD."
-      },
-      "multithreading": {
-        "label": "MULTITHREADING",
-        "hint": "Добавляет -useperfthreads и -NoAsyncLoadingThread в Windows (MULTITHREADING=true в Docker). В официальных Arguments 1.1 указано, что в v1.0 и новее без этих флагов производительность может быть выше — включайте только если проверили пользу."
+        "hint": "Настроить сервер как community-сервер (COMMUNITY=true; добавляет -publiclobby в Windows .bat и публикует UDP 27015/udp для вкладки серверов сообщества в Docker). Используйте вместе с SERVER_PASSWORD."
       },
       "port": {
         "label": "PORT",
-        "hint": "Игровой UDP-порт, по умолчанию 8211."
-      },
-      "queryPort": {
-        "label": "QUERY_PORT",
-        "hint": "UDP-порт Steam query, по умолчанию 27015. -queryport / 27015/udp отсутствует на официальных страницах Arguments и Requirements 1.1 и сохранён для Steam/community-образов; официальный пример ghcr.io/pocketpairjp/palserver публикует только 8211/udp."
-      },
-      "rconEnabled": {
-        "label": "RCON_ENABLED (устаревший)",
-        "hint": "Включить устаревший Source RCON. Официально deprecated в 1.1 — используйте REST API. Сгенерированный стек привязывает его только к 127.0.0.1."
-      },
-      "rconPort": {
-        "label": "RCON_PORT (устаревший)",
-        "hint": "Устаревший TCP-порт RCON, по умолчанию 25575. Deprecated в 1.1; держите его за файрволом и закрытым от интернета."
+        "hint": "Игровой UDP-порт, по умолчанию 8211. UDP 27015 добавляется только при включённом COMMUNITY (вкладка серверов сообщества); приватным серверам нужен только 8211."
       },
       "restApiEnabled": {
         "label": "REST_API_ENABLED",
@@ -2323,7 +2307,7 @@
         "label": "Автообновление SteamCMD (App ID 2394010)",
         "hint": "Запускает SteamCMD +app_update 2394010 validate перед каждым запуском сервера."
       },
-      "settingsNotice": "Скрипт .bat передаёт только -port, -queryport, -players и опциональные -publiclobby / флаги многопоточности. serverName, serverDescription, serverPassword, adminPassword и настройки RCON/REST НЕ попадают в скрипт — задайте их в PalWorldSettings.ini.",
+      "settingsNotice": "Скрипт .bat передаёт только -port, -players и опциональный -publiclobby. serverName, serverDescription, serverPassword, adminPassword и настройки REST НЕ попадают в скрипт — задайте их в PalWorldSettings.ini.",
       "restartLoopHint": "Сгенерированный start_palworld.bat автоматически перезапускает PalServer после сбоя или выхода."
     },
     "output": {
@@ -2344,7 +2328,7 @@
     "faq": [
       {
         "q": "Почему Palworld нужно от 16 ГБ RAM?",
-        "a": "Palworld работает на Unreal Engine 5 и держит в памяти каждую активную базу, постройки, рабочих палов и исследованные регионы. Серверу на 8–16 игроков обычно нужно от 16 ГБ, а пики случаются во время рейдов и большой стройки; для 16–32 игроков безопаснее 24–32 ГБ. Swap или VPS на 4–8 ГБ лишь откладывают OOM-kill, а снижение `BaseCampMaxNum`, `BaseCampWorkerMaxNum` и `PalSpawnNumRate` в `PalWorldSettings.ini` уменьшает нагрузку."
+        "a": "Palworld работает на Unreal Engine 5 и держит в памяти каждую активную базу, постройки, рабочих палов и исследованные регионы. Официальные требования рекомендуют 16 ГБ RAM (8 ГБ позволяют лишь запустить сервер с высоким риском падения из-за нехватки памяти), а README Docker-образа рекомендует более 32 ГБ для стабильной работы. VPS на 4–8 ГБ лишь откладывает OOM-kill, а снижение `BaseCampMaxNum`, `BaseCampWorkerMaxNum` и `PalSpawnNumRate` в `PalWorldSettings.ini` уменьшает нагрузку."
       },
       {
         "q": "Как AUTO_REBOOT_ENABLED защищает от утечек памяти?",
@@ -2352,15 +2336,15 @@
       },
       {
         "q": "Какие UDP-порты нужно открыть для Palworld?",
-        "a": "Игроки подключаются по UDP 8211 (`PORT`). Steam/community-образы также используют UDP 27015 (`QUERY_PORT`) для Steam query, но `-queryport` / `27015/udp` не указаны на официальных страницах Arguments/Requirements 1.1; официальный образ Pocketpair публикует только `8211/udp`. Сгенерированный стек публикует оба порта 8211 и 27015 для thijsvanloef/palworld-server-docker; откройте их в ufw и файрволе провайдера. REST API (8212/tcp) и устаревший RCON (25575/tcp, deprecated) нужны только админам и привязаны к 127.0.0.1, наружу они не публикуются."
+        "a": "Игроки подключаются по UDP 8211 (`PORT`); приватным серверам отдельный query-порт не нужен. Сгенерированный стек публикует UDP 8211 и только при `COMMUNITY=true` — UDP 27015 для вкладки серверов сообщества; открывайте в ufw и файрволе провайдера только используемые порты. REST API (8212/tcp) нужен только админам и привязан к 127.0.0.1, наружу не публикуется. RCON устарел и больше не генерируется."
       },
       {
-        "q": "Как держать RCON и REST API закрытыми от интернета?",
-        "a": "Сгенерированный Compose публикует админ-порты только на `127.0.0.1`, поэтому удалённый доступ идёт через SSH-туннель вроде `ssh -N -L 25575:127.0.0.1:25575 -L 8212:127.0.0.1:8212 user@server`. Не меняйте привязку на `0.0.0.0` и не открывайте порты в ufw; используйте длинный уникальный `ADMIN_PASSWORD` и меняйте его при утечке, ведь REST Basic Auth (`admin:<ADMIN_PASSWORD>`) и устаревший RCON дают полный админ-доступ. RCON в 1.1 deprecated — предпочитайте REST API."
+        "q": "Как держать REST API закрытым от интернета?",
+        "a": "Сгенерированный Compose публикует REST API только на `127.0.0.1`, поэтому удалённый доступ идёт через SSH-туннель вроде `ssh -N -L 8212:127.0.0.1:8212 user@server`. Не меняйте привязку на `0.0.0.0` и не открывайте порт в ufw; используйте длинный уникальный `ADMIN_PASSWORD` и меняйте его при утечке, ведь REST Basic Auth (`admin:<ADMIN_PASSWORD>`) даёт полный админ-доступ. RCON устарел и не генерируется."
       },
       {
-        "q": "Что использовать в Palworld 1.1 — RCON или REST API, и какой Docker-образ?",
-        "a": "Используйте REST API: официальная документация 1.1 помечает RCON как deprecated и сообщает, что он перестанет работать в одном из будущих обновлений. Включите `RESTAPIEnabled=True` и `RESTAPIPort=8212`, оставив порт на loopback. `thijsvanloef/palworld-server-docker` настраивает сервер через env-переменные Docker, которые перекрывают одноимённые ключи `PalWorldSettings.ini`. У Pocketpair есть официальный образ `ghcr.io/pocketpairjp/palserver` с примером compose: он монтирует `./Saved` и читает игровые настройки из `./Saved/Config/LinuxServer/PalWorldSettings.ini`; не используйте Docker Desktop в продакшене из-за низкой скорости диска."
+        "q": "Что использовать — RCON или REST API, и какой Docker-образ?",
+        "a": "Используйте REST API: официальная документация 1.1 помечает RCON как deprecated и сообщает, что он перестанет работать в одном из будущих обновлений. Включите `REST_API_ENABLED: \"true\"` и `REST_API_PORT: \"8212\"`, оставив порт на loopback. Образ `thijsvanloef/palworld-server-docker` заново собирает `PalWorldSettings.ini` из переменных окружения при каждом старте — меняйте настройки в Compose либо добавьте `DISABLE_GENERATE_SETTINGS: \"true\"` для ручного INI. У Pocketpair есть официальный образ `ghcr.io/pocketpairjp/palserver`: его пример Compose монтирует `./helper.sh:/pal/helper.sh:ro` (обязателен из-за `entrypoint: /pal/helper.sh`) и `./Saved:/pal/Package/Pal/Saved`, а настройки читает из `./Saved/Config/LinuxServer/PalWorldSettings.ini`; не используйте Docker Desktop в продакшене из-за низкой скорости диска."
       }
     ]
   },
@@ -2479,7 +2463,7 @@
       "emptyCli": "# Ванильные значения по умолчанию — флаги -preset и -modifier не нужны",
       "hints": {
         "cli": "Добавьте в конец команды запуска valheim_server.x86_64 (Linux) или valheim_server.exe (Windows).",
-        "docker": "Вставьте в блок environment: файла docker-compose.yml для ghcr.io/community-valheim-tools/valheim-server — включите переключатель Crossplay, чтобы добавить -crossplay."
+        "docker": "Вставьте в блок environment: файла docker-compose.yml для ghcr.io/community-valheim-tools/valheim-server — при включённом Crossplay вывод добавляет CROSSPLAY=\"true\" (не добавляйте также -crossplay в SERVER_ARGS)."
       },
       "summary": {
         "preset": "Пресет",
@@ -2507,7 +2491,7 @@
       },
       {
         "q": "Куда вставить SERVER_ARGS в Docker?",
-        "a": "В `docker-compose.yml` для `ghcr.io/community-valheim-tools/valheim-server` добавьте сгенерированную строку в блок `environment:` сервиса, например `SERVER_ARGS=\"-crossplay -modifier portals casual\"`. Заключите значение в кавычки, чтобы вся строка аргументов передалась в `valheim_server`, затем выполните `docker compose up -d`, чтобы пересоздать контейнер."
+        "a": "В `docker-compose.yml` для `ghcr.io/community-valheim-tools/valheim-server` добавьте сгенерированные строки в блок `environment:` сервиса, например `SERVER_ARGS=\"-modifier portals casual\"` и `CROSSPLAY=\"true\"`. Заключите значения в кавычки, чтобы вся строка аргументов передалась в `valheim_server`, затем выполните `docker compose up -d`, чтобы пересоздать контейнер. Не добавляйте также -crossplay в SERVER_ARGS."
       },
       {
         "q": "Как вернуть модификаторы мира к значениям по умолчанию?",
@@ -2515,14 +2499,14 @@
       }
     ],
     "crossplay": {
-      "label": "Кроссплей (Docker SERVER_ARGS)",
-      "hint": "Добавляет -crossplay в Docker-вывод SERVER_ARGS. Кроссплей идёт через PlayFab relay и не требует проброса портов."
+      "label": "Кроссплей (Docker CROSSPLAY)",
+      "hint": "Добавляет CROSSPLAY=\"true\" в Docker-вывод вместо -crossplay в SERVER_ARGS. Кроссплей идёт через PlayFab relay и не требует проброса портов."
     }
   },
   "palworldRconRestBuilder": {
     "meta": {
       "title": "Конструктор команд REST API и RCON для Palworld — SrvCraft",
-      "description": "Генерируйте запросы к REST API Palworld 1.1 (curl и PowerShell, Basic Auth): announce, save, shutdown, stop и settings; RCON устарел."
+      "description": "Генерируйте запросы к REST API Palworld 1.1.1 (curl и PowerShell, Basic Auth): announce, save, shutdown, stop и settings; RCON устарел."
     },
     "sections": {
       "connection": "Настройки подключения",
@@ -2539,7 +2523,7 @@
       "adminPassword": "Пароль администратора",
       "adminPasswordPlaceholder": "YourAdminPassword",
       "adminPasswordHint": "Автоматически кодируется в base64 как admin:<пароль> для заголовка Basic Auth.",
-      "rconDeprecatedNotice": "RCON официально помечен как deprecated в Palworld 1.1 и запланирован к отключению в одном из будущих обновлений. Используйте REST API (RESTAPIEnabled=True, RESTAPIPort=8212) как основной интерфейс администрирования; вкладка RCON оставлена только для устаревших схем.",
+      "rconDeprecatedNotice": "RCON официально помечен как deprecated в Palworld 1.1 (актуальный релиз v1.1.1) и запланирован к отключению в одном из будущих обновлений. Используйте REST API (RESTAPIEnabled=True, RESTAPIPort=8212) как основной интерфейс администрирования; вкладка RCON оставлена только для устаревших схем.",
       "privacyNote": "Данные не покидают ваш браузер — запросы генерируются локально."
     },
     "actions": {
@@ -2596,7 +2580,7 @@
       "rconDeprecated": "DEPRECATED в 1.1 — запланировано отключение в одном из будущих обновлений. Используйте вкладку REST API.",
       "rconUnavailable": "# Н/Д — это действие доступно только через REST API.",
       "hints": {
-        "curl": "Использует HTTP Basic Auth с логином admin и вашим AdminPassword из PalWorldSettings.ini. Для /game-data нужен аргумент запуска -enable-gamedata-api.",
+        "curl": "Использует HTTP Basic Auth с логином admin и вашим AdminPassword из PalWorldSettings.ini. POST /v1/api/save и POST /v1/api/stop не требуют тела запроса; для /game-data нужен аргумент запуска -enable-gamedata-api.",
         "rcon": "Готовая one-liner команда ARRCON (gorcon). RCON устарел в 1.1 и запланирован к отключению; держите TCP 25575 закрытым от интернета.",
         "powershell": "Запускайте в Windows PowerShell 5.1+ на админской машине или через SSH-туннель."
       },
@@ -2618,8 +2602,8 @@
         "a": "REST API и устаревший RCON умеют выключать сервер, сохранять мир, кикать и банить игроков, то есть дают полный админ-доступ. Держите TCP `8212` и `25575` закрытыми в ufw и файрволе провайдера; привязывайте их к `127.0.0.1` и подключайтесь через SSH-туннель вроде `ssh -N -L 8212:127.0.0.1:8212 -L 25575:127.0.0.1:25575 user@server`."
       },
       {
-        "q": "Какие эндпоинты добавлены в Palworld 1.1 и устарел ли RCON?",
-        "a": "Да: официальная документация 1.1 помечает RCON как deprecated и сообщает, что он перестанет работать в одном из будущих обновлений. Подтверждённые эндпоинты REST API: `GET /v1/api/settings` (текущие настройки сервера), `POST /v1/api/stop` (принудительная остановка), `GET /v1/api/game-data` (снимок акторов мира; требует аргумента запуска `-enable-gamedata-api`) и `POST /v1/api/announce` для объявлений в чате."
+        "q": "Какие эндпоинты REST API доступны и устарел ли RCON?",
+        "a": "Да: официальная документация 1.1 помечает RCON как deprecated и сообщает, что он перестанет работать в одном из будущих обновлений. Подтверждённые эндпоинты REST API: `GET /v1/api/settings` (текущие настройки сервера), `POST /v1/api/save` (без тела запроса), `POST /v1/api/stop` (принудительная остановка, без тела запроса), `GET /v1/api/game-data` (снимок акторов мира; требует аргумента запуска `-enable-gamedata-api`) и `POST /v1/api/announce` для объявлений в чате."
       },
       {
         "q": "Как узнать steam_ UserID игрока?",
@@ -2667,8 +2651,8 @@
         "g1gc": "G1GC (классический профиль пауз)"
       },
       "gcHint": "ZGC использует -XX:+UseZGC -XX:+AlwaysPreTouch -XX:-CreateCoredumpOnCrash -XX:-OmitStackTraceInFastThrow. G1GC использует -XX:+UseG1GC с целевой паузой 200 мс.",
-      "windowsWarningTitle": "Внимание: StartServer64.bat в Windows",
-      "windowsBatWarning": "Стандартный StartServer64.bat содержит жёстко заданные -Xms16g -Xmx16g. На машине с меньшим объёмом RAM сервер не запустится, пока вы не измените строку java.exe — используйте сгенерированный StartServer64.bat как готовую замену команды.",
+      "windowsWarningTitle": "Внимание: лаунчер для Windows",
+      "windowsBatWarning": "Стандартный StartServer64.bat запрашивает 16 ГБ heap Java, поэтому не запускается на машинах послабее. Сгенерированный .bat для Windows — полноценный отдельный лаунчер с рассчитанным heap и реальным classpath java/*;java/;. — сохраните его как start_pz.bat рядом с StartServer64.bat или используйте как замену StartServer64.bat.",
       "osBuffer": "Учитывать ОС и системный буфер (+2 ГБ или +4 ГБ при heap от 16 ГБ)",
       "osBufferHint": "Резервирует 2 ГБ вне heap JVM, или 4 ГБ при heap от 16 ГБ, для Linux/Windows, кэша страниц и внехиповой памяти."
     },
@@ -2693,14 +2677,14 @@
       "copied": "Скопировано!",
       "copyFailed": "Ошибка копирования",
       "download": "Скачать",
-      "jsonNote": "Linux: объедините этот массив vmArgs с ProjectZomboid64.json в папке сервера. Windows: используйте как справку и отредактируйте строку java.exe в StartServer64.bat.",
+      "jsonNote": "Linux: объедините этот массив vmArgs с ProjectZomboid64.json в папке сервера. Windows: используйте вкладку лаунчера для Windows (или оставьте массив как справку).",
       "scriptNote": "start-server.sh читает heap и флаги GC из ProjectZomboid64.json — держите -Xms и -Xmx одинаковыми, чтобы избежать фризов от GC.",
-      "batNote": "Замените строку java.exe в StartServer64.bat этой командой. В стандартном файле жёстко заданы -Xms16g -Xmx16g, и на хосте с меньшим объёмом RAM сервер не запустится, пока вы их не измените."
+      "batNote": "Сохраните этот файл как start_pz.bat рядом с StartServer64.bat или используйте как замену StartServer64.bat. Это полноценный отдельный лаунчер: рассчитанный heap уже задан, используется реальный classpath java/*;java/;., поэтому редактировать стандартный StartServer64.bat не нужно."
     },
     "faq": [
       {
         "q": "Где найти ProjectZomboid64.json и StartServer64.bat в Linux и Windows?",
-        "a": "Оба файла лежат в корне выделенного сервера: `~/pz-server/ProjectZomboid64.json` (или папка установки SteamCMD) и `StartServer64.bat`. В Linux `start-server.sh` читает `ProjectZomboid64.json`, поэтому редактируйте массив `vmArgs`. В Windows `StartServer64.bat` содержит жёстко заданные `-Xms16g -Xmx16g` в строке java.exe — измените heap и флаги GC в .bat (иначе сервер не запустится на хосте с меньшим объёмом RAM)."
+        "a": "Оба файла лежат в корне выделенного сервера: `~/pz-server/ProjectZomboid64.json` (или папка установки SteamCMD) и `StartServer64.bat`. В Linux `start-server.sh` читает `ProjectZomboid64.json`, поэтому редактируйте массив `vmArgs`. В Windows стандартный `StartServer64.bat` запрашивает 16 ГБ heap; используйте сгенерированный отдельный лаунчер для Windows (сохраните как `start_pz.bat` рядом с `StartServer64.bat` или замените `StartServer64.bat`) с рассчитанным heap и реальным classpath `java/*;java/;.`."
       },
       {
         "q": "Почему нужно оставлять 2–4 ГБ вне heap JVM, а не отдавать всю RAM хоста под -Xmx?",
@@ -2737,7 +2721,7 @@
     "controls": {
       "heading": "Параметры сервера",
       "worldsize": "Размер карты (server.worldsize)",
-      "worldsizeHint": "1000–6000. Минимум для хоста по Facepunch: 12 ГБ свободной RAM и 15 ГБ свободного SSD/NVMe (картам 6000 нужно больше). Площадь карты растёт квадратично: worldsize 6000 покрывает в 4 раза большую площадь, чем 3000, и требует заметно больше базовой RAM.",
+      "worldsizeHint": "1000–6000. Опубликованный минимум Facepunch — 12 ГБ свободной RAM для процесса сервера и 15 ГБ свободного SSD/NVMe (картам 6000 нужно больше); оставляйте на хосте запас для ОС и генерации карты. Площадь растёт квадратично: worldsize 6000 в 4 раза больше площади 3000 и требует заметно больше базовой RAM.",
       "maxPlayers": "Максимум игроков",
       "modding": "Фреймворк модов",
       "moddingOptions": {
@@ -2754,12 +2738,12 @@
     },
     "results": {
       "title": "Рекомендуемый профиль сервера",
-      "recommendedRam": "Рекомендуемое ОЗУ сервера",
+      "recommendedRam": "Рекомендуемая RAM хоста",
       "peakEntities": "Пиковое число энтити",
       "gcBuffer": "Оптимальный gc.buffer",
       "cpuNote": "Примечание по CPU",
-      "cpuValue": "Приоритет высокой частоты одного ядра — Ryzen 9 / Intel Core",
-      "cpuAdvice": "Главному потоку симуляции Rust важнее частота и IPC, чем число ядер.",
+      "cpuValue": "Практическая рекомендация (не официальное требование Facepunch): приоритет высокой частоте одного ядра — например, современные Ryzen / Intel Core",
+      "cpuAdvice": "Facepunch не публикует официальных минимальных или рекомендуемых требований к CPU. На практике главному потоку симуляции Rust важнее частота и IPC, чем число ядер.",
       "gb": "ГБ",
       "mb": "МБ"
     },
@@ -2792,7 +2776,7 @@
       },
       {
         "q": "Почему частота одного ядра важнее числа ядер в Rust?",
-        "a": "Основной цикл обновления и физика сервера Rust выполняются преимущественно в одном главном потоке. Скорость симуляции за тик зависит от частоты и IPC, а не от количества ядер. Быстрый Ryzen 9 или современный Intel Core с меньшим числом высокочастотных ядер обычно даёт лучший тикрейт и меньше лагов, чем многоядерный сервер с низкой частотой."
+        "a": "Основной цикл обновления и физика сервера Rust выполняются преимущественно в одном главном потоке, поэтому скорость симуляции за тик на практике зависит от частоты и IPC, а не от количества ядер. Facepunch не публикует официальных требований к CPU; практическая рекомендация — быстрый Ryzen или современный Intel Core с меньшим числом высокочастотных ядер часто даёт лучший тикрейт и меньше лагов, чем многоядерный сервер с низкой частотой."
       }
     ]
   },
@@ -2842,15 +2826,15 @@
       "title": "Команды запуска сервера",
       "tabsLabel": "Формат вывода",
       "tabs": {
-        "headless": "start_server.sh",
+        "headless": "start_my_server.sh",
         "docker": "Docker (память и аргументы)"
       },
       "copy": "Копировать",
       "copied": "Скопировано!",
       "copyFailed": "Ошибка копирования",
       "download": "Скачать",
-      "headlessNote": "Сохраните как start_server.sh рядом с valheim_server.x86_64 и выполните chmod +x. Оставляйте -crossplay только если нужен вход с консолей.",
-      "dockerNote": "Используйте с ghcr.io/community-valheim-tools/valheim-server. mem_limit соответствует рекомендуемому ОЗУ; SERVER_ARGS содержит -crossplay при включённом кроссплее."
+      "headlessNote": "Сохраните как start_my_server.sh рядом с valheim_server.x86_64 и выполните chmod +x. Оставляйте -crossplay только если нужны консольные игроки или код подключения.",
+      "dockerNote": "Используйте с ghcr.io/community-valheim-tools/valheim-server. mem_limit соответствует рекомендуемому ОЗУ; при включённом кроссплее задаётся CROSSPLAY: \"true\" (не добавляйте также -crossplay в SERVER_ARGS)."
     },
     "faq": [
       {
@@ -2874,7 +2858,7 @@
   "palworldRamCalculator": {
     "meta": {
       "title": "Калькулятор RAM и авторестарта Palworld — SrvCraft",
-      "description": "Рассчитайте ОЗУ сервера Palworld 1.1 по онлайну, базам и рабочим палам (до 50) и получите расписание авторестартов для Docker и cron."
+      "description": "Рассчитайте ОЗУ сервера Palworld 1.1.1 по онлайну, базам и рабочим палам (до 50) и получите расписание авторестартов для Docker и cron."
     },
     "title": "Калькулятор RAM и авторестарта Palworld",
     "description": "Выберите активных игроков, базы гильдий, рабочих палов и интервал рестарта, чтобы рассчитать ОЗУ, vCPU и автоматизацию перезапусков.",
@@ -2915,8 +2899,7 @@
         "mid": "6–8 vCPU",
         "high": "8–12 vCPU"
       },
-      "swapNote": "Добавьте 8 ГБ swap как страховку от OOM",
-      "officialRamNote": "Официальные требования Palworld 1.1 рекомендуют от 16 ГБ RAM. 12 ГБ ниже этой рекомендации, а 8 ГБ позволяют лишь запустить сервер с высоким риском падения из-за нехватки памяти."
+      "swapNote": "Добавьте 8 ГБ swap как страховку от OOM"
     },
     "output": {
       "title": "Автоматизация рестартов",
@@ -2929,13 +2912,13 @@
       "copied": "Скопировано!",
       "copyFailed": "Ошибка копирования",
       "download": "Скачать",
-      "dockerNote": "Вставьте эти переменные в блок environment образа thijsvanloef/palworld-server-docker. Образ предупреждает игроков перед перезапуском.",
+      "dockerNote": "Вставьте эти переменные в блок environment образа thijsvanloef/palworld-server-docker (включает REST_API_ENABLED=true, потому что авторестарт использует REST API). Образ предупреждает игроков перед перезапуском.",
       "scriptNote": "Включите RESTAPIEnabled=True и задайте надёжный AdminPassword. Установите curl и base64, сохраните файл как /home/palworld/restart.sh и выполните chmod +x."
     },
     "faq": [
       {
         "q": "Почему Palworld со временем потребляет 16–32 ГБ RAM?",
-        "a": "Palworld — сервер на Unreal Engine 5, который держит в памяти открытый мир, активные базы, сетки pathfinding палов и предметы. При долгом аптайме части мира, состояние ИИ баз и симуляция лагерей накапливаются и не освобождаются полностью — это известная утечка памяти Palworld. Официальные требования 1.1 рекомендуют от 16 ГБ RAM; 8 ГБ позволяют только запустить сервер с высоким риском OOM, а 12 ГБ всё ещё ниже официальной рекомендации. Калькулятор складывает базовые 6,5 ГБ, расход на игроков, расход на базы и палов и 2,5–8 ГБ запаса на утечки в зависимости от интервала рестарта."
+        "a": "Palworld — сервер на Unreal Engine 5, который держит в памяти открытый мир, активные базы, сетки pathfinding палов и предметы. При долгом аптайме части мира, состояние ИИ баз и симуляция лагерей накапливаются и не освобождаются полностью — это известная утечка памяти Palworld. Официальные требования рекомендуют от 16 ГБ RAM; 8 ГБ позволяют только запустить сервер с высоким риском OOM. Калькулятор никогда не рекомендует меньше 16 ГБ и складывает базовые 6,5 ГБ, расход на игроков, расход на базы и палов и 2,5–8 ГБ запаса на утечки в зависимости от интервала рестарта."
       },
       {
         "q": "Как часто перезапускать сервер Palworld 24/7?",
@@ -4172,7 +4155,7 @@
       "kenshiRcon": "RCON — пример порта (у Meitou нет порта по умолчанию)",
       "kenshiWebAdmin": "Веб-админка — пример порта (у Meitou нет порта по умолчанию)",
       "zomboidRcon": "Project Zomboid RCON — только для админов (опционально)",
-      "valheimRpc": "Только для модов с RPC (игровой порт + 2)",
+      "valheimRpc": "Только для модов с RPC / crossplay-бэкенда (игровой порт + 2)",
       "vRisingRcon": "RCON - только при Rcon.Enabled=true"
     },
     "ui": {

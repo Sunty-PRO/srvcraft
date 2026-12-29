@@ -110,8 +110,26 @@ const windowsInstallCode = [
 
 const windowsStartBatCode = [
   '@echo off',
-  'cd /d C:\\Servers\\Zomboid',
-  'call StartServer64.bat -servername servertest',
+  'setlocal',
+  'title Project Zomboid Server (servertest)',
+  'cd /d "%~dp0"',
+  '',
+  'rem Java heap: PZwiki sizing is 3 GB base + 500 MB per player (5 GB for 4 players).',
+  'rem Raise both values for more players or mods, keeping 1.5-2 GB RAM free for Windows.',
+  'set "PZ_XMS=5g"',
+  'set "PZ_XMX=5g"',
+  '',
+  'if not exist "jre64\\bin\\java.exe" (',
+  '  echo jre64\\bin\\java.exe not found in %~dp0',
+  '  echo Install the Project Zomboid Dedicated Server files into this folder first ^(Steam app 380870^).',
+  '  pause',
+  '  exit /b 1',
+  ')',
+  '',
+  '".\\jre64\\bin\\java.exe" -Djava.awt.headless=true -Dzomboid.steam=1 -Dzomboid.znetlog=1 -XX:+UseZGC -XX:-CreateCoredumpOnCrash -XX:-OmitStackTraceInFastThrow -Xms%PZ_XMS% -Xmx%PZ_XMX% -Djava.library.path=natives/;natives/win64/;. -cp "java/*;java/;." zombie.network.GameServer -servername servertest -statistic 0 %*',
+  '',
+  'echo.',
+  'echo Server stopped.',
   'pause',
 ].join('\n');
 
@@ -119,11 +137,52 @@ const windowsFirewallCode = [
   'New-NetFirewallRule -DisplayName "Project Zomboid UDP 16261-16262" -Direction Inbound -Protocol UDP -LocalPort 16261-16262 -Action Allow',
 ].join('\n');
 
+const dockerComposeCode = [
+  'services:',
+  '  zomboid:',
+  '    image: docker.io/renegademaster/zomboid-dedicated-server:3.0.0',
+  '    container_name: zomboid',
+  '    restart: unless-stopped',
+  '    ports:',
+  '      - "16261:16261/udp"',
+  '      - "16262:16262/udp"',
+  '    environment:',
+  '      TZ: "UTC"',
+  '      # Server profile and PublicName. Rename servertest.ini and servertest_SandboxVars.lua if you change it.',
+  '      SERVER_NAME: "servertest"',
+  '      ADMIN_USERNAME: "admin"',
+  '      ADMIN_PASSWORD: "change-me-admin"',
+  '      SERVER_PASSWORD: "change-me"',
+  '      PUBLIC_SERVER: "true"',
+  '      MAX_PLAYERS: "4"',
+  '      MAX_RAM: "5120m"',
+  '      DEFAULT_PORT: "16261"',
+  '      UDP_PORT: "16262"',
+  '      PAUSE_ON_EMPTY: "true"',
+  '      # RCON_PORT "0" disables RCON, so TCP 27015 is not published.',
+  '      RCON_PORT: "0"',
+  '      GAME_VERSION: "public"',
+  '      GC_CONFIG: "ZGC"',
+  '    volumes:',
+  '      - ./ZomboidConfig:/home/steam/Zomboid',
+  '      - ./ZomboidDedicatedServer:/home/steam/ZomboidDedicatedServer',
+].join('\n');
+
+const dockerCommandsCode = [
+  'sudo mkdir -p /opt/pz-server/ZomboidConfig/Server /opt/pz-server/ZomboidDedicatedServer',
+  'sudo chown -R 1000:1000 /opt/pz-server/ZomboidConfig /opt/pz-server/ZomboidDedicatedServer',
+  'cd /opt/pz-server',
+  'sudo ufw allow 16261:16262/udp',
+  'docker compose up -d',
+  'docker compose logs -f zomboid',
+  'sudo ss -lunp | grep -E \'16261|16262\'',
+].join('\n');
+
 const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'A Project Zomboid Build 42 dedicated server on Linux is lightweight to install but easy to undersize: the world simulation, zombie population and Workshop mods all compete for Java heap. Build 42 is the current stable branch, while Build 41 is kept as the legacy `-beta legacy41` branch. This guide walks through the RAM formula, installing Steam app `380870` with SteamCMD, editing the heap in `ProjectZomboid64.json`, opening UDP 16261–16262, creating the first admin password and keeping the server running under systemd.',
+      text: 'A Project Zomboid Build 42 dedicated server on Linux is lightweight to install but easy to undersize: the world simulation, zombie population and Workshop mods all compete for Java heap. Build 42 is the current stable branch (Build 42.23 since 14 December 2026, which also removed the public `legacy41` branch). This guide walks through the RAM formula, installing Steam app `380870` with SteamCMD, editing the heap in `ProjectZomboid64.json`, opening UDP 16261–16262, creating the first admin password, running the server under systemd and using the community Docker image.',
     },
     {
       type: 'heading',
@@ -132,12 +191,12 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Plan memory around the player count, modpack weight and zombie population with the same formula as the RAM calculator: **base heap (light 2 GB, medium 4 GB, heavy 6.5 GB) + 0.45 GB per player × zombie multiplier (Normal 1.0, High 1.2, Insane 1.45)**, then round up to the next tier (4, 6, 8, 10, 12, 16, 20, 24, 32 or 48 GB). Add an OS/system buffer outside the heap: 2 GB for heaps below 16 GB and 4 GB at 16 GB or more. Recommended vCPU is 2 up to 6 GB heap, 4 up to 12 GB, 6 up to 24 GB and 8 above that. Keep `-Xmx` below the total VPS RAM so the OOM killer never touches the server.',
+      text: 'Plan memory around the player count, modpack weight and zombie population with the same formula as the RAM calculator: **base heap (light 2 GB, medium 4 GB, heavy 6.5 GB) + 0.45 GB per player × zombie multiplier (Normal 1.0, High 1.2, Insane 1.45)**, but never below PZwiki’s vanilla baseline of **3 GB + 0.5 GB per player (5 GB for 4 players)**, then round up to the next tier (4, 5, 6, 8, 10, 12, 16, 20, 24, 32 or 48 GB). Add an OS/system buffer outside the heap: 2 GB for heaps below 16 GB and 4 GB at 16 GB or more. Recommended vCPU is 2 up to 6 GB heap, 4 up to 12 GB, 6 up to 24 GB and 8 above that. Keep `-Xmx` below the total VPS RAM so the OOM killer never touches the server.',
     },
     {
       type: 'list',
       items: [
-        '4 players, light mods, Normal zombies: 2 GB + 0.45 × 4 × 1.0 = 3.8 GB → 4 GB heap tier + 2 GB OS buffer = 6 GB VPS, `-Xmx4G`, 2 vCPU.',
+        '4 players, light mods, Normal zombies: PZwiki baseline 3 GB + 0.5 × 4 = 5 GB → 5 GB heap tier + 2 GB OS buffer = 7 GB VPS, `-Xmx5G`, 2 vCPU.',
         '10 players, medium mods, Normal zombies: 4 GB + 0.45 × 10 × 1.0 = 8.5 GB → 10 GB heap tier + 2 GB OS buffer = 12 GB VPS, `-Xmx10G`, 4 vCPU.',
         '16 players, heavy mods, High zombies: 6.5 GB + 0.45 × 16 × 1.2 = 15.14 GB → 16 GB heap tier + 4 GB OS buffer = 20 GB VPS, `-Xmx16G`, 6 vCPU.',
         'CPU: the calculator recommends 2 vCPU for heaps up to 6 GB, 4 up to 12 GB, 6 up to 24 GB and 8 above that; zombie count, map streaming and mods benefit from a fast single core more than many slow cores.',
@@ -167,7 +226,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Build 42 is the current stable branch, so the default SteamCMD command above installs it. Build 41 is kept as a legacy branch: append `-beta legacy41` to `app_update 380870 validate` (for example `+app_update 380870 -beta legacy41 validate`) and install it into a separate directory so switching branches never overwrites a production save. Build 42 worlds are not compatible with Build 41 saves.',
+      text: 'Build 42.23 is the current stable branch, so the default SteamCMD command above installs it. The public `legacy41` branch was removed on 14 December 2026 with the 42.23 release. Build 41 survives only as the hidden `legacy41backup` branch with the password `UseAtOwnRisk`; The Indie Stone calls it temporary, unsupported and used at your own risk as a rollback to finish old saves. Stay on Build 42 for a new server, and never install both builds into the same directory because Build 42 worlds are not compatible with Build 41 saves.',
     },
     {
       type: 'callout',
@@ -335,7 +394,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and install app `380870` into `C:\\Servers\\Zomboid`. You can also install Project Zomboid Dedicated Server from the Steam Library > Tools tab and use its `steamapps\\common` folder instead. If the server fails to start with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`, install the Visual C++ Redistributable 2015–2022 x64. Create `servertest.ini` and `SandboxVars.lua` with the [Project Zomboid Config Generator](/en/project-zomboid/server-ini/), then launch the server from `StartServer64.bat`.',
+      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and install app `380870` into `C:\\Servers\\Zomboid` with the command below (`+login anonymous` is required). You can also install Project Zomboid Dedicated Server from the Steam Library > Tools tab and use its `steamapps\\common` folder instead. If the server fails to start with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`, install the Visual C++ Redistributable 2015–2022 x64. Create `servertest.ini` and `servertest_SandboxVars.lua` with the [Project Zomboid Config Generator](/en/project-zomboid/server-ini/) and sandbox generator, then launch the server with the standalone `start_pz.bat` below. It uses the real `java/*;java/;.` classpath and your chosen heap, so you do not need to edit the stock `StartServer64.bat`; set `PZ_XMS` and `PZ_XMX` to the RAM calculator result.',
     },
     {
       type: 'code',
@@ -345,15 +404,15 @@ const content: GuideContent = {
     },
     {
       type: 'code',
-      filename: 'start_server.bat',
+      filename: 'start_pz.bat',
       lang: 'bat',
       code: windowsStartBatCode,
     },
     {
       type: 'callout',
       variant: 'warning',
-      title: 'Windows StartServer64.bat hardcodes -Xms16g -Xmx16g',
-      text: 'The stock `StartServer64.bat` contains `-Xms16g -Xmx16g` in its `java.exe` line. On a host with less than 16 GB RAM (or any calculated heap other than 16 GB) the server will not start until you edit those flags. Replace `-Xms16g -Xmx16g` with your calculated values, for example `-Xms6g -Xmx6g`, and keep the ZGC or G1GC flags from the RAM calculator.',
+      title: 'Do not launch the stock StartServer64.bat unchanged',
+      text: 'The stock `StartServer64.bat` asks for 16 GB of heap in its `java.exe` line, so it fails on hosts with less RAM or with any smaller calculated heap. Use the standalone `start_pz.bat` below (or set the stock heap flags to your calculated value, for example `-Xms5g -Xmx5g` for 4 players), and keep the ZGC or G1GC flags from the RAM calculator. Leave 2–4 GB of RAM free for Windows, as in the RAM formula above.',
     },
     {
       type: 'paragraph',
@@ -387,18 +446,58 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
-      id: 'checklist',
-      text: '9. Deployment checklist',
+      id: 'docker',
+      text: '9. Docker alternative (community image)',
+    },
+    {
+      type: 'paragraph',
+      text: 'Docker is not required, but on a Linux host with Docker Engine and the Compose plugin you can run the same dedicated server with the community image `docker.io/renegademaster/zomboid-dedicated-server:3.0.0` (published 12 December 2026, linux/amd64 only). It is not officially supported by The Indie Stone; the variables and mounts below follow its README and start script, and match the Docker tab of the [Project Zomboid quick start](/en/project-zomboid/guides/zomboid-beginner-quickstart/).',
     },
     {
       type: 'list',
       ordered: true,
       items: [
-        'Estimate memory with base heap (2/4/6.5 GB by modpack) + 0.45 GB × players × zombie multiplier, round up to the calculator tier, add the 2–4 GB OS buffer and set `-Xmx` below the VPS RAM in `ProjectZomboid64.json` (Linux) or `StartServer64.bat` (Windows).',
+        '**Create the host folders** with the commands below. The container runs as user `steam` (uid/gid `1000:1000`), so `ZomboidConfig` and `ZomboidDedicatedServer` must be writable by that user; folder names and mounts must match the Compose file.',
+        '**Save `docker-compose.yml`** in `/opt/pz-server/` and put `servertest.ini` and `servertest_SandboxVars.lua` in `/opt/pz-server/ZomboidConfig/Server/`. Keep `SERVER_NAME: "servertest"`: this image uses the value both as the profile name (file names) and as `PublicName`.',
+        '**Edit the passwords** `ADMIN_PASSWORD` and `SERVER_PASSWORD` in `docker-compose.yml`. In Docker change the join password there, not in `servertest.ini`: on every start the image rewrites `Password`, `PublicName`, `Open`, `MaxPlayers`, `DefaultPort`, `UDPPort`, `Map`, `Mods`, `WorkshopItems`, `PauseEmpty`, `SaveWorldEveryMinutes` and the RCON keys from the environment. `PUBLIC_SERVER` controls the INI `Open` setting, not `Public`.',
+        '**Check heap, version and RCON:** `MAX_RAM: "5120m"` is the Java heap (5 GB fits 4 players without mods; raise it for mods or more players), `GAME_VERSION: "public"` installs the current stable Build 42.23 through SteamCMD at container start, and `RCON_PORT: "0"` disables RCON so TCP 27015 stays unpublished. With RCON disabled the image has no typing console and `docker compose stop` only sends SIGTERM.',
+        '**Open UDP 16261–16262** with `sudo ufw allow 16261:16262/udp` and in your hosting provider’s firewall. Do not publish TCP 27015 unless you enable RCON with a long `RCON_PASSWORD`; keep that port restricted to your admin IP.',
+        '**Start and verify the container:** `cd /opt/pz-server && docker compose up -d`, follow `docker compose logs -f zomboid` until `*** SERVER STARTED ****` and `LuaNet: Initialization [DONE]`, and check the UDP sockets with `sudo ss -lunp | grep -E \'16261|16262\'`. Restarting the container re-runs SteamCMD for the `public` branch, and a newer image release can be pulled by changing the tag and running `docker compose up -d`.',
+        '**Join the game** at the host’s `IP:16261` (or `127.0.0.1:16261` on the Docker host). Admins log in with `ADMIN_USERNAME` and `ADMIN_PASSWORD`; players use `SERVER_PASSWORD`. Saves live on the host in `/opt/pz-server/ZomboidConfig/Saves/Multiplayer/servertest/`.',
+      ],
+    },
+    {
+      type: 'code',
+      filename: 'docker-compose.yml',
+      lang: 'yaml',
+      code: dockerComposeCode,
+    },
+    {
+      type: 'code',
+      filename: 'docker.sh',
+      lang: 'bash',
+      code: dockerCommandsCode,
+    },
+    {
+      type: 'callout',
+      variant: 'warning',
+      title: 'Community image, no interactive console',
+      text: 'The image is maintained by a community member, not The Indie Stone. It has no interactive server console: enable RCON only if you need to send `save` and `quit` commands, and never expose TCP 27015 to the whole internet. Back up `/opt/pz-server/ZomboidConfig/` (configs and saves) and `/opt/pz-server/ZomboidDedicatedServer/` before updating.',
+    },
+    {
+      type: 'heading',
+      id: 'checklist',
+      text: '10. Deployment checklist',
+    },
+    {
+      type: 'list',
+      ordered: true,
+      items: [
+        'Estimate memory with base heap (2/4/6.5 GB by modpack) + 0.45 GB × players × zombie multiplier, never below PZwiki’s 3 GB base plus 500 MB per player (5 GB for 4 players), round up to the calculator tier, add the 2–4 GB OS buffer and set `-Xmx` below the VPS RAM in `ProjectZomboid64.json` (Linux) or `start_pz.bat` / `StartServer64.bat` (Windows).',
         'Install app `380870` into `/home/pzserver/pz-server` with SteamCMD and run it as the `pzserver` user.',
         'Start once in the foreground, create the admin password and stop with `quit`.',
         'Open UDP 16261–16262 in ufw and the provider firewall.',
-        'Create and enable the `zomboid.service` systemd unit for boot start and crash recovery.',
+        'Create and enable the `zomboid.service` systemd unit for boot start and crash recovery, or run the Docker Compose service on a Linux host.',
         'Join with the game client as `admin`, verify the world loads and back up the save and config files.',
       ],
     },
@@ -406,7 +505,7 @@ const content: GuideContent = {
   ru: [
     {
       type: 'paragraph',
-      text: 'Выделенный сервер Project Zomboid Build 42 на Linux прост в установке, но его легко недооценить по памяти: симуляция мира, популяция зомби и моды Workshop делят между собой heap Java. Build 42 — текущая стабильная ветка, а Build 41 остаётся legacy-веткой `-beta legacy41`. В этом руководстве разберём формулу RAM, установку Steam-приложения `380870` через SteamCMD, правку heap в `ProjectZomboid64.json`, открытие UDP 16261–16262, создание первого пароля администратора и запуск сервера через systemd.',
+      text: 'Выделенный сервер Project Zomboid Build 42 на Linux прост в установке, но его легко недооценить по памяти: симуляция мира, популяция зомби и моды Workshop делят между собой heap Java. Build 42 — текущая стабильная ветка (Build 42.23 с 14 декабря 2026 года; тогда же удалили публичную ветку `legacy41`). В этом руководстве разберём формулу RAM, установку Steam-приложения `380870` через SteamCMD, правку heap в `ProjectZomboid64.json`, открытие UDP 16261–16262, создание первого пароля администратора, запуск сервера через systemd и вариант с образом сообщества для Docker.',
     },
     {
       type: 'heading',
@@ -415,12 +514,12 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Планируйте память по числу игроков, тяжести модпака и популяции зомби по той же формуле, что и калькулятор RAM: **базовый heap (лёгкий 2 ГБ, средний 4 ГБ, тяжёлый 6,5 ГБ) + 0,45 ГБ на игрока × множитель зомби (Normal 1.0, High 1.2, Insane 1.45)**, затем округлите вверх до ступени (4, 6, 8, 10, 12, 16, 20, 24, 32 или 48 ГБ). Добавьте буфер ОС вне heap: 2 ГБ при heap меньше 16 ГБ и 4 ГБ при 16 ГБ и выше. Рекомендуемые vCPU: 2 до 6 ГБ heap, 4 до 12 ГБ, 6 до 24 ГБ и 8 выше. Держите `-Xmx` ниже общего объёма RAM VPS, чтобы OOM-killer не трогал сервер.',
+      text: 'Планируйте память по числу игроков, тяжести модпака и популяции зомби по той же формуле, что и калькулятор RAM: **базовый heap (лёгкий 2 ГБ, средний 4 ГБ, тяжёлый 6,5 ГБ) + 0,45 ГБ на игрока × множитель зомби (Normal 1.0, High 1.2, Insane 1.45)**, но не ниже ванильного минимума PZwiki **3 ГБ + 0,5 ГБ на игрока (5 ГБ на 4 игроков)**, затем округлите вверх до ступени (4, 5, 6, 8, 10, 12, 16, 20, 24, 32 или 48 ГБ). Добавьте буфер ОС вне heap: 2 ГБ при heap меньше 16 ГБ и 4 ГБ при 16 ГБ и выше. Рекомендуемые vCPU: 2 до 6 ГБ heap, 4 до 12 ГБ, 6 до 24 ГБ и 8 выше. Держите `-Xmx` ниже общего объёма RAM VPS, чтобы OOM-killer не трогал сервер.',
     },
     {
       type: 'list',
       items: [
-        '4 игрока, лёгкие моды, Normal-зомби: 2 ГБ + 0,45 × 4 × 1.0 = 3,8 ГБ → ступень 4 ГБ heap + 2 ГБ буфер ОС = VPS 6 ГБ, `-Xmx4G`, 2 vCPU.',
+        '4 игрока, лёгкие моды, Normal-зомби: минимум PZwiki 3 ГБ + 0,5 × 4 = 5 ГБ → ступень 5 ГБ heap + 2 ГБ буфер ОС = VPS 7 ГБ, `-Xmx5G`, 2 vCPU.',
         '10 игроков, средние моды, Normal-зомби: 4 ГБ + 0,45 × 10 × 1.0 = 8,5 ГБ → ступень 10 ГБ heap + 2 ГБ буфер ОС = VPS 12 ГБ, `-Xmx10G`, 4 vCPU.',
         '16 игроков, тяжёлые моды, High-зомби: 6,5 ГБ + 0,45 × 16 × 1.2 = 15,14 ГБ → ступень 16 ГБ heap + 4 ГБ буфер ОС = VPS 20 ГБ, `-Xmx16G`, 6 vCPU.',
         'CPU: калькулятор рекомендует 2 vCPU для heap до 6 ГБ, 4 до 12 ГБ, 6 до 24 ГБ и 8 выше; число зомби, потоковая загрузка карты и моды больше зависят от быстрого ядра, чем от множества медленных ядер.',
@@ -450,7 +549,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Build 42 — текущая стабильная ветка, поэтому команда SteamCMD выше устанавливает именно её. Build 41 остаётся legacy-веткой: добавьте `-beta legacy41` к `app_update 380870 validate` (например `+app_update 380870 -beta legacy41 validate`) и устанавливайте её в отдельный каталог, чтобы смена ветки не перезаписала рабочие сохранения. Миры Build 42 несовместимы с сохранениями Build 41.',
+      text: 'Build 42.23 — текущая стабильная ветка, поэтому команда SteamCMD выше устанавливает именно её. Публичную ветку `legacy41` удалили 14 декабря 2026 года вместе с релизом 42.23. Build 41 остался только как скрытая ветка `legacy41backup` с паролем `UseAtOwnRisk`: The Indie Stone называет её временной, без поддержки и используемой на свой риск для отката и завершения старых сохранений. Для нового сервера выбирайте Build 42 и не ставьте обе сборки в один каталог: миры Build 42 несовместимы с сохранениями Build 41.',
     },
     {
       type: 'callout',
@@ -618,7 +717,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и установите app `380870` в `C:\\Servers\\Zomboid`. Также можно установить Project Zomboid Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common`. Если сервер не стартует из-за отсутствия `VCRUNTIME140.dll` или `MSVCP140.dll`, установите Visual C++ Redistributable 2015–2022 x64. Создайте `servertest.ini` и `SandboxVars.lua` в [генераторе конфига Project Zomboid](/ru/project-zomboid/server-ini/), затем запускайте сервер через `StartServer64.bat`.',
+      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и установите app `380870` в `C:\\Servers\\Zomboid` командой ниже (`+login anonymous` обязателен). Также можно установить Project Zomboid Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common`. Если сервер не стартует из-за отсутствия `VCRUNTIME140.dll` или `MSVCP140.dll`, установите Visual C++ Redistributable 2015–2022 x64. Создайте `servertest.ini` и `servertest_SandboxVars.lua` в [генераторе конфига Project Zomboid](/ru/project-zomboid/server-ini/) и генераторе песочницы, затем запускайте сервер отдельным `start_pz.bat` ниже. Он использует реальный classpath `java/*;java/;.` и выбранный heap, поэтому править стандартный `StartServer64.bat` не нужно; задайте `PZ_XMS` и `PZ_XMX` по результату калькулятора RAM.',
     },
     {
       type: 'code',
@@ -628,15 +727,15 @@ const content: GuideContent = {
     },
     {
       type: 'code',
-      filename: 'start_server.bat',
+      filename: 'start_pz.bat',
       lang: 'bat',
       code: windowsStartBatCode,
     },
     {
       type: 'callout',
       variant: 'warning',
-      title: 'В Windows StartServer64.bat зашиты -Xms16g -Xmx16g',
-      text: 'В стандартном `StartServer64.bat` в строке `java.exe` жёстко заданы `-Xms16g -Xmx16g`. На хосте с менее чем 16 ГБ RAM (или с любым рассчитанным heap, отличным от 16 ГБ) сервер не запустится, пока вы не измените эти флаги. Замените `-Xms16g -Xmx16g` на рассчитанные значения, например `-Xms6g -Xmx6g`, и сохраните флаги ZGC или G1GC из калькулятора RAM.',
+      title: 'Не запускайте стандартный StartServer64.bat без изменений',
+      text: 'В стандартном `StartServer64.bat` в строке `java.exe` запрошено 16 ГБ heap, поэтому на хостах с меньшим объёмом RAM или с любым меньшим рассчитанным heap он не запустится. Используйте отдельный `start_pz.bat` ниже (или выставьте в стандартном файле свои значения heap, например `-Xms5g -Xmx5g` для 4 игроков) и сохраните флаги ZGC или G1GC из калькулятора RAM. Оставьте 2–4 ГБ RAM свободными для Windows, как в формуле выше.',
     },
     {
       type: 'paragraph',
@@ -670,18 +769,58 @@ const content: GuideContent = {
     },
     {
       type: 'heading',
-      id: 'checklist',
-      text: '9. Чек-лист развёртывания',
+      id: 'docker',
+      text: '9. Вариант с Docker (образ сообщества)',
+    },
+    {
+      type: 'paragraph',
+      text: 'Docker не обязателен, но на Linux-хосте с Docker Engine и плагином Compose можно запустить тот же выделенный сервер на образе сообщества `docker.io/renegademaster/zomboid-dedicated-server:3.0.0` (опубликован 12 декабря 2026 года, только linux/amd64). Образ не поддерживается The Indie Stone; переменные и точки монтирования ниже взяты из его README и файла запуска и совпадают с вкладкой Docker в [быстром старте Project Zomboid](/ru/project-zomboid/guides/zomboid-beginner-quickstart/).',
     },
     {
       type: 'list',
       ordered: true,
       items: [
-        'Оцените память по формуле базовый heap (2/4/6,5 ГБ по модпаку) + 0,45 ГБ × игроки × множитель зомби, округлите до ступени калькулятора, добавьте буфер ОС 2–4 ГБ и выставьте `-Xmx` ниже объёма RAM VPS в `ProjectZomboid64.json` (Linux) или `StartServer64.bat` (Windows).',
+        '**Создайте папки на хосте** командами ниже. Контейнер работает от пользователя `steam` (uid/gid `1000:1000`), поэтому `ZomboidConfig` и `ZomboidDedicatedServer` должны быть доступны ему на запись; имена папок и монтирование должны совпадать с Compose-файлом.',
+        '**Сохраните `docker-compose.yml`** в `/opt/pz-server/`, а `servertest.ini` и `servertest_SandboxVars.lua` положите в `/opt/pz-server/ZomboidConfig/Server/`. Не меняйте `SERVER_NAME: "servertest"`: образ использует это значение и как имя профиля (имена файлов), и как `PublicName`.',
+        '**Смените пароли** `ADMIN_PASSWORD` и `SERVER_PASSWORD` в `docker-compose.yml`. В Docker пароль для входа меняйте здесь, а не в `servertest.ini`: при каждом старте образ перезаписывает `Password`, `PublicName`, `Open`, `MaxPlayers`, `DefaultPort`, `UDPPort`, `Map`, `Mods`, `WorkshopItems`, `PauseEmpty`, `SaveWorldEveryMinutes` и ключи RCON из переменных окружения. `PUBLIC_SERVER` управляет параметром INI `Open`, а не `Public`.',
+        '**Проверьте heap, версию и RCON:** `MAX_RAM: "5120m"` — это heap Java (5 ГБ хватает на 4 игроков без модов; больше нужно для модов и игроков), `GAME_VERSION: "public"` устанавливает через SteamCMD текущую стабильную сборку Build 42.23 при запуске контейнера, а `RCON_PORT: "0"` отключает RCON, поэтому TCP 27015 не публикуется. Без RCON у образа нет консоли для ввода команд, и `docker compose stop` отправляет только SIGTERM.',
+        '**Откройте UDP 16261–16262** командой `sudo ufw allow 16261:16262/udp` и в файрволе хостинг-провайдера. Не публикуйте TCP 27015, если не включаете RCON с длинным `RCON_PASSWORD`; держите этот порт закрытым для всех, кроме админского IP.',
+        '**Запустите и проверьте контейнер:** `cd /opt/pz-server && docker compose up -d`, смотрите `docker compose logs -f zomboid` до строк `*** SERVER STARTED ****` и `LuaNet: Initialization [DONE]` и проверьте UDP-сокеты командой `sudo ss -lunp | grep -E \'16261|16262\'`. Перезапуск контейнера снова запускает SteamCMD для ветки `public`, а новый релиз образа можно получить сменой тега и командой `docker compose up -d`.',
+        '**Зайдите в игру** по адресу `IP:16261` хоста (или `127.0.0.1:16261` на Docker-хосте). Админ входит с `ADMIN_USERNAME` и `ADMIN_PASSWORD`, игроки — с `SERVER_PASSWORD`. Сохранения лежат на хосте в `/opt/pz-server/ZomboidConfig/Saves/Multiplayer/servertest/`.',
+      ],
+    },
+    {
+      type: 'code',
+      filename: 'docker-compose.yml',
+      lang: 'yaml',
+      code: dockerComposeCode,
+    },
+    {
+      type: 'code',
+      filename: 'docker.sh',
+      lang: 'bash',
+      code: dockerCommandsCode,
+    },
+    {
+      type: 'callout',
+      variant: 'warning',
+      title: 'Образ сообщества, без интерактивной консоли',
+      text: 'Образ поддерживается участником сообщества, а не The Indie Stone. У образа нет интерактивной консоли сервера: включайте RCON, только если нужно отправлять `save` и `quit`, и никогда не открывайте TCP 27015 всему интернету. Перед обновлением сделайте бэкап `/opt/pz-server/ZomboidConfig/` (конфиги и сохранения) и `/opt/pz-server/ZomboidDedicatedServer/`.',
+    },
+    {
+      type: 'heading',
+      id: 'checklist',
+      text: '10. Чек-лист развёртывания',
+    },
+    {
+      type: 'list',
+      ordered: true,
+      items: [
+        'Оцените память по формуле базовый heap (2/4/6,5 ГБ по модпаку) + 0,45 ГБ × игроки × множитель зомби, но не ниже минимума PZwiki 3 ГБ базово плюс 500 МБ на игрока (5 ГБ на 4 игроков), округлите до ступени калькулятора, добавьте буфер ОС 2–4 ГБ и выставьте `-Xmx` ниже объёма RAM VPS в `ProjectZomboid64.json` (Linux) или `start_pz.bat` / `StartServer64.bat` (Windows).',
         'Установите приложение `380870` в `/home/pzserver/pz-server` через SteamCMD и запускайте от пользователя `pzserver`.',
         'Запустите один раз в переднем плане, создайте пароль админа и остановите через `quit`.',
         'Откройте UDP 16261–16262 в ufw и файрволе провайдера.',
-        'Создайте и включите systemd-юнит `zomboid.service` для автозапуска и восстановления после падений.',
+        'Создайте и включите systemd-юнит `zomboid.service` для автозапуска и восстановления после падений или запустите сервис Docker Compose на Linux-хосте.',
         'Подключитесь игровым клиентом как `admin`, проверьте загрузку мира и сделайте бэкап сохранения и конфигов.',
       ],
     },

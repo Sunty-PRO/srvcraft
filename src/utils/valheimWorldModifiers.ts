@@ -170,8 +170,12 @@ export function generateValheimCliFlags(state: ValheimWorldModifiersState): stri
 }
 
 export function generateValheimDockerServerArgs(state: ValheimWorldModifiersState): string {
-  const flags = [...(state.crossplay ? ['-crossplay'] : []), ...buildValheimWorldFlags(state)];
-  return `SERVER_ARGS="${flags.join(' ')}"`;
+  const lines: string[] = [];
+  if (state.crossplay) {
+    lines.push('CROSSPLAY="true"');
+  }
+  lines.push(`SERVER_ARGS="${buildValheimWorldFlags(state).join(' ')}"`);
+  return lines.join('\n');
 }
 
 export function hasValheimWorldOverrides(state: ValheimWorldModifiersState): boolean {

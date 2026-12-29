@@ -3,8 +3,8 @@ import type { GuideContent } from '../guides';
 const adoptiumRepoSetup = [
   'sudo apt update',
   'sudo apt install -y wget apt-transport-https gpg',
-  'wget -qO- https://packages.adoptium.net/artifactory/api/gpg/key/public | sudo gpg --dearmor -o /usr/share/keyrings/adoptium.gpg',
-  'echo "deb [signed-by=/usr/share/keyrings/adoptium.gpg] https://packages.adoptium.net/artifactory/deb $(. /etc/os-release && echo "$VERSION_CODENAME") main" | sudo tee /etc/apt/sources.list.d/adoptium.list',
+  'wget -qO - https://packages.adoptium.net/artifactory/api/gpg/key/public | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/adoptium.gpg > /dev/null',
+  'echo "deb https://packages.adoptium.net/artifactory/deb $(awk -F= \'/^VERSION_CODENAME/{print$2}\' /etc/os-release) main" | sudo tee /etc/apt/sources.list.d/adoptium.list',
   'sudo apt update',
 ].join('\n');
 
@@ -44,7 +44,7 @@ const systemdUnitCode = [
   'User=minecraft',
   'Group=minecraft',
   'WorkingDirectory=/opt/minecraft',
-  'ExecStart=/usr/bin/java -Xms3G -Xmx3G -XX:+AlwaysPreTouch -XX:+DisableExplicitGC -XX:+PerfDisableSharedMem -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1HeapRegionSize=8M -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxTenuringThreshold=1 -XX:SurvivorRatio=32 -XX:+UseCompactObjectHeaders -Dusing.aikars.flags=https://mcflags.emc.gs -Daikars.new.flags=true -jar /opt/minecraft/paper.jar --nogui',
+  'ExecStart=/usr/bin/java -Xms6G -Xmx6G -XX:+AlwaysPreTouch -XX:+DisableExplicitGC -XX:+PerfDisableSharedMem -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1HeapRegionSize=8M -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxTenuringThreshold=1 -XX:SurvivorRatio=32 -XX:+UseCompactObjectHeaders -Dusing.aikars.flags=https://mcflags.emc.gs -Daikars.new.flags=true -jar /opt/minecraft/paper.jar --nogui',
   'Restart=on-failure',
   'RestartSec=10',
   'SuccessExitStatus=143',
@@ -64,9 +64,11 @@ const systemctlCode = [
 ].join('\n');
 
 const dockerComposeCode = [
+  '# PaperMC recommends 6-10 GB RAM even for a small server; lower MEMORY only for tests.',
+  '# Legacy Paper 1.20-1.21.11 (Java 21): use image itzg/minecraft-server:java21 and VERSION "1.21.11".',
   'services:',
   '  minecraft:',
-  '    image: itzg/minecraft-server:latest',
+  '    image: itzg/minecraft-server:java25',
   '    container_name: minecraft',
   '    ports:',
   '      - "25565:25565/tcp"',
@@ -75,13 +77,16 @@ const dockerComposeCode = [
   '      TYPE: "PAPER"',
   '      VERSION: "LATEST"',
   '      SERVER_PORT: "25565"',
-  '      MEMORY: "3G"',
-  '      SERVER_NAME: "SrvCraft Minecraft"',
+  '      MEMORY: "6G"',
+  '      USE_AIKAR_FLAGS: "true"',
+  '      ENABLE_WHITELIST: "true"',
+  '      MOTD: "SrvCraft Minecraft"',
   '      TZ: "UTC"',
   '    volumes:',
   '      - ./data:/data',
   '    restart: unless-stopped',
-  '    stop_grace_period: 30s',
+  '    # itzg STOP_DURATION defaults to 60s; 90s leaves time for the final save.',
+  '    stop_grace_period: 90s',
 ].join('\n');
 
 const dockerStartCode = [
@@ -119,17 +124,58 @@ const verifyCode = [
 ].join('\n');
 
 const windowsInstallCode = [
-  'mkdir C:\\Servers\\Minecraft',
-  '# Install Eclipse Temurin 25 (x64) from adoptium.net for Paper 26.1+ (Temurin 21 for legacy 1.20-1.21.11),',
-  '# never a -headless package. Then verify:',
+  '@echo off',
+  'setlocal',
+  'mkdir C:\\Servers\\Minecraft 2>nul',
+  'where java >nul 2>nul',
+  'if errorlevel 1 (',
+  '  echo Install Eclipse Temurin 25 JRE x64 for Paper 26.1+: https://adoptium.net/temurin/releases/?version=25',
+  '  echo Legacy Paper 1.20-1.21.11 needs Eclipse Temurin 21 instead: https://adoptium.net/temurin/releases/?version=21',
+  '  echo Never install a -headless Java package.',
+  '  exit /b 1',
+  ')',
   'java -version',
-  '# Put paper.jar and eula.txt (eula=true) in C:\\Servers\\Minecraft',
+  'echo Put paper.jar and eula.txt (eula=true) in C:\\Servers\\Minecraft',
 ].join('\n');
 
 const windowsStartBatCode = [
   '@echo off',
+  'setlocal EnableExtensions',
   'cd /d C:\\Servers\\Minecraft',
-  'java -Xms2G -Xmx2G -XX:+UseG1GC -jar paper.jar --nogui',
+  '',
+  'where java >nul 2>nul',
+  'if errorlevel 1 (',
+  '  echo Java was not found in PATH. Install Eclipse Temurin 25 JRE x64: https://adoptium.net/temurin/releases/?version=25',
+  '  echo Then close and reopen this window.',
+  '  pause',
+  '  exit /b 1',
+  ')',
+  '',
+  'set "JAVA_MAJOR="',
+  'for /f "tokens=3" %%V in (\'java -version 2^>^&1 ^| findstr /i "version"\') do if not defined JAVA_MAJOR set "JAVA_MAJOR=%%~V"',
+  'for /f "tokens=1 delims=." %%A in ("%JAVA_MAJOR%") do set "JAVA_MAJOR=%%A"',
+  'if not defined JAVA_MAJOR (',
+  '  echo Could not detect the Java version. Run "java -version" in this window.',
+  '  pause',
+  '  exit /b 1',
+  ')',
+  'if %JAVA_MAJOR% LSS 25 (',
+  '  echo Paper 26.1+ requires Java 25, but this window is using Java %JAVA_MAJOR%.',
+  '  echo Install Eclipse Temurin 25 JRE x64: https://adoptium.net/temurin/releases/?version=25',
+  '  echo Legacy Paper 1.20-1.21.11 needs Java 21: lower this check to 21 and remove -XX:+UseCompactObjectHeaders.',
+  '  pause',
+  '  exit /b 1',
+  ')',
+  '',
+  'if not exist "paper.jar" (',
+  '  echo paper.jar was not found in %cd%. Download Paper from https://papermc.io/downloads/paper',
+  '  pause',
+  '  exit /b 1',
+  ')',
+  '',
+  'REM 6 GB heap fits an 8 GB PC; PaperMC recommends 6-10 GB RAM even for small servers.',
+  'REM Lower -Xms/-Xmx together only for a short test. Legacy Paper 1.20-1.21.11: use Java 21 and remove -XX:+UseCompactObjectHeaders.',
+  'java -Xms6G -Xmx6G -XX:+AlwaysPreTouch -XX:+DisableExplicitGC -XX:+PerfDisableSharedMem -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1HeapRegionSize=8M -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxTenuringThreshold=1 -XX:SurvivorRatio=32 -XX:+UseCompactObjectHeaders -Dusing.aikars.flags=https://mcflags.emc.gs -Daikars.new.flags=true -jar paper.jar --nogui',
   'pause',
 ].join('\n');
 
@@ -241,7 +287,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'A systemd unit restarts the server after crashes, starts it at boot and gives you logs through `journalctl`. Replace `-Xms3G -Xmx3G` with the heap size you chose for your host (recommended RAM minus 1–1.5 GB). The flags below are PaperMC’s current single-profile Aikar G1GC settings for Paper 26.1+ on Java 25, including `-XX:+UseCompactObjectHeaders`; on legacy Paper 1.20–1.21.11 with Java 21, remove only `-XX:+UseCompactObjectHeaders`.',
+      text: 'A systemd unit restarts the server after crashes, starts it at boot and gives you logs through `journalctl`. Replace `-Xms6G -Xmx6G` with the heap size you chose for your host (recommended RAM minus 1–1.5 GB; PaperMC recommends 6–10 GB RAM even for small servers, and lower values are only for tests). The flags below are PaperMC’s current single-profile Aikar G1GC settings for Paper 26.1+ on Java 25, including `-XX:+UseCompactObjectHeaders`; on legacy Paper 1.20–1.21.11 with Java 21, remove only `-XX:+UseCompactObjectHeaders`.',
     },
     {
       type: 'code',
@@ -266,7 +312,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The `itzg/minecraft-server` image downloads Paper on first boot, handles `eula.txt`, maps memory settings and stores the whole server in `/data`. Use it when you prefer repeatable containers and easy image updates. `LATEST` follows the newest Paper build, or pin `VERSION` to a concrete release such as `26.3` for the current Java 25 line, or `1.21.11` for legacy Paper on Java 21, and test plugin updates on a copy before changing it. Keep `SERVER_PORT` and the port mapping aligned with `server-port` in `server.properties` — the internal container port must match `server-port`.',
+      text: 'The `itzg/minecraft-server` image downloads Paper on first boot, handles `eula.txt`, maps memory settings and stores the whole server in `/data`. Use it when you prefer repeatable containers and easy image updates. The `java25` tag bundles Java 25 for Paper 26.1+; for legacy Paper 1.20–1.21.11 use `itzg/minecraft-server:java21`. `LATEST` follows the newest Paper build, or pin `VERSION` to a concrete release such as `26.3` for the current Java 25 line, or `1.21.11` for legacy Paper on Java 21, and test plugin updates on a copy before changing it. `MOTD` sets the message of the day shown in the server list; `SERVER_NAME` is a different property and not the MOTD. `MEMORY: "6G"` matches PaperMC’s 6–10 GB recommendation, and `USE_AIKAR_FLAGS: "true"` enables PaperMC’s current G1GC profile — lower `MEMORY` only for short tests. Keep `SERVER_PORT` and the port mapping aligned with `server-port` in `server.properties` — the internal container port must match `server-port`.',
     },
     {
       type: 'code',
@@ -282,7 +328,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The container creates `./data` with `server.properties`, `world/`, `plugins/` and Paper configuration files. Back up that folder on a schedule and keep it mounted outside the container so `docker compose pull && docker compose up -d` preserves the world. Before archiving `./data`, flush and stop the server cleanly: run `save-all flush` and then `stop` in the server console (or over RCON), wait for the container to exit, and only then create the archive while the server is offline. `stop_grace_period: 30s` gives the JVM time to finish saving.',
+      text: 'The container creates `./data` with `server.properties`, `world/`, `plugins/` and Paper configuration files. Back up that folder on a schedule and keep it mounted outside the container so `docker compose pull && docker compose up -d` preserves the world. Before archiving `./data`, flush and stop the server cleanly: run `save-all flush` and then `stop` in the server console (or over RCON), wait for the container to exit, and only then create the archive while the server is offline. `stop_grace_period: 90s` gives the JVM time to finish saving — itzg’s default `STOP_DURATION` is 60 seconds, so the Docker grace period must be at least that long to avoid SIGKILL during save.',
     },
     {
       type: 'code',
@@ -353,7 +399,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'On Windows, install Eclipse Temurin 25 (Adoptium) x64 for Paper 26.1+ — or Temurin 21 for legacy Paper 1.20–1.21.11 — create `C:\\Servers\\Minecraft`, download the Paper JAR from papermc.io and set `eula=true` in `eula.txt`. Do not install `-headless` Java builds. Run the server from a `.bat` file so the heap flags and working directory stay consistent; use the [Minecraft Startup Script Generator](/en/minecraft/start-script/) and choose the Paper branch and Windows for `start.bat`.',
+      text: 'On Windows, install Eclipse Temurin 25 (Adoptium) x64 for Paper 26.1+ — or Temurin 21 for legacy Paper 1.20–1.21.11 — create `C:\\Servers\\Minecraft`, download the Paper JAR from papermc.io, rename it to `paper.jar` and set `eula=true` in `eula.txt`. Do not install `-headless` Java builds. Run the server from a `.bat` file so the heap flags and working directory stay consistent: the example `start.bat` checks `java -version` (refusing Java below 25), uses a 6 GB heap (fits an 8 GB PC; lower only for tests) and PaperMC’s current Aikar flags including `-XX:+UseCompactObjectHeaders`. For legacy Paper 1.20–1.21.11 on Java 21, lower the version check to 21 and remove `-XX:+UseCompactObjectHeaders`. The [Minecraft Startup Script Generator](/en/minecraft/start-script/) generates the same checks for the Paper branch you pick.',
     },
     {
       type: 'code',
@@ -512,7 +558,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Systemd-юнит перезапускает сервер после падений, стартует его при загрузке и отдаёт логи через `journalctl`. Замените `-Xms3G -Xmx3G` на выбранный размер heap для вашего хоста (рекомендуемая RAM минус 1–1,5 ГБ). Флаги ниже — актуальный единый профиль Aikar G1GC от PaperMC для Paper 26.1+ на Java 25, включая `-XX:+UseCompactObjectHeaders`; на legacy Paper 1.20–1.21.11 с Java 21 удалите только `-XX:+UseCompactObjectHeaders`.',
+      text: 'Systemd-юнит перезапускает сервер после падений, стартует его при загрузке и отдаёт логи через `journalctl`. Замените `-Xms6G -Xmx6G` на выбранный размер heap для вашего хоста (рекомендуемая RAM минус 1–1,5 ГБ; PaperMC рекомендует 6–10 ГБ RAM даже для небольших серверов, а меньшие значения годятся только для тестов). Флаги ниже — актуальный единый профиль Aikar G1GC от PaperMC для Paper 26.1+ на Java 25, включая `-XX:+UseCompactObjectHeaders`; на legacy Paper 1.20–1.21.11 с Java 21 удалите только `-XX:+UseCompactObjectHeaders`.',
     },
     {
       type: 'code',
@@ -537,7 +583,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Образ `itzg/minecraft-server` скачивает Paper при первом запуске, сам создаёт `eula.txt`, применяет настройки памяти и хранит весь сервер в `/data`. Используйте его, если нужны повторяемые контейнеры и простое обновление образа. `LATEST` берёт свежую сборку Paper; можно закрепить `VERSION` на конкретном релизе, например `26.3` для текущей ветки Java 25 или `1.21.11` для legacy Paper на Java 21, и проверять обновления плагинов на копии. Держите `SERVER_PORT` и проброс порта согласованными с `server-port` в `server.properties` — внутренний порт контейнера должен совпадать с `server-port`.',
+      text: 'Образ `itzg/minecraft-server` скачивает Paper при первом запуске, сам создаёт `eula.txt`, применяет настройки памяти и хранит весь сервер в `/data`. Используйте его, если нужны повторяемые контейнеры и простое обновление образа. Тег `java25` содержит Java 25 для Paper 26.1+; для legacy Paper 1.20–1.21.11 используйте `itzg/minecraft-server:java21`. `LATEST` берёт свежую сборку Paper; можно закрепить `VERSION` на конкретном релизе, например `26.3` для текущей ветки Java 25 или `1.21.11` для legacy Paper на Java 21, и проверять обновления плагинов на копии. `MOTD` задаёт сообщение дня в списке серверов; `SERVER_NAME` — другое свойство и не MOTD. `MEMORY: "6G"` соответствует рекомендации PaperMC 6–10 ГБ, а `USE_AIKAR_FLAGS: "true"` включает актуальный профиль G1GC от PaperMC — уменьшайте `MEMORY` только для коротких тестов. Держите `SERVER_PORT` и проброс порта согласованными с `server-port` в `server.properties` — внутренний порт контейнера должен совпадать с `server-port`.',
     },
     {
       type: 'code',
@@ -553,7 +599,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Контейнер создаёт `./data` с `server.properties`, `world/`, `plugins/` и конфигами Paper. Делайте резервные копии этой папки по расписанию и держите её на хосте вне контейнера, чтобы `docker compose pull && docker compose up -d` сохранял мир. Перед архивацией `./data` корректно сохраните и остановите сервер: выполните `save-all flush`, затем `stop` в консоли сервера (или через RCON), дождитесь выхода контейнера и только после этого создавайте архив при остановленном сервере. `stop_grace_period: 30s` даёт JVM время завершить сохранение.',
+      text: 'Контейнер создаёт `./data` с `server.properties`, `world/`, `plugins/` и конфигами Paper. Делайте резервные копии этой папки по расписанию и держите её на хосте вне контейнера, чтобы `docker compose pull && docker compose up -d` сохранял мир. Перед архивацией `./data` корректно сохраните и остановите сервер: выполните `save-all flush`, затем `stop` в консоли сервера (или через RCON), дождитесь выхода контейнера и только после этого создавайте архив при остановленном сервере. `stop_grace_period: 90s` даёт JVM время завершить сохранение — у itzg значение `STOP_DURATION` по умолчанию 60 секунд, поэтому grace period Docker должен быть не меньше, иначе возможен SIGKILL во время сохранения.',
     },
     {
       type: 'code',
@@ -624,7 +670,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'В Windows установите Eclipse Temurin 25 (Adoptium) x64 для Paper 26.1+ — или Temurin 21 для legacy Paper 1.20–1.21.11 — создайте папку `C:\\Servers\\Minecraft`, скачайте JAR Paper с papermc.io и укажите `eula=true` в `eula.txt`. Не устанавливайте `-headless`-сборки Java. Запускайте сервер из `.bat`, чтобы флаги heap и рабочая папка не менялись; используйте [генератор скрипта запуска Minecraft](/ru/minecraft/start-script/), выберите ветку Paper и Windows для `start.bat`.',
+      text: 'В Windows установите Eclipse Temurin 25 (Adoptium) x64 для Paper 26.1+ — или Temurin 21 для legacy Paper 1.20–1.21.11 — создайте папку `C:\\Servers\\Minecraft`, скачайте JAR Paper с papermc.io, переименуйте его в `paper.jar` и укажите `eula=true` в `eula.txt`. Не устанавливайте `-headless`-сборки Java. Запускайте сервер из `.bat`, чтобы флаги heap и рабочая папка не менялись: пример `start.bat` проверяет `java -version` (отказывается запускаться на Java ниже 25), использует heap 6 ГБ (помещается на ПК с 8 ГБ RAM; уменьшайте только для тестов) и актуальные флаги Aikar от PaperMC, включая `-XX:+UseCompactObjectHeaders`. Для legacy Paper 1.20–1.21.11 на Java 21 снизьте проверку версии до 21 и удалите `-XX:+UseCompactObjectHeaders`. [Генератор скрипта запуска Minecraft](/ru/minecraft/start-script/) создаёт такие же проверки для выбранной ветки Paper.',
     },
     {
       type: 'code',

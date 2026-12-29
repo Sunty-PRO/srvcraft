@@ -130,7 +130,7 @@ export function generateValheimStartScript(
     `# Profile: ${players} players | ${MODDING_LABEL[input.modding]} | ${WORLD_LABEL[input.world]}`,
     'export SteamAppId=892970',
     'export SteamGameId=892970',
-    'export LD_LIBRARY_PATH="./linux64:${LD_LIBRARY_PATH:-}"',
+    'export LD_LIBRARY_PATH="./linux64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
     '',
     './valheim_server.x86_64 -nographics -batchmode \\',
     '  -name "SrvCraft Valheim" \\',
@@ -166,19 +166,13 @@ export function generateValheimDockerConfig(
     '      SERVER_PASS: "CHANGE_ME_LONG_PASSWORD"',
     '      SERVER_PORT: "2456"',
     '      SERVER_PUBLIC: "true"',
-  ];
-
-  if (input.crossplay) {
-    lines.push('      SERVER_ARGS: "-crossplay"');
-  }
-
-  lines.push(
+    `      CROSSPLAY: "${input.crossplay ? 'true' : 'false'}"`,
     '    volumes:',
     '      - ./config:/config',
     '      - ./data:/opt/valheim',
     '    restart: unless-stopped',
     '    stop_grace_period: 2m',
-  );
+  ];
 
   return addHashAttribution(lines.join('\n'), toolUrl);
 }

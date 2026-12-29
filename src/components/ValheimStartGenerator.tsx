@@ -30,8 +30,8 @@ type CopyStatus = 'copied' | 'error' | null;
 const OUTPUT_FORMATS: readonly OutputFormat[] = ['linux', 'windows', 'docker'];
 
 const OUTPUT_FILENAMES: Record<OutputFormat, string> = {
-  linux: 'start_server.sh',
-  windows: 'start_server.bat',
+  linux: 'start_my_server.sh',
+  windows: 'start_my_server.bat',
   docker: 'docker-compose.yml',
 };
 

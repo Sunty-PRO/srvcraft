@@ -528,13 +528,12 @@ export default function ValheimUnifiedGenerator({
   }, [config.serverArgs]);
 
   const dockerServerArgs = useMemo(() => {
-    const cleaned = config.serverArgs
+    return config.serverArgs
       .trim()
       .split(/\s+/)
-      .filter((token) => token !== '' && !(config.crossplay && token === '-crossplay'))
+      .filter((token) => token !== '')
       .join(' ');
-    return [config.crossplay ? '-crossplay' : '', cleaned].filter(Boolean).join(' ');
-  }, [config.crossplay, config.serverArgs]);
+  }, [config.serverArgs]);
 
   const dockerConfig: ValheimDockerConfig = useMemo(
     () => ({
@@ -543,6 +542,7 @@ export default function ValheimUnifiedGenerator({
       serverPass: config.password,
       port: config.port,
       serverPublic: config.isPublic,
+      crossplay: config.crossplay,
       serverArgs: dockerServerArgs,
       bepinex: config.bepinex,
       valheimPlus: config.valheimPlus,
@@ -586,8 +586,8 @@ export default function ValheimUnifiedGenerator({
     platform === 'docker'
       ? DOCKER_OUTPUT_FILENAMES[dockerFileTab]
       : platform === 'windows'
-        ? 'start_server.bat'
-        : 'start_server.sh';
+        ? 'start_my_server.bat'
+        : 'start_my_server.sh';
 
   const activeScriptPresetId =
     VALHEIM_QUICK_PRESETS.find(
@@ -614,6 +614,7 @@ export default function ValheimUnifiedGenerator({
     setConfig((previous) => ({
       ...previous,
       isPublic: values.serverPublic ?? previous.isPublic,
+      crossplay: values.crossplay ?? previous.crossplay,
       serverArgs: values.serverArgs ?? previous.serverArgs,
       bepinex: values.bepinex ?? previous.bepinex,
       valheimPlus: values.valheimPlus ?? previous.valheimPlus,

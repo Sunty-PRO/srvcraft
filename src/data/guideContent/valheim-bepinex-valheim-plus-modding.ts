@@ -122,7 +122,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Stop the server, extract the archive outside the game folder and copy the *contents* of the inner `BepInExPack_Valheim/` folder into the directory that contains `valheim_server.x86_64`. Do not copy the outer folder itself. Then launch the server through `start_server_bepinex.sh` instead of `start_server.sh` — starting `valheim_server.x86_64` directly skips the Doorstop environment variables and no mods load.',
+      text: 'Stop the server, extract the archive outside the game folder and copy the *contents* of the inner `BepInExPack_Valheim/` folder into the directory that contains `valheim_server.x86_64`. Do not copy the outer folder itself. Then launch the server through `start_server_bepinex.sh` instead of your own `start_my_server.sh` (or the original `start_server.sh`) — starting `valheim_server.x86_64` directly skips the Doorstop environment variables and no mods load.',
     },
     {
       type: 'code',
@@ -251,7 +251,7 @@ const content: GuideContent = {
       ordered: true,
       items: [
         'Announce a maintenance window and stop the server cleanly so Valheim finishes its final save.',
-        'Back up the entire `worlds_local` directory (or `./config/worlds_local`), `BepInEx/plugins` and `BepInEx/config` with a timestamp.',
+        'Back up the entire `worlds_local` directory (or `./config/worlds_local` in Docker; not `worlds/`, which is the Steam client cloud-saves folder), `BepInEx/plugins` and `BepInEx/config` with a timestamp.',
         'Update the Valheim dedicated server first, then update BepInExPack and each mod to versions the authors mark compatible with the new patch.',
         'Start the server once without players, watch the BepInEx log and join with a clean client to check for missing dependencies or world conversion errors.',
         'If the server crashes or the world fails to load, stop it, restore the backup archive and the previous plugin set — do not keep starting a broken modded world over and over.',
@@ -310,7 +310,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Остановите сервер, распакуйте архив вне папки игры и скопируйте *содержимое* внутренней папки `BepInExPack_Valheim/` в каталог, где лежит `valheim_server.x86_64`. Не копируйте саму внешнюю папку. Затем запускайте сервер через `start_server_bepinex.sh`, а не `start_server.sh` — прямой запуск `valheim_server.x86_64` пропускает переменные окружения Doorstop, и моды не загрузятся.',
+      text: 'Остановите сервер, распакуйте архив вне папки игры и скопируйте *содержимое* внутренней папки `BepInExPack_Valheim/` в каталог, где лежит `valheim_server.x86_64`. Не копируйте саму внешнюю папку. Затем запускайте сервер через `start_server_bepinex.sh`, а не свой `start_my_server.sh` (или оригинальный `start_server.sh`) — прямой запуск `valheim_server.x86_64` пропускает переменные окружения Doorstop, и моды не загрузятся.',
     },
     {
       type: 'code',
@@ -439,7 +439,7 @@ const content: GuideContent = {
       ordered: true,
       items: [
         'Объявите окно обслуживания и остановите сервер корректно, чтобы Valheim успел сделать финальное сохранение.',
-        'Сделайте архив с меткой времени из всей папки `worlds_local` (или `./config/worlds_local`), `BepInEx/plugins` и `BepInEx/config`.',
+        'Сделайте архив с меткой времени из всей папки `worlds_local` (или `./config/worlds_local` в Docker; не `worlds/` — это папка облачных сохранений клиента Steam), `BepInEx/plugins` и `BepInEx/config`.',
         'Сначала обновите выделенный сервер Valheim, затем BepInExPack и каждый мод до версий, которые авторы отметили совместимыми с новым патчем.',
         'Запустите сервер без игроков, следите за логом BepInEx и зайдите чистым клиентом, чтобы проверить отсутствие ошибок зависимостей и конвертации мира.',
         'Если сервер падает или мир не загружается, остановите его, восстановите архив бэкапа и прежний набор плагинов — не запускайте сломанный модовый мир по кругу.',

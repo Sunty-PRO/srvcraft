@@ -194,7 +194,7 @@ export const GUIDES: GuideMeta[] = [
     stage: 1,
     status: 'published',
     readTimeMin: 11,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-29',
     title: {
       en: 'Deploying a Minecraft Paper Server on Linux & Windows (Java 25, systemd, Docker & .bat)',
       ru: 'Запуск сервера Minecraft Paper на Linux и Windows (Java 25, systemd, Docker и .bat)',
@@ -262,7 +262,7 @@ export const GUIDES: GuideMeta[] = [
     stage: 2,
     status: 'published',
     readTimeMin: 12,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-29',
     title: {
       en: 'Paper 26.1+ & 1.20–1.21.11 Server Optimization Without Breaking Farms',
       ru: 'Оптимизация сервера Minecraft Paper 26.1+ и 1.20–1.21.11 без порезки ферм',
@@ -347,14 +347,14 @@ export const GUIDES: GuideMeta[] = [
     stage: 3,
     status: 'published',
     readTimeMin: 12,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-29',
     title: {
       en: 'Customizing Your Minecraft Server: MOTD, HEX Gradients, Whitelist & /tellraw',
       ru: 'Доработка сервера Minecraft: MOTD, HEX-градиенты, Whitelist и объявления /tellraw',
     },
     summary: {
-      en: 'Avoid online-mode UUID traps, apply whitelist.json and ops.json safely, build two-line MOTDs with section-sign codes or MiniMessage, add HEX gradients and send clickable Discord announcements with /tellraw and /title.',
-      ru: 'Избегите ловушек UUID в online-mode, безопасно применяйте whitelist.json и ops.json, соберите двухстрочный MOTD на § или MiniMessage, добавьте HEX-градиенты и кликабельные объявления Discord через /tellraw и /title.',
+      en: 'Avoid online-mode UUID traps, apply whitelist.json and ops.json safely, build two-line MOTDs with MiniMessage HEX gradients and send /tellraw announcements.',
+      ru: 'Избегите ловушек UUID в online-mode, безопасно применяйте whitelist.json и ops.json, соберите MOTD с HEX-градиентами MiniMessage и шлите объявления /tellraw.',
     },
     tag: { en: 'Customize', ru: 'Кастомизация' },
     keywords: [
@@ -505,7 +505,7 @@ export const GUIDES: GuideMeta[] = [
     stage: 1,
     status: 'published',
     readTimeMin: 11,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-29',
     title: {
       en: 'Valheim Dedicated Server Setup on Linux & Windows (SteamCMD, Docker & .bat)',
       ru: 'Запуск сервера Valheim на Linux и Windows (SteamCMD, Docker, .bat и модификаторы)',
@@ -572,7 +572,7 @@ export const GUIDES: GuideMeta[] = [
     stage: 2,
     status: 'published',
     readTimeMin: 11,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-29',
     title: {
       en: 'Valheim Server Administration: Admin Lists, Automated Backups & Crossplay',
       ru: 'Настройка сервера Valheim: права админа, автобэкапы и кроссплей PlayFab',
@@ -625,7 +625,7 @@ export const GUIDES: GuideMeta[] = [
     stage: 3,
     status: 'published',
     readTimeMin: 12,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-29',
     title: {
       en: 'Modding a Valheim Server: BepInEx, Thunderstore & Syncing Configs',
       ru: 'Моды на сервер Valheim: установка BepInEx, Thunderstore и синхронизация конфигов',
@@ -789,14 +789,14 @@ export const GUIDES: GuideMeta[] = [
     stage: 1,
     status: 'published',
     readTimeMin: 11,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-29',
     title: {
       en: 'Installing a Project Zomboid Dedicated Server on Linux & Windows (SteamCMD & .bat)',
       ru: 'Установка выделенного сервера Project Zomboid на Linux и Windows через SteamCMD',
     },
     summary: {
-      en: 'Install a Project Zomboid Build 42 server on Linux and Windows (Build 41 is legacy -beta legacy41): size RAM, run SteamCMD, set -Xmx and open UDP 16261–16262.',
-      ru: 'Установите сервер Project Zomboid Build 42 на Linux и Windows (Build 41 — legacy -beta legacy41): расчёт RAM, SteamCMD, -Xmx и порты UDP 16261–16262.',
+      en: 'Install a Project Zomboid Build 42 server on Linux and Windows: size RAM, run SteamCMD, set -Xmx and open UDP 16261–16262 (legacy41 closed).',
+      ru: 'Установите сервер Project Zomboid Build 42 на Linux и Windows: расчёт RAM, SteamCMD, -Xmx и порты UDP 16261–16262 (ветка legacy41 закрыта).',
     },
     tag: { en: 'Launch', ru: 'Запуск' },
     keywords: [
@@ -821,8 +821,8 @@ export const GUIDES: GuideMeta[] = [
         label: 'PZ Wiki — Dedicated Server',
         url: 'https://pzwiki.net/wiki/Dedicated_server',
         note: {
-          en: 'Official community guide for Build 42 dedicated servers; Build 41 stays on the -beta legacy41 branch.',
-          ru: 'Официальное руководство по выделенному серверу Build 42; Build 41 остаётся в ветке -beta legacy41.',
+          en: 'Official community guide for Build 42 dedicated servers; the public legacy41 branch was removed on 14 December 2026 (temporary hidden legacy41backup uses password UseAtOwnRisk).',
+          ru: 'Официальное руководство по выделенному серверу Build 42; публичную ветку legacy41 закрыли 14 декабря 2026 года (временная скрытая legacy41backup — пароль UseAtOwnRisk).',
         },
       },
       {
@@ -849,7 +849,7 @@ export const GUIDES: GuideMeta[] = [
     stage: 2,
     status: 'published',
     readTimeMin: 12,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-29',
     title: {
       en: 'Project Zomboid servertest.ini & Steam Workshop Mods Setup',
       ru: 'Настройка servertest.ini и модов Steam Workshop в Project Zomboid',
@@ -916,7 +916,7 @@ export const GUIDES: GuideMeta[] = [
     stage: 3,
     status: 'published',
     readTimeMin: 12,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-29',
     title: {
       en: 'Project Zomboid Server Customization: SandboxVars.lua, Admin Commands & RCON',
       ru: 'Доработка сервера Project Zomboid: SandboxVars.lua, админ-команды и RCON',
@@ -1042,8 +1042,8 @@ export const GUIDES: GuideMeta[] = [
         label: 'Palworld — Arguments',
         url: 'https://docs.palworldgame.com/settings-and-operation/arguments/',
         note: {
-          en: 'Launch flags: -port, -publiclobby, optional multithreading flags and PublicPort behavior.',
-          ru: 'Флаги запуска: -port, -publiclobby, опциональные флаги многопоточности и поведение PublicPort.',
+          en: 'Launch flags: -port, -publiclobby, PublicPort behavior, and the official note that leaving multithreading flags unset may improve performance in v1.0+.',
+          ru: 'Флаги запуска: -port, -publiclobby, поведение PublicPort и официальная пометка, что без флагов многопоточности в v1.0+ производительность может быть выше.',
         },
       },
       {
@@ -1066,16 +1066,16 @@ export const GUIDES: GuideMeta[] = [
         label: 'thijsvanloef/palworld-server-docker',
         url: 'https://github.com/thijsvanloef/palworld-server-docker',
         note: {
-          en: 'Docker image used in the quickstart: env variables, volumes, ports and stop_grace_period.',
-          ru: 'Docker-образ из быстрого старта: переменные окружения, тома, порты и stop_grace_period.',
+          en: 'Docker image used in the quickstart: env regenerates PalWorldSettings.ini (DISABLE_GENERATE_SETTINGS=true enables manual INI), volumes, ports and stop_grace_period.',
+          ru: 'Docker-образ из быстрого старта: env перегенерирует PalWorldSettings.ini (DISABLE_GENERATE_SETTINGS=true включает ручной INI), тома, порты и stop_grace_period.',
         },
       },
       {
         label: 'Palworld — v1.1.1 Bug fixes (Steam News)',
         url: 'https://store.steampowered.com/news/app/1623730/view/385784326414927033',
         note: {
-          en: 'Steam announcement of Palworld v1.1.1, 20 December 2026.',
-          ru: 'Анонс Palworld v1.1.1 в Steam от 20 декабря 2026.',
+          en: 'Steam announcement of Palworld v1.1.1, 21 December 2026.',
+          ru: 'Анонс Palworld v1.1.1 в Steam от 21 декабря 2026.',
         },
       },
     ],
@@ -1086,14 +1086,14 @@ export const GUIDES: GuideMeta[] = [
     stage: 1,
     status: 'published',
     readTimeMin: 12,
-    updatedAt: '2026-12-28',
+    updatedAt: '2026-12-29',
     title: {
       en: 'Deploying a Palworld Dedicated Server on Linux & Windows (SteamCMD, Docker & .bat)',
       ru: 'Запуск выделенного сервера Palworld на Linux и Windows через SteamCMD и Docker',
     },
     summary: {
-      en: 'Deploy a Palworld 1.1 server on Linux or Windows with SteamCMD, systemd, Docker or .bat, mods via PalModSettings.ini, backups and ports 8211/27015.',
-      ru: 'Запустите сервер Palworld 1.1 на Linux или Windows через SteamCMD, systemd, Docker или .bat, моды PalModSettings.ini, бэкапы и порты 8211/27015.',
+      en: 'Deploy a Palworld 1.1.1 server on Linux or Windows with SteamCMD, systemd, Docker or .bat, an official helper.sh mount, backups and UDP 8211.',
+      ru: 'Запустите сервер Palworld 1.1.1 на Linux или Windows через SteamCMD, systemd, Docker или .bat, официальный helper.sh, бэкапы и UDP 8211.',
     },
     tag: { en: 'Launch', ru: 'Запуск' },
     keywords: [
@@ -1139,16 +1139,16 @@ export const GUIDES: GuideMeta[] = [
         label: 'thijsvanloef/palworld-server-docker',
         url: 'https://github.com/thijsvanloef/palworld-server-docker',
         note: {
-          en: 'Docker image with SteamCMD updates, environment configuration and backup helpers.',
-          ru: 'Docker-образ с обновлениями через SteamCMD, настройкой через переменные окружения и помощниками для бэкапов.',
+          en: 'Docker image with SteamCMD updates, env config that regenerates PalWorldSettings.ini (DISABLE_GENERATE_SETTINGS=true for manual INI) and backup helpers.',
+          ru: 'Docker-образ с обновлениями через SteamCMD, env-настройкой, перегенерирующей PalWorldSettings.ini (DISABLE_GENERATE_SETTINGS=true для ручного INI), и помощниками для бэкапов.',
         },
       },
       {
         label: 'pocketpairjp/palworld-dedicated-server-docker',
         url: 'https://github.com/pocketpairjp/palworld-dedicated-server-docker',
         note: {
-          en: 'Official Palworld Docker image ghcr.io/pocketpairjp/palserver with sample Compose file.',
-          ru: 'Официальный Docker-образ Palworld ghcr.io/pocketpairjp/palserver с примером Compose.',
+          en: 'Official Palworld Docker image ghcr.io/pocketpairjp/palserver; the sample Compose sets entrypoint /pal/helper.sh and requires mounting helper.sh read-only.',
+          ru: 'Официальный Docker-образ Palworld ghcr.io/pocketpairjp/palserver; пример Compose задаёт entrypoint /pal/helper.sh и требует смонтировать helper.sh только для чтения.',
         },
       },
       {
@@ -1175,14 +1175,14 @@ export const GUIDES: GuideMeta[] = [
     stage: 2,
     status: 'published',
     readTimeMin: 12,
-    updatedAt: '2026-12-28',
+    updatedAt: '2026-12-29',
     title: {
       en: 'PalWorldSettings.ini Guide: Rates, Base Limits & RAM Stability',
       ru: 'Настройка PalWorldSettings.ini: рейты, лимиты баз и стабильность RAM',
     },
     summary: {
-      en: 'Edit PalWorldSettings.ini 1.1 at the right path, keep OptionSettings on one line, set guild bases, building and worker limits and stabilize RAM.',
-      ru: 'Настройте PalWorldSettings.ini 1.1 по нужному пути, держите OptionSettings в одной строке, задайте лимиты баз, построек и рабочих и стабилизируйте RAM.',
+      en: 'Edit PalWorldSettings.ini 1.1.1 at the right path, keep OptionSettings on one line, set guild bases, building and worker limits and stabilize RAM.',
+      ru: 'Настройте PalWorldSettings.ini 1.1.1 по нужному пути, держите OptionSettings в одной строке, задайте лимиты баз, построек и рабочих и стабилизируйте RAM.',
     },
     tag: { en: 'Performance', ru: 'Производительность' },
     keywords: [
@@ -1262,14 +1262,14 @@ export const GUIDES: GuideMeta[] = [
     stage: 3,
     status: 'published',
     readTimeMin: 12,
-    updatedAt: '2026-12-28',
+    updatedAt: '2026-12-29',
     title: {
       en: 'Palworld Server Administration: REST API (RCON Deprecated) & Auto-Restarts',
       ru: 'Администрирование сервера Palworld: REST API (RCON устарел) и авторестарты',
     },
     summary: {
-      en: 'Use the Palworld 1.1 REST API (announce, settings, stop, game-data) behind a firewall, avoid deprecated RCON and automate safe restarts.',
-      ru: 'Используйте REST API Palworld 1.1 (announce, settings, stop, game-data) за файрволом, избегайте устаревшего RCON и настройте безопасные авторестарты.',
+      en: 'Use the Palworld 1.1.1 REST API (announce, settings, stop, game-data) behind a firewall, avoid deprecated RCON and automate safe restarts.',
+      ru: 'Используйте REST API Palworld 1.1.1 (announce, settings, stop, game-data) за файрволом, избегайте устаревшего RCON и настройте безопасные авторестарты.',
     },
     tag: { en: 'Administration', ru: 'Администрирование' },
     keywords: [
@@ -1314,8 +1314,8 @@ export const GUIDES: GuideMeta[] = [
         label: 'Palworld — REST API',
         url: 'https://docs.palworldgame.com/api/rest-api/palwold-rest-api',
         note: {
-          en: 'Official REST API authentication, endpoints and request bodies.',
-          ru: 'Официальная документация REST API: авторизация, методы и тела запросов.',
+          en: 'Official REST API authentication and endpoints; POST /save and /stop require no request body.',
+          ru: 'Официальная документация REST API: авторизация и методы; POST /save и /stop не требуют тела запроса.',
         },
       },
       {
@@ -1438,14 +1438,14 @@ export const GUIDES: GuideMeta[] = [
     stage: 1,
     status: 'published',
     readTimeMin: 12,
-    updatedAt: '2026-12-28',
+    updatedAt: '2026-12-29',
     title: {
       en: 'Deploying a Rust Dedicated Server on Linux & Windows (SteamCMD, systemd & .bat)',
       ru: 'Запуск выделенного сервера Rust на Linux и Windows (SteamCMD, systemd и .bat)',
     },
     summary: {
-      en: 'Deploy a Rust server on Linux and Windows with SteamCMD app 258550, systemd or .bat, WebRCON, 12 GB RAM minimum and ports 28015, 28017, 28016, 28082.',
-      ru: 'Запустите сервер Rust на Linux и Windows: SteamCMD app 258550, systemd или .bat, WebRCON, минимум 12 ГБ RAM и порты 28015, 28017, 28016, 28082.',
+      en: 'Deploy a Rust server on Linux and Windows: SteamCMD app 258550, systemd or .bat, a 12 GB free-RAM minimum for the server process and private WebRCON.',
+      ru: 'Запустите сервер Rust на Linux и Windows: SteamCMD app 258550, systemd или .bat, минимум 12 ГБ свободной RAM для сервера и приватный WebRCON.',
     },
     tag: { en: 'Launch', ru: 'Запуск' },
     keywords: [
@@ -1508,14 +1508,14 @@ export const GUIDES: GuideMeta[] = [
     stage: 2,
     status: 'published',
     readTimeMin: 13,
-    updatedAt: '2026-12-28',
+    updatedAt: '2026-12-29',
     title: {
       en: 'Rust Dedicated Server Config: server.cfg, WebRCON & Wipe Schedule',
       ru: 'Настройка сервера Rust: server.cfg, WebRCON и расписание вайпов',
     },
     summary: {
-      en: 'Manage server/<identity>/cfg/server.cfg, open 28015/udp and 28017/udp, secure WebRCON on TCP 28016, tune decay and plan map vs blueprint wipes.',
-      ru: 'Управляйте server/<identity>/cfg/server.cfg, откройте 28015/udp и 28017/udp, защитите WebRCON на TCP 28016, настройте decay и планируйте вайпы карты и чертежей.',
+      en: 'Manage server/<identity>/cfg/server.cfg, open only 28015/udp and 28017/udp, keep WebRCON TCP 28016 private (localhost/SSH), tune decay and plan wipes.',
+      ru: 'Управляйте server/<identity>/cfg/server.cfg, откройте только 28015/udp и 28017/udp, держите WebRCON 28016 приватным (localhost/SSH), настройте decay и вайпы.',
     },
     tag: { en: 'Config', ru: 'Конфиг' },
     keywords: [

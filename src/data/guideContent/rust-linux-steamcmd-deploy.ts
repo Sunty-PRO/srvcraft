@@ -65,7 +65,9 @@ const ufwCode = [
   "sudo ufw allow OpenSSH",
   "sudo ufw allow 28015/udp comment 'Rust game port'",
   "sudo ufw allow 28017/udp comment 'Rust query port'",
-  "sudo ufw allow from 203.0.113.10 to any port 28016 proto tcp comment 'Rust WebRCON admin IP'",
+  '# Keep 28016/tcp (RCON) closed to the internet; use an SSH tunnel:',
+  '# ssh -N -L 28016:127.0.0.1:28016 user@YOUR_SERVER_IP',
+  "# Optional admin-IP rule instead of a tunnel: sudo ufw allow from 203.0.113.10 to any port 28016 proto tcp comment 'Rust WebRCON admin IP'",
   "# sudo ufw allow 28082/tcp comment 'Rust+ mobile app (optional)'",
   'sudo ufw enable',
   'sudo ufw status numbered',
@@ -120,9 +122,11 @@ const windowsStartBatCode = [
 const windowsFirewallCode = [
   'New-NetFirewallRule -DisplayName "Rust Game UDP 28015" -Direction Inbound -Protocol UDP -LocalPort 28015 -Action Allow',
   'New-NetFirewallRule -DisplayName "Rust Query UDP 28017" -Direction Inbound -Protocol UDP -LocalPort 28017 -Action Allow',
-  'New-NetFirewallRule -DisplayName "Rust WebRCON 28016" -Direction Inbound -Protocol TCP -LocalPort 28016 -RemoteAddress 203.0.113.10 -Action Allow',
+  '# Keep TCP 28016 (RCON) and TCP 28082 (Rust+) closed to the internet. Use an SSH tunnel or VPN for RCON.',
+  '# Optional admin-IP rule instead of a tunnel:',
+  '# New-NetFirewallRule -DisplayName "Rust WebRCON 28016" -Direction Inbound -Protocol TCP -LocalPort 28016 -RemoteAddress 203.0.113.10 -Action Allow',
   '# Optional: only if players use the Rust+ mobile app',
-  'New-NetFirewallRule -DisplayName "Rust+ TCP 28082" -Direction Inbound -Protocol TCP -LocalPort 28082 -Action Allow',
+  '# New-NetFirewallRule -DisplayName "Rust+ TCP 28082" -Direction Inbound -Protocol TCP -LocalPort 28082 -Action Allow',
 ].join('\n');
 
 const content: GuideContent = {
@@ -134,20 +138,20 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'sizing',
-      text: '1. CPU single-thread and RAM sizing',
+      text: '1. Host sizing: RAM requirement and practical CPU guidance',
     },
     {
       type: 'paragraph',
-      text: 'Rust favors fast single-core performance over many slow cores: entity AI, building simulation and much of the server tick run on the main thread, while additional cores help with networking, saving and background work. For RAM, Facepunch’s official minimum is **12 GB free RAM** (6k maps use more) and **15 GB free disk**, with SSD/NVMe highly preferred. Map size, wipe age and player count all push memory higher, so leave 1–2 GB above the server footprint for Linux and disk cache.',
+      text: 'Rust favors fast single-core performance over many slow cores: entity AI, building simulation and much of the server tick run on the main thread, while additional cores help with networking, saving and background work. **CPU guidance in this guide is practical experience, not a Facepunch requirement: Facepunch publishes no official CPU minimum or recommended CPU.** For RAM, Facepunch’s published requirement is **12 GB free (available) RAM** for the server process — 6k maps use more — and **15 GB free disk** (SSD/NVMe highly preferred). That 12 GB is free RAM for Rust, not total host RAM and not a hard 12g Docker cap: the host also needs headroom for Linux and map generation. Map size, wipe age and player count push server memory higher, so keep more than 12 GB free on the host before launch (16 GB+ total host RAM is a practical starting point for a real server).',
     },
     {
       type: 'list',
       items: [
-        'Official minimum: 12 GB free RAM and 15 GB free SSD/NVMe (6k maps and heavy modding need more).',
-        'Small map (`1000–3000`), low population: 12–16 GB RAM, 2–4 fast vCPU.',
-        'Standard map (`3500–4000`): 12–16 GB RAM, 4 vCPU with strong single-core benchmark score.',
-        'Large map (`4000–4500`): 16 GB+ RAM, 4+ vCPU; memory grows as bases and entities accumulate over a monthly wipe.',
-        'Busy 100+ player server: 16–32 GB RAM and a high-frequency CPU; monitor RSS and entity counts after each wipe.',
+        'Published Facepunch minimum: 12 GB free RAM for the server process (6k maps and heavy modding need more) and 15 GB free SSD/NVMe.',
+        'Practical sizing estimates (community guidance, not Facepunch tiers): small map (`1000–3000`), low population: 12–16 GB free RAM for Rust (16 GB+ total host RAM with OS/map-gen headroom), 2–4 fast vCPU.',
+        'Standard map (`3500–4000`): 12–16 GB free RAM for Rust (16–24 GB total host RAM), 4 vCPU with strong single-core benchmark score.',
+        'Large map (`4000–4500`): 16 GB+ free RAM for Rust (24 GB+ total host RAM), 4+ vCPU; memory grows as bases and entities accumulate over a monthly wipe.',
+        'Busy 100+ player server: 16–32 GB free RAM for Rust (32–48 GB total host RAM) and a high-frequency CPU; monitor RSS and entity counts after each wipe.',
         'Disk: plan at least 50 GB SSD/NVMe for a long-running large server with server files, map saves, logs and backups (official baseline is 15 GB free); avoid network storage for saves.',
       ],
     },
@@ -155,7 +159,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Do not downsize RAM based on empty-server usage',
-      text: 'A freshly wiped server can idle below the official baseline, then climb steadily as players build. Do not size below Facepunch’s 12 GB RAM / 15 GB SSD-NVMe minimum: size for late-wipe load and keep 1–2 GB outside the server process so Linux does not kill it during a save or update.',
+      text: 'A freshly wiped server can idle below the official baseline, then climb steadily as players build. Do not size below Facepunch’s 12 GB free-RAM baseline for the server process, and do not turn it into a hard 12g Docker container limit: size for late-wipe load and keep OS + map-generation headroom outside the Rust process so Linux or Docker does not kill it during a save, map generation or update.',
     },
     {
       type: 'heading',
@@ -202,7 +206,7 @@ const content: GuideContent = {
       items: [
         '`+server.worldsize 4000`: map width in metres (valid range `1000–6000`); larger maps use more RAM and CPU for generation and streaming.',
         '`+server.seed 12345`: any value `0–2147483647`; change it when you want a new procedural layout on the next map wipe.',
-        '`+server.queryport 28017`: UDP server-browser query port; it cannot equal `+server.port`. If omitted, Rust defaults to `1 + max(server.port, rcon.port)`.',
+        '`+server.queryport 28017`: UDP server-browser query port; it cannot equal `+server.port`. If omitted, Rust defaults to `1 + max(server.port, rcon.port)`. In Docker with `didstopia/rust-server`, set `RUST_SERVER_QUERYPORT=28017` explicitly — the image README’s query-port example of `28016` conflicts with RCON TCP `28016`.',
         '`+server.identity "srvcraft-rust"`: folder name under `server/` holding saves and `cfg/server.cfg`.',
         '`+rcon.web 1`: enables WebRCON on TCP `28016`; `+rcon.web 0` switches RCON to the legacy protocol rather than disabling it. Protect the port either way.',
         '`+rcon.password`: use a long random value; the same password grants full console access.',
@@ -237,11 +241,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'firewall',
-      text: '5. Open 28015/udp, 28017/udp, 28016/tcp and 28082/tcp safely',
+      text: '5. Firewall: open 28015/udp and 28017/udp, keep RCON private',
     },
     {
       type: 'paragraph',
-      text: 'Rust uses UDP `28015` for game traffic, UDP `28017` for server-browser queries (`+server.queryport`), TCP `28016` for WebRCON and TCP `28082` for the Rust+ mobile app. Open the game and query ports to players, restrict WebRCON to your admin IP (or do not open it and use an SSH tunnel/VPN), and open Rust+ only if players use the companion app. Apply the same rules in the VPS provider firewall. Build targeted UFW, firewalld, iptables, Windows or router rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=rust).',
+      text: 'Rust uses UDP `28015` for game traffic, UDP `28017` for server-browser queries (`+server.queryport`), TCP `28016` for WebRCON and TCP `28082` for the Rust+ mobile app. Open only the game and query UDP ports to players. Keep WebRCON closed to the internet by default: use an SSH tunnel (`ssh -N -L 28016:127.0.0.1:28016 user@YOUR_SERVER_IP`) or a VPN, and only optionally allow a single admin IP instead. Open Rust+ TCP `28082` only if players use the companion app. Apply the same rules in the VPS provider firewall. Build targeted UFW, firewalld, iptables, Windows or router rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=rust).',
     },
     {
       type: 'code',
@@ -253,7 +257,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'WebRCON is full server control',
-      text: 'Anyone with `+rcon.password` can run `quit`, `restart`, `ban`, item spawns and `server.writecfg`. Never open `28016/tcp` to `0.0.0.0/0`, never reuse the RCON password elsewhere and replace `203.0.113.10` in the ufw rule with your real admin IP.',
+      text: 'Anyone with `+rcon.password` can run `quit`, `restart`, `ban`, item spawns and `server.writecfg`. Never open `28016/tcp` to `0.0.0.0/0`, never reuse the RCON password elsewhere, and only if you choose the optional admin-IP allowlist instead of an SSH tunnel, replace `203.0.113.10` in the commented ufw rule with your real admin IP.',
     },
     {
       type: 'toolCard',
@@ -328,7 +332,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Open UDP 28015 and UDP 28017 for game and query traffic, TCP 28016 for WebRCON (admin IP only) and optionally TCP 28082 for the Rust+ mobile app in Windows Defender Firewall with PowerShell (run as Administrator), then generate router or provider rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=rust).',
+      text: 'Open only UDP 28015 and UDP 28017 for game and query traffic in Windows Defender Firewall with PowerShell (run as Administrator). Keep WebRCON TCP 28016 closed to the internet by default (use an SSH tunnel or VPN; the admin-IP rule is commented out as an optional alternative) and open Rust+ TCP 28082 only if players use the mobile app. Then generate router or provider rules in the [Firewall & Port Forwarding Generator](/en/tools/firewall-port-generator/?game=rust).',
     },
     {
       type: 'code',
@@ -352,7 +356,7 @@ const content: GuideContent = {
       ordered: true,
       items: [
         'Confirm `RustDedicated` is running under the `rustserver` user and the service is enabled at boot.',
-        'Check that UDP `28015`, UDP `28017`, TCP `28016` and optional TCP `28082` are listening; verify the game port from an external client.',
+        'Check that UDP `28015` and UDP `28017` are listening; TCP `28016` (RCON) may also listen locally but must stay closed in the firewall, and optional TCP `28082` only if Rust+ is used. Verify the game port from an external client.',
         'Connect with your WebRCON tool using `+rcon.web 1` and run a harmless command such as `server.info`.',
         'Join from the Rust client with the hostname search or direct connect and test a save with `server.save` from RCON.',
         'Verify `server/<identity>/cfg/server.cfg` exists and `server.readcfg` reports no errors.',
@@ -368,20 +372,20 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'sizing',
-      text: '1. Производительность одного ядра CPU и расчёт RAM',
+      text: '1. Подбор хоста: требование к RAM и практические рекомендации по CPU',
     },
     {
       type: 'paragraph',
-      text: 'Rust предпочитает высокую скорость одного ядра, а не много медленных ядер: ИИ сущностей, симуляция построек и значительная часть тика сервера идут в главном потоке, а остальные ядра помогают с сетью, сохранением и фоновыми задачами. По RAM официальный минимум Facepunch — **12 ГБ свободной RAM** (для карт 6000 нужно больше) и **15 ГБ свободного диска**, при этом SSD/NVMe настоятельно рекомендуется. Размер карты, возраст вайпа и число игроков дополнительно повышают расход памяти, поэтому оставляйте 1–2 ГБ сверху для Linux и дискового кэша.',
+      text: 'Rust предпочитает высокую скорость одного ядра, а не много медленных ядер: ИИ сущностей, симуляция построек и значительная часть тика сервера идут в главном потоке, а остальные ядра помогают с сетью, сохранением и фоновыми задачами. **Рекомендации по CPU в этом руководстве — практический опыт, а не требование Facepunch: официальных минимальных или рекомендуемых требований к CPU Facepunch не публикует.** По RAM официальное требование Facepunch — **12 ГБ свободной (доступной) RAM** для процесса сервера (картам 6000 нужно больше) и **15 ГБ свободного диска** (SSD/NVMe настоятельно рекомендуется). Эти 12 ГБ — свободная память для Rust, а не общий объём RAM хоста и не жёсткий лимит Docker `12g`: хосту также нужен запас для Linux и генерации карты. Размер карты, возраст вайпа и число игроков дополнительно повышают расход памяти, поэтому до запуска держите на хосте больше 12 ГБ свободной RAM (на практике минимум 16 ГБ+ общего объёма RAM для реального сервера).',
     },
     {
       type: 'list',
       items: [
-        'Официальный минимум: 12 ГБ свободной RAM и 15 ГБ свободного SSD/NVMe (карты 6000 и тяжёлые моды требуют больше).',
-        'Маленькая карта (`1000–3000`), низкий онлайн: 12–16 ГБ RAM, 2–4 быстрых vCPU.',
-        'Стандартная карта (`3500–4000`): 12–16 ГБ RAM, 4 vCPU с высоким результатом одноядерного теста.',
-        'Большая карта (`4000–4500`): 16+ ГБ RAM, 4+ vCPU; память растёт по мере накопления баз и сущностей за месячный вайп.',
-        'Нагруженный сервер на 100+ игроков: 16–32 ГБ RAM и высокочастотный CPU; следите за RSS и числом сущностей после каждого вайпа.',
+        'Опубликованный минимум Facepunch: 12 ГБ свободной RAM для процесса сервера (карты 6000 и тяжёлые моды требуют больше) и 15 ГБ свободного SSD/NVMe.',
+        'Практические оценки (опыт сообщества, а не тарифы Facepunch): маленькая карта (`1000–3000`), низкий онлайн — 12–16 ГБ свободной RAM для Rust (16+ ГБ общего объёма RAM хоста с запасом для ОС и генерации карты), 2–4 быстрых vCPU.',
+        'Стандартная карта (`3500–4000`): 12–16 ГБ свободной RAM для Rust (16–24 ГБ общего объёма RAM хоста), 4 vCPU с высоким результатом одноядерного теста.',
+        'Большая карта (`4000–4500`): 16+ ГБ свободной RAM для Rust (24+ ГБ общего объёма RAM хоста), 4+ vCPU; память растёт по мере накопления баз и сущностей за месячный вайп.',
+        'Нагруженный сервер на 100+ игроков: 16–32 ГБ свободной RAM для Rust (32–48 ГБ общего объёма RAM хоста) и высокочастотный CPU; следите за RSS и числом сущностей после каждого вайпа.',
         'Диск: планируйте минимум 50 ГБ SSD/NVMe под долгоживущий большой сервер с файлами, сохранениями карты, логами и бэкапами (официальный минимум — 15 ГБ свободно); не храните сохранения на сетевом диске.',
       ],
     },
@@ -389,7 +393,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Не уменьшайте RAM по потреблению пустого сервера',
-      text: 'Только что вайпнутый сервер может простаивать ниже официального минимума, а затем потребление стабильно растёт по мере застройки. Не опускайтесь ниже минимума Facepunch 12 ГБ RAM / 15 ГБ SSD-NVMe: рассчитывайте память под конец вайпа и оставляйте 1–2 ГБ вне процесса сервера, чтобы Linux не убил его во время сохранения или обновления.',
+      text: 'Только что вайпнутый сервер может простаивать ниже официального минимума, а затем потребление стабильно растёт по мере застройки. Не опускайтесь ниже базовых 12 ГБ свободной RAM для процесса сервера по Facepunch и не превращайте их в жёсткий лимит Docker `12g`: рассчитывайте память под конец вайпа и оставляйте запас для ОС и генерации карты вне процесса Rust, чтобы Linux или Docker не убил его во время сохранения, генерации карты или обновления.',
     },
     {
       type: 'heading',
@@ -436,7 +440,7 @@ const content: GuideContent = {
       items: [
         '`+server.worldsize 4000`: ширина карты в метрах (диапазон `1000–6000`); большие карты потребляют больше RAM и CPU при генерации и стриминге.',
         '`+server.seed 12345`: любое значение `0–2147483647`; меняйте при желании получить новую процедурную карту после следующего вайпа.',
-        '`+server.queryport 28017`: UDP-порт запросов из браузера серверов; не может совпадать с `+server.port`. Если не задан, Rust использует `1 + max(server.port, rcon.port)`.',
+        '`+server.queryport 28017`: UDP-порт запросов из браузера серверов; не может совпадать с `+server.port`. Если не задан, Rust использует `1 + max(server.port, rcon.port)`. В Docker с `didstopia/rust-server` задавайте `RUST_SERVER_QUERYPORT=28017` явно — пример query-порта `28016` в README образа конфликтует с RCON TCP `28016`.',
         '`+server.identity "srvcraft-rust"`: имя папки в `server/` с сохранениями и `cfg/server.cfg`.',
         '`+rcon.web 1`: включает WebRCON на TCP `28016`; `+rcon.web 0` переключает RCON на legacy-протокол, а не отключает его. Всё равно защищайте порт.',
         '`+rcon.password`: длинный случайный пароль; он даёт полный доступ к консоли.',
@@ -471,11 +475,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'firewall',
-      text: '5. Безопасно открываем 28015/udp, 28017/udp, 28016/tcp и 28082/tcp',
+      text: '5. Файрвол: открываем 28015/udp и 28017/udp, RCON держим закрытым',
     },
     {
       type: 'paragraph',
-      text: 'Rust использует UDP `28015` для игрового трафика, UDP `28017` для запросов из браузера серверов (`+server.queryport`), TCP `28016` для WebRCON и TCP `28082` для мобильного приложения Rust+. Открывайте игровой и query-порты игрокам, ограничивайте WebRCON своим админским IP (или не открывайте и используйте SSH-туннель/VPN), а Rust+ открывайте только если игроки пользуются приложением. Продублируйте правила в файрволе VPS-провайдера. Соберите точечные правила для UFW, firewalld, iptables, Windows или роутера в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=rust).',
+      text: 'Rust использует UDP `28015` для игрового трафика, UDP `28017` для запросов из браузера серверов (`+server.queryport`), TCP `28016` для WebRCON и TCP `28082` для мобильного приложения Rust+. Открывайте игрокам только игровой и query-порты UDP. WebRCON по умолчанию держите закрытым из интернета: используйте SSH-туннель (`ssh -N -L 28016:127.0.0.1:28016 user@YOUR_SERVER_IP`) или VPN, а правило только для одного админского IP включайте лишь при необходимости. Открывайте Rust+ TCP `28082` только если игроки пользуются приложением. Продублируйте правила в файрволе VPS-провайдера. Соберите точечные правила для UFW, firewalld, iptables, Windows или роутера в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=rust).',
     },
     {
       type: 'code',
@@ -487,7 +491,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'WebRCON — это полный контроль над сервером',
-      text: 'Любой с `+rcon.password` может выполнять `quit`, `restart`, `ban`, спавн предметов и `server.writecfg`. Никогда не открывайте `28016/tcp` для `0.0.0.0/0`, не переиспользуйте пароль RCON и замените `203.0.113.10` в правиле ufw на свой реальный админский IP.',
+      text: 'Любой с `+rcon.password` может выполнять `quit`, `restart`, `ban`, спавн предметов и `server.writecfg`. Никогда не открывайте `28016/tcp` для `0.0.0.0/0`, не переиспользуйте пароль RCON и только если выбран необязательный список админских IP вместо SSH-туннеля, замените `203.0.113.10` в закомментированном правиле ufw на свой реальный админский IP.',
     },
     {
       type: 'toolCard',
@@ -562,7 +566,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Откройте UDP 28015 и UDP 28017 для игрового трафика и запросов, TCP 28016 для WebRCON (только админский IP) и при необходимости TCP 28082 для мобильного приложения Rust+ в брандмауэре Windows Defender через PowerShell (от имени администратора), а правила для роутера или провайдера соберите в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=rust).',
+      text: 'Откройте в брандмауэре Windows Defender через PowerShell (от имени администратора) только UDP 28015 и UDP 28017 для игрового трафика и запросов. WebRCON TCP 28016 по умолчанию держите закрытым из интернета (используйте SSH-туннель или VPN; правило для админского IP закомментировано как необязательная альтернатива), а Rust+ TCP 28082 открывайте только если игроки пользуются мобильным приложением. Затем соберите правила для роутера или провайдера в [генераторе правил фаервола](/ru/tools/firewall-port-generator/?game=rust).',
     },
     {
       type: 'code',
@@ -586,7 +590,7 @@ const content: GuideContent = {
       ordered: true,
       items: [
         'Убедитесь, что `RustDedicated` запущен от пользователя `rustserver`, а сервис включён в автозагрузку.',
-        'Проверьте прослушивание UDP `28015`, UDP `28017`, TCP `28016` и опционального TCP `28082`; доступность игрового порта проверьте с внешнего клиента.',
+        'Проверьте прослушивание UDP `28015` и UDP `28017`; TCP `28016` (RCON) тоже может слушаться локально, но должен оставаться закрытым в файрволе, а опциональный TCP `28082` — только если используется Rust+. Доступность игрового порта проверьте с внешнего клиента.',
         'Подключитесь WebRCON-инструментом с `+rcon.web 1` и выполните безопасную команду вроде `server.info`.',
         'Зайдите клиентом Rust через поиск по hostname или прямое подключение и проверьте сохранение командой `server.save` через RCON.',
         'Убедитесь, что `server/<identity>/cfg/server.cfg` существует и `server.readcfg` не выдаёт ошибок.',

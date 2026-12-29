@@ -277,9 +277,8 @@ export function generateLinuxScript(cfg: ValheimConfig, toolUrl?: string): strin
     '',
     '# Valheim Dedicated Server start script',
     '',
-    'export templdpath=$LD_LIBRARY_PATH',
-    'export LD_LIBRARY_PATH=./linux64:$LD_LIBRARY_PATH',
     'export SteamAppId=892970',
+    'export LD_LIBRARY_PATH="./linux64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
     '',
     './valheim_server.x86_64 \\',
   ];
@@ -306,10 +305,8 @@ export function generateWindowsScript(cfg: ValheimConfig, toolUrl?: string): str
     '@echo off',
     'rem Valheim Dedicated Server start script',
     'set SteamAppId=892970',
-    'set templdpath=%LD_LIBRARY_PATH%',
-    'set LD_LIBRARY_PATH=.;%LD_LIBRARY_PATH%',
     '',
-    `valheim_server ${args.join(' ')}`,
+    `valheim_server.exe ${args.join(' ')}`,
     '',
     'pause',
     '',
@@ -320,13 +317,17 @@ export function generateWindowsScript(cfg: ValheimConfig, toolUrl?: string): str
 
 export function generateDockerCompose(cfg: ValheimConfig, toolUrl?: string): string {
   const port = clampNumber(cfg.port, VALHEIM_CONFIG_DEFAULTS.port, 1, 65535);
-  const serverArgs = [...buildValheimModifierFlags(cfg), ...buildBackupFlags(cfg)].join(' ');
+  const serverArgs = [
+    ...buildValheimModifierFlags(cfg).filter((flag) => flag !== '-crossplay'),
+    ...buildBackupFlags(cfg),
+  ].join(' ');
   const environment: Array<[string, string]> = [
     ['SERVER_NAME', cfg.serverName],
     ['WORLD_NAME', cfg.worldName],
     ['SERVER_PASS', cfg.password],
     ['SERVER_PORT', String(port)],
     ['SERVER_PUBLIC', cfg.isPublic ? 'true' : 'false'],
+    ['CROSSPLAY', cfg.crossplay ? 'true' : 'false'],
     ['SERVER_ARGS', serverArgs],
   ];
 

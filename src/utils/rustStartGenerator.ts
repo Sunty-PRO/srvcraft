@@ -71,7 +71,9 @@ export const RUST_START_DEFAULTS: RustStartConfig = {
   steamcmdPathLinux: '/usr/games/steamcmd',
   steamcmdPathWindows: 'C:\\steamcmd\\steamcmd.exe',
   exportLdLibraryPath: false,
-  memoryLimit: '12g',
+  // Empty = no hard container memory cap. Facepunch's 12 GB is free RAM for the server process,
+  // not a host total or a 12g container cap; the host needs OS and map-generation headroom.
+  memoryLimit: '',
 };
 
 export type RustStartPresetId =
@@ -389,6 +391,9 @@ export function generateLinuxStartScript(
     `STEAMCMD=${quoteSh(cfg.steamcmdPathLinux)}`,
     '',
     'cd "$INSTALL_DIR"',
+    '',
+    `# Ports: UDP ${cfg.port} (game), UDP ${cfg.queryport} (query), TCP ${cfg.rconPort} (RCON - keep closed to the internet; use localhost or an SSH tunnel), TCP ${cfg.appPort} (Rust+, optional).`,
+    '# Replace the RCON password with a long random value; anyone with it has full server control.',
   ];
 
   if (cfg.exportLdLibraryPath) {
@@ -454,6 +459,9 @@ export function generateWindowsStartScript(
     `set "STEAMCMD=${escapeBatSetValue(cfg.steamcmdPathWindows)}"`,
     '',
     'cd /d "%INSTALL_DIR%"',
+    '',
+    `rem Ports: UDP ${cfg.port} (game), UDP ${cfg.queryport} (query), TCP ${cfg.rconPort} (RCON - keep closed to the internet; use localhost or an SSH tunnel), TCP ${cfg.appPort} (Rust+, optional).`,
+    'rem Replace the RCON password with a long random value; anyone with it has full server control.',
   ];
 
   if (cfg.autoRestart) {
@@ -531,15 +539,17 @@ export function generateUfwHint(rawConfig: RustStartConfig): string {
   const cfg = normalizeConfig(rawConfig);
   return [
     `sudo ufw allow ${cfg.port}/udp && sudo ufw allow ${cfg.queryport}/udp`,
-    `sudo ufw allow from <ADMIN_IP> to any port ${cfg.rconPort} proto tcp  # WebRCON: admin IP, VPN or SSH tunnel only`,
+    `# Keep RCON (TCP ${cfg.rconPort}) closed to the internet; use an SSH tunnel:`,
+    `# ssh -N -L ${cfg.rconPort}:127.0.0.1:${cfg.rconPort} user@YOUR_SERVER_IP`,
+    `# Optional admin-IP rule instead of a tunnel: sudo ufw allow from <ADMIN_IP> to any port ${cfg.rconPort} proto tcp`,
     `# sudo ufw allow ${cfg.appPort}/tcp  # Uncomment only if players use the Rust+ mobile app`,
   ].join('\n');
 }
 
-function sanitizeMemoryLimit(value: string | undefined): string {
+function sanitizeMemoryLimit(value: string | undefined): string | null {
   const trimmed = cleanLine(value ?? '').toLowerCase();
-  if (trimmed === '') return '12g';
-  return /^\d+(?:\.\d+)?[kmg]?$/.test(trimmed) ? trimmed : '12g';
+  if (trimmed === '') return null;
+  return /^\d+(?:\.\d+)?[kmg]?$/.test(trimmed) ? trimmed : null;
 }
 
 function quoteYaml(value: string): string {
@@ -569,13 +579,18 @@ export function generateDockerCompose(
     '    image: didstopia/rust-server:latest',
     '    container_name: rust-server',
     '    restart: unless-stopped',
+    '    stop_grace_period: 120s',
     '    ports:',
     `      - "${cfg.port}:${cfg.port}/udp"`,
     `      - "${cfg.queryport}:${cfg.queryport}/udp"`,
-    `      - "${cfg.rconPort}:${cfg.rconPort}/tcp"`,
-    `      - "${cfg.appPort}:${cfg.appPort}/tcp"`,
+    '      # RCON stays on host localhost only; reach it through an SSH tunnel, never publish it publicly.',
+    `      - "127.0.0.1:${cfg.rconPort}:${cfg.rconPort}/tcp"`,
+    '      # Rust+ mobile app is optional; uncomment only if players use it:',
+    `      # - "${cfg.appPort}:${cfg.appPort}/tcp"`,
     '    environment:',
     '      # Variable names follow the didstopia/rust-server README.',
+    '      # Query port is set explicitly: the README lists 28016 as its query-port default/example,',
+    '      # which conflicts with RCON TCP 28016; 28017 avoids the clash (Rust default: 1 + max(port, rcon.port)).',
     '      # WARNING: autoUpdate (RUST_START_MODE=0) runs +app_update 258550 validate and overwrites Oxide/Carbon to vanilla.',
     `      RUST_SERVER_NAME: ${quoteYaml(cfg.hostname)}`,
     `      RUST_SERVER_IDENTITY: ${quoteYaml(cfg.identity)}`,
@@ -590,15 +605,31 @@ export function generateDockerCompose(
     `      RUST_RCON_PASSWORD: ${quoteYaml(cfg.rconPassword)}`,
     `      RUST_APP_PORT: "${cfg.appPort}"`,
     `      RUST_SERVER_STARTUP_ARGUMENTS: ${quoteYaml(startupArgs)}`,
+    `      RUST_UPDATE_CHECKING: "0"`,
     `      RUST_START_MODE: "${cfg.autoUpdate ? '0' : '2'}"`,
     '    volumes:',
     '      - ./rust:/steamcmd/rust',
-    '    deploy:',
-    '      resources:',
-    '        limits:',
-    `          memory: "${memoryLimit}"`,
-    '',
   ];
+
+  if (memoryLimit !== null) {
+    lines.push(
+      '    # Optional hard container memory cap from the generator.',
+      "    # Facepunch's 12 GB is free RAM for the server process, not total host RAM:",
+      '    # leave OS and map-generation headroom on the host above this cap.',
+      '    deploy:',
+      '      resources:',
+      '        limits:',
+      `          memory: "${memoryLimit}"`,
+    );
+  } else {
+    lines.push(
+      '    # No hard container memory cap is set by default.',
+      "    # Facepunch's minimum is 12 GB FREE/available RAM for the server process (6k maps need more);",
+      '    # the host also needs headroom for the OS and map generation.',
+      '    # Do not add a hard "12g" cap blindly: only set deploy.resources.limits.memory with host headroom.',
+    );
+  }
+  lines.push('');
 
   return addHashAttribution(lines.join('\n'), toolUrl);
 }

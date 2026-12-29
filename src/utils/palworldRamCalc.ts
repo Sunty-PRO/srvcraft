@@ -123,10 +123,11 @@ export function generatePalworldDockerEnv(
     buildAttributionLine('#', toolUrl),
     '# thijsvanloef/palworld-server-docker anti-leak auto-restart',
     `# Recommended host: ${recommendedRamGb} GB RAM | restart every ${hours} hours | add 8 GB swap`,
+    'REST_API_ENABLED=true',
     'AUTO_REBOOT_ENABLED=true',
     `AUTO_REBOOT_CRON_EXPRESSION="${cron}"`,
     'AUTO_REBOOT_WARN_MINUTES=5',
-    '# Optional: MULTITHREADING=true — test on v1.0+ before enabling; leaving it off may perform better.',
+    '# AUTO_REBOOT uses the REST API in palworld-server-docker; RCON is deprecated.',
   ].join('\n');
 }
 
@@ -181,7 +182,7 @@ export function calculatePalworldRam(
     players * PER_PLAYER_RAM_GB +
     bases * (palsPerBase / 15) * BASE_PAL_RAM_GB +
     LEAK_HEADROOM_GB[cadence];
-  const minimumRamGb = players >= 6 ? 16 : 12;
+  const minimumRamGb = 16;
   const recommendedRamGb = Math.max(snapRamGb(rawRamGb), minimumRamGb);
 
   const vcpuTier: PalworldVcpuTier =

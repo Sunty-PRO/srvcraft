@@ -425,12 +425,6 @@ export default function PalworldRamCalculator({
             <p className="rounded-lg border border-white/[0.10] bg-[#16181d] px-3 py-2 text-xs leading-relaxed text-gray-400 sm:col-span-2">
               {t.results.swapNote}
             </p>
-
-            {specs.recommendedRamGb < 16 && (
-              <p className="rounded-lg border border-amber-400/30 bg-amber-400/[0.06] px-3 py-2 text-xs leading-relaxed text-amber-100 sm:col-span-2">
-                {t.results.officialRamNote}
-              </p>
-            )}
           </div>
 
           <div

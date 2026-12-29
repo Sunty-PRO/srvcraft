@@ -2,7 +2,7 @@ import type { GuideContent } from '../guides';
 
 const iniCode = [
   '[/Script/Pal.PalGameWorldSettings]',
-  'OptionSettings=(AdminPassword="CHANGE_ME_LONG_ADMIN_PASSWORD",ServerName="SrvCraft Palworld",ServerPlayerMaxNum=16,PublicPort=8211,RESTAPIEnabled=True,RESTAPIPort=8212,RCONEnabled=False,RCONPort=25575)',
+  'OptionSettings=(AdminPassword="CHANGE_ME_LONG_ADMIN_PASSWORD",ServerName="SrvCraft Palworld",ServerPlayerMaxNum=16,PublicPort=8211,RESTAPIEnabled=True,RESTAPIPort=8212,RCONEnabled=False)',
 ].join('\n');
 
 const lineCheckCode = [
@@ -32,10 +32,11 @@ const dockerPortsCode = [
   '  palworld:',
   '    ports:',
   '      - "8211:8211/udp"',
-  '      - "27015:27015/udp"',
+  '      # Only for the community servers tab (COMMUNITY: "true"):',
+  '      # - "27015:27015/udp"',
   '      - "127.0.0.1:8212:8212/tcp"',
   '      # legacy RCON, deprecated in 1.1 — remove unless an old tool needs it',
-  '      - "127.0.0.1:25575:25575/tcp"',
+  '      # - "127.0.0.1:25575:25575/tcp"',
 ].join('\n');
 
 const rconCode = [
@@ -58,15 +59,13 @@ const apiCode = [
   'curl -fsS -u "admin:$PAL_ADMIN_PASSWORD" "$API/metrics"',
   '# /game-data requires the -enable-gamedata-api launch argument:',
   'curl -fsS -u "admin:$PAL_ADMIN_PASSWORD" "$API/game-data"',
-  'curl -fsS -u "admin:$PAL_ADMIN_PASSWORD" -H "Content-Type: application/json" \\',
-  '  -X POST -d "{}" "$API/save"',
+  'curl -fsS -u "admin:$PAL_ADMIN_PASSWORD" -X POST "$API/save"',
   'curl -fsS -u "admin:$PAL_ADMIN_PASSWORD" -H "Content-Type: application/json" \\',
   '  -X POST -d \'{"message":"Server restart in 10 minutes"}\' "$API/announce"',
   'curl -fsS -u "admin:$PAL_ADMIN_PASSWORD" -H "Content-Type: application/json" \\',
   '  -X POST -d \'{"waittime":60,"message":"Scheduled maintenance restart"}\' "$API/shutdown"',
-  '# Force stop immediately (no countdown; prefer /shutdown while players are online):',
-  'curl -fsS -u "admin:$PAL_ADMIN_PASSWORD" -H "Content-Type: application/json" \\',
-  '  -X POST -d "{}" "$API/stop"',
+  '# Force stop immediately (no countdown, no request body; prefer /shutdown while players are online):',
+  'curl -fsS -u "admin:$PAL_ADMIN_PASSWORD" -X POST "$API/stop"',
 ].join('\n');
 
 const restartScriptCode = [
@@ -83,8 +82,7 @@ const restartScriptCode = [
   '',
   'curl -fsS -u "$AUTH" -H "Content-Type: application/json" -X POST \\',
   '  -d \'{"message":"Scheduled restart in 60 seconds — find a safe spot"}\' "$API/announce" >/dev/null',
-  'curl -fsS -u "$AUTH" -H "Content-Type: application/json" -X POST \\',
-  '  -d "{}" "$API/save" >/dev/null',
+  'curl -fsS -u "$AUTH" -X POST "$API/save" >/dev/null',
   'curl -fsS -u "$AUTH" -H "Content-Type: application/json" -X POST \\',
   '  -d \'{"waittime":60,"message":"Server restarting for scheduled maintenance"}\' "$API/shutdown" >/dev/null',
   '',
@@ -111,7 +109,7 @@ const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'Once Palworld is running, daily administration happens through the HTTP REST API — the primary interface for scripts, dashboards and admin actions. The older RCON console is officially deprecated in 1.1: Pocketpair’s docs say RCON is scheduled to stop functioning in an upcoming update, so enable it only for legacy tools. Both interfaces use the server’s admin password and listen on TCP ports that should never be exposed to the public internet. This guide enables the REST API safely, covers the core REST endpoints (plus legacy RCON commands) and builds a graceful restart routine for Palworld’s long-uptime memory creep.',
+      text: 'Once Palworld is running (current game release v1.1.1; official server docs describe 1.1), daily administration happens through the HTTP REST API — the primary interface for scripts, dashboards and admin actions. The older RCON console is officially deprecated in 1.1: Pocketpair’s docs say RCON is scheduled to stop functioning in an upcoming update, so enable it only for legacy tools. Both interfaces use the server’s admin password and listen on TCP ports that should never be exposed to the public internet. This guide enables the REST API safely, covers the core REST endpoints (plus legacy RCON commands) and builds a graceful restart routine for Palworld’s long-uptime memory creep.',
     },
     {
       type: 'callout',
@@ -126,7 +124,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Stop the server, open `Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` inside the server directory (or `./palworld/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` for the thijsvanloef Docker image, or `./Saved/Config/LinuxServer/PalWorldSettings.ini` for the official Pocketpair image) and add the REST API keys to the existing `OptionSettings=(...)` line. The REST API listens on TCP `8212` (`RESTAPIPort`) by default; legacy RCON uses TCP `25575`. Keep `OptionSettings` on one physical line and choose a long random `AdminPassword` that is not reused anywhere else.',
+      text: 'Stop the server, open `Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` inside the server directory and add the REST API keys to the existing `OptionSettings=(...)` line. For the thijsvanloef Docker image, set `REST_API_ENABLED: "true"`, `REST_API_PORT: "8212"` and `ADMIN_PASSWORD` in the Compose environment block instead, because the image regenerates `./palworld/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` from environment variables on every start (manual INI mode requires `DISABLE_GENERATE_SETTINGS: "true"`). For the official Pocketpair image, edit `./Saved/Config/LinuxServer/PalWorldSettings.ini` and make sure `helper.sh` is mounted as required by its sample Compose file. The REST API listens on TCP `8212` (`RESTAPIPort`) by default; legacy RCON uses TCP `25575`. Keep `OptionSettings` on one physical line and choose a long random `AdminPassword` that is not reused anywhere else.',
     },
     {
       type: 'code',
@@ -144,7 +142,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Changing admin ports requires a restart',
-      text: 'Both interfaces read their settings at startup. Restart the server after editing the INI, and verify the line count before starting so a wrapped `OptionSettings` line does not silently disable your changes. If you run thijsvanloef/palworld-server-docker, remember that Docker env vars override matching INI keys; with the official `ghcr.io/pocketpairjp/palserver` image, edit `./Saved/Config/LinuxServer/PalWorldSettings.ini`.',
+      text: 'Both interfaces read their settings at startup. Restart the server after editing the INI, and verify the line count before starting so a wrapped `OptionSettings` line does not silently disable your changes. If you run thijsvanloef/palworld-server-docker, remember that the image regenerates `./palworld/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` from Docker env vars at each start — configure admin access with `REST_API_ENABLED`, `REST_API_PORT` and `ADMIN_PASSWORD`, or add `DISABLE_GENERATE_SETTINGS: "true"` to edit the INI by hand (env vars then do not apply). With the official `ghcr.io/pocketpairjp/palserver` image, mount `helper.sh` at `/pal/helper.sh` as in its sample Compose file and edit `./Saved/Config/LinuxServer/PalWorldSettings.ini`.',
     },
     {
       type: 'heading',
@@ -220,7 +218,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The official REST API runs on HTTP port `8212` by default and uses Basic Authentication with username `admin` and your `AdminPassword`. It is the recommended admin interface because responses are structured JSON. The examples below assume you are on the server host or forwarding `8212` through the SSH tunnel; use `-k` only if you deliberately configured HTTPS with a self-signed certificate. In 1.1, `GET /v1/api/settings` returns the current server settings, `POST /v1/api/stop` force-stops the server and `GET /v1/api/game-data` returns a world actor snapshot (enable it with the `-enable-gamedata-api` launch argument).',
+      text: 'The official REST API runs on HTTP port `8212` by default and uses Basic Authentication with username `admin` and your `AdminPassword`. It is the recommended admin interface because responses are structured JSON. The examples below assume you are on the server host or forwarding `8212` through the SSH tunnel; use `-k` only if you deliberately configured HTTPS with a self-signed certificate. In the 1.1 docs, `POST /v1/api/save` and `POST /v1/api/stop` require no request body, `GET /v1/api/settings` returns the current server settings, `POST /v1/api/stop` force-stops the server and `GET /v1/api/game-data` returns a world actor snapshot (enable it with the `-enable-gamedata-api` launch argument).',
     },
     {
       type: 'code',
@@ -237,9 +235,9 @@ const content: GuideContent = {
         '`GET /v1/api/metrics`: server FPS, player counts, uptime and base camp count.',
         '`GET /v1/api/game-data`: world actor snapshot (requires `-enable-gamedata-api`).',
         '`POST /v1/api/announce`: announces a chat message using a JSON body with a `message` field.',
-        '`POST /v1/api/save`: saves the world; send an empty JSON object as the body.',
+        '`POST /v1/api/save`: saves the world; no request body is required.',
         '`POST /v1/api/shutdown`: shuts down after `waittime` seconds and shows `message` to players.',
-        '`POST /v1/api/stop`: force-stops the server immediately without a countdown — avoid while players are online.',
+        '`POST /v1/api/stop`: force-stops the server immediately without a countdown or request body — avoid while players are online.',
         'Additional documented endpoints cover kicking, banning and unbanning players; check the official REST API reference before scripting them.',
       ],
     },
@@ -321,7 +319,7 @@ const content: GuideContent = {
   ru: [
     {
       type: 'paragraph',
-      text: 'После запуска Palworld повседневное администрирование идёт через HTTP REST API — основной интерфейс для скриптов, панелей и админ-действий. Старая консоль RCON официально помечена как deprecated в 1.1: документация Pocketpair сообщает, что RCON перестанет работать в одном из будущих обновлений, поэтому включайте её только для устаревших инструментов. Оба интерфейса используют пароль администратора сервера и слушают TCP-порты, которые нельзя открывать всему интернету. В этом руководстве безопасно включим REST API, разберём основные REST-эндпоинты (и legacy-команды RCON) и соберём корректный скрипт перезапуска против постепенного роста памяти Palworld.',
+      text: 'После запуска Palworld (актуальный релиз игры v1.1.1; официальная документация сервера описывает версию 1.1) повседневное администрирование идёт через HTTP REST API — основной интерфейс для скриптов, панелей и админ-действий. Старая консоль RCON официально помечена как deprecated в 1.1: документация Pocketpair сообщает, что RCON перестанет работать в одном из будущих обновлений, поэтому включайте её только для устаревших инструментов. Оба интерфейса используют пароль администратора сервера и слушают TCP-порты, которые нельзя открывать всему интернету. В этом руководстве безопасно включим REST API, разберём основные REST-эндпоинты (и legacy-команды RCON) и соберём корректный скрипт перезапуска против постепенного роста памяти Palworld.',
     },
     {
       type: 'callout',
@@ -336,7 +334,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Остановите сервер, откройте `Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` в каталоге сервера (или `./palworld/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` для Docker-образа thijsvanloef, либо `./Saved/Config/LinuxServer/PalWorldSettings.ini` для официального образа Pocketpair) и добавьте ключи REST API в существующую строку `OptionSettings=(...)`. REST API по умолчанию слушает TCP `8212` (`RESTAPIPort`); устаревший RCON использует TCP `25575`. Держите `OptionSettings` на одной физической строке и выберите длинный случайный `AdminPassword`, который нигде больше не используется.',
+      text: 'Остановите сервер, откройте `Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` в каталоге сервера и добавьте ключи REST API в существующую строку `OptionSettings=(...)`. Для Docker-образа thijsvanloef задайте `REST_API_ENABLED: "true"`, `REST_API_PORT: "8212"` и `ADMIN_PASSWORD` в блоке `environment` в Compose: образ заново собирает `./palworld/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` из переменных окружения при каждом старте (ручной режим INI требует `DISABLE_GENERATE_SETTINGS: "true"`). Для официального образа Pocketpair редактируйте `./Saved/Config/LinuxServer/PalWorldSettings.ini` и убедитесь, что `helper.sh` смонтирован, как требует пример Compose. REST API по умолчанию слушает TCP `8212` (`RESTAPIPort`); устаревший RCON использует TCP `25575`. Держите `OptionSettings` на одной физической строке и выберите длинный случайный `AdminPassword`, который нигде больше не используется.',
     },
     {
       type: 'code',
@@ -354,7 +352,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Смена админ-портов требует перезапуска',
-      text: 'Оба интерфейса читают настройки при старте. Перезапустите сервер после правки INI и проверьте число строк до запуска, чтобы перенесённая строка `OptionSettings` не отключила изменения молча. В thijsvanloef/palworld-server-docker env-переменные Docker перекрывают одноимённые ключи INI; в официальном образе `ghcr.io/pocketpairjp/palserver` редактируйте `./Saved/Config/LinuxServer/PalWorldSettings.ini`.',
+      text: 'Оба интерфейса читают настройки при старте. Перезапустите сервер после правки INI и проверьте число строк до запуска, чтобы перенесённая строка `OptionSettings` не отключила изменения молча. В thijsvanloef/palworld-server-docker образ заново собирает `./palworld/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini` из env-переменных Docker при каждом старте — настраивайте админ-доступ через `REST_API_ENABLED`, `REST_API_PORT` и `ADMIN_PASSWORD` либо добавьте `DISABLE_GENERATE_SETTINGS: "true"`, чтобы править INI вручную (тогда env-переменные не применяются). В официальном образе `ghcr.io/pocketpairjp/palserver` смонтируйте `helper.sh` в `/pal/helper.sh`, как в примере Compose, и редактируйте `./Saved/Config/LinuxServer/PalWorldSettings.ini`.',
     },
     {
       type: 'heading',
@@ -430,7 +428,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Официальный REST API по умолчанию работает на HTTP-порту `8212` и использует Basic Authentication с логином `admin` и вашим `AdminPassword`. Это рекомендуемый интерфейс администрирования, потому что он возвращает структурированный JSON. Примеры ниже предполагают запуск на хосте сервера или проброс `8212` через SSH-туннель; используйте `-k` только если намеренно настроили HTTPS с самоподписанным сертификатом. В 1.1 `GET /v1/api/settings` возвращает текущие настройки сервера, `POST /v1/api/stop` принудительно останавливает сервер, а `GET /v1/api/game-data` отдаёт снимок акторов мира (включается аргументом запуска `-enable-gamedata-api`).',
+      text: 'Официальный REST API по умолчанию работает на HTTP-порту `8212` и использует Basic Authentication с логином `admin` и вашим `AdminPassword`. Это рекомендуемый интерфейс администрирования, потому что он возвращает структурированный JSON. Примеры ниже предполагают запуск на хосте сервера или проброс `8212` через SSH-туннель; используйте `-k` только если намеренно настроили HTTPS с самоподписанным сертификатом. В документации 1.1 `POST /v1/api/save` и `POST /v1/api/stop` не требуют тела запроса, `GET /v1/api/settings` возвращает текущие настройки сервера, `POST /v1/api/stop` принудительно останавливает сервер, а `GET /v1/api/game-data` отдаёт снимок акторов мира (включается аргументом запуска `-enable-gamedata-api`).',
     },
     {
       type: 'code',
@@ -447,9 +445,9 @@ const content: GuideContent = {
         '`GET /v1/api/metrics`: FPS сервера, число игроков, аптайм и число баз.',
         '`GET /v1/api/game-data`: снимок акторов мира (нужен `-enable-gamedata-api`).',
         '`POST /v1/api/announce`: объявляет сообщение в чате; тело JSON с полем `message`.',
-        '`POST /v1/api/save`: сохраняет мир; в теле передаётся пустой JSON-объект.',
+        '`POST /v1/api/save`: сохраняет мир; тело запроса не требуется.',
         '`POST /v1/api/shutdown`: выключает сервер через `waittime` секунд и показывает игрокам `message`.',
-        '`POST /v1/api/stop`: принудительно останавливает сервер сразу без отсчёта — избегайте при игроках онлайн.',
+        '`POST /v1/api/stop`: принудительно останавливает сервер сразу без отсчёта и без тела запроса — избегайте при игроках онлайн.',
         'Другие документированные методы позволяют кикать, банить и разбанивать игроков; сверяйтесь с официальной справкой REST API перед автоматизацией.',
       ],
     },

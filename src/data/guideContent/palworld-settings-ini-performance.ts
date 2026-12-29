@@ -5,7 +5,7 @@ Windows: Pal\Saved\Config\WindowsServer\PalWorldSettings.ini`;
 
 const singleLineIni = [
   '[/Script/Pal.PalGameWorldSettings]',
-  'OptionSettings=(Difficulty=None,DayTimeSpeedRate=1.000000,NightTimeSpeedRate=1.000000,ExpRate=1.000000,PalCaptureRate=1.000000,PalSpawnNumRate=1.000000,PalEggDefaultHatchingTime=72.000000,BaseCampMaxNum=64,BaseCampMaxNumInGuild=4,BaseCampWorkerMaxNum=15,MaxBuildingLimitNum=0,ServerPlayerMaxNum=32,ServerName="SrvCraft Palworld",ServerDescription="Community server",AdminPassword="CHANGE_ME_ADMIN_PASSWORD",ServerPassword="",PublicPort=8211,RESTAPIEnabled=True,RESTAPIPort=8212,RCONEnabled=False,DeathPenalty=All,bEnableInvaderEnemy=True)',
+  'OptionSettings=(DayTimeSpeedRate=1.000000,NightTimeSpeedRate=1.000000,ExpRate=1.000000,PalCaptureRate=1.000000,PalSpawnNumRate=1.000000,PalEggDefaultHatchingTime=72.000000,BaseCampMaxNum=64,BaseCampMaxNumInGuild=4,BaseCampWorkerMaxNum=15,MaxBuildingLimitNum=0,ServerPlayerMaxNum=32,ServerName="SrvCraft Palworld",ServerDescription="Community server",AdminPassword="CHANGE_ME_ADMIN_PASSWORD",ServerPassword="",PublicPort=8211,RESTAPIEnabled=True,RESTAPIPort=8212,RCONEnabled=False,DeathPenalty=All,bEnableInvaderEnemy=True)',
 ].join('\n');
 
 const lineCheckCode = [
@@ -14,9 +14,10 @@ const lineCheckCode = [
 ].join('\n');
 
 const ufwCode = [
+  "sudo ufw allow OpenSSH",
   "sudo ufw allow 8211/udp comment 'Palworld game port'",
-  "sudo ufw allow 27015/udp comment 'Palworld query port'",
-  'sudo ufw allow OpenSSH',
+  "# Optional: only for COMMUNITY=true / -publiclobby (community server tab)",
+  "# sudo ufw allow 27015/udp comment 'Palworld community server port'",
   'sudo ufw enable',
   'sudo ufw status numbered',
 ].join('\n');
@@ -34,8 +35,7 @@ const restartScript = [
   'REST_API="http://127.0.0.1:8212/v1/api"',
   'ADMIN_PASSWORD="${PAL_ADMIN_PASSWORD:?set PAL_ADMIN_PASSWORD}"',
   '',
-  'curl -fsS -u "admin:$ADMIN_PASSWORD" -H "Content-Type: application/json" \\',
-  '  -X POST -d "{}" "$REST_API/save"',
+  'curl -fsS -u "admin:$ADMIN_PASSWORD" -X POST "$REST_API/save"',
   'curl -fsS -u "admin:$ADMIN_PASSWORD" -H "Content-Type: application/json" \\',
   '  -X POST -d \'{"waittime":30,"message":"Server restart in 30 seconds"}\' "$REST_API/shutdown"',
   '',
@@ -48,7 +48,7 @@ const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'Palworld’s dedicated server is configured by a single long `OptionSettings=(...)` line inside `PalWorldSettings.ini`. Most “my settings did nothing” and “the server eats all RAM” reports come down to two things: the file is in the wrong platform folder or the line was wrapped, and base/Pal limits were raised far past what the host can simulate. This guide fixes both without touching the game files.',
+      text: 'Palworld’s dedicated server (current game release v1.1.1; official server docs describe 1.1) is configured by a single long `OptionSettings=(...)` line inside `PalWorldSettings.ini`. Most “my settings did nothing” and “the server eats all RAM” reports come down to two things: the file is in the wrong platform folder or the line was wrapped, and base/Pal limits were raised far past what the host can simulate. This guide fixes both without touching the game files.',
     },
     {
       type: 'heading',
@@ -92,7 +92,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The example above is a compact set of the most useful keys. If you need an option that is not listed, start from the full line in `DefaultPalWorldSettings.ini` and edit values in place — whichever line you use, keep it on a single physical line.',
+      text: 'The example above is a compact set of the most useful keys. If you need an option that is not listed, start from the full line in `DefaultPalWorldSettings.ini` and edit values in place — whichever line you use, keep it on a single physical line. `Difficulty=None` is a legacy key still present in `DefaultPalWorldSettings.ini`, but the official 1.1 Configuration parameters page does not list it and notes that reserved and deprecated parameters exist; tune the individual multipliers instead of relying on `Difficulty`.',
     },
     {
       type: 'code',
@@ -117,11 +117,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'ports',
-      text: 'Ports: 8211/udp for players, 27015/udp for Steam queries',
+      text: 'Ports: UDP 8211 for players (UDP 27015 only for community servers)',
     },
     {
       type: 'paragraph',
-      text: 'Players connect to UDP `8211` by default. The actual listening port is set with the `-port=8211` launch argument (or Docker `PORT`); `PublicPort=8211` only advertises the external port for a community server and does **not** change the port the server listens on. Steam/community images also use UDP `27015` (`-queryport=27015`) for the Steam query port, but `-queryport` and `27015/udp` are not listed on the official 1.1 Arguments/Requirements pages; the official Pocketpair Docker sample publishes only `8211/udp`. Both are UDP — opening TCP is not needed for gameplay.',
+      text: 'Players connect to UDP `8211` by default. The actual listening port is set with the `-port=8211` launch argument (or Docker `PORT`); `PublicPort=8211` only advertises the external port for a community server and does **not** change the port the server listens on. Private servers do not need a separate query port: the base game port is `8211/udp`, and `-queryport` is not listed on the official 1.1 Arguments/Requirements pages. UDP `27015` is only relevant for the community servers tab (`COMMUNITY=true` / `-publiclobby`; the thijsvanloef image README marks `27015/udp` as required for the community servers tab, while the official Pocketpair Docker sample publishes only `8211/udp`). Both are UDP — opening TCP is not needed for gameplay.',
     },
     {
       type: 'code',
@@ -131,7 +131,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'If you change the listening port, pass the matching `-port=<port>` (or Docker `PORT`) and update the firewall rule; only change `PublicPort` when an external proxy/NAT maps a different advertised port for a community server. If you use a Steam query port, open its UDP port too. On Windows, create inbound UDP rules for 8211 and 27015 in Windows Defender Firewall. For remote admin prefer the REST API (`RESTAPIEnabled=True`, TCP 8212) and keep it behind firewall or an SSH tunnel; RCON (TCP 25575) is officially deprecated in 1.1.',
+      text: 'If you change the listening port, pass the matching `-port=<port>` (or Docker `PORT`) and update the firewall rule; only change `PublicPort` when an external proxy/NAT maps a different advertised port for a community server. On Windows, create an inbound UDP rule for 8211 in Windows Defender Firewall; add UDP 27015 only if you enable the community servers tab. For remote admin prefer the REST API (`RESTAPIEnabled=True`, TCP 8212) and keep it behind firewall or an SSH tunnel; RCON (TCP 25575) is officially deprecated in 1.1 and scheduled to stop functioning in an upcoming update.',
     },
     {
       type: 'callout',
@@ -188,7 +188,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'With the REST API enabled (`RESTAPIEnabled=True`, `RESTAPIPort=8212`) save the world and shut down gracefully so players get a countdown. RCON is deprecated in 1.1, so the script below uses `POST /v1/api/save` and `POST /v1/api/shutdown` with Basic Auth `admin:<AdminPassword>`. The systemd unit restarts the server after shutdown.',
+      text: 'With the REST API enabled (`RESTAPIEnabled=True`, `RESTAPIPort=8212`) save the world and shut down gracefully so players get a countdown. RCON is deprecated in 1.1, so the script below uses `POST /v1/api/save` (no request body) and `POST /v1/api/shutdown` (JSON body with `waittime` and `message`) with Basic Auth `admin:<AdminPassword>`. The systemd unit restarts the server after shutdown.',
     },
     {
       type: 'code',
@@ -232,7 +232,7 @@ const content: GuideContent = {
   ru: [
     {
       type: 'paragraph',
-      text: 'Выделенный сервер Palworld настраивается одной длинной строкой `OptionSettings=(...)` в файле `PalWorldSettings.ini`. Большинство жалоб «настройки не применились» и «сервер съел всю RAM» сводятся к двум вещам: файл лежит в папке не той платформы или строка перенесена, а лимиты баз и палов подняты намного выше того, что хост способен симулировать. Этот гайд исправляет обе проблемы без правки файлов игры.',
+      text: 'Выделенный сервер Palworld (актуальный релиз игры v1.1.1; официальная документация сервера описывает версию 1.1) настраивается одной длинной строкой `OptionSettings=(...)` в файле `PalWorldSettings.ini`. Большинство жалоб «настройки не применились» и «сервер съел всю RAM» сводятся к двум вещам: файл лежит в папке не той платформы или строка перенесена, а лимиты баз и палов подняты намного выше того, что хост способен симулировать. Этот гайд исправляет обе проблемы без правки файлов игры.',
     },
     {
       type: 'heading',
@@ -276,7 +276,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Пример выше — компактный набор самых полезных ключей. Если нужен параметр, которого здесь нет, возьмите полную строку из `DefaultPalWorldSettings.ini` и меняйте значения на месте. Какую бы строку вы ни использовали, она должна оставаться на одной физической строке.',
+      text: 'Пример выше — компактный набор самых полезных ключей. Если нужен параметр, которого здесь нет, возьмите полную строку из `DefaultPalWorldSettings.ini` и меняйте значения на месте. Какую бы строку вы ни использовали, она должна оставаться на одной физической строке. `Difficulty=None` — устаревший ключ, который всё ещё есть в `DefaultPalWorldSettings.ini`, но официальная страница Configuration parameters 1.1 его не перечисляет и отмечает, что существуют зарезервированные и устаревшие параметры; настраивайте отдельные множители вместо ставки на `Difficulty`.',
     },
     {
       type: 'code',
@@ -301,11 +301,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'ports',
-      text: 'Порты: 8211/udp для игроков, 27015/udp для Steam query',
+      text: 'Порты: UDP 8211 для игроков (UDP 27015 — только для серверов сообщества)',
     },
     {
       type: 'paragraph',
-      text: 'Игроки подключаются по UDP `8211` по умолчанию. Реальный порт прослушивания задаётся аргументом запуска `-port=8211` (или Docker `PORT`); `PublicPort=8211` лишь объявляет внешний advertised-порт для community-сервера и **не** меняет порт прослушивания. Steam/community-образы также используют UDP `27015` (`-queryport=27015`) как Steam query, но `-queryport` и `27015/udp` не указаны на официальных страницах Arguments/Requirements 1.1; официальный пример Pocketpair Docker публикует только `8211/udp`. Оба порта — UDP, открывать TCP для игры не нужно.',
+      text: 'Игроки подключаются по UDP `8211` по умолчанию. Реальный порт прослушивания задаётся аргументом запуска `-port=8211` (или Docker `PORT`); `PublicPort=8211` лишь объявляет внешний advertised-порт для community-сервера и **не** меняет порт прослушивания. Приватным серверам отдельный query-порт не нужен: базовый игровой порт — `8211/udp`, а `-queryport` не указан на официальных страницах Arguments/Requirements 1.1. UDP `27015` нужен только для вкладки серверов сообщества (`COMMUNITY=true` / `-publiclobby`; README образа thijsvanloef помечает `27015/udp` как обязательный для вкладки серверов сообщества, а официальный пример Pocketpair Docker публикует только `8211/udp`). Оба порта — UDP, открывать TCP для игры не нужно.',
     },
     {
       type: 'code',
@@ -315,7 +315,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Если меняете порт прослушивания, передайте соответствующий `-port=<port>` (или Docker `PORT`) и обновите правило файрвола; меняйте `PublicPort` только когда внешний прокси/NAT транслирует другой advertised-порт для community-сервера. Если используете Steam query-порт, откройте и его по UDP. В Windows создайте входящие UDP-правила для 8211 и 27015 в брандмауэре Windows Defender. Для удалённого администрирования предпочитайте REST API (`RESTAPIEnabled=True`, TCP 8212) и держите его за файрволом или SSH-туннелем; RCON (TCP 25575) официально устарел в 1.1.',
+      text: 'Если меняете порт прослушивания, передайте соответствующий `-port=<port>` (или Docker `PORT`) и обновите правило файрвола; меняйте `PublicPort` только когда внешний прокси/NAT транслирует другой advertised-порт для community-сервера. В Windows создайте входящее UDP-правило для 8211 в брандмауэре Windows Defender; добавляйте UDP 27015, только если включаете вкладку серверов сообщества. Для удалённого администрирования предпочитайте REST API (`RESTAPIEnabled=True`, TCP 8212) и держите его за файрволом или SSH-туннелем; RCON (TCP 25575) официально устарел в 1.1 и запланирован к отключению в одном из будущих обновлений.',
     },
     {
       type: 'callout',
@@ -372,7 +372,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'С включённым REST API (`RESTAPIEnabled=True`, `RESTAPIPort=8212`) сохраните мир и корректно завершите работу, чтобы игроки получили обратный отсчёт. RCON в 1.1 устарел, поэтому скрипт ниже использует `POST /v1/api/save` и `POST /v1/api/shutdown` с Basic Auth `admin:<AdminPassword>`. systemd-юнит перезапустит сервер после остановки.',
+      text: 'С включённым REST API (`RESTAPIEnabled=True`, `RESTAPIPort=8212`) сохраните мир и корректно завершите работу, чтобы игроки получили обратный отсчёт. RCON в 1.1 устарел, поэтому скрипт ниже использует `POST /v1/api/save` (без тела запроса) и `POST /v1/api/shutdown` (JSON-тело с `waittime` и `message`) с Basic Auth `admin:<AdminPassword>`. systemd-юнит перезапустит сервер после остановки.',
     },
     {
       type: 'code',

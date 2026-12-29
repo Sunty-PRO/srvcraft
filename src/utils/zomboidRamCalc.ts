@@ -54,7 +54,11 @@ const ZOMBIE_MULTIPLIER: Record<ZomboidZombiePreset, number> = {
 };
 
 const PER_PLAYER_HEAP_GB = 0.45;
-const HEAP_TIERS: readonly number[] = [4, 6, 8, 10, 12, 16, 20, 24, 32, 48];
+// PZwiki Tech Support baseline: 3 GB for the server plus ~500 MB per player
+// (4 players = 5 GB). The modpack/zombie estimate is used when it is higher.
+const PZWIKI_BASE_HEAP_GB = 3.0;
+const PZWIKI_PER_PLAYER_HEAP_GB = 0.5;
+const HEAP_TIERS: readonly number[] = [4, 5, 6, 8, 10, 12, 16, 20, 24, 32, 48];
 const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 100;
 
@@ -195,22 +199,38 @@ export function generatePzStartServerBat(
     `-Xms${heapGb}g`,
     `-Xmx${heapGb}g`,
     '-Djava.library.path=natives/;natives/win64/;.',
-    '-cp %PZ_CLASSPATH%',
+    '-cp "java/*;java/;."',
     'zombie.network.GameServer',
+    '-servername servertest',
     '-statistic 0',
     '%*',
   ].join(' ');
 
   const script = [
     '@echo off',
-    'REM Project Zomboid dedicated server launcher (Build 42, Windows)',
-    'REM WARNING: The stock StartServer64.bat hardcodes -Xms16g -Xmx16g.',
-    `REM With less than ${recommendedHostRamGb} GB RAM the server will not start.`,
-    'REM Open StartServer64.bat in the server folder and replace its java.exe line',
-    'REM (or just its -Xms/-Xmx and GC flags) with the line below.',
-    `REM ${buildHostBudgetLine(heapGb, osBufferGb, recommendedHostRamGb)}`,
+    'setlocal',
+    'title Project Zomboid Server (servertest)',
     'cd /d "%~dp0"',
+    '',
+    'REM Project Zomboid dedicated server launcher (Build 42, Windows)',
+    'REM Standalone launcher: save as start_pz.bat next to StartServer64.bat,',
+    'REM or use this file as a drop-in replacement for StartServer64.bat.',
+    `REM Heap is set directly in the java.exe line below: -Xms${heapGb}g -Xmx${heapGb}g.`,
+    'REM Uses the real java/*;java/;. classpath, so no stock script variables are needed.',
+    `REM ${buildHostBudgetLine(heapGb, osBufferGb, recommendedHostRamGb)}`,
+    '',
+    'if not exist "jre64\\bin\\java.exe" (',
+    '  echo jre64\\bin\\java.exe not found in %~dp0',
+    '  echo Install the Project Zomboid Dedicated Server files into this folder first ^(Steam app 380870^).',
+    '  pause',
+    '  exit /b 1',
+    ')',
+    '',
     javaLine,
+    '',
+    'echo.',
+    'echo Server stopped.',
+    'pause',
   ].join('\n');
 
   return addBatchAttribution(script, toolUrl);
@@ -221,9 +241,11 @@ export function calculateZomboidRam(
   toolUrl?: string,
 ): ZomboidRamSpecs {
   const players = clampPlayers(input.players);
-  const rawHeapGb =
+  const rawHeapGb = Math.max(
     BASE_HEAP_GB[input.modpack] +
-    PER_PLAYER_HEAP_GB * players * ZOMBIE_MULTIPLIER[input.zombies];
+      PER_PLAYER_HEAP_GB * players * ZOMBIE_MULTIPLIER[input.zombies],
+    PZWIKI_BASE_HEAP_GB + PZWIKI_PER_PLAYER_HEAP_GB * players,
+  );
   const heapGb = snapHeapGb(rawHeapGb);
   const osBufferGb = input.includeOsBuffer ? (heapGb >= 16 ? 4 : 2) : 0;
   const recommendedHostRamGb = heapGb + osBufferGb;

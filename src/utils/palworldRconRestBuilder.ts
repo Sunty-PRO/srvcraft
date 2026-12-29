@@ -132,9 +132,9 @@ function getRestSpec(action: PalworldAdminAction, params: PalworldActionParams):
         body: { message: sanitizeMessage(params.message) },
       };
     case 'save':
-      return { method: 'POST', path: '/v1/api/save', body: {} };
+      return { method: 'POST', path: '/v1/api/save' };
     case 'stop':
-      return { method: 'POST', path: '/v1/api/stop', body: {} };
+      return { method: 'POST', path: '/v1/api/stop' };
     case 'shutdown':
       return {
         method: 'POST',
@@ -199,8 +199,8 @@ export function generatePalworldCurl(
     `-H "Authorization: Basic ${auth}"`,
   ];
 
-  if (spec.method === 'POST') {
-    const json = JSON.stringify(spec.body ?? {});
+  if (spec.body !== undefined) {
+    const json = JSON.stringify(spec.body);
     parts.push('-H "Content-Type: application/json"');
     parts.push(`-d '${escapeSingleQuotedShell(json)}'`);
   }
@@ -218,17 +218,19 @@ export function generatePalworldPowerShell(
   const auth = encodePalworldBasicAuth(settings.adminPassword);
   const headerEntries = [`Authorization = "Basic ${auth}"`];
 
-  if (spec.method === 'POST') {
+  if (spec.body !== undefined) {
     headerEntries.push('"Content-Type" = "application/json"');
   }
 
   const lines = [`$headers = @{ ${headerEntries.join('; ')} }`];
 
-  if (spec.method === 'POST') {
-    const json = JSON.stringify(spec.body ?? {});
+  if (spec.method === 'POST' && spec.body !== undefined) {
+    const json = JSON.stringify(spec.body);
     lines.push(
       `Invoke-RestMethod -Method Post -Uri "${url}" -Headers $headers -Body '${escapeSingleQuotedPowerShell(json)}'`,
     );
+  } else if (spec.method === 'POST') {
+    lines.push(`Invoke-RestMethod -Method Post -Uri "${url}" -Headers $headers`);
   } else {
     lines.push(`Invoke-RestMethod -Method Get -Uri "${url}" -Headers $headers`);
   }

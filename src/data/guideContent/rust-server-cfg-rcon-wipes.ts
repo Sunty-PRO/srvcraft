@@ -14,12 +14,13 @@ const layoutCode = [
 ].join('\n');
 
 const ufwCode = [
-  '# Ports: 28015/udp (game), 28017/udp (query), 28016/tcp (WebRCON, admin IP only), 28082/tcp (Rust+ mobile app, optional)',
+  '# Public ports: 28015/udp (game), 28017/udp (query). Keep 28016/tcp (RCON) and 28082/tcp (Rust+) closed to the internet.',
   "sudo ufw allow 28015/udp comment 'Rust game port'",
   "sudo ufw allow 28017/udp comment 'Rust query port'",
-  "sudo ufw allow from 203.0.113.10 to any port 28016 proto tcp comment 'Rust RCON admin IP'",
-  "# sudo ufw allow 28082/tcp comment 'Rust+ mobile app (optional)'",
   'sudo ufw allow OpenSSH',
+  '# RCON via SSH tunnel: ssh -N -L 28016:127.0.0.1:28016 user@YOUR_SERVER_IP',
+  "# Optional admin-IP rule instead of a tunnel: sudo ufw allow from 203.0.113.10 to any port 28016 proto tcp comment 'Rust RCON admin IP'",
+  "# sudo ufw allow 28082/tcp comment 'Rust+ mobile app (optional)'",
   'sudo ufw enable',
   'sudo ufw status numbered',
 ].join('\n');
@@ -101,11 +102,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'ports',
-      text: 'Required ports: 28015/udp, 28017/udp, 28016/tcp and 28082/tcp',
+      text: 'Ports: 28015/udp and 28017/udp public; 28016/tcp RCON private; 28082/tcp optional',
     },
     {
       type: 'paragraph',
-      text: 'Rust uses UDP `28015` for game traffic (`+server.port`), UDP `28017` for server-browser queries (`+server.queryport`), TCP `28016` for WebRCON (`+rcon.port`) and TCP `28082` for Rust+ mobile app pairing (`+app.port`). `server.queryport` must not equal `server.port`; if omitted, Rust defaults it to `1 + max(server.port, rcon.port)`. Open the game and query ports to players; keep RCON restricted to trusted IPs, a VPN or an SSH tunnel, and open Rust+ only if players use the mobile app.',
+      text: 'Rust uses UDP `28015` for game traffic (`+server.port`), UDP `28017` for server-browser queries (`+server.queryport`), TCP `28016` for WebRCON (`+rcon.port`) and TCP `28082` for Rust+ mobile app pairing (`+app.port`). `server.queryport` must not equal `server.port`; if omitted, Rust defaults it to `1 + max(server.port, rcon.port)`. Open only the game and query UDP ports to players; keep RCON closed to the internet by default and reach it through localhost or an SSH tunnel (optionally allow a single admin IP), and open Rust+ only if players use the mobile app. In Docker with `didstopia/rust-server`, set `RUST_SERVER_QUERYPORT=28017` explicitly: the README lists `28016` as its query-port example/default, which conflicts with RCON TCP `28016`.',
     },
     {
       type: 'code',
@@ -115,7 +116,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Replace `203.0.113.10` with the admin IP that runs your RCON tool. If you use a hosted panel or RCON client on another machine, allow only that host. Rust+ on TCP 28082 can be opened to players if you use the companion app, but close it if you do not.',
+      text: 'The RCON rule is commented out by default: keep TCP `28016` closed and use an SSH tunnel, or uncomment the optional rule and replace `203.0.113.10` with the admin IP that runs your RCON tool if you use a hosted panel or RCON client on another machine. Rust+ on TCP 28082 can be opened to players if you use the companion app, but close it if you do not.',
     },
     {
       type: 'heading',
@@ -136,7 +137,7 @@ const content: GuideContent = {
       type: 'list',
       items: [
         'Use a 32+ character random password and rotate it whenever a staff member leaves.',
-        'Restrict TCP 28016 with firewall rules or a VPN instead of exposing it to `0.0.0.0/0`.',
+        'Restrict TCP 28016 with an SSH tunnel, VPN or firewall rules instead of exposing it to `0.0.0.0/0`.',
         'Keep separate RCON credentials per tool where possible, and remove unused plugins on Oxide servers.',
         'Open TCP 28082 for Rust+ only if you actually use the companion app; it is another internet-facing service to monitor.',
       ],
@@ -274,11 +275,11 @@ const content: GuideContent = {
     {
       type: 'heading',
       id: 'ports',
-      text: 'Нужные порты: 28015/udp, 28017/udp, 28016/tcp и 28082/tcp',
+      text: 'Порты: 28015/udp и 28017/udp публичные; 28016/tcp RCON приватный; 28082/tcp по желанию',
     },
     {
       type: 'paragraph',
-      text: 'Rust использует UDP `28015` для игрового трафика (`+server.port`), UDP `28017` для запросов из браузера серверов (`+server.queryport`), TCP `28016` для WebRCON (`+rcon.port`) и TCP `28082` для сопряжения с мобильным приложением Rust+ (`+app.port`). `server.queryport` не должен совпадать с `server.port`; если его не задать, Rust берёт `1 + max(server.port, rcon.port)`. Игровой и query-порты открывайте игрокам; RCON ограничивайте доверенными IP, VPN или SSH-туннелем, а Rust+ открывайте только если игроки пользуются приложением.',
+      text: 'Rust использует UDP `28015` для игрового трафика (`+server.port`), UDP `28017` для запросов из браузера серверов (`+server.queryport`), TCP `28016` для WebRCON (`+rcon.port`) и TCP `28082` для сопряжения с мобильным приложением Rust+ (`+app.port`). `server.queryport` не должен совпадать с `server.port`; если его не задать, Rust берёт `1 + max(server.port, rcon.port)`. Открывайте игрокам только игровой и query-порты UDP; RCON по умолчанию держите закрытым из интернета и подключайтесь через localhost или SSH-туннель (при необходимости разрешите один админский IP), а Rust+ открывайте только если игроки пользуются приложением. В Docker с `didstopia/rust-server` задавайте `RUST_SERVER_QUERYPORT=28017` явно: в README указан `28016` как пример/значение query-порта по умолчанию, что конфликтует с RCON TCP `28016`.',
     },
     {
       type: 'code',
@@ -288,7 +289,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Замените `203.0.113.10` на IP администратора, с которого работает ваш RCON-инструмент. Если вы используете панель или RCON-клиент на другой машине, разрешите только этот хост. TCP 28082 для Rust+ можно открыть игрокам, если вы пользуетесь приложением, но закройте его, если не используете.',
+      text: 'Правило RCON по умолчанию закомментировано: держите TCP `28016` закрытым и используйте SSH-туннель или раскомментируйте необязательное правило и замените `203.0.113.10` на IP администратора, с которого работает ваш RCON-инструмент, если вы используете панель или RCON-клиент на другой машине. TCP 28082 для Rust+ можно открыть игрокам, если вы пользуетесь приложением, но закройте его, если не используете.',
     },
     {
       type: 'heading',
@@ -309,7 +310,7 @@ const content: GuideContent = {
       type: 'list',
       items: [
         'Используйте случайный пароль от 32 символов и меняйте его при уходе любого сотрудника.',
-        'Ограничьте TCP 28016 правилами файрвола или VPN вместо открытия в `0.0.0.0/0`.',
+        'Ограничьте TCP 28016 SSH-туннелем, VPN или правилами файрвола вместо открытия в `0.0.0.0/0`.',
         'По возможности держите отдельные RCON-учётные данные для каждого инструмента и удаляйте неиспользуемые плагины на серверах Oxide.',
         'Открывайте TCP 28082 для Rust+ только если реально пользуетесь приложением; это ещё один сервис, доступный из интернета, за которым нужно следить.',
       ],
