@@ -7,9 +7,16 @@ const steamCmdWindowsCode = [
 
 const windowsStartBatCode = [
   '@echo off',
+  'setlocal',
+  'rem ServerHostSettings.json and ServerGameSettings.json in save-data\\Settings are authoritative.',
+  'rem Do not add CLI port or player-cap overrides unless you intend them to take priority over JSON.',
   'cd /d C:\\Servers\\VRising',
-  'VRisingServer.exe -persistentDataPath "C:\\Servers\\VRising\\save-data" -gamePort 9876 -queryPort 9877 -maxUsers 40',
+  'if not exist "save-data\\Settings" mkdir "save-data\\Settings"',
+  'if not exist "save-data\\Saves" mkdir "save-data\\Saves"',
+  'set SteamAppId=1604030',
+  'VRisingServer.exe -persistentDataPath "C:\\Servers\\VRising\\save-data"',
   'pause',
+  'endlocal',
 ].join('\n');
 
 const windowsFirewallCode = [
@@ -22,16 +29,17 @@ const dockerComposeCode = [
   '    image: trueosiris/vrising:latest',
   '    container_name: vrising',
   '    restart: unless-stopped',
+  '    stop_grace_period: 120s',
   '    entrypoint: ["/bin/bash", "-c", "sed -i \'s/\\\\r//g\' /start.sh && exec /bin/bash /start.sh"]',
+  '    # The image runs SteamCMD update on every container start; the image pull policy stays at its default.',
   '    ports:',
   '      - "9876:9876/udp"',
   '      - "9877:9877/udp"',
   '    environment:',
+  '      # SERVERNAME is required by the image and overrides Name in ServerHostSettings.json.',
+  '      # All other settings come from ./persistentdata/Settings JSON files.',
+  '      # Avoid optional port, world-name or per-setting env overrides: they take priority over JSON.',
   '      SERVERNAME: "SrvCraft V Rising"',
-  '      WORLDNAME: "world1"',
-  '      GAMEPORT: "9876"',
-  '      QUERYPORT: "9877"',
-  '      HOST_SETTINGS_MaxConnectedUsers: "40"',
   '      TZ: "UTC"',
   '      WINEDEBUG: "fixme-all"',
   '    volumes:',
@@ -126,7 +134,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Settings priority is: CLI flags / Docker env > `<persistentDataPath>/Settings` > `VRisingServer_Data/StreamingAssets/Settings` defaults. In other words, `-gamePort`, `-queryPort`, `-maxUsers` or `HOST_SETTINGS_*`/`GAME_SETTINGS_*` variables win over JSON files in the persistent folder, which in turn win over the updateable default templates.',
+      text: 'Settings priority is: CLI flags / environment overrides > `<persistentDataPath>/Settings` > `VRisingServer_Data/StreamingAssets/Settings` defaults. This guide uses the JSON mode: the `.bat` passes only `-persistentDataPath`, and the Compose file only sets `SERVERNAME` (required by the Docker image and overriding `Name`), `TZ` and `WINEDEBUG`. Do not add `-gamePort`, `-queryPort`, `-maxUsers`, `GAMEPORT`, `WORLDNAME` or `HOST_SETTINGS_*` unless you deliberately want them to override the JSON files.',
     },
     {
       type: 'paragraph',
@@ -145,7 +153,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The official V Rising dedicated server is released only for Windows. On Linux the community `trueosiris/vrising` image wraps Wine and SteamCMD, and the current image needs an `entrypoint` that strips CRLF from `/start.sh`. The image mounts `/mnt/vrising/server` for Steam files (replaced on updates) and `/mnt/vrising/persistentdata` for `Settings/` and `Saves/`; the image copies default settings into `persistentdata/Settings` on first start and its `HOST_SETTINGS_*` / `GAME_SETTINGS_*` variables override JSON values (nested keys use `__`, e.g. `HOST_SETTINGS_Rcon__Enabled=true`). Publish both UDP ports, and if you enable RCON, publish TCP 25575 manually. Docker README note: when the server is passworded, joining via Steam may not work — use the in-game server browser instead.',
+      text: 'The official V Rising dedicated server is released only for Windows. On Linux the community `trueosiris/vrising` image wraps Wine and SteamCMD, and the current image needs an `entrypoint` that strips CRLF from `/start.sh`. The image mounts `/mnt/vrising/server` for Steam files (replaced on updates) and `/mnt/vrising/persistentdata` for `Settings/` and `Saves/`; the image copies default settings into `persistentdata/Settings` on first start and updates the server through SteamCMD on every container start. The Compose file keeps JSON authoritative: apart from `SERVERNAME` (required by the image and overriding `Name`), it does not set `GAMEPORT`, `QUERYPORT`, `WORLDNAME` or `HOST_SETTINGS_*`, because those env variables would override the JSON files. If you deliberately use `HOST_SETTINGS_*`/`GAME_SETTINGS_*`, nested keys use `__` (for example `HOST_SETTINGS_Rcon__Enabled=true`). Publish both UDP ports, and if you enable RCON, publish TCP 25575 manually. `stop_grace_period: 120s` gives the server time for a clean shutdown, and `pull_policy: always` is intentionally omitted by default. Docker README note: when the server is passworded, joining via Steam may not work — use the in-game server browser instead.',
     },
     {
       type: 'code',
@@ -287,7 +295,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Приоритет настроек: флаги CLI / env Docker > `<persistentDataPath>/Settings` > дефолты `VRisingServer_Data/StreamingAssets/Settings`. То есть `-gamePort`, `-queryPort`, `-maxUsers` или переменные `HOST_SETTINGS_*`/`GAME_SETTINGS_*` важнее JSON-файлов в persistent-папке, а те в свою очередь важнее обновляемых шаблонов по умолчанию.',
+      text: 'Приоритет настроек: флаги CLI / переменные окружения > `<persistentDataPath>/Settings` > дефолты `VRisingServer_Data/StreamingAssets/Settings`. Этот гайд использует режим через JSON: `.bat` передаёт только `-persistentDataPath`, а Compose задаёт только `SERVERNAME` (обязателен для Docker-образа и перекрывает `Name`), `TZ` и `WINEDEBUG`. Не добавляйте `-gamePort`, `-queryPort`, `-maxUsers`, `GAMEPORT`, `WORLDNAME` или `HOST_SETTINGS_*`, если только не хотите осознанно перекрыть JSON-файлы.',
     },
     {
       type: 'paragraph',
@@ -306,7 +314,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Официальный выделенный сервер V Rising выпускается только под Windows. На Linux community-образ `trueosiris/vrising` оборачивает Wine и SteamCMD, и актуальному образу нужен `entrypoint`, убирающий CRLF из `/start.sh`. Образ монтирует `/mnt/vrising/server` для файлов Steam (заменяются обновлениями) и `/mnt/vrising/persistentdata` для `Settings/` и `Saves/`; при первом старте образ копирует настройки по умолчанию в `persistentdata/Settings`, а переменные `HOST_SETTINGS_*` / `GAME_SETTINGS_*` переопределяют значения JSON (вложенные ключи через `__`, например `HOST_SETTINGS_Rcon__Enabled=true`). Публикуйте оба UDP-порта, а при включённом RCON вручную пробросьте TCP 25575. Примечание README Docker: если на сервере стоит пароль, подключение через Steam может не работать — используйте список серверов в игре.',
+      text: 'Официальный выделенный сервер V Rising выпускается только под Windows. На Linux community-образ `trueosiris/vrising` оборачивает Wine и SteamCMD, и актуальному образу нужен `entrypoint`, убирающий CRLF из `/start.sh`. Образ монтирует `/mnt/vrising/server` для файлов Steam (заменяются обновлениями) и `/mnt/vrising/persistentdata` для `Settings/` и `Saves/`; при первом старте образ копирует настройки по умолчанию в `persistentdata/Settings` и обновляет сервер через SteamCMD при каждом старте контейнера. Compose-файл оставляет JSON главным источником: кроме `SERVERNAME` (обязателен для образа и перекрывает `Name`), он не задаёт `GAMEPORT`, `QUERYPORT`, `WORLDNAME` и `HOST_SETTINGS_*`, потому что эти переменные перекрыли бы JSON-файлы. Если вы осознанно используете `HOST_SETTINGS_*`/`GAME_SETTINGS_*`, вложенные ключи пишутся через `__` (например, `HOST_SETTINGS_Rcon__Enabled=true`). Публикуйте оба UDP-порта, а при включённом RCON вручную пробросьте TCP 25575. `stop_grace_period: 120s` даёт серверу время корректно завершиться, а `pull_policy: always` по умолчанию намеренно не задаётся. Примечание README Docker: если на сервере стоит пароль, подключение через Steam может не работать — используйте список серверов в игре.',
     },
     {
       type: 'code',

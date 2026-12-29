@@ -1,9 +1,23 @@
 export type SevenDaysGameWorld =
   | 'Navezgane'
   | 'RWG'
-  | 'PREGEN06kA'
-  | 'PREGEN08kA'
-  | 'PREGEN10kA';
+  | 'Pregen06k01'
+  | 'Pregen06k02'
+  | 'Pregen08k01'
+  | 'Pregen08k02';
+export type SevenDaysRegion =
+  | 'NorthAmericaEast'
+  | 'NorthAmericaWest'
+  | 'CentralAmerica'
+  | 'SouthAmerica'
+  | 'Europe'
+  | 'Russia'
+  | 'Asia'
+  | 'MiddleEast'
+  | 'Africa'
+  | 'Oceania';
+export type SevenDaysNetworkProtocol = 'LiteNetLib' | 'SteamNetworking';
+export type SevenDaysGameMode = 'GameModeSurvival';
 export type SevenDaysWorldGenSize = 6144 | 8192 | 10240;
 export type SevenDaysServerVisibility = 0 | 1 | 2;
 export type SevenDaysPlayerKillingMode = 0 | 1 | 2 | 3;
@@ -13,9 +27,12 @@ export interface SevenDaysServerConfig {
   ServerName: string;
   ServerDescription: string;
   ServerPassword: string;
+  Region: SevenDaysRegion;
+  Language: string;
   ServerPort: number;
   ServerMaxPlayerCount: number;
   ServerVisibility: SevenDaysServerVisibility;
+  ServerDisabledNetworkProtocols: string;
   EACEnabled: boolean;
 
   /* World Generation */
@@ -23,6 +40,7 @@ export interface SevenDaysServerConfig {
   WorldGenSeed: string;
   WorldGenSize: SevenDaysWorldGenSize;
   GameName: string;
+  GameMode: SevenDaysGameMode;
 
   /* Sandbox Rules (V3.x) */
   SandboxCode: string;
@@ -56,10 +74,46 @@ export const SEVEN_DAYS_CONFIG_LIMITS = {
 export const SEVEN_DAYS_WORLD_OPTIONS: readonly SevenDaysGameWorld[] = [
   'Navezgane',
   'RWG',
-  'PREGEN06kA',
-  'PREGEN08kA',
-  'PREGEN10kA',
+  'Pregen06k01',
+  'Pregen06k02',
+  'Pregen08k01',
+  'Pregen08k02',
 ];
+
+export const SEVEN_DAYS_REGION_OPTIONS: readonly SevenDaysRegion[] = [
+  'NorthAmericaEast',
+  'NorthAmericaWest',
+  'CentralAmerica',
+  'SouthAmerica',
+  'Europe',
+  'Russia',
+  'Asia',
+  'MiddleEast',
+  'Africa',
+  'Oceania',
+];
+
+export const SEVEN_DAYS_LANGUAGE_OPTIONS: readonly string[] = [
+  'English',
+  'French',
+  'German',
+  'Italian',
+  'Japanese',
+  'Korean',
+  'Polish',
+  'Portuguese',
+  'Russian',
+  'SimplifiedChinese',
+  'Spanish',
+  'TraditionalChinese',
+];
+
+export const SEVEN_DAYS_NETWORK_PROTOCOLS: readonly SevenDaysNetworkProtocol[] = [
+  'LiteNetLib',
+  'SteamNetworking',
+];
+
+export const SEVEN_DAYS_GAME_MODE_OPTIONS: readonly SevenDaysGameMode[] = ['GameModeSurvival'];
 
 export const SEVEN_DAYS_WORLD_SIZE_OPTIONS: readonly SevenDaysWorldGenSize[] = [
   6144,
@@ -78,14 +132,18 @@ export function getDefaultSevenDaysConfig(): SevenDaysServerConfig {
     ServerName: 'SrvCraft 7 Days to Die',
     ServerDescription: 'Welcome to the SrvCraft 7 Days to Die dedicated server!',
     ServerPassword: '',
+    Region: 'Europe',
+    Language: 'English',
     ServerPort: 26900,
     ServerMaxPlayerCount: 8,
     ServerVisibility: 2,
+    ServerDisabledNetworkProtocols: 'SteamNetworking',
     EACEnabled: true,
     GameWorld: 'Navezgane',
     WorldGenSeed: '',
     WorldGenSize: 6144,
     GameName: 'SrvCraftWorld',
+    GameMode: 'GameModeSurvival',
     SandboxCode: SEVEN_DAYS_DEFAULT_SANDBOX_CODE,
     MaxSpawnedZombies: 64,
     PlayerKillingMode: 3,
@@ -117,6 +175,20 @@ function sanitizeSandboxCode(value: string): string {
   return cleaned || SEVEN_DAYS_DEFAULT_SANDBOX_CODE;
 }
 
+function sanitizeLanguage(value: string): string {
+  const cleaned = sanitizeText(value);
+  return cleaned || 'English';
+}
+
+function sanitizeNetworkProtocols(value: string): string {
+  const allowed = new Set<string>(SEVEN_DAYS_NETWORK_PROTOCOLS);
+  const selected = sanitizeText(value)
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item) => allowed.has(item));
+  return Array.from(new Set(selected)).join(',');
+}
+
 function escapeXml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -137,6 +209,11 @@ export function serializeSevenDaysConfig(config: SevenDaysServerConfig): string 
     property('ServerName', sanitizeText(config.ServerName) || 'SrvCraft 7 Days to Die'),
     property('ServerDescription', sanitizeText(config.ServerDescription)),
     property('ServerPassword', sanitizeText(config.ServerPassword)),
+    property(
+      'Region',
+      SEVEN_DAYS_REGION_OPTIONS.includes(config.Region) ? config.Region : 'Europe',
+    ),
+    property('Language', sanitizeLanguage(config.Language)),
     property(
       'ServerPort',
       clampInt(
@@ -160,6 +237,11 @@ export function serializeSevenDaysConfig(config: SevenDaysServerConfig): string 
       SEVEN_DAYS_VISIBILITY_OPTIONS.includes(config.ServerVisibility)
         ? config.ServerVisibility
         : 2,
+    ),
+    property('ServerDisabledNetworkProtocols', sanitizeNetworkProtocols(config.ServerDisabledNetworkProtocols)),
+    property(
+      'GameMode',
+      SEVEN_DAYS_GAME_MODE_OPTIONS.includes(config.GameMode) ? config.GameMode : 'GameModeSurvival',
     ),
     property('EACEnabled', Boolean(config.EACEnabled)),
     property(

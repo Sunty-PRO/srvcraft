@@ -486,6 +486,19 @@ export default function VRisingConfigGenerator({
     }));
   };
 
+  const updateGameTime = <K extends keyof VRisingGameSettings['GameTimeModifiers']>(
+    key: K,
+    value: VRisingGameSettings['GameTimeModifiers'][K],
+  ) => {
+    setConfig((previous) => ({
+      ...previous,
+      game: {
+        ...previous.game,
+        GameTimeModifiers: { ...previous.game.GameTimeModifiers, [key]: value },
+      },
+    }));
+  };
+
   const hostOutput = useMemo(() => serializeVRisingHostSettings(config.host), [config.host]);
   const gameOutput = useMemo(() => serializeVRisingGameSettings(config.game), [config.game]);
   const output = activeFile === 'host' ? hostOutput : gameOutput;
@@ -1190,20 +1203,22 @@ export default function VRisingConfigGenerator({
                     <div className="mt-1.5 max-w-xs">
                       <NumberInput
                         id="vrising-game-DayDurationInSeconds"
-                        value={config.game.DayDurationInSeconds}
+                        value={config.game.GameTimeModifiers.DayDurationInSeconds}
                         min={VRISING_CONFIG_LIMITS.dayDuration.min}
                         max={VRISING_CONFIG_LIMITS.dayDuration.max}
                         step={60}
                         describedBy="vrising-game-DayDurationInSeconds-description"
-                        onChange={(value) => updateGame('DayDurationInSeconds', value)}
+                        onChange={(value) => updateGameTime('DayDurationInSeconds', value)}
                       />
                     </div>
                     <p
                       id="vrising-game-DayDurationInSeconds-description"
                       className="mt-1 text-[11px] leading-snug text-gray-500"
                     >
-                      <code className="font-mono text-red-300/70">DayDurationInSeconds</code> —{' '}
-                      {t.fields.DayDurationInSeconds.description}
+                      <code className="font-mono text-red-300/70">
+                        GameTimeModifiers.DayDurationInSeconds
+                      </code>{' '}
+                      — {t.fields.DayDurationInSeconds.description}
                     </p>
                   </div>
                 </div>

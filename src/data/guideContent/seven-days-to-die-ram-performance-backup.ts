@@ -1,7 +1,7 @@
 import type { GuideContent } from '../guides';
 
 const performanceXml = [
-  '<property name="GameWorld" value="PREGEN08kA" />',
+  '<property name="GameWorld" value="Pregen08k01" />',
   '<property name="WorldGenSize" value="8192" />',
   '<property name="MaxSpawnedZombies" value="48" />',
   '<property name="SandboxCode" value="AAAJABJACJADJARFBNC" />',
@@ -49,7 +49,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The SrvCraft calculator starts at 4 GB, adds map cost (6K +2 GB, 8K +4 GB, 10K +6 GB), 0.5 GB per player, horde cost (8 zombies +0, 16 +1, 32 +2, 64 +4 GB), mods (Vanilla +0, Light +2, Overhaul +6 GB), then 1 GB on Linux or 2 GB on Windows and rounds up to standard tiers (6, 8, 12, 16, 24, 32, 48, 64 GB). The table below uses that formula on Linux with an 8-zombie Blood Moon horde and Vanilla mods; add 1 GB on Windows. Pre-generated maps (`PREGEN06kA`, `PREGEN08kA`, `PREGEN10kA`) reduce the initial CPU spike compared with generating an RWG world on demand:',
+      text: 'The SrvCraft calculator starts at 4 GB, adds map cost (6K +2 GB, 8K +4 GB, 10K +6 GB), 0.5 GB per player, horde cost (8 zombies +0, 16 +1, 32 +2, 64 +4 GB), mods (Vanilla +0, Light +2, Overhaul +6 GB), then 1 GB on Linux or 2 GB on Windows and rounds up to standard tiers (6, 8, 12, 16, 24, 32, 48, 64 GB). The table below uses that formula on Linux with an 8-zombie Blood Moon horde and Vanilla mods; add 1 GB on Windows. Shipped pre-generated maps (`Pregen06k01`, `Pregen06k02`, `Pregen08k01`, `Pregen08k02`) reduce the initial CPU spike compared with generating an RWG world on demand; there is no 10K pregen, so use RWG `10240` for a 10K world:',
     },
     {
       type: 'table',
@@ -81,7 +81,7 @@ const content: GuideContent = {
     {
       type: 'list',
       items: [
-        '**Prefer pre-generated maps** for predictable CPU usage. `PREGEN08kA` with `WorldGenSize` `8192` avoids heavy world generation on first boot; RWG is better when you need a fresh random seed.',
+        '**Prefer pre-generated maps** for predictable CPU usage. `Pregen08k01` or `Pregen08k02` avoids heavy world generation on first boot; `WorldGenSize` applies only to `RWG`, which is better when you need a fresh random seed.',
         '**Lower `MaxSpawnedZombies`** from `64` to `32–48` on small hosts. This XML property caps all zombies on the server and cuts AI and pathfinding load during busy nights without changing daytime survival much.',
         '**Keep the Blood Moon enemy count realistic in Sandbox Options** — the default `8` per player already spikes CPU on a full server. The removed `BloodMoonEnemyCount`, `BloodMoonFrequency` and `BloodMoonRange` properties now live in the `SandboxCode`; change them in game, copy the new code and paste it into `serverconfig.xml`.',
         '**Tune zombie speed in Sandbox Options** — the old `ZombieMove`, `ZombieMoveNight` and `ZombieBMMove` keys are gone in V3.x. Nightmare-speed Blood Moon hordes add AI load; regenerate the SandboxCode after changing rules, especially if upgrading from V3.0 to V3.1+ where the encoding changed.',
@@ -114,7 +114,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Old XML keys are silently ignored; saves do not roll back',
-      text: 'V3.x ignores the 13 removed properties (`GameDifficulty`, `DayNightLength`, `DayLightLength`, `BloodMoonFrequency`, `BloodMoonRange`, `BloodMoonEnemyCount`, `ZombieMove`, `ZombieMoveNight`, `ZombieBMMove`, `XPMultiplier`, `LootAbundance`, `LootRespawnDays`, `DropOnDeath`) without an error. Existing saves are migrated forward and are not rolled back to V2.6, so keep your pre-upgrade archive until the new server is verified.',
+      text: 'V3.x ignores the 30 removed properties without an error: difficulty, damage and progression (`GameDifficulty`, `BlockDamagePlayer`, `BlockDamageAI`, `BlockDamageAIBM`, `XPMultiplier`, `BiomeProgression`, `QuestProgressionDailyLimit`); day, weather and death (`DayNightLength`, `DayLightLength`, `StormFreq`, `DeathPenalty`, `DropOnDeath`, `DropOnQuit`, `JarRefund`); zombies and AI (`EnemySpawnMode`, `EnemyDifficulty`, `ZombieFeralSense`, `ZombieMove`, `ZombieMoveNight`, `ZombieFeralMove`, `ZombieBMMove`, `AISmellMode`); Blood Moon (`BloodMoonFrequency`, `BloodMoonRange`, `BloodMoonWarning`, `BloodMoonEnemyCount`); loot and air drops (`LootAbundance`, `LootRespawnDays`, `AirDropFrequency`, `AirDropMarker`). Existing saves are migrated forward and are not rolled back to V2.6, so keep your pre-upgrade archive until the new server is verified.',
     },
     {
       type: 'heading',
@@ -214,7 +214,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Калькулятор SrvCraft начинает с 4 ГБ, добавляет стоимость карты (6K +2 ГБ, 8K +4 ГБ, 10K +6 ГБ), 0,5 ГБ на игрока, стоимость орды (8 зомби +0, 16 +1, 32 +2, 64 +4 ГБ), моды (Vanilla +0, лёгкие +2, оверхол +6 ГБ), затем 1 ГБ для Linux или 2 ГБ для Windows и округляет вверх до стандартных тарифов (6, 8, 12, 16, 24, 32, 48, 64 ГБ). Таблица ниже рассчитана по этой формуле для Linux с ордой из 8 зомби и Vanilla; для Windows добавьте 1 ГБ. Предсгенерированные карты (`PREGEN06kA`, `PREGEN08kA`, `PREGEN10kA`) снижают стартовый пик CPU по сравнению с генерацией RWG мира на лету:',
+      text: 'Калькулятор SrvCraft начинает с 4 ГБ, добавляет стоимость карты (6K +2 ГБ, 8K +4 ГБ, 10K +6 ГБ), 0,5 ГБ на игрока, стоимость орды (8 зомби +0, 16 +1, 32 +2, 64 +4 ГБ), моды (Vanilla +0, лёгкие +2, оверхол +6 ГБ), затем 1 ГБ для Linux или 2 ГБ для Windows и округляет вверх до стандартных тарифов (6, 8, 12, 16, 24, 32, 48, 64 ГБ). Таблица ниже рассчитана по этой формуле для Linux с ордой из 8 зомби и Vanilla; для Windows добавьте 1 ГБ. Предсгенерированные карты из поставки (`Pregen06k01`, `Pregen06k02`, `Pregen08k01`, `Pregen08k02`) снижают стартовый пик CPU по сравнению с генерацией RWG мира на лету; прегена на 10K нет, поэтому для мира 10K используйте RWG `10240`:',
     },
     {
       type: 'table',
@@ -246,7 +246,7 @@ const content: GuideContent = {
     {
       type: 'list',
       items: [
-        '**Выбирайте предсгенерированные карты** для предсказуемой нагрузки CPU. `PREGEN08kA` с `WorldGenSize` `8192` избегает тяжёлой генерации при первом запуске; RWG нужен, когда требуется новый случайный сид.',
+        '**Выбирайте предсгенерированные карты** для предсказуемой нагрузки CPU. `Pregen08k01` или `Pregen08k02` избегают тяжёлой генерации при первом запуске; `WorldGenSize` применяется только к `RWG`, который нужен, когда требуется новый случайный сид.',
         '**Снизьте `MaxSpawnedZombies`** с `64` до `32–48` на слабых хостах. Это свойство XML ограничивает всех зомби на сервере и уменьшает нагрузку на ИИ и поиск пути в загруженные ночи почти без влияния на дневное выживание.',
         '**Держите число врагов Blood Moon реалистичным в Sandbox Options** — стандартные `8` на игрока уже дают пик CPU на полном сервере. Удалённые свойства `BloodMoonEnemyCount`, `BloodMoonFrequency` и `BloodMoonRange` теперь задаются через `SandboxCode`: измените их в игре, скопируйте новый код и вставьте в `serverconfig.xml`.',
         '**Настраивайте скорость зомби в Sandbox Options** — старые ключи `ZombieMove`, `ZombieMoveNight` и `ZombieBMMove` в V3.x удалены. Орды на Nightmare добавляют нагрузку на ИИ; после изменения правил перегенерируйте SandboxCode, особенно при обновлении с V3.0 до V3.1+, где изменилась кодировка.',
@@ -279,7 +279,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Старые ключи XML молча игнорируются, сейвы не откатываются',
-      text: 'V3.x игнорирует 13 удалённых свойств (`GameDifficulty`, `DayNightLength`, `DayLightLength`, `BloodMoonFrequency`, `BloodMoonRange`, `BloodMoonEnemyCount`, `ZombieMove`, `ZombieMoveNight`, `ZombieBMMove`, `XPMultiplier`, `LootAbundance`, `LootRespawnDays`, `DropOnDeath`) без ошибок. Существующие сохранения мигрируют вперёд и не откатываются к V2.6, поэтому держите архив до обновления, пока новый сервер не проверен.',
+      text: 'V3.x игнорирует 30 удалённых свойств без ошибок: сложность, урон и прогресс (`GameDifficulty`, `BlockDamagePlayer`, `BlockDamageAI`, `BlockDamageAIBM`, `XPMultiplier`, `BiomeProgression`, `QuestProgressionDailyLimit`); день, погода и смерть (`DayNightLength`, `DayLightLength`, `StormFreq`, `DeathPenalty`, `DropOnDeath`, `DropOnQuit`, `JarRefund`); зомби и ИИ (`EnemySpawnMode`, `EnemyDifficulty`, `ZombieFeralSense`, `ZombieMove`, `ZombieMoveNight`, `ZombieFeralMove`, `ZombieBMMove`, `AISmellMode`); Blood Moon (`BloodMoonFrequency`, `BloodMoonRange`, `BloodMoonWarning`, `BloodMoonEnemyCount`); лут и аирдропы (`LootAbundance`, `LootRespawnDays`, `AirDropFrequency`, `AirDropMarker`). Существующие сохранения мигрируют вперёд и не откатываются к V2.6, поэтому держите архив до обновления, пока новый сервер не проверен.',
     },
     {
       type: 'heading',

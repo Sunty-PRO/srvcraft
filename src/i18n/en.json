@@ -2937,7 +2937,7 @@
   "enshroudedConfigGenerator": {
     "meta": {
       "title": "Enshrouded enshrouded_server.json Generator — SrvCraft",
-      "description": "Build a valid enshrouded_server.json for your Enshrouded dedicated server with slots, voice chat, difficulty presets, custom multipliers, tombstone mode and user groups."
+      "description": "Build a valid Enshrouded 1.0 enshrouded_server.json: slots, tags, chat, difficulty presets, all gameSettings keys, flameLevelFogRemoval and user groups."
     },
     "title": "Enshrouded enshrouded_server.json Generator",
     "description": "Tune core server settings, communication, difficulty presets, custom multipliers and user groups. The strict JSON output updates live — copy it or download enshrouded_server.json.",
@@ -2952,8 +2952,8 @@
       "active": "Custom active",
       "autoSwitch": "Edits switch to Custom"
     },
-    "customHint": "Editing any multiplier or tombstone mode automatically switches gameSettingsPreset to Custom.",
-    "schemaNote": "This generator covers the main gameSettings keys, not the full 37-key 1.0 schema. Patch #2 (1.0.2.0) moved fishingDifficulty to the client Accessibility tab; it is no longer used in enshrouded_server.json and is not added here.",
+    "customHint": "Editing any multiplier, toggle, enum or tombstone mode automatically switches gameSettingsPreset to Custom.",
+    "schemaNote": "This generator covers the confirmed Enshrouded 1.0 schema: all gameSettings keys, tags and bannedAccounts. Patch #2 (1.0.2.0) moved fishingDifficulty to the client Accessibility tab; it is no longer a server setting and is not emitted.",
     "userGroupsHint": "Each group has its own password, permissions (including canEditWorld) and reserved slots. Native 1.0 roles are Admin, Friend, Guest and Visitor. Passwords are stored in plain text in enshrouded_server.json — use unique values.",
     "fields": {
       "name": {
@@ -3063,6 +3063,119 @@
       "reservedSlots": {
         "label": "Reserved slots",
         "description": "Slots kept free for this group (0–16)."
+      },
+      "tags": {
+        "label": "Server tags",
+        "placeholder": "LookingForPlayers, English, BaseBuilding",
+        "description": "Comma-separated server-browser tags. Documented examples: LookingForPlayers, English, German, French, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Thai, Turkish, Ukrainian, Chinese, Taiwanese, BaseBuilding, Exploration, Roleplay."
+      },
+      "playerBodyHeatFactor": {
+        "label": "Player body heat factor",
+        "description": "Scales max body heat against cold weather (0.5–2, default 1)."
+      },
+      "playerDivingTimeFactor": {
+        "label": "Player diving time factor",
+        "description": "Scales oxygen/diving time underwater (0.5–2, default 1)."
+      },
+      "enableDurability": {
+        "label": "Weapon durability",
+        "description": "When false, weapons do not break from durability loss (default true)."
+      },
+      "enableStarvingDebuff": {
+        "label": "Enable starving debuff",
+        "description": "Enables hunger and starvation damage when food/drink is not consumed (default false)."
+      },
+      "foodBuffDurationFactor": {
+        "label": "Food buff duration factor",
+        "description": "Scales food buff durations (0.5–2, default 1)."
+      },
+      "fromHungerToStarving": {
+        "label": "Hungry to starving (minutes)",
+        "description": "Minutes in the hungry state before starvation starts (5–20, default 10). Stored in JSON as nanoseconds."
+      },
+      "shroudTimeFactor": {
+        "label": "Shroud time factor",
+        "description": "Scales how long players can remain in the Shroud (0.5–2, default 1)."
+      },
+      "enableGliderTurbulences": {
+        "label": "Glider turbulences",
+        "description": "Enables air turbulence while gliding (default true)."
+      },
+      "weatherFrequency": {
+        "label": "Weather frequency",
+        "description": "How often weather phenomena occur: Disabled, Rare, Normal or Often (default Normal)."
+      },
+      "plantGrowthSpeedFactor": {
+        "label": "Plant growth speed factor",
+        "description": "Scales plant growth speed (0.25–2, default 1)."
+      },
+      "factoryProductionSpeedFactor": {
+        "label": "Factory production speed factor",
+        "description": "Scales workshop production time (0.25–2, default 1)."
+      },
+      "perkUpgradeRecyclingFactor": {
+        "label": "Perk recycling yield",
+        "description": "Runes returned when salvaging upgraded weapons (0–1, default 0.5)."
+      },
+      "perkCostFactor": {
+        "label": "Perk upgrade cost factor",
+        "description": "Scales runes required to upgrade weapons (0.25–2, default 1)."
+      },
+      "experienceCombatFactor": {
+        "label": "Combat XP factor",
+        "description": "Scales XP from combat (0.25–2, default 1)."
+      },
+      "experienceMiningFactor": {
+        "label": "Mining XP factor",
+        "description": "Scales XP from mining (0–2, default 1)."
+      },
+      "experienceExplorationQuestsFactor": {
+        "label": "Exploration/quest XP factor",
+        "description": "Scales XP from exploration and quests (0.25–2, default 1)."
+      },
+      "randomSpawnerAmount": {
+        "label": "Enemy spawner amount",
+        "description": "Amount of enemies in the world: Few, Normal, Automatic, Many or Extreme (default Automatic in 1.0)."
+      },
+      "aggroPoolAmount": {
+        "label": "Aggro pool amount",
+        "description": "How many enemies can attack at once: Few, Normal, Many or Extreme (default Normal)."
+      },
+      "enemyStaminaFactor": {
+        "label": "Enemy stamina factor",
+        "description": "Scales enemy stamina and stun resistance (0.5–2, default 1)."
+      },
+      "enemyPerceptionRangeFactor": {
+        "label": "Enemy perception factor",
+        "description": "Scales how far enemies see and hear (0.5–2, default 1)."
+      },
+      "bossDamageFactor": {
+        "label": "Boss damage factor",
+        "description": "Scales boss attack damage (0.2–5, default 1)."
+      },
+      "bossHealthFactor": {
+        "label": "Boss health factor",
+        "description": "Scales boss health (0.2–5, default 1)."
+      },
+      "threatBonus": {
+        "label": "Enemy attack frequency",
+        "description": "Scales the frequency of enemy attacks (0.25–4, default 1)."
+      },
+      "pacifyAllEnemies": {
+        "label": "Pacify all enemies",
+        "description": "When true, enemies do not attack until attacked (default false)."
+      },
+      "tamingStartleRepercussion": {
+        "label": "Taming startle repercussion",
+        "description": "Taming progress lost when an animal is startled: KeepProgress, LoseSomeProgress or LoseAllProgress."
+      },
+      "curseModifier": {
+        "label": "Shroud curse modifier",
+        "description": "Curse chance modifier: Easy (disables curse), Normal or Hard (default Normal)."
+      },
+      "flameLevelFogRemoval": {
+        "label": "Flame level for Shroud removal",
+        "description": "Flame level required to place Flame Altars inside the Shroud, added in 1.0 (0–20, default 11)."
       }
     },
     "groups": {
@@ -3076,7 +3189,7 @@
       },
       "guest": {
         "label": "Guest",
-        "description": "Invited players with limited access to bases and inventories."
+        "description": "Invited players: Keen’s default config has canEditWorld true (world outside bases), but base editing, base expansion, inventories and kicking/banning are off."
       },
       "visitor": {
         "label": "Visitor",
@@ -3115,22 +3228,23 @@
       },
       {
         "q": "What do the Enshrouded difficulty presets and custom multipliers change?",
-        "a": "gameSettingsPreset sets a quick baseline: Default, Relaxed, Hard or Survival. Choosing Custom activates the numbers in gameSettings, including playerHealthFactor, playerManaFactor, playerStaminaFactor, enemyDamageFactor (0.25–5), enemyHealthFactor, resourceDropStackAmountFactor (0.25–2), miningDamageFactor (0.5–2), dayTimeDuration, nightTimeDuration and tombstoneMode. A value of 1 keeps normal balance; higher or lower values scale that stat. Day/night durations are stored in nanoseconds (defaults 1800000000000 and 720000000000 for 30 and 12 minutes). Patch #2 (1.0.2.0) moved fishingDifficulty to the client Accessibility tab, so it is no longer used in enshrouded_server.json."
+        "a": "gameSettingsPreset sets a quick baseline: Default, Relaxed, Hard, Survival or Custom. Choosing Custom activates all individual keys in gameSettings, including player/body heat/diving/food/shroud factors, durability, starvation, weather, spawner/aggro enums, enemy/boss factors, XP/loot/production/perk multipliers, day/night durations in nanoseconds, taming/curse/tombstone modes and flameLevelFogRemoval (0–20, default 11; added in 1.0). tags and bannedAccounts are top-level server keys. Patch #2 (1.0.2.0) moved fishingDifficulty to the client Accessibility tab, so it is no longer emitted."
       },
       {
         "q": "How do userGroups, passwords and reservedSlots work?",
-        "a": "userGroups is a list of roles; the native 1.0 groups are Admin, Friend, Guest and Visitor. Each entry has a password, permission toggles (canKickBan, canAccessInventories, canEditWorld, canEditBase, canExtendBase) and reservedSlots, which keeps slots free for that group. Use unique passwords because they are stored in plain text inside enshrouded_server.json."
+        "a": "userGroups is a list of roles; the native 1.0 groups are Admin, Friend, Guest and Visitor. Each entry has a password, permission toggles (canKickBan, canAccessInventories, canEditWorld, canEditBase, canExtendBase) and reservedSlots. Keen’s official default gives every role canEditWorld true for the world outside bases, including Guest, while Guest has canEditBase, canExtendBase, canAccessInventories and canKickBan false. Bans are stored in bannedAccounts, not the legacy bans key. Use unique passwords because they are stored in plain text inside enshrouded_server.json."
       },
       {
         "q": "Why does the Enshrouded server reject my JSON file?",
         "a": "JSON does not allow comments, trailing commas or single quotes. Check the file with jq . enshrouded_server.json or python -m json.tool enshrouded_server.json, and prefer the generator output here, which always produces strict valid JSON with double quotes and numeric values."
       }
-    ]
+    ],
+    "bannedAccountsNote": "Bans are stored in the bannedAccounts array (empty by default); the legacy bans key is not used in 1.0. Manage bans in the in-game Social tab or edit the array while the server is stopped."
   },
   "enshroudedStartGenerator": {
     "meta": {
       "title": "Enshrouded Start Script & Docker Compose Generator — SrvCraft",
-      "description": "Generate a Windows .bat startup script or docker-compose.yml for your Enshrouded dedicated server with SteamCMD auto-update, query port, slots, crash restart and memory limits."
+      "description": "Generate a Windows .bat or docker-compose.yml for an Enshrouded dedicated server: SteamCMD updates, UDP 15637, slots, crash restart and 16g memory."
     },
     "title": "Enshrouded Start Script & Docker Generator",
     "description": "Configure the server name, query port, max slots and runtime options, then copy or download a Windows start_server.bat or Docker docker-compose.yml. On Windows the game reads settings from enshrouded_server.json; in Docker the generated env vars override it.",
@@ -3140,7 +3254,7 @@
       "docker": "Docker Resources"
     },
     "jsonNotice": "Windows start_server.bat does not set SERVER_NAME, QUERY_PORT or MAX_SLOTS — Enshrouded ignores those variables. The server name, query port and slot count are read from enshrouded_server.json next to enshrouded_server.exe.",
-    "dockerOverrideNotice": "In Docker, SERVER_NAME, SERVER_SLOT_COUNT and SERVER_QUERYPORT overwrite the matching values in enshrouded_server.json. The generated image uses stop_grace_period: 90s, PUID/PGID 4711, UPDATE_CRON/UPDATE_CHECK_PLAYERS and BACKUP_CRON.",
+    "dockerOverrideNotice": "In Docker, SERVER_NAME, SERVER_SLOT_COUNT and SERVER_QUERYPORT overwrite the matching values in enshrouded_server.json. The generated image uses stop_grace_period: 90s, PUID/PGID 4711, UPDATE_CRON/UPDATE_CHECK_PLAYERS and BACKUP_CRON, with a 16g memory limit by default (official recommendation). The image README defines no TZ variable, so none is emitted.",
     "fields": {
       "serverName": {
         "label": "Server name",
@@ -3165,13 +3279,8 @@
       },
       "memoryLimit": {
         "label": "Memory limit (Docker)",
-        "placeholder": "8g",
-        "hint": "Container memory limit such as 4g, 8g or 12g. Enshrouded needs headroom as bases grow."
-      },
-      "timezone": {
-        "label": "Timezone (Docker)",
-        "placeholder": "UTC",
-        "hint": "TZ value for container logs and scheduled tasks, for example UTC or Europe/Moscow."
+        "placeholder": "16g",
+        "hint": "Container memory limit such as 8g, 12g or 16g. The official recommended server RAM is 16 GB; 8 GB is below the recommendation and tight as bases grow."
       }
     },
     "output": {
@@ -3196,7 +3305,7 @@
       },
       {
         "q": "How do I run an Enshrouded server with Docker Compose?",
-        "a": "Save the generated docker-compose.yml, run mkdir -p game, then docker compose up -d. The stack uses mornedhels/enshrouded-server, publishes your UDP query port (15637 by default), mounts ./game:/opt/enshrouded, sets stop_grace_period: 90s, PUID/PGID 4711, TZ, UPDATE_CRON/UPDATE_CHECK_PLAYERS and BACKUP_CRON, and sets the memory limit. Config lives in ./game/server/enshrouded_server.json. SERVER_NAME, SERVER_SLOT_COUNT and SERVER_QUERYPORT override values from that JSON. Update with docker compose pull && docker compose up -d."
+        "a": "Save the generated docker-compose.yml, run mkdir -p game, then docker compose up -d. The stack uses mornedhels/enshrouded-server, publishes your UDP query port (15637 by default), mounts ./game:/opt/enshrouded, sets stop_grace_period: 90s, PUID/PGID 4711, UPDATE_CRON/UPDATE_CHECK_PLAYERS, BACKUP_CRON and a 16g memory limit by default. No TZ variable is set because the image README does not define one. Config lives in ./game/server/enshrouded_server.json. SERVER_NAME, SERVER_SLOT_COUNT and SERVER_QUERYPORT override values from that JSON. Update with docker compose pull && docker compose up -d."
       },
       {
         "q": "How does SteamCMD auto-update work in the generated files?",
@@ -3315,7 +3424,7 @@
       },
       "ClanSize": {
         "label": "Clan size",
-        "description": "Maximum members per clan, from 1 to 10. Default 4."
+        "description": "Maximum members per clan, from 1 to 50. Default 4."
       },
       "TeleportBoundItems": {
         "label": "Teleport bound items",
@@ -3355,7 +3464,7 @@
       },
       "DayDurationInSeconds": {
         "label": "Day duration (seconds)",
-        "description": "Length of a full day and night cycle in seconds. Default 1080."
+        "description": "Length of a full day and night cycle in seconds, stored inside GameTimeModifiers.DayDurationInSeconds. Default 1080, range 60–86400."
       },
       "RconBindAddress": {
         "label": "RCON bind address",
@@ -3501,7 +3610,7 @@
       },
       {
         "q": "How do clan size, difficulty and multipliers affect balance?",
-        "a": "ClanSize limits how many players can share a clan from 1 to 10. GameDifficulty is numeric: 0 Relaxed, 1 Normal, 2 Hard/Brutal (or use Difficulty_Easy / Difficulty_Normal / Difficulty_Brutal through GameDifficultyPreset). MaxConnectedUsers supports 1 to 128 players. Multipliers such as InventoryStacksModifier, MaterialYieldModifier_Global, CraftRateModifier, DurabilityDrainModifier and BloodDrainModifier scale individual systems; 1 keeps the default balance."
+        "a": "ClanSize limits how many players can share a clan from 1 to 50. GameDifficulty is numeric: 0 Relaxed, 1 Normal, 2 Hard/Brutal (or use Difficulty_Easy / Difficulty_Normal / Difficulty_Brutal through GameDifficultyPreset). MaxConnectedUsers supports 1 to 128 players. Multipliers such as InventoryStacksModifier, MaterialYieldModifier_Global, CraftRateModifier, DurabilityDrainModifier and BloodDrainModifier scale individual systems; 1 keeps the default balance."
       },
       {
         "q": "Why does my V Rising server reject a JSON config file?",
@@ -3515,7 +3624,7 @@
       "description": "Generate a Windows .bat startup script or docker-compose.yml for your V Rising server with SteamCMD 1829350, crash restart, ports and memory."
     },
     "title": "V Rising Start Script & Docker Generator",
-    "description": "Configure the server name, save name, ports and runtime options, then copy or download a Windows start_server.bat or Docker docker-compose.yml.",
+    "description": "Configure the server name, ports and runtime options, then copy or download a Windows start_server.bat or Docker docker-compose.yml.",
     "sections": {
       "server": "Server & Ports",
       "runtime": "Startup & Runtime",
@@ -3525,28 +3634,19 @@
       "serverName": {
         "label": "Server name",
         "placeholder": "SrvCraft V Rising",
-        "hint": "Shown in the server browser and passed to the startup script or container environment."
-      },
-      "saveName": {
-        "label": "Save name",
-        "placeholder": "world1",
-        "hint": "World save folder name. Keep it identical to SaveName in ServerHostSettings.json."
+        "hint": "Set as SERVERNAME in the generated Docker Compose file; the image requires it and it overrides Name in ServerHostSettings.json. The Windows .bat reads the name from JSON."
       },
       "gamePort": {
         "label": "Game port",
-        "hint": "UDP 9876 by default. Passed as -gamePort and GAMEPORT; direct connect only needs the game port."
+        "hint": "UDP 9876 by default. Used for Docker port mappings and firewall reminders; ServerHostSettings.json Port must match. Not passed as -gamePort or GAMEPORT (those would override JSON)."
       },
       "queryPort": {
         "label": "Query port",
-        "hint": "UDP 9877 by default for server queries; passed as -queryPort and QUERYPORT. Both Port and QueryPort are needed for the server list."
-      },
-      "maxUsers": {
-        "label": "Max users",
-        "hint": "Maximum connected players from 1 to 128 (1.1 technical cap). 40 is a practical target; passed as -maxUsers and HOST_SETTINGS_MaxConnectedUsers."
+        "hint": "UDP 9877 by default for server queries. Used for Docker port mappings and firewall reminders; ServerHostSettings.json QueryPort must match. Not passed as -queryPort or QUERYPORT. Both Port and QueryPort are needed for the server list."
       },
       "autoUpdate": {
         "label": "SteamCMD auto-update",
-        "hint": "Runs +app_update 1829350 validate before launch on Windows, or sets pull_policy: always for Docker."
+        "hint": "Runs +app_update 1829350 validate before launch on Windows. The trueosiris/vrising image updates through SteamCMD on every container start, so pull_policy: always is omitted by default."
       },
       "restartOnCrash": {
         "label": "Restart on crash (Windows)",
@@ -3577,26 +3677,26 @@
     "faq": [
       {
         "q": "How do I launch a V Rising dedicated server on Windows?",
-        "a": "Install the server with SteamCMD app 1829350 into a folder, then place ServerHostSettings.json and ServerGameSettings.json in <persistentDataPath>/Settings (the generated launcher uses <server folder>/save-data/Settings; Windows default is %USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings). Do not edit StreamingAssets/Settings defaults. Run start_server.bat: it updates via SteamCMD, starts VRisingServer.exe with -persistentDataPath, -gamePort, -queryPort and -maxUsers, and restarts after a crash."
+        "a": "Install the server with SteamCMD app 1829350 into a folder, then place ServerHostSettings.json and ServerGameSettings.json in <persistentDataPath>/Settings (the generated launcher uses <server folder>/save-data/Settings; Windows default is %USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings). Do not edit StreamingAssets/Settings defaults. Run start_server.bat: it updates via SteamCMD, starts VRisingServer.exe with only -persistentDataPath (and -logFile for logs), and restarts after a crash; name, ports, player cap and gameplay come from JSON. Official 1.1 instructions use no -batchmode or -nographics flags."
       },
       {
         "q": "Which ports must be open for a V Rising server?",
-        "a": "Open UDP 9876 for game traffic and UDP 9877 for server queries by default. Both Port and QueryPort are needed for the server to appear in the server list; for direct connect, only Port is required. Add TCP 25575 only when Rcon.Enabled=true. If you change ports in the generator or ServerHostSettings.json, open those UDP ports on the host firewall and router or cloud security group."
+        "a": "Open UDP 9876 for game traffic and UDP 9877 for server queries by default. Both Port and QueryPort are needed for the server to appear in the server list; for direct connect, only Port is required. Add TCP 25575 only when Rcon.Enabled=true. Set the same ports in ServerHostSettings.json and in the generator/Docker port mappings, then open them on the host firewall and router or cloud security group."
       },
       {
         "q": "How do I run a V Rising server with Docker Compose?",
-        "a": "Save the generated docker-compose.yml, create ./server and ./persistentdata next to it and run docker compose up -d. The official server is Windows-only, so the stack uses the community trueosiris/vrising Wine image with the CRLF-fixing entrypoint, publishes both UDP ports, sets SERVERNAME, WORLDNAME, GAMEPORT, QUERYPORT, HOST_SETTINGS_MaxConnectedUsers and TZ, and mounts /mnt/vrising/server and /mnt/vrising/persistentdata (Settings and Saves live in ./persistentdata). Update with docker compose pull && docker compose up -d. If the server is passworded, join via the in-game server browser instead of Steam."
+        "a": "Save the generated docker-compose.yml, create ./server and ./persistentdata next to it and run docker compose up -d. The official server is Windows-only, so the stack uses the community trueosiris/vrising Wine image with the CRLF-fixing entrypoint, publishes both UDP ports, sets stop_grace_period: 120s, SERVERNAME (which overrides Name), TZ and WINEDEBUG, and mounts /mnt/vrising/server and /mnt/vrising/persistentdata (Settings and Saves live in ./persistentdata). It intentionally omits GAMEPORT, QUERYPORT, WORLDNAME, HOST_SETTINGS_* and pull_policy: always so JSON stays authoritative; the image updates via SteamCMD on every start. If the server is passworded, join via the in-game server browser instead of Steam."
       },
       {
         "q": "How does SteamCMD auto-update work in the generated files?",
-        "a": "In start_server.bat the update toggle adds a steamcmd +force_install_dir ... +login anonymous +app_update 1829350 validate +quit call before launch, so SteamCMD must be in PATH. In docker-compose.yml it adds pull_policy: always so docker compose pull or up fetches the latest image."
+        "a": "In start_server.bat the update toggle adds a steamcmd +force_install_dir ... +login anonymous +app_update 1829350 validate +quit call before launch, so SteamCMD must be in PATH. The trueosiris/vrising Docker image runs SteamCMD update on every container start, so the Compose file leaves pull_policy at its default instead of adding pull_policy: always."
       }
     ],
     "errors": {
       "portConflict": "Game port and query port must be different."
     },
     "notices": {
-      "precedence": "Settings priority: CLI flags / Docker env override <persistentDataPath>/Settings, which overrides StreamingAssets/Settings defaults (overwritten by updates).",
+      "precedence": "By default the JSON files in <persistentDataPath>/Settings are authoritative. CLI flags and Docker env override them: the generated .bat passes only -persistentDataPath, and Compose sets only SERVERNAME (required by the image, overriding Name), TZ and WINEDEBUG. Do not add -gamePort, -maxUsers, HOST_SETTINGS_*, GAMEPORT or WORLDNAME unless you want them to beat JSON.",
       "rcon": "RCON is configured in ServerHostSettings.json (Rcon.Enabled, Port, Password); in Docker you must publish the RCON TCP port manually.",
       "platform": "The official V Rising dedicated server is Windows-only. The trueosiris/vrising Docker image is a community Wine wrapper.",
       "dockerPassword": "Docker README note: when the server is passworded, joining through Steam may fail - use the in-game server browser instead."
@@ -3655,13 +3755,14 @@
       },
       "GameWorld": {
         "label": "Game world",
-        "description": "Navezgane is the fixed handcrafted map; RWG generates a random world; PREGEN06kA, PREGEN08kA and PREGEN10kA use pre-generated 6K, 8K and 10K maps.",
+        "description": "Navezgane is the fixed handcrafted map; RWG generates a random world; Pregen06k01/Pregen06k02 (6K) and Pregen08k01/Pregen08k02 (8K) load shipped pre-generated maps. There is no 10K pregen, so use RWG with WorldGenSize 10240.",
         "options": {
           "Navezgane": "Navezgane (fixed map)",
           "RWG": "RWG (random generated)",
-          "PREGEN06kA": "PREGEN06kA (6K pregen)",
-          "PREGEN08kA": "PREGEN08kA (8K pregen)",
-          "PREGEN10kA": "PREGEN10kA (10K pregen)"
+          "Pregen06k01": "Pregen06k01 (6K pregen 1)",
+          "Pregen06k02": "Pregen06k02 (6K pregen 2)",
+          "Pregen08k01": "Pregen08k01 (8K pregen 1)",
+          "Pregen08k02": "Pregen08k02 (8K pregen 2)"
         }
       },
       "WorldGenSeed": {
@@ -3736,6 +3837,39 @@
         "description": "Encoded string with difficulty, day/night cycle, Blood Moon schedule and enemy count, zombie speeds, XP, loot and drop-on-death rules. The default AAAJABJACJADJARFBNC matches the old Adventurer / GameDifficulty=1 preset.",
         "hint": "In the game, open the Sandbox Options menu, set the rules you want (difficulty, day/night length, Blood Moon frequency/range/enemy count, zombie speeds, XP, loot, drop on death), then copy the Sandbox Code shown there and paste it into this field.",
         "encodingNote": "The SandboxCode encoding changed in V3.1+. If you are upgrading from V3.0, regenerate the code in the Sandbox Options menu. The current stable branch is around V3.5.0."
+      },
+      "Region": {
+        "label": "Region",
+        "description": "Geographic region where the server is listed. Choose the region closest to the server host.",
+        "options": {
+          "NorthAmericaEast": "NorthAmericaEast",
+          "NorthAmericaWest": "NorthAmericaWest",
+          "CentralAmerica": "CentralAmerica",
+          "SouthAmerica": "SouthAmerica",
+          "Europe": "Europe",
+          "Russia": "Russia",
+          "Asia": "Asia",
+          "MiddleEast": "MiddleEast",
+          "Africa": "Africa",
+          "Oceania": "Oceania"
+        }
+      },
+      "Language": {
+        "label": "Language",
+        "placeholder": "English",
+        "description": "Primary language shown in server searches. Use the English name of the language (for example German, not Deutsch)."
+      },
+      "ServerDisabledNetworkProtocols": {
+        "label": "Disabled network protocols",
+        "placeholder": "SteamNetworking",
+        "description": "Comma-separated protocols to disable: LiteNetLib and/or SteamNetworking. Default SteamNetworking; leave empty to disable none. Disable SteamNetworking when there is no NAT between players and the server or port forwarding is configured correctly."
+      },
+      "GameMode": {
+        "label": "Game mode",
+        "description": "The only value accepted by the dedicated server is GameModeSurvival.",
+        "options": {
+          "GameModeSurvival": "GameModeSurvival"
+        }
       }
     },
     "output": {
@@ -3752,8 +3886,8 @@
         "a": "Place serverconfig.xml in the root folder of your 7 Days to Die dedicated server, next to 7DaysToDieServer.exe on Windows or the Linux server binary. In the vinanrra/7dtd-server Docker image the config file is ./serverfiles/sdtdserver.xml (mounted as /home/sdtdserver/serverfiles/sdtdserver.xml). Stop the server before replacing the file, keep a backup of the previous version and keep it as valid XML with the ServerSettings root and property elements."
       },
       {
-        "q": "What is the difference between Navezgane, RWG and PREGEN maps?",
-        "a": "Navezgane is the fixed handcrafted map and ignores WorldGenSeed and WorldGenSize. RWG generates a world from WorldGenSeed and WorldGenSize (6144 for 6K, 8192 for 8K, 10240 for 10K). PREGEN06kA, PREGEN08kA and PREGEN10kA are pre-generated maps that avoid the initial generation CPU spike. Changing GameWorld, WorldGenSeed, WorldGenSize or GameName can start a fresh world instead of loading your existing save."
+        "q": "What is the difference between Navezgane, RWG and pre-generated maps?",
+        "a": "Navezgane is the fixed handcrafted map and ignores WorldGenSeed and WorldGenSize. RWG generates a world from WorldGenSeed and WorldGenSize (6144 for 6K, 8192 for 8K, 10240 for 10K). Pregen06k01, Pregen06k02, Pregen08k01 and Pregen08k02 are shipped pre-generated maps that avoid the initial generation CPU spike; there is no 10K pregen. Changing GameWorld, WorldGenSeed, WorldGenSize or GameName can start a fresh world instead of loading your existing save."
       },
       {
         "q": "How do I configure Blood Moon, zombie speed, difficulty and loot in V3.x?",
@@ -3761,68 +3895,136 @@
       },
       {
         "q": "V2.6 → V3.x: what was removed and how do I migrate my rules?",
-        "a": "V3.0 removed 13 properties from serverconfig.xml: GameDifficulty, DayNightLength, DayLightLength, BloodMoonFrequency, BloodMoonRange, BloodMoonEnemyCount, ZombieMove, ZombieMoveNight, ZombieBMMove, XPMultiplier, LootAbundance, LootRespawnDays and DropOnDeath. Stop the server, back up Saves/, GeneratedWorlds/, serverconfig.xml (or sdtdserver.xml in Docker) and your mods, write down the old values, recreate them in Sandbox Options, paste the new SandboxCode into serverconfig.xml and start the server. Old keys are silently ignored, and existing saves are not rolled back to V2.6."
+        "a": "V3.0 removed 30 properties from serverconfig.xml and moved them into Sandbox Options / SandboxCode: difficulty, damage and progression (GameDifficulty, BlockDamagePlayer, BlockDamageAI, BlockDamageAIBM, XPMultiplier, BiomeProgression, QuestProgressionDailyLimit); day, weather and death (DayNightLength, DayLightLength, StormFreq, DeathPenalty, DropOnDeath, DropOnQuit, JarRefund); zombies and AI (EnemySpawnMode, EnemyDifficulty, ZombieFeralSense, ZombieMove, ZombieMoveNight, ZombieFeralMove, ZombieBMMove, AISmellMode); Blood Moon (BloodMoonFrequency, BloodMoonRange, BloodMoonWarning, BloodMoonEnemyCount); loot and air drops (LootAbundance, LootRespawnDays, AirDropFrequency, AirDropMarker). Stop the server, back up Saves/, GeneratedWorlds/, serverconfig.xml (or sdtdserver.xml in Docker) and your mods, write down the old values, recreate them in Sandbox Options, paste the new SandboxCode into serverconfig.xml and start the server. Old keys are silently ignored, and existing saves are not rolled back to V2.6."
       },
       {
         "q": "Which ports must be open for a 7 Days to Die server?",
-        "a": "Open TCP and UDP 26900 for game traffic plus UDP 26901–26903 for query traffic derived from ServerPort. If you enable Telnet, open TCP 8081 only to trusted admin IPs; if you enable the Web Dashboard, restrict TCP 8080 as well. Forward the same ports on the host firewall and your provider firewall or security group."
+        "a": "Open TCP and UDP 26900 for game traffic plus UDP 26901–26903 for query traffic derived from ServerPort. Some image docs/EXPOSE list only 26901–26902, but the game still uses 26901–26903, so publish all three. If you enable Telnet, open TCP 8081 only to trusted admin IPs; if you enable the Web Dashboard, restrict TCP 8080 as well. Forward the same ports on the host firewall and your provider firewall or security group."
       }
     ],
     "reference": {
-      "title": "Removed from serverconfig.xml in V3.0 (reference only)",
-      "description": "These 13 properties are no longer read from serverconfig.xml. Configure them in Sandbox Options in game and paste the resulting SandboxCode above; they are not written to the generated XML.",
+      "title": "Removed from serverconfig.xml in V3.0 (30 properties, reference only)",
+      "description": "These 30 properties are no longer read from serverconfig.xml. Configure them in Sandbox Options in game and paste the resulting SandboxCode above; they are not written to the generated XML.",
       "items": [
         {
           "old": "GameDifficulty",
-          "option": "Sandbox Options → Difficulty"
+          "option": "Sandbox Options → Difficulty presets"
         },
         {
-          "old": "DayNightLength",
-          "option": "Sandbox Options → Day/Night cycle length"
+          "old": "BlockDamagePlayer",
+          "option": "Sandbox Options → Block Damage"
         },
         {
-          "old": "DayLightLength",
-          "option": "Sandbox Options → Daylight hours"
+          "old": "BlockDamageAI",
+          "option": "Sandbox Options → Enemy Block Damage"
         },
         {
-          "old": "BloodMoonFrequency",
-          "option": "Sandbox Options → Blood Moon frequency"
-        },
-        {
-          "old": "BloodMoonRange",
-          "option": "Sandbox Options → Blood Moon range"
-        },
-        {
-          "old": "BloodMoonEnemyCount",
-          "option": "Sandbox Options → Blood Moon enemy count"
-        },
-        {
-          "old": "ZombieMove",
-          "option": "Sandbox Options → Zombie movement (day)"
-        },
-        {
-          "old": "ZombieMoveNight",
-          "option": "Sandbox Options → Zombie movement (night)"
-        },
-        {
-          "old": "ZombieBMMove",
-          "option": "Sandbox Options → Zombie movement (Blood Moon)"
+          "old": "BlockDamageAIBM",
+          "option": "Sandbox Options → BM Block Damage"
         },
         {
           "old": "XPMultiplier",
-          "option": "Sandbox Options → XP multiplier"
+          "option": "Sandbox Options → XP Multiplier"
         },
         {
-          "old": "LootAbundance",
-          "option": "Sandbox Options → Loot abundance"
+          "old": "BiomeProgression",
+          "option": "Sandbox Options → Biome Progression"
         },
         {
-          "old": "LootRespawnDays",
-          "option": "Sandbox Options → Loot respawn days"
+          "old": "QuestProgressionDailyLimit",
+          "option": "Sandbox Options → Quests per Day"
+        },
+        {
+          "old": "DayNightLength",
+          "option": "Sandbox Options → 24 Day Cycle"
+        },
+        {
+          "old": "DayLightLength",
+          "option": "Sandbox Options → Daylight Length"
+        },
+        {
+          "old": "StormFreq",
+          "option": "Sandbox Options → Storm Frequency"
+        },
+        {
+          "old": "DeathPenalty",
+          "option": "Sandbox Options → Death Penalty"
         },
         {
           "old": "DropOnDeath",
-          "option": "Sandbox Options → Drop on death"
+          "option": "Sandbox Options → Drop On Death"
+        },
+        {
+          "old": "DropOnQuit",
+          "option": "Sandbox Options → Drop On Quit"
+        },
+        {
+          "old": "JarRefund",
+          "option": "Sandbox Options → Jar Refund"
+        },
+        {
+          "old": "EnemySpawnMode",
+          "option": "Sandbox Options → Enemy Spawning"
+        },
+        {
+          "old": "EnemyDifficulty",
+          "option": "Sandbox Options → Enemy Damage Dealt"
+        },
+        {
+          "old": "ZombieFeralSense",
+          "option": "Sandbox Options → Zombie Feral Sense"
+        },
+        {
+          "old": "ZombieMove",
+          "option": "Sandbox Options → Zombie Day Speed"
+        },
+        {
+          "old": "ZombieMoveNight",
+          "option": "Sandbox Options → Zombie Night Speed"
+        },
+        {
+          "old": "ZombieFeralMove",
+          "option": "Sandbox Options → Zombie Feral Speed"
+        },
+        {
+          "old": "ZombieBMMove",
+          "option": "Sandbox Options → Zombie BM Speed"
+        },
+        {
+          "old": "AISmellMode",
+          "option": "Sandbox Options → AI Smell Mode"
+        },
+        {
+          "old": "BloodMoonFrequency",
+          "option": "Sandbox Options → Blood Moon Frequency"
+        },
+        {
+          "old": "BloodMoonRange",
+          "option": "Sandbox Options → Blood Moon Range"
+        },
+        {
+          "old": "BloodMoonWarning",
+          "option": "Sandbox Options → Blood Moon Warning"
+        },
+        {
+          "old": "BloodMoonEnemyCount",
+          "option": "Sandbox Options → Blood Moon Count"
+        },
+        {
+          "old": "LootAbundance",
+          "option": "Sandbox Options → Loot Abundance"
+        },
+        {
+          "old": "LootRespawnDays",
+          "option": "Sandbox Options → Loot Respawn Days"
+        },
+        {
+          "old": "AirDropFrequency",
+          "option": "Sandbox Options → Air Drops"
+        },
+        {
+          "old": "AirDropMarker",
+          "option": "Sandbox Options → Mark Air Drops"
         }
       ]
     }
@@ -3856,15 +4058,15 @@
       },
       "queryPortStart": {
         "label": "Query ports (start)",
-        "hint": "First UDP query port, default 26901. 7 Days to Die uses three consecutive query ports (26901–26903), derived from ServerPort in serverconfig.xml. Used for Docker port mappings and the .bat firewall hint."
+        "hint": "First UDP query port, default 26901. 7 Days to Die uses three consecutive query ports (26901–26903), derived from ServerPort in serverconfig.xml. The image README/EXPOSE only lists 26901–26902, but publish all three; used for Docker port mappings and the .bat firewall hint."
       },
       "telnetPort": {
         "label": "Telnet port",
-        "hint": "TCP 8081 by default. TelnetPort is set in serverconfig.xml (sdtdserver.xml for Docker); this value is used for Docker port mappings and the .bat firewall hint only."
+        "hint": "TCP 8081 by default. TelnetPort is set in serverconfig.xml (sdtdserver.xml for Docker); it is not published by Docker by default — use an SSH tunnel or publish it only to trusted IPs if needed."
       },
       "autoUpdate": {
         "label": "Auto-update (SteamCMD / Docker)",
-        "hint": "Windows runs +app_update 294420 validate before launch. Docker adds pull_policy: always and sets START_MODE \"3\" (update and start) with a warning comment: after one update run, set START_MODE back to \"1\" so the container does not update on every restart."
+        "hint": "Windows runs +app_update 294420 validate before launch (validate can overwrite serverconfig.xml, so back it up). Docker adds pull_policy: always and sets START_MODE \"3\" (update and start) with a warning comment: after one update run, set START_MODE back to \"1\" so the container does not update on every restart."
       },
       "restartOnCrash": {
         "label": "Restart on crash (Windows)",
@@ -3872,8 +4074,8 @@
       },
       "memoryLimit": {
         "label": "Memory limit (Docker)",
-        "placeholder": "8g",
-        "hint": "Container memory limit such as 6g, 8g or 12g. 7 Days to Die needs headroom for 8K/10K worlds and larger player counts."
+        "placeholder": "16g",
+        "hint": "Container memory limit such as 8g, 12g or 16g. The official recommended server RAM is 16 GB; 8 GB is only the minimum and is tight for 8K/10K maps and larger player counts."
       },
       "timezone": {
         "label": "Timezone (Docker)",
@@ -3895,24 +4097,24 @@
     "faq": [
       {
         "q": "How do I launch a 7 Days to Die dedicated server on Windows?",
-        "a": "Install the dedicated server with SteamCMD app 294420 into a folder, place serverconfig.xml and the generated start_server.bat in that folder, then run start_server.bat. ServerName, ServerPort and TelnetPort are read from serverconfig.xml; the matching variables in the .bat are informational only. The script can update through SteamCMD, launches 7DaysToDieServer.exe with -configfile, -logfile and -dedicated, and can restart it automatically after a crash."
+        "a": "Install the dedicated server with SteamCMD app 294420 into a folder, place serverconfig.xml and the generated start_server.bat in that folder, then run start_server.bat. ServerName, ServerPort and TelnetPort are read from serverconfig.xml; the matching variables in the .bat are informational only. The script can update through SteamCMD (validate can overwrite serverconfig.xml, so back it up), launches 7DaysToDieServer.exe with -logfile, -quit -batchmode -nographics, -configfile and -dedicated, and can restart it automatically after a crash."
       },
       {
         "q": "Which ports must be open for a 7 Days to Die server?",
-        "a": "Open TCP and UDP 26900 for game traffic and UDP 26901–26903 for server queries, derived from ServerPort. If Telnet is enabled, open TCP 8081 only to trusted admin IPs; the Web Dashboard on TCP 8080 is optional. Match ServerPort and TelnetPort in serverconfig.xml (sdtdserver.xml in Docker), the generated Docker port mappings and your provider firewall or security group."
+        "a": "Open TCP and UDP 26900 for game traffic and UDP 26901–26903 for server queries, derived from ServerPort; the image README/EXPOSE only lists 26901–26902, but all three are used. Telnet TCP 8081 is not published by default (optional, restrict to trusted admin IPs); the Web Dashboard on TCP 8080 is also optional. Match ServerPort and TelnetPort in serverconfig.xml (sdtdserver.xml in Docker), the generated Docker port mappings and your provider firewall or security group."
       },
       {
         "q": "How do I run a 7 Days to Die server with Docker Compose?",
-        "a": "Save the generated docker-compose.yml, create ./7DaysToDie, ./serverfiles and ./logs next to it, put sdtdserver.xml in ./serverfiles and run docker compose up -d. The stack uses vinanrra/7dtd-server and only supported environment variables (START_MODE, VERSION, PUID, PGID, TimeZone, MONITOR). ServerName, ServerPort and TelnetPort are set in ./serverfiles/sdtdserver.xml. The generator publishes game, query and Telnet ports and sets the memory limit."
+        "a": "Save the generated docker-compose.yml, create ./7DaysToDie, ./serverfiles and ./logs next to it, put sdtdserver.xml in ./serverfiles and run docker compose up -d. The stack uses vinanrra/7dtd-server and only supported environment variables (START_MODE, VERSION, PUID, PGID, TimeZone, MONITOR). ServerName, ServerPort and TelnetPort are set in ./serverfiles/sdtdserver.xml. The generator publishes game and query ports only (no Telnet by default), sets stop_grace_period: 120s and a 16g memory limit by default."
       },
       {
         "q": "How does auto-update work in the generated files?",
-        "a": "In start_server.bat the toggle adds a steamcmd +force_install_dir ... +login anonymous +app_update 294420 validate +quit call before launch, so steamcmd must be in PATH. In docker-compose.yml it adds pull_policy: always and START_MODE \"3\" (update and start), with a comment in the file. START_MODE \"3\" is an update mode: after one update run, set it back to \"1\". Unsupported variables from older templates (SERVER_NAME, CONFIG_FILE, GAME_PORT, QUERY_PORT_START, QUERY_PORT_END, TELNET_PORT) are not supported by the image and are not emitted."
+        "a": "In start_server.bat the toggle adds a steamcmd +force_install_dir ... +login anonymous +app_update 294420 validate +quit call before launch, so steamcmd must be in PATH; validate can overwrite serverconfig.xml, so back it up. In docker-compose.yml it adds pull_policy: always and START_MODE \"3\" (update and start), with a comment in the file. START_MODE \"3\" is an update mode: after one update run, set it back to \"1\". Unsupported variables from older templates (SERVER_NAME, CONFIG_FILE, GAME_PORT, QUERY_PORT_START, QUERY_PORT_END, TELNET_PORT) are not supported by the image and are not emitted."
       }
     ],
     "notice": {
       "title": "Server settings live in serverconfig.xml",
-      "text": "ServerName, ServerPort and TelnetPort are configured in serverconfig.xml (for Docker, ./serverfiles/sdtdserver.xml mapped to /home/sdtdserver/serverfiles/). The SERVER_NAME, GAME_PORT, QUERY_PORT_* and TELNET_PORT variables in start_server.bat are informational only. The docker-compose.yml output does not use those variables either: only START_MODE, VERSION, PUID, PGID, TimeZone and MONITOR are supported environment variables."
+      "text": "ServerName, ServerPort and TelnetPort are configured in serverconfig.xml (for Docker, ./serverfiles/sdtdserver.xml mapped to /home/sdtdserver/serverfiles/). The SERVER_NAME, GAME_PORT, QUERY_PORT_* and TELNET_PORT variables in start_server.bat are informational only. The docker-compose.yml output does not use those variables either: only START_MODE, VERSION, PUID, PGID, TimeZone and MONITOR are supported environment variables. SteamCMD validate can overwrite serverconfig.xml; keep a backup or use a custom -configfile name."
     }
   },
   "universalRamCalculator": {
@@ -3978,7 +4180,7 @@
         },
         {
           "q": "Which map size should I pick for my player count?",
-          "a": "6K is lightest and fits small co-op groups; 8K is the balanced choice for 8–16 players; 10K needs more RAM and NVMe for 16–32 players or long-running public worlds. Pre-generated maps such as PREGEN08kA avoid the heavy first-boot world generation CPU spike of RWG."
+          "a": "6K is lightest and fits small co-op groups; 8K is the balanced choice for 8?16 players; 10K needs more RAM and NVMe for 16?32 players or long-running public worlds. Shipped pre-generated maps such as Pregen08k01 and Pregen08k02 avoid the heavy first-boot world generation CPU spike of RWG."
         },
         {
           "q": "Why do Blood Moon hordes and overhaul mods need extra RAM?",

@@ -29,7 +29,7 @@ export function getDefaultSevenDaysStartConfig(
     telnetPort: 8081,
     autoUpdate: true,
     restartOnCrash: true,
-    memoryLimit: '8g',
+    memoryLimit: '16g',
     timezone: lang === 'ru' ? 'Europe/Moscow' : 'UTC',
   };
 }
@@ -61,8 +61,8 @@ function sanitizeYamlValue(value: string): string {
 
 function sanitizeMemoryLimit(value: string): string {
   const trimmed = sanitizeText(value).toLowerCase();
-  if (!trimmed) return '8g';
-  return /^\d+(?:\.\d+)?(?:[kmg])?$/.test(trimmed) ? trimmed : '8g';
+  if (!trimmed) return '16g';
+  return /^\d+(?:\.\d+)?(?:[kmg])?$/.test(trimmed) ? trimmed : '16g';
 }
 
 function sanitizeTimezone(value: string): string {
@@ -91,6 +91,8 @@ export function generateSevenDaysWindowsScript(
     'setlocal',
     'title 7 Days to Die Dedicated Server',
     'rem ServerName, ServerPort and TelnetPort are configured in serverconfig.xml.',
+    'rem SteamCMD validate can overwrite serverconfig.xml with the stock file.',
+    'rem Back up your edited config or copy it to a custom name and pass it via -configfile.',
     'rem SERVER_NAME, GAME_PORT, QUERY_PORT_* and TELNET_PORT below are informational only:',
     'rem they are used for console messages and are not read by 7DaysToDieServer.exe.',
     `set "SERVER_NAME=${serverName}"`,
@@ -128,8 +130,9 @@ export function generateSevenDaysWindowsScript(
   lines.push(
     'echo Starting 7 Days to Die server "%SERVER_NAME%" with config "%CONFIG_FILE%"...',
     'echo ServerName, ServerPort and TelnetPort come from %CONFIG_FILE%, not from these variables.',
-    'echo Open TCP/UDP %GAME_PORT%, UDP %QUERY_PORT_START%-%QUERY_PORT_END% and TCP %TELNET_PORT% in your firewall.',
-    '7DaysToDieServer.exe -configfile="%CONFIG_FILE%" -logfile "%SERVER_DIR%logs\\output_log.txt" -dedicated',
+    'echo Open TCP/UDP %GAME_PORT% and UDP %QUERY_PORT_START%-%QUERY_PORT_END% in your firewall.',
+    'echo Keep Telnet (TCP %TELNET_PORT%) local or behind an SSH tunnel; do not expose it publicly.',
+    '7DaysToDieServer.exe -logfile "%SERVER_DIR%logs\\output_log.txt" -quit -batchmode -nographics -configfile="%CONFIG_FILE%" -dedicated',
     'if errorlevel 1 echo 7 Days to Die server exited with code %errorlevel%.',
   );
 
@@ -156,7 +159,6 @@ export function generateSevenDaysDockerCompose(
   const gamePort = clampPort(config.gamePort, 26900);
   const queryPortStart = clampPort(config.queryPortStart, 26901);
   const queryPortEnd = queryPortStart + 2;
-  const telnetPort = clampPort(config.telnetPort, 8081);
   const memoryLimit = sanitizeMemoryLimit(config.memoryLimit);
   const timezone = sanitizeYamlValue(sanitizeTimezone(config.timezone));
 
@@ -166,6 +168,10 @@ export function generateSevenDaysDockerCompose(
     '    image: vinanrra/7dtd-server:latest',
     '    container_name: sdtd',
     '    restart: unless-stopped',
+    '    stop_grace_period: 120s',
+    '    # The image README/EXPOSE lists query UDP 26901-26902, but 7 Days to Die uses three',
+    '    # consecutive query ports derived from ServerPort (26901-26903 by default); publish all three.',
+    '    # Telnet (TCP 8081) is not published by default; use an SSH tunnel or publish it only to trusted IPs.',
   ];
 
   if (config.autoUpdate) {
@@ -179,7 +185,6 @@ export function generateSevenDaysDockerCompose(
     `      - "${gamePort}:${gamePort}/tcp"`,
     `      - "${gamePort}:${gamePort}/udp"`,
     `      - "${queryPortStart}-${queryPortEnd}:${queryPortStart}-${queryPortEnd}/udp"`,
-    `      - "${telnetPort}:${telnetPort}/tcp"`,
     '    environment:',
   );
 

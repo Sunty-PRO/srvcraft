@@ -343,58 +343,30 @@ export default function VRisingStartGenerator({
             </div>
 
             <div className="mt-5 space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="vrising-start-server-name"
-                    className="block text-sm font-medium text-gray-300"
-                  >
-                    {t.fields.serverName.label}
-                  </label>
-                  <input
-                    id="vrising-start-server-name"
-                    type="text"
-                    value={config.serverName}
-                    placeholder={t.fields.serverName.placeholder}
-                    autoComplete="off"
-                    spellCheck={false}
-                    aria-describedby="vrising-start-server-name-hint"
-                    onChange={(event) => updateConfig('serverName', event.target.value)}
-                    className={`mt-2 ${fieldControlClassName}`}
-                  />
-                  <p
-                    id="vrising-start-server-name-hint"
-                    className="mt-1.5 text-xs leading-relaxed text-gray-400"
-                  >
-                    {t.fields.serverName.hint}
-                  </p>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="vrising-start-save-name"
-                    className="block text-sm font-medium text-gray-300"
-                  >
-                    {t.fields.saveName.label}
-                  </label>
-                  <input
-                    id="vrising-start-save-name"
-                    type="text"
-                    value={config.saveName}
-                    placeholder={t.fields.saveName.placeholder}
-                    autoComplete="off"
-                    spellCheck={false}
-                    aria-describedby="vrising-start-save-name-hint"
-                    onChange={(event) => updateConfig('saveName', event.target.value)}
-                    className={`mt-2 ${fieldControlClassName} font-mono`}
-                  />
-                  <p
-                    id="vrising-start-save-name-hint"
-                    className="mt-1.5 text-xs leading-relaxed text-gray-400"
-                  >
-                    {t.fields.saveName.hint}
-                  </p>
-                </div>
+              <div className="sm:max-w-md">
+                <label
+                  htmlFor="vrising-start-server-name"
+                  className="block text-sm font-medium text-gray-300"
+                >
+                  {t.fields.serverName.label}
+                </label>
+                <input
+                  id="vrising-start-server-name"
+                  type="text"
+                  value={config.serverName}
+                  placeholder={t.fields.serverName.placeholder}
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-describedby="vrising-start-server-name-hint"
+                  onChange={(event) => updateConfig('serverName', event.target.value)}
+                  className={`mt-2 ${fieldControlClassName}`}
+                />
+                <p
+                  id="vrising-start-server-name-hint"
+                  className="mt-1.5 text-xs leading-relaxed text-gray-400"
+                >
+                  {t.fields.serverName.hint}
+                </p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -459,50 +431,6 @@ export default function VRisingStartGenerator({
               )}
 
               <FirewallPortLink lang={lang} gameSlug="v-rising" />
-
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <label
-                    htmlFor="vrising-start-max-users"
-                    className="text-sm font-medium text-gray-300"
-                  >
-                    {t.fields.maxUsers.label}
-                  </label>
-                  <span className="rounded-md border border-red-400/30 bg-red-400/10 px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-red-300">
-                    {config.maxUsers}
-                  </span>
-                </div>
-                <div className="mt-2 flex items-center gap-3">
-                  <input
-                    id="vrising-start-max-users-range"
-                    type="range"
-                    min={VRISING_START_LIMITS.maxUsers.min}
-                    max={VRISING_START_LIMITS.maxUsers.max}
-                    step={1}
-                    value={config.maxUsers}
-                    aria-label={t.fields.maxUsers.label}
-                    aria-describedby="vrising-start-max-users-hint"
-                    onChange={(event) => updateConfig('maxUsers', Number(event.target.value))}
-                    className="w-full"
-                  />
-                  <div className="w-20 shrink-0">
-                    <NumberInput
-                      id="vrising-start-max-users"
-                      value={config.maxUsers}
-                      min={VRISING_START_LIMITS.maxUsers.min}
-                      max={VRISING_START_LIMITS.maxUsers.max}
-                      describedBy="vrising-start-max-users-hint"
-                      onChange={(value) => updateConfig('maxUsers', value)}
-                    />
-                  </div>
-                </div>
-                <p
-                  id="vrising-start-max-users-hint"
-                  className="mt-1.5 text-xs leading-relaxed text-gray-400"
-                >
-                  {t.fields.maxUsers.hint}
-                </p>
-              </div>
 
               <div className="space-y-2 rounded-lg border border-white/[0.10] bg-[#16181d] p-4 text-xs leading-relaxed text-gray-400">
                 <p>{t.notices.precedence}</p>

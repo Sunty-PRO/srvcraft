@@ -8,6 +8,8 @@ const steamCmdCode = [
 const windowsStartBatCode = [
   '@echo off',
   'rem ServerName, ServerPort and TelnetPort are configured in serverconfig.xml.',
+  'rem SteamCMD validate can overwrite serverconfig.xml with the stock file.',
+  'rem Back up your edited config or copy it to a custom name and pass it via -configfile.',
   'rem Variables below are informational only and are not read by 7DaysToDieServer.exe.',
   'set "SERVER_NAME=SrvCraft 7 Days to Die"',
   'set "CONFIG_FILE=serverconfig.xml"',
@@ -16,7 +18,7 @@ const windowsStartBatCode = [
   'set "QUERY_PORT_END=26903"',
   'set "TELNET_PORT=8081"',
   'cd /d C:\\Servers\\7dtd',
-  '7DaysToDieServer.exe -configfile=serverconfig.xml -logfile logs\\output_log.txt -dedicated',
+  '7DaysToDieServer.exe -logfile logs\\output_log.txt -quit -batchmode -nographics -configfile=serverconfig.xml -dedicated',
   'pause',
 ].join('\n');
 
@@ -31,12 +33,15 @@ const dockerComposeCode = [
   '    image: vinanrra/7dtd-server:latest',
   '    container_name: sdtd',
   '    restart: unless-stopped',
+  '    stop_grace_period: 120s',
+  '    # The image README/EXPOSE lists query UDP 26901-26902, but 7 Days to Die uses three',
+  '    # consecutive query ports derived from ServerPort (26901-26903 by default); publish all three.',
+  '    # Telnet (TCP 8081) is not published by default; use an SSH tunnel or publish it only to trusted IPs.',
   '    # ServerName, ServerPort and TelnetPort are configured in ./serverfiles/sdtdserver.xml',
   '    ports:',
   '      - "26900:26900/tcp"',
   '      - "26900:26900/udp"',
   '      - "26901-26903:26901-26903/udp"',
-  '      - "8081:8081/tcp"',
   '    environment:',
   '      # Use "3" once to update the server, then return to "1".',
   '      START_MODE: "1"',
@@ -49,10 +54,11 @@ const dockerComposeCode = [
   '      - ./7DaysToDie:/home/sdtdserver/.local/share/7DaysToDie/',
   '      - ./serverfiles:/home/sdtdserver/serverfiles/',
   '      - ./logs:/home/sdtdserver/log/',
+  '    # 16 GB matches the official recommended RAM for dedicated servers; 8 GB is minimum only.',
   '    deploy:',
   '      resources:',
   '        limits:',
-  '          memory: "8g"',
+  '          memory: "16g"',
 ].join('\n');
 
 const composeRunCode = [
@@ -65,13 +71,14 @@ const ufwCode = [
   "sudo ufw allow 26900/tcp comment '7DTD game TCP'",
   "sudo ufw allow 26900/udp comment '7DTD game UDP'",
   "sudo ufw allow 26901:26903/udp comment '7DTD query ports'",
-  "sudo ufw allow 8081/tcp comment '7DTD telnet (restrict to admin IPs)'",
+  '# Optional Telnet: allow only from a trusted admin IP, or use an SSH tunnel instead.',
+  "# sudo ufw allow from <ADMIN_IP> to any port 8081 proto tcp comment '7DTD telnet admin only'",
   'sudo ufw enable',
   'sudo ufw status numbered',
 ].join('\n');
 
 const checkPortsCode = [
-  "sudo ss -lunpt | grep -E '26900|26901|26902|26903|8081'",
+  "sudo ss -lunpt | grep -E '26900|26901|26902|26903'",
   'docker compose logs -f sdtd',
 ].join('\n');
 
@@ -102,7 +109,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and install app `294420` into `C:\\Servers\\7dtd`. You can also install 7 Days to Die Dedicated Server from the Steam Library > Tools tab and use its `steamapps\\common` folder instead. Install the Visual C++ Redistributable 2015–2022 x64 if `7DaysToDieServer.exe` exits with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`. Place `serverconfig.xml` next to `7DaysToDieServer.exe`, then generate `start_server.bat` in the [7 Days to Die Startup Script Generator](/en/7-days-to-die/start-script-generator/) (choose the Windows `.bat` tab). `ServerName`, `ServerPort` and `TelnetPort` come from `serverconfig.xml`; the matching variables in the `.bat` are informational only.',
+      text: 'On Windows, unpack SteamCMD into `C:\\steamcmd` and install app `294420` into `C:\\Servers\\7dtd`. You can also install 7 Days to Die Dedicated Server from the Steam Library > Tools tab and use its `steamapps\\common` folder instead. Install the Visual C++ Redistributable 2015–2022 x64 if `7DaysToDieServer.exe` exits with a missing `VCRUNTIME140.dll` or `MSVCP140.dll`. Place `serverconfig.xml` next to `7DaysToDieServer.exe`, then generate `start_server.bat` in the [7 Days to Die Startup Script Generator](/en/7-days-to-die/start-script-generator/) (choose the Windows `.bat` tab). `ServerName`, `ServerPort` and `TelnetPort` come from `serverconfig.xml`; the matching variables in the `.bat` are informational only. The official Windows launch uses the Unity flags `-quit -batchmode -nographics -configfile=serverconfig.xml -dedicated`. SteamCMD `validate` can overwrite `serverconfig.xml` with the stock file, so back up your edited config before updating — or copy it to a custom name such as `myserver.xml` and pass that with `-configfile=`.',
     },
     {
       type: 'code',
@@ -163,7 +170,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The community `vinanrra/7dtd-server` image wraps LinuxGSM, SteamCMD and backups, and works on Linux hosts where you prefer containers. It supports only a small set of environment variables: `START_MODE`, `VERSION`, `PUID`, `PGID`, `TimeZone` and `MONITOR` (plus optional backup and mod variables). It does not read `SERVER_NAME`, `CONFIG_FILE`, `GAME_PORT`, `QUERY_PORT_START`, `QUERY_PORT_END` or `TELNET_PORT`; `ServerName`, `ServerPort` and `TelnetPort` are configured in `./serverfiles/sdtdserver.xml`. Write a Compose file that publishes game, query and admin ports and mounts saves, server files and logs:',
+      text: 'The community `vinanrra/7dtd-server` image wraps LinuxGSM, SteamCMD and backups, and works on Linux hosts where you prefer containers. It supports only a small set of environment variables: `START_MODE`, `VERSION`, `PUID`, `PGID`, `TimeZone` and `MONITOR` (plus optional backup and mod variables). It does not read `SERVER_NAME`, `CONFIG_FILE`, `GAME_PORT`, `QUERY_PORT_START`, `QUERY_PORT_END` or `TELNET_PORT`; `ServerName`, `ServerPort` and `TelnetPort` are configured in `./serverfiles/sdtdserver.xml`. Write a Compose file that publishes the game and all three query ports and mounts saves, server files and logs:',
     },
     {
       type: 'code',
@@ -179,7 +186,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Put your server config inside `./serverfiles/sdtdserver.xml` before the first start (copy your `serverconfig.xml` there under the `sdtdserver.xml` name; the image mounts `./serverfiles` to `/home/sdtdserver/serverfiles/`), and keep `ServerPort` on `26900` unless you also update the published ports in `docker-compose.yml`. The generator matches this file: with Auto-update enabled it adds `pull_policy: always` and sets `START_MODE: "3"` with a warning comment, and after one update run you return `START_MODE` to `"1"`.',
+      text: 'Put your server config inside `./serverfiles/sdtdserver.xml` before the first start (copy your `serverconfig.xml` there under the `sdtdserver.xml` name; the image mounts `./serverfiles` to `/home/sdtdserver/serverfiles/`), and keep `ServerPort` on `26900` unless you also update the published ports in `docker-compose.yml`. The game derives three consecutive query ports from `ServerPort` (`26901–26903`), but the image README and its `EXPOSE` line only list `26901–26902`; publish and allow all three UDP ports `26901–26903` anyway. Telnet `8081` is not published by default — reach it through an SSH tunnel or publish it only to trusted IPs if you enable Telnet. The Compose file includes `stop_grace_period: 120s` and a `16g` memory limit (the official recommended server RAM; `8g` is only the minimum). The generator matches this file: with Auto-update enabled it adds `pull_policy: always` and sets `START_MODE: "3"` with a warning comment, and after one update run you return `START_MODE` to `"1"`.',
     },
     {
       type: 'heading',
@@ -200,7 +207,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Old keys are ignored and saves do not roll back',
-      text: 'V3.0 removed 13 properties from `serverconfig.xml` (`GameDifficulty`, `DayNightLength`, `DayLightLength`, `BloodMoonFrequency`, `BloodMoonRange`, `BloodMoonEnemyCount`, `ZombieMove`, `ZombieMoveNight`, `ZombieBMMove`, `XPMultiplier`, `LootAbundance`, `LootRespawnDays`, `DropOnDeath`). V3.x silently ignores them, and existing saves are migrated forward rather than rolled back to V2.6 — keep the full backup until the upgraded server is verified. If you upgrade from V3.0 to V3.1+, regenerate `SandboxCode` because its encoding changed.',
+      text: 'V3.0 removed 30 properties from `serverconfig.xml` and moved them into Sandbox Options / `SandboxCode`: difficulty, damage and progression (`GameDifficulty`, `BlockDamagePlayer`, `BlockDamageAI`, `BlockDamageAIBM`, `XPMultiplier`, `BiomeProgression`, `QuestProgressionDailyLimit`); day/weather/death (`DayNightLength`, `DayLightLength`, `StormFreq`, `DeathPenalty`, `DropOnDeath`, `DropOnQuit`, `JarRefund`); zombies and AI (`EnemySpawnMode`, `EnemyDifficulty`, `ZombieFeralSense`, `ZombieMove`, `ZombieMoveNight`, `ZombieFeralMove`, `ZombieBMMove`, `AISmellMode`); Blood Moon (`BloodMoonFrequency`, `BloodMoonRange`, `BloodMoonWarning`, `BloodMoonEnemyCount`); loot and air drops (`LootAbundance`, `LootRespawnDays`, `AirDropFrequency`, `AirDropMarker`). V3.x silently ignores them, and existing saves are migrated forward rather than rolled back to V2.6 — keep the full backup until the upgraded server is verified. If you upgrade from V3.0 to V3.1+, regenerate `SandboxCode` because its encoding changed.',
     },
     {
       type: 'heading',
@@ -288,7 +295,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и установите app `294420` в `C:\\Servers\\7dtd`. Также можно установить 7 Days to Die Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common`. Установите Visual C++ Redistributable 2015–2022 x64, если `7DaysToDieServer.exe` завершается с ошибкой об отсутствии `VCRUNTIME140.dll` или `MSVCP140.dll`. Положите `serverconfig.xml` рядом с `7DaysToDieServer.exe`, затем сгенерируйте `start_server.bat` в [генераторе скрипта запуска 7 Days to Die](/ru/7-days-to-die/start-script-generator/) (вкладка Windows `.bat`). `ServerName`, `ServerPort` и `TelnetPort` берутся из `serverconfig.xml`; одноимённые переменные в `.bat` носят только информационный характер.',
+      text: 'В Windows распакуйте SteamCMD в `C:\\steamcmd` и установите app `294420` в `C:\\Servers\\7dtd`. Также можно установить 7 Days to Die Dedicated Server из вкладки «Инструменты» (Tools) библиотеки Steam и использовать её папку `steamapps\\common`. Установите Visual C++ Redistributable 2015–2022 x64, если `7DaysToDieServer.exe` завершается с ошибкой об отсутствии `VCRUNTIME140.dll` или `MSVCP140.dll`. Положите `serverconfig.xml` рядом с `7DaysToDieServer.exe`, затем сгенерируйте `start_server.bat` в [генераторе скрипта запуска 7 Days to Die](/ru/7-days-to-die/start-script-generator/) (вкладка Windows `.bat`). `ServerName`, `ServerPort` и `TelnetPort` берутся из `serverconfig.xml`; одноимённые переменные в `.bat` носят только информационный характер. Официальный запуск в Windows использует Unity-флаги `-quit -batchmode -nographics -configfile=serverconfig.xml -dedicated`. `validate` в SteamCMD может перезаписать `serverconfig.xml` стандартным файлом, поэтому перед обновлением сохраните копию отредактированного конфига — или скопируйте его под своим именем, например `myserver.xml`, и передайте через `-configfile=`.',
     },
     {
       type: 'code',
@@ -349,7 +356,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Комьюнити-образ `vinanrra/7dtd-server` объединяет LinuxGSM, SteamCMD и бэкапы и подходит для Linux-хостов, где удобнее контейнеры. Он поддерживает лишь небольшой набор переменных окружения: `START_MODE`, `VERSION`, `PUID`, `PGID`, `TimeZone` и `MONITOR` (плюс необязательные переменные бэкапов и модов). Он не читает `SERVER_NAME`, `CONFIG_FILE`, `GAME_PORT`, `QUERY_PORT_START`, `QUERY_PORT_END` и `TELNET_PORT`: `ServerName`, `ServerPort` и `TelnetPort` задаются в `./serverfiles/sdtdserver.xml`. Создайте Compose-файл, публикующий игровые, query- и админ-порты и монтирующий сохранения, файлы сервера и логи:',
+      text: 'Комьюнити-образ `vinanrra/7dtd-server` объединяет LinuxGSM, SteamCMD и бэкапы и подходит для Linux-хостов, где удобнее контейнеры. Он поддерживает лишь небольшой набор переменных окружения: `START_MODE`, `VERSION`, `PUID`, `PGID`, `TimeZone` и `MONITOR` (плюс необязательные переменные бэкапов и модов). Он не читает `SERVER_NAME`, `CONFIG_FILE`, `GAME_PORT`, `QUERY_PORT_START`, `QUERY_PORT_END` и `TELNET_PORT`: `ServerName`, `ServerPort` и `TelnetPort` задаются в `./serverfiles/sdtdserver.xml`. Создайте Compose-файл, публикующий игровые порты и все три query-порта и монтирующий сохранения, файлы сервера и логи:',
     },
     {
       type: 'code',
@@ -365,7 +372,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Положите конфиг в `./serverfiles/sdtdserver.xml` перед первым запуском (скопируйте туда свой `serverconfig.xml` под именем `sdtdserver.xml`; образ монтирует `./serverfiles` в `/home/sdtdserver/serverfiles/`) и оставьте `ServerPort` на `26900`, если только не меняете опубликованные порты в `docker-compose.yml` одновременно. Генератор выдаёт такой же файл: при включённом автообновлении он добавляет `pull_policy: always` и ставит `START_MODE: "3"` с предупреждающим комментарием, а после одного обновления `START_MODE` возвращают на `"1"`.',
+      text: 'Положите конфиг в `./serverfiles/sdtdserver.xml` перед первым запуском (скопируйте туда свой `serverconfig.xml` под именем `sdtdserver.xml`; образ монтирует `./serverfiles` в `/home/sdtdserver/serverfiles/`) и оставьте `ServerPort` на `26900`, если только не меняете опубликованные порты в `docker-compose.yml` одновременно. Игра выводит три последовательных query-порта из `ServerPort` (`26901–26903`), но README образа и строка `EXPOSE` перечисляют только `26901–26902`; всё равно публикуйте и открывайте все три UDP-порта `26901–26903`. Telnet `8081` по умолчанию не публикуется — подключайтесь через SSH-туннель или публикуйте его только доверенным IP, если включаете Telnet. В Compose-файле есть `stop_grace_period: 120s` и лимит памяти `16g` (официальная рекомендуемая RAM для сервера; `8g` — только минимум). Генератор выдаёт такой же файл: при включённом автообновлении он добавляет `pull_policy: always` и ставит `START_MODE: "3"` с предупреждающим комментарием, а после одного обновления `START_MODE` возвращают на `"1"`.',
     },
     {
       type: 'heading',
@@ -386,7 +393,7 @@ const content: GuideContent = {
       type: 'callout',
       variant: 'warning',
       title: 'Старые ключи игнорируются, а сейвы не откатываются',
-      text: 'В V3.0 из `serverconfig.xml` удалили 13 свойств (`GameDifficulty`, `DayNightLength`, `DayLightLength`, `BloodMoonFrequency`, `BloodMoonRange`, `BloodMoonEnemyCount`, `ZombieMove`, `ZombieMoveNight`, `ZombieBMMove`, `XPMultiplier`, `LootAbundance`, `LootRespawnDays`, `DropOnDeath`). V3.x молча их игнорирует, а существующие сохранения мигрируют вперёд и не откатываются к V2.6 — держите полный бэкап, пока обновлённый сервер не проверен. При обновлении с V3.0 до V3.1+ перегенерируйте `SandboxCode`: его кодировка изменилась.',
+      text: 'В V3.0 из `serverconfig.xml` удалили 30 свойств и перенесли их в Sandbox Options / `SandboxCode`: сложность, урон и прогресс (`GameDifficulty`, `BlockDamagePlayer`, `BlockDamageAI`, `BlockDamageAIBM`, `XPMultiplier`, `BiomeProgression`, `QuestProgressionDailyLimit`); день, погода и смерть (`DayNightLength`, `DayLightLength`, `StormFreq`, `DeathPenalty`, `DropOnDeath`, `DropOnQuit`, `JarRefund`); зомби и ИИ (`EnemySpawnMode`, `EnemyDifficulty`, `ZombieFeralSense`, `ZombieMove`, `ZombieMoveNight`, `ZombieFeralMove`, `ZombieBMMove`, `AISmellMode`); Blood Moon (`BloodMoonFrequency`, `BloodMoonRange`, `BloodMoonWarning`, `BloodMoonEnemyCount`); лут и аирдропы (`LootAbundance`, `LootRespawnDays`, `AirDropFrequency`, `AirDropMarker`). V3.x молча их игнорирует, а существующие сохранения мигрируют вперёд и не откатываются к V2.6 — держите полный бэкап, пока обновлённый сервер не проверен. При обновлении с V3.0 до V3.1+ перегенерируйте `SandboxCode`: его кодировка изменилась.',
     },
     {
       type: 'heading',

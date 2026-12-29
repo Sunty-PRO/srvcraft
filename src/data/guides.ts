@@ -1762,7 +1762,7 @@ export const GUIDES: GuideMeta[] = [
     stage: 1,
     status: 'published',
     readTimeMin: 11,
-    updatedAt: '2026-12-28',
+    updatedAt: '2026-12-29',
     title: {
       en: 'How to Set Up an Enshrouded Dedicated Server on Linux & Windows (SteamCMD & Docker)',
       ru: 'Как запустить выделенный сервер Enshrouded на Linux и Windows (SteamCMD и Docker)',
@@ -1831,7 +1831,7 @@ export const GUIDES: GuideMeta[] = [
     stage: 2,
     status: 'published',
     readTimeMin: 12,
-    updatedAt: '2026-12-28',
+    updatedAt: '2026-12-29',
     title: {
       en: 'Enshrouded enshrouded_server.json & Difficulty Settings Explained',
       ru: 'Настройка enshrouded_server.json и сложности сервера Enshrouded',
@@ -2043,7 +2043,7 @@ export const GUIDES: GuideMeta[] = [
     stage: 1,
     status: 'published',
     readTimeMin: 11,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-29',
     title: {
       en: 'How to Set Up a V Rising Dedicated Server on Linux & Windows (SteamCMD & Docker)',
       ru: 'Как запустить выделенный сервер V Rising на Linux и Windows (SteamCMD и Docker)',
@@ -2110,7 +2110,7 @@ export const GUIDES: GuideMeta[] = [
     stage: 2,
     status: 'published',
     readTimeMin: 12,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-29',
     title: {
       en: 'V Rising ServerGameSettings.json & ServerHostSettings.json Explained',
       ru: 'Настройка ServerGameSettings.json и ServerHostSettings.json в V Rising',
@@ -2336,7 +2336,7 @@ export const GUIDES: GuideMeta[] = [
     stage: 1,
     status: 'published',
     readTimeMin: 11,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-29',
     title: {
       en: 'How to Set Up a 7 Days to Die V3.x Dedicated Server on Linux & Windows (SteamCMD & Docker)',
       ru: 'Как запустить выделенный сервер 7 Days to Die V3.x на Linux и Windows (SteamCMD и Docker)',
@@ -2409,7 +2409,7 @@ export const GUIDES: GuideMeta[] = [
     stage: 2,
     status: 'published',
     readTimeMin: 12,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-29',
     title: {
       en: '7 Days to Die V3.x serverconfig.xml & SandboxCode Explained',
       ru: 'Настройка serverconfig.xml и SandboxCode в 7 Days to Die V3.x',
@@ -2475,7 +2475,7 @@ export const GUIDES: GuideMeta[] = [
     stage: 3,
     status: 'published',
     readTimeMin: 12,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-29',
     title: {
       en: '7 Days to Die Server RAM Requirements, Performance & Backup Guide',
       ru: 'Требования к RAM, производительность и бэкапы сервера 7 Days to Die',

@@ -56,7 +56,9 @@ const gameSettingsCode = [
   '  "RefinementRateModifier": 1,',
   '  "BloodDrainModifier": 1,',
   '  "DurabilityDrainModifier": 1,',
-  '  "DayDurationInSeconds": 1080',
+  '  "GameTimeModifiers": {',
+  '    "DayDurationInSeconds": 1080',
+  '  }',
   '}',
 ].join('\n');
 
@@ -70,7 +72,7 @@ const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'V Rising 1.1 dedicated servers are configured by two strict JSON files. The default templates live in `VRisingServer_Data/StreamingAssets/Settings/` and are overwritten by Steam updates — do not edit them. Put overrides in `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings` on Windows (the default without `-persistentDataPath`) or in `<persistentDataPath>/Settings` when you launch with `-persistentDataPath`; worlds are saved in `<persistentDataPath>/Saves`. `ServerHostSettings.json` controls networking, player slots, the server password, auto-saves, presets and RCON. `ServerGameSettings.json` controls PvP or PvE, difficulty, castle raiding, clan size, teleport rules and gameplay multipliers. Both files must be strict JSON — no comments, no trailing commas and double quotes only. Settings priority: CLI flags / Docker env > `<persistentDataPath>/Settings` > StreamingAssets defaults.',
+      text: 'V Rising 1.1 dedicated servers are configured by two strict JSON files. The default templates live in `VRisingServer_Data/StreamingAssets/Settings/` and are overwritten by Steam updates — do not edit them. Put overrides in `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings` on Windows (the default without `-persistentDataPath`) or in `<persistentDataPath>/Settings` when you launch with `-persistentDataPath`; worlds are saved in `<persistentDataPath>/Saves`. `ServerHostSettings.json` controls networking, player slots, the server password, auto-saves, presets and RCON. `ServerGameSettings.json` controls PvP or PvE, difficulty, castle raiding, clan size, teleport rules and gameplay multipliers. Both files must be strict JSON — no comments, no trailing commas and double quotes only. Settings priority: CLI flags / environment overrides > `<persistentDataPath>/Settings` > StreamingAssets defaults; keep the JSON mode clean by passing only `-persistentDataPath` and not adding `-gamePort`, `-maxUsers` or `HOST_SETTINGS_*` unless intentional.',
     },
     {
       type: 'heading',
@@ -118,11 +120,11 @@ const content: GuideContent = {
         '`PlayerDamageMode` — `0` Always or `1` TimeRestricted to PvP windows (PvP only).',
         '`CastleHeartDamageMode` — `0` CanBeDestroyedOnlyWhenDecaying, `1` CanBeDestroyedByPlayers, `2` CanBeSeizedOrDestroyedByPlayers.',
         '`SiegeWeaponHealth` — `0` VeryLow up to `8` Max; the 1.1 default is `4` VeryHigh (2500 HP).',
-        '`ClanSize` — maximum clan members from `1` to `10`; default `4`. Larger clans speed up progression but concentrate power on PvP servers.',
+        '`ClanSize` — maximum clan members from `1` to `50`; default `4`. Larger clans speed up progression but concentrate power on PvP servers.',
         '`TeleportBoundItems` — when `true`, items bound to the player cannot travel through waygates and teleporters; set `false` if players should teleport with loot.',
         '`BatBoundItems` — when `true`, the same bound-item rule applies while travelling in bat form.',
         '`InventoryStacksModifier`, `DropTableModifier_General`, `DropTableModifier_Missions`, `MaterialYieldModifier_Global`, `CraftRateModifier`, `RefinementRateModifier`, `BloodDrainModifier`, `DurabilityDrainModifier` — multipliers where `1` is default, values above `1` speed up or increase that system, and values below `1` reduce it.',
-        '`DayDurationInSeconds` — full day and night cycle length; default `1080` seconds (18 minutes).',
+        '`GameTimeModifiers.DayDurationInSeconds` — full day and night cycle length inside the `GameTimeModifiers` object; default `1080` seconds (18 minutes), range `60`–`86400`.',
       ],
     },
     {
@@ -179,7 +181,7 @@ const content: GuideContent = {
   ru: [
     {
       type: 'paragraph',
-      text: 'Выделенный сервер V Rising 1.1 настраивается двумя строгими JSON-файлами. Шаблоны по умолчанию лежат в `VRisingServer_Data/StreamingAssets/Settings/` и перезаписываются обновлениями Steam — не редактируйте их. Переопределения кладите в `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings` в Windows (путь по умолчанию без `-persistentDataPath`) или в `<persistentDataPath>/Settings` при запуске с `-persistentDataPath`; миры сохраняются в `<persistentDataPath>/Saves`. `ServerHostSettings.json` отвечает за сеть, слоты игроков, пароль сервера, автосохранения, пресеты и RCON. `ServerGameSettings.json` задаёт PvP или PvE, сложность, рейды на замки, размер клана, правила телепорта и игровые множители. Оба файла должны быть строгим JSON — без комментариев, висячих запятых и только с двойными кавычками. Приоритет настроек: флаги CLI / env Docker > `<persistentDataPath>/Settings` > дефолты StreamingAssets.',
+      text: 'Выделенный сервер V Rising 1.1 настраивается двумя строгими JSON-файлами. Шаблоны по умолчанию лежат в `VRisingServer_Data/StreamingAssets/Settings/` и перезаписываются обновлениями Steam — не редактируйте их. Переопределения кладите в `%USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings` в Windows (путь по умолчанию без `-persistentDataPath`) или в `<persistentDataPath>/Settings` при запуске с `-persistentDataPath`; миры сохраняются в `<persistentDataPath>/Saves`. `ServerHostSettings.json` отвечает за сеть, слоты игроков, пароль сервера, автосохранения, пресеты и RCON. `ServerGameSettings.json` задаёт PvP или PvE, сложность, рейды на замки, размер клана, правила телепорта и игровые множители. Оба файла должны быть строгим JSON — без комментариев, висячих запятых и только с двойными кавычками. Приоритет настроек: флаги CLI / переменные окружения > `<persistentDataPath>/Settings` > дефолты StreamingAssets; для чистого режима через JSON передавайте только `-persistentDataPath` и не добавляйте `-gamePort`, `-maxUsers` или `HOST_SETTINGS_*` без намерения перекрыть файлы.',
     },
     {
       type: 'heading',
@@ -227,11 +229,11 @@ const content: GuideContent = {
         '`PlayerDamageMode` — `0` Always или `1` TimeRestricted по окнам PvP (только для PvP).',
         '`CastleHeartDamageMode` — `0` CanBeDestroyedOnlyWhenDecaying, `1` CanBeDestroyedByPlayers, `2` CanBeSeizedOrDestroyedByPlayers.',
         '`SiegeWeaponHealth` — от `0` VeryLow до `8` Max; по умолчанию в 1.1 — `4` VeryHigh (2500 HP).',
-        '`ClanSize` — максимум участников клана от `1` до `10`; по умолчанию `4`. Большие кланы ускоряют прогресс, но концентрируют силу на PvP-серверах.',
+        '`ClanSize` — максимум участников клана от `1` до `50`; по умолчанию `4`. Большие кланы ускоряют прогресс, но концентрируют силу на PvP-серверах.',
         '`TeleportBoundItems` — при `true` привязанные к игроку предметы нельзя проносить через врата и телепорты; установите `false`, если игроки должны телепортироваться с лутом.',
         '`BatBoundItems` — при `true` то же ограничение действует при полёте в форме летучей мыши.',
         '`InventoryStacksModifier`, `DropTableModifier_General`, `DropTableModifier_Missions`, `MaterialYieldModifier_Global`, `CraftRateModifier`, `RefinementRateModifier`, `BloodDrainModifier`, `DurabilityDrainModifier` — множители, где `1` — стандарт, больше `1` ускоряет или увеличивает систему, меньше `1` снижает её.',
-        '`DayDurationInSeconds` — длина полного дня и ночи; по умолчанию `1080` секунд (18 минут).',
+        '`GameTimeModifiers.DayDurationInSeconds` — длина полного дня и ночи внутри объекта `GameTimeModifiers`; по умолчанию `1080` секунд (18 минут), диапазон `60`–`86400`.',
       ],
     },
     {

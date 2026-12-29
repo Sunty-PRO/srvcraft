@@ -4,12 +4,16 @@ const xmlSnippet = [
   '<?xml version="1.0"?>',
   '<ServerSettings>',
   '  <property name="ServerName" value="SrvCraft 7 Days to Die" />',
+  '  <property name="Region" value="Europe" />',
+  '  <property name="Language" value="English" />',
   '  <property name="ServerPort" value="26900" />',
+  '  <property name="ServerDisabledNetworkProtocols" value="SteamNetworking" />',
+  '  <property name="EACEnabled" value="true" />',
   '  <property name="GameWorld" value="RWG" />',
   '  <property name="WorldGenSize" value="8192" />',
+  '  <property name="GameMode" value="GameModeSurvival" />',
   '  <property name="SandboxCode" value="AAAJABJACJADJARFBNC" />',
   '  <property name="MaxSpawnedZombies" value="64" />',
-  '  <property name="EACEnabled" value="true" />',
   '</ServerSettings>',
 ].join('\n');
 
@@ -63,7 +67,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'In V3.0 the following 13 properties were removed from `serverconfig.xml`: `GameDifficulty`, `DayNightLength`, `DayLightLength`, `BloodMoonFrequency`, `BloodMoonRange`, `BloodMoonEnemyCount`, `ZombieMove`, `ZombieMoveNight`, `ZombieBMMove`, `XPMultiplier`, `LootAbundance`, `LootRespawnDays` and `DropOnDeath`. They are replaced by `SandboxCode`: open Sandbox Options in the game, set the rules you want, then copy the generated code and paste it into `<property name="SandboxCode" value="..." />`. The default `AAAJABJACJADJARFBNC` matches the old Adventurer / `GameDifficulty=1` preset.',
+      text: 'In V3.0 the following 30 properties were removed from `serverconfig.xml` and replaced by Sandbox Options / `SandboxCode`: difficulty, damage and progression (`GameDifficulty`, `BlockDamagePlayer`, `BlockDamageAI`, `BlockDamageAIBM`, `XPMultiplier`, `BiomeProgression`, `QuestProgressionDailyLimit`); day, weather and death (`DayNightLength`, `DayLightLength`, `StormFreq`, `DeathPenalty`, `DropOnDeath`, `DropOnQuit`, `JarRefund`); zombies and AI (`EnemySpawnMode`, `EnemyDifficulty`, `ZombieFeralSense`, `ZombieMove`, `ZombieMoveNight`, `ZombieFeralMove`, `ZombieBMMove`, `AISmellMode`); Blood Moon (`BloodMoonFrequency`, `BloodMoonRange`, `BloodMoonWarning`, `BloodMoonEnemyCount`); loot and air drops (`LootAbundance`, `LootRespawnDays`, `AirDropFrequency`, `AirDropMarker`). Open Sandbox Options in the game, set the rules you want, then copy the generated code and paste it into `<property name="SandboxCode" value="..." />`. The default `AAAJABJACJADJARFBNC` matches the old Adventurer / `GameDifficulty=1` preset.',
     },
     {
       type: 'callout',
@@ -73,16 +77,28 @@ const content: GuideContent = {
     },
     {
       type: 'table',
-      headers: ['Removed XML property', 'Configure now in Sandbox Options'],
+      headers: ['Removed XML properties (30 total)', 'Configure now in Sandbox Options'],
       rows: [
-        ['`GameDifficulty`', 'Difficulty'],
-        ['`DayNightLength` / `DayLightLength`', 'Day/Night cycle length and daylight hours'],
-        ['`BloodMoonFrequency` / `BloodMoonRange`', 'Blood Moon frequency and random range'],
-        ['`BloodMoonEnemyCount`', 'Blood Moon enemy count per player'],
-        ['`ZombieMove` / `ZombieMoveNight` / `ZombieBMMove`', 'Zombie movement speed (day / night / Blood Moon)'],
-        ['`XPMultiplier`', 'XP multiplier'],
-        ['`LootAbundance` / `LootRespawnDays`', 'Loot abundance and loot respawn days'],
-        ['`DropOnDeath`', 'Drop on death'],
+        [
+          '`GameDifficulty`, `BlockDamagePlayer`, `BlockDamageAI`, `BlockDamageAIBM`, `XPMultiplier`, `BiomeProgression`, `QuestProgressionDailyLimit`',
+          'Difficulty, block damage, XP multiplier, biome and quest progression',
+        ],
+        [
+          '`DayNightLength`, `DayLightLength`, `StormFreq`, `DeathPenalty`, `DropOnDeath`, `DropOnQuit`, `JarRefund`',
+          '24 day cycle, daylight length, storms, death penalty, drops and jar refund',
+        ],
+        [
+          '`EnemySpawnMode`, `EnemyDifficulty`, `ZombieFeralSense`, `ZombieMove`, `ZombieMoveNight`, `ZombieFeralMove`, `ZombieBMMove`, `AISmellMode`',
+          'Enemy spawning/difficulty, feral sense, zombie speeds (day/night/feral/Blood Moon) and AI smell',
+        ],
+        [
+          '`BloodMoonFrequency`, `BloodMoonRange`, `BloodMoonWarning`, `BloodMoonEnemyCount`',
+          'Blood Moon frequency, range, warning and enemy count',
+        ],
+        [
+          '`LootAbundance`, `LootRespawnDays`, `AirDropFrequency`, `AirDropMarker`',
+          'Loot abundance/respawn days and air drop frequency/marker',
+        ],
       ],
     },
     {
@@ -125,7 +141,7 @@ const content: GuideContent = {
       items: [
         '`Navezgane` — fixed map, lowest generation cost, ideal for a first server or small co-op group.',
         '`RWG` + `WorldGenSize` — random generated world. Larger worlds give more exploration space but need more RAM, CPU and disk.',
-        '`PREGEN06kA`, `PREGEN08kA`, `PREGEN10kA` — pre-generated maps that skip the initial generation spike on first boot and are useful for predictable performance.',
+        '`Pregen06k01`, `Pregen06k02`, `Pregen08k01`, `Pregen08k02` — shipped pre-generated maps that skip the initial generation spike on first boot and are useful for predictable performance. There is no 10K pregen; use `RWG` with `WorldGenSize` `10240`.',
       ],
     },
     {
@@ -143,7 +159,8 @@ const content: GuideContent = {
       type: 'list',
       items: [
         '`ServerName`, `ServerDescription`, `ServerPassword`, `ServerPort`, `ServerMaxPlayerCount`, `ServerVisibility` and `EACEnabled` control the server listing, access and anti-cheat.',
-        '`GameWorld`, `WorldGenSeed`, `WorldGenSize` and `GameName` define the world and its save folder.',
+        '`Region` accepts `NorthAmericaEast`, `NorthAmericaWest`, `CentralAmerica`, `SouthAmerica`, `Europe`, `Russia`, `Asia`, `MiddleEast`, `Africa` or `Oceania`. `Language` is the English name of the main language (for example `German`, not `Deutsch`). `ServerDisabledNetworkProtocols` takes comma-separated `LiteNetLib` and/or `SteamNetworking` (empty disables none; default `SteamNetworking`).',
+        '`GameWorld`, `WorldGenSeed`, `WorldGenSize`, `GameName` and `GameMode` define the world and its save folder. `GameMode` only accepts `GameModeSurvival`.',
         '`PlayerKillingMode` — `0` no killing, `1` kill allies only, `2` kill strangers only, `3` kill everyone (default PvP).',
         '`LandClaimSize` — claim area size in blocks, default `41`. `LandClaimDeadZone` — minimum spacing between claims, default `30`. `LandClaimExpiryTime` — days before inactive claims expire, default `7`.',
       ],
@@ -205,7 +222,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'В V3.0 из `serverconfig.xml` удалили 13 свойств: `GameDifficulty`, `DayNightLength`, `DayLightLength`, `BloodMoonFrequency`, `BloodMoonRange`, `BloodMoonEnemyCount`, `ZombieMove`, `ZombieMoveNight`, `ZombieBMMove`, `XPMultiplier`, `LootAbundance`, `LootRespawnDays` и `DropOnDeath`. Их заменяет `SandboxCode`: откройте Sandbox Options в игре, задайте нужные правила, скопируйте сгенерированный код и вставьте его в `<property name="SandboxCode" value="..." />`. Значение по умолчанию `AAAJABJACJADJARFBNC` соответствует старому пресету Adventurer / `GameDifficulty=1`.',
+      text: 'В V3.0 из `serverconfig.xml` удалили 30 свойств и заменили их Sandbox Options / `SandboxCode`: сложность, урон и прогресс (`GameDifficulty`, `BlockDamagePlayer`, `BlockDamageAI`, `BlockDamageAIBM`, `XPMultiplier`, `BiomeProgression`, `QuestProgressionDailyLimit`); день, погода и смерть (`DayNightLength`, `DayLightLength`, `StormFreq`, `DeathPenalty`, `DropOnDeath`, `DropOnQuit`, `JarRefund`); зомби и ИИ (`EnemySpawnMode`, `EnemyDifficulty`, `ZombieFeralSense`, `ZombieMove`, `ZombieMoveNight`, `ZombieFeralMove`, `ZombieBMMove`, `AISmellMode`); Blood Moon (`BloodMoonFrequency`, `BloodMoonRange`, `BloodMoonWarning`, `BloodMoonEnemyCount`); лут и аирдропы (`LootAbundance`, `LootRespawnDays`, `AirDropFrequency`, `AirDropMarker`). Откройте Sandbox Options в игре, задайте нужные правила, скопируйте сгенерированный код и вставьте его в `<property name="SandboxCode" value="..." />`. Значение по умолчанию `AAAJABJACJADJARFBNC` соответствует старому пресету Adventurer / `GameDifficulty=1`.',
     },
     {
       type: 'callout',
@@ -215,16 +232,28 @@ const content: GuideContent = {
     },
     {
       type: 'table',
-      headers: ['Удалённое свойство XML', 'Где настроить в Sandbox Options'],
+      headers: ['Удалённые свойства XML (всего 30)', 'Где настроить в Sandbox Options'],
       rows: [
-        ['`GameDifficulty`', 'Сложность (Difficulty)'],
-        ['`DayNightLength` / `DayLightLength`', 'Длина цикла дня и ночи и светлое время'],
-        ['`BloodMoonFrequency` / `BloodMoonRange`', 'Частота и случайный разброс Blood Moon'],
-        ['`BloodMoonEnemyCount`', 'Число врагов Blood Moon на игрока'],
-        ['`ZombieMove` / `ZombieMoveNight` / `ZombieBMMove`', 'Скорость зомби (день / ночь / Blood Moon)'],
-        ['`XPMultiplier`', 'Множитель опыта'],
-        ['`LootAbundance` / `LootRespawnDays`', 'Обилие лута и респавн лута (дни)'],
-        ['`DropOnDeath`', 'Выпадение при смерти'],
+        [
+          '`GameDifficulty`, `BlockDamagePlayer`, `BlockDamageAI`, `BlockDamageAIBM`, `XPMultiplier`, `BiomeProgression`, `QuestProgressionDailyLimit`',
+          'Сложность, урон по блокам, множитель опыта, прогрессия биомов и квестов',
+        ],
+        [
+          '`DayNightLength`, `DayLightLength`, `StormFreq`, `DeathPenalty`, `DropOnDeath`, `DropOnQuit`, `JarRefund`',
+          'Цикл дня и ночи, светлое время, штормы, штраф смерти, выпадение вещей и возврат банок',
+        ],
+        [
+          '`EnemySpawnMode`, `EnemyDifficulty`, `ZombieFeralSense`, `ZombieMove`, `ZombieMoveNight`, `ZombieFeralMove`, `ZombieBMMove`, `AISmellMode`',
+          'Спавн и сложность врагов, чутьё, скорость зомби (день/ночь/Feral/Blood Moon) и нюх ИИ',
+        ],
+        [
+          '`BloodMoonFrequency`, `BloodMoonRange`, `BloodMoonWarning`, `BloodMoonEnemyCount`',
+          'Частота, разброс, предупреждение и число врагов Blood Moon',
+        ],
+        [
+          '`LootAbundance`, `LootRespawnDays`, `AirDropFrequency`, `AirDropMarker`',
+          'Обилие лута, респавн лута и частота/маркер аирдропов',
+        ],
       ],
     },
     {
@@ -267,7 +296,7 @@ const content: GuideContent = {
       items: [
         '`Navezgane` — фиксированная карта с минимальной нагрузкой на генерацию, подходит для первого сервера или маленького кооператива.',
         '`RWG` + `WorldGenSize` — случайно генерируемый мир. Большие карты дают простор для исследования, но требуют больше RAM, CPU и диска.',
-        '`PREGEN06kA`, `PREGEN08kA`, `PREGEN10kA` — заранее сгенерированные карты без пиковой нагрузки генерации при первом запуске, удобны для предсказуемой производительности.',
+        '`Pregen06k01`, `Pregen06k02`, `Pregen08k01`, `Pregen08k02` — предсгенерированные карты из поставки без пиковой нагрузки генерации при первом запуске, удобны для предсказуемой производительности. Прегена на 10K нет; используйте `RWG` с `WorldGenSize` `10240`.',
       ],
     },
     {
@@ -285,7 +314,8 @@ const content: GuideContent = {
       type: 'list',
       items: [
         '`ServerName`, `ServerDescription`, `ServerPassword`, `ServerPort`, `ServerMaxPlayerCount`, `ServerVisibility` и `EACEnabled` отвечают за список серверов, доступ и античит.',
-        '`GameWorld`, `WorldGenSeed`, `WorldGenSize` и `GameName` задают мир и папку сохранения.',
+        '`Region` принимает `NorthAmericaEast`, `NorthAmericaWest`, `CentralAmerica`, `SouthAmerica`, `Europe`, `Russia`, `Asia`, `MiddleEast`, `Africa` или `Oceania`. `Language` — английское название основного языка (например, `German`, а не `Deutsch`). `ServerDisabledNetworkProtocols` задаётся списком через запятую из `LiteNetLib` и/или `SteamNetworking` (пусто — ничего не отключать; по умолчанию `SteamNetworking`).',
+        '`GameWorld`, `WorldGenSeed`, `WorldGenSize`, `GameName` и `GameMode` задают мир и папку сохранения. `GameMode` принимает только `GameModeSurvival`.',
         '`PlayerKillingMode` — `0` запрет убийств, `1` только союзники, `2` только чужие, `3` все (стандартный PvP).',
         '`LandClaimSize` — размер участка в блоках, по умолчанию `41`. `LandClaimDeadZone` — минимальный зазор между участками, по умолчанию `30`. `LandClaimExpiryTime` — дней до истечения неактивного участка, по умолчанию `7`.',
       ],

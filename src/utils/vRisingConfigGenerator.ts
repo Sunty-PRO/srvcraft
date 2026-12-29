@@ -56,6 +56,10 @@ export interface VRisingHostSettings {
   Rcon: VRisingRconSettings;
 }
 
+export interface VRisingGameTimeModifiers {
+  DayDurationInSeconds: number;
+}
+
 export interface VRisingGameSettings {
   GameDifficulty: VRisingGameDifficulty;
   GameModeType: VRisingGameModeType;
@@ -74,7 +78,7 @@ export interface VRisingGameSettings {
   RefinementRateModifier: number;
   BloodDrainModifier: number;
   DurabilityDrainModifier: number;
-  DayDurationInSeconds: number;
+  GameTimeModifiers: VRisingGameTimeModifiers;
 }
 
 export interface VRisingConfig {
@@ -94,7 +98,7 @@ export const VRISING_CONFIG_LIMITS = {
   safeReconnectTime: { min: 0, max: 3600 },
   safeReconnectSlots: { min: 0, max: 128 },
   rconPort: { min: 1, max: 65535 },
-  clanSize: { min: 1, max: 10 },
+  clanSize: { min: 1, max: 50 },
   multiplier: { min: 0.1, max: 10 },
   dayDuration: { min: 60, max: 86400 },
 } as const;
@@ -187,7 +191,9 @@ export function getDefaultVRisingConfig(): VRisingConfig {
       RefinementRateModifier: 1,
       BloodDrainModifier: 1,
       DurabilityDrainModifier: 1,
-      DayDurationInSeconds: 1080,
+      GameTimeModifiers: {
+        DayDurationInSeconds: 1080,
+      },
     },
   };
 }
@@ -353,12 +359,14 @@ export function serializeVRisingGameSettings(game: VRisingGameSettings): string 
     RefinementRateModifier: clampMultiplier(game.RefinementRateModifier, 1),
     BloodDrainModifier: clampMultiplier(game.BloodDrainModifier, 1),
     DurabilityDrainModifier: clampMultiplier(game.DurabilityDrainModifier, 1),
-    DayDurationInSeconds: clampInt(
-      game.DayDurationInSeconds,
-      VRISING_CONFIG_LIMITS.dayDuration.min,
-      VRISING_CONFIG_LIMITS.dayDuration.max,
-      1080,
-    ),
+    GameTimeModifiers: {
+      DayDurationInSeconds: clampInt(
+        game.GameTimeModifiers?.DayDurationInSeconds ?? 1080,
+        VRISING_CONFIG_LIMITS.dayDuration.min,
+        VRISING_CONFIG_LIMITS.dayDuration.max,
+        1080,
+      ),
+    },
   };
 
   return JSON.stringify(output, null, 2);

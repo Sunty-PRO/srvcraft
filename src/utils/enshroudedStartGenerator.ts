@@ -9,7 +9,6 @@ export interface EnshroudedStartConfig {
   autoUpdate: boolean;
   restartOnCrash: boolean;
   memoryLimit: string;
-  timezone: string;
 }
 
 export const ENSHROUDED_START_LIMITS = {
@@ -17,15 +16,14 @@ export const ENSHROUDED_START_LIMITS = {
   maxSlots: { min: 1, max: 16 },
 } as const;
 
-export function getDefaultEnshroudedStartConfig(lang: EnshroudedStartLang = 'en'): EnshroudedStartConfig {
+export function getDefaultEnshroudedStartConfig(_lang: EnshroudedStartLang = 'en'): EnshroudedStartConfig {
   return {
     serverName: 'SrvCraft Enshrouded',
     queryPort: 15637,
     maxSlots: 16,
     autoUpdate: true,
     restartOnCrash: true,
-    memoryLimit: '8g',
-    timezone: lang === 'ru' ? 'Europe/Moscow' : 'UTC',
+    memoryLimit: '16g',
   };
 }
 
@@ -48,12 +46,8 @@ function sanitizeYamlValue(value: string): string {
 
 function sanitizeMemoryLimit(value: string): string {
   const trimmed = sanitizeText(value).toLowerCase();
-  if (!trimmed) return '8g';
-  return /^\d+(?:\.\d+)?(?:[kmg])?$/.test(trimmed) ? trimmed : '8g';
-}
-
-function sanitizeTimezone(value: string): string {
-  return sanitizeText(value) || 'UTC';
+  if (!trimmed) return '16g';
+  return /^\d+(?:\.\d+)?(?:[kmg])?$/.test(trimmed) ? trimmed : '16g';
 }
 
 export function generateEnshroudedWindowsScript(
@@ -137,7 +131,6 @@ export function generateEnshroudedDockerCompose(
     16,
   );
   const memoryLimit = sanitizeMemoryLimit(config.memoryLimit);
-  const timezone = sanitizeYamlValue(sanitizeTimezone(config.timezone));
 
   const lines: string[] = [
     'services:',
@@ -158,7 +151,6 @@ export function generateEnshroudedDockerCompose(
     '      SERVER_LOG_DIR: "./logs"',
     '      PUID: "4711"',
     '      PGID: "4711"',
-    `      TZ: "${timezone}"`,
     '      BACKUP_CRON: "0 4 * * *"',
   ];
 
@@ -172,6 +164,7 @@ export function generateEnshroudedDockerCompose(
   lines.push(
     '    volumes:',
     '      - ./game:/opt/enshrouded',
+    '    # Official recommended RAM is 16 GB.',
     '    deploy:',
     '      resources:',
     '        limits:',

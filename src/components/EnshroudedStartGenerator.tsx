@@ -488,8 +488,7 @@ export default function EnshroudedStartGenerator({
                 {t.dockerOverrideNotice}
               </p>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-              <div>
+              <div className="sm:max-w-xs">
                 <label
                   htmlFor="enshrouded-start-memory"
                   className="block text-sm font-medium text-gray-300"
@@ -513,33 +512,6 @@ export default function EnshroudedStartGenerator({
                 >
                   {t.fields.memoryLimit.hint}
                 </p>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="enshrouded-start-timezone"
-                  className="block text-sm font-medium text-gray-300"
-                >
-                  {t.fields.timezone.label}
-                </label>
-                <input
-                  id="enshrouded-start-timezone"
-                  type="text"
-                  value={config.timezone}
-                  placeholder={t.fields.timezone.placeholder}
-                  autoComplete="off"
-                  spellCheck={false}
-                  aria-describedby="enshrouded-start-timezone-hint"
-                  onChange={(event) => updateConfig('timezone', event.target.value)}
-                  className={`mt-2 ${fieldControlClassName} font-mono`}
-                />
-                <p
-                  id="enshrouded-start-timezone-hint"
-                  className="mt-1.5 text-xs leading-relaxed text-gray-400"
-                >
-                  {t.fields.timezone.hint}
-                </p>
-              </div>
               </div>
             </div>
           </section>

@@ -2,21 +2,31 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
 import {
+  ENSHROUDED_AGGRO_POOL_OPTIONS,
   ENSHROUDED_CONFIG_LIMITS,
+  ENSHROUDED_CURSE_OPTIONS,
   ENSHROUDED_DIFFICULTY_OPTIONS,
+  ENSHROUDED_SPAWNER_AMOUNT_OPTIONS,
+  ENSHROUDED_TAMING_STARTLE_OPTIONS,
   ENSHROUDED_TOMBSTONE_OPTIONS,
   ENSHROUDED_USER_GROUP_IDS,
   ENSHROUDED_USER_GROUP_NAMES,
   ENSHROUDED_VOICE_CHAT_OPTIONS,
+  ENSHROUDED_WEATHER_OPTIONS,
   getDefaultEnshroudedConfig,
   serializeEnshroudedConfig,
+  type EnshroudedAggroPoolAmount,
+  type EnshroudedCurseModifier,
   type EnshroudedDifficultyPreset,
   type EnshroudedGameSettings,
   type EnshroudedServerConfig,
+  type EnshroudedSpawnerAmount,
+  type EnshroudedTamingStartle,
   type EnshroudedTombstoneMode,
   type EnshroudedUserGroup,
   type EnshroudedUserGroupId,
   type EnshroudedVoiceChatMode,
+  type EnshroudedWeatherFrequency,
 } from '../utils/enshroudedConfigGenerator';
 
 export interface EnshroudedConfigGeneratorProps {
@@ -42,63 +52,108 @@ const sectionHeadingClassName = 'text-xs font-semibold uppercase tracking-wide t
 const TEXT_FIELD_KEYS = ['name', 'saveDirectory', 'logDirectory', 'ip'] as const;
 type TextFieldKey = (typeof TEXT_FIELD_KEYS)[number];
 
+type NumberSettingKey = keyof Pick<
+  EnshroudedGameSettings,
+  | 'playerHealthFactor'
+  | 'playerManaFactor'
+  | 'playerStaminaFactor'
+  | 'playerBodyHeatFactor'
+  | 'playerDivingTimeFactor'
+  | 'foodBuffDurationFactor'
+  | 'shroudTimeFactor'
+  | 'miningDamageFactor'
+  | 'plantGrowthSpeedFactor'
+  | 'resourceDropStackAmountFactor'
+  | 'factoryProductionSpeedFactor'
+  | 'perkUpgradeRecyclingFactor'
+  | 'perkCostFactor'
+  | 'experienceCombatFactor'
+  | 'experienceMiningFactor'
+  | 'experienceExplorationQuestsFactor'
+  | 'enemyDamageFactor'
+  | 'enemyHealthFactor'
+  | 'enemyStaminaFactor'
+  | 'enemyPerceptionRangeFactor'
+  | 'bossDamageFactor'
+  | 'bossHealthFactor'
+  | 'threatBonus'
+>;
+
 const MULTIPLIER_FIELDS: readonly {
-  key: keyof Pick<
-    EnshroudedGameSettings,
-    | 'playerHealthFactor'
-    | 'playerManaFactor'
-    | 'playerStaminaFactor'
-    | 'enemyDamageFactor'
-    | 'enemyHealthFactor'
-    | 'resourceDropStackAmountFactor'
-    | 'miningDamageFactor'
-  >;
+  key: NumberSettingKey;
   step: number;
   min: number;
   max: number;
-}[] = [
-  {
-    key: 'playerHealthFactor',
-    step: 0.05,
-    min: ENSHROUDED_CONFIG_LIMITS.playerFactor.min,
-    max: ENSHROUDED_CONFIG_LIMITS.playerFactor.max,
-  },
-  {
-    key: 'playerManaFactor',
-    step: 0.05,
-    min: ENSHROUDED_CONFIG_LIMITS.playerFactor.min,
-    max: ENSHROUDED_CONFIG_LIMITS.playerFactor.max,
-  },
-  {
-    key: 'playerStaminaFactor',
-    step: 0.05,
-    min: ENSHROUDED_CONFIG_LIMITS.playerFactor.min,
-    max: ENSHROUDED_CONFIG_LIMITS.playerFactor.max,
-  },
-  {
-    key: 'enemyDamageFactor',
-    step: 0.05,
-    min: ENSHROUDED_CONFIG_LIMITS.enemyDamageFactor.min,
-    max: ENSHROUDED_CONFIG_LIMITS.enemyDamageFactor.max,
-  },
-  {
-    key: 'enemyHealthFactor',
-    step: 0.05,
-    min: ENSHROUDED_CONFIG_LIMITS.enemyHealthFactor.min,
-    max: ENSHROUDED_CONFIG_LIMITS.enemyHealthFactor.max,
-  },
-  {
-    key: 'resourceDropStackAmountFactor',
-    step: 0.05,
-    min: ENSHROUDED_CONFIG_LIMITS.resourceDropStackAmountFactor.min,
-    max: ENSHROUDED_CONFIG_LIMITS.resourceDropStackAmountFactor.max,
-  },
-  {
-    key: 'miningDamageFactor',
-    step: 0.05,
-    min: ENSHROUDED_CONFIG_LIMITS.miningDamageFactor.min,
-    max: ENSHROUDED_CONFIG_LIMITS.miningDamageFactor.max,
-  },
+}[] = (
+  [
+    ['playerHealthFactor', 'playerFactor'],
+    ['playerManaFactor', 'playerFactor'],
+    ['playerStaminaFactor', 'playerFactor'],
+    ['playerBodyHeatFactor', 'playerBodyHeatFactor'],
+    ['playerDivingTimeFactor', 'playerDivingTimeFactor'],
+    ['foodBuffDurationFactor', 'foodBuffDurationFactor'],
+    ['shroudTimeFactor', 'shroudTimeFactor'],
+    ['miningDamageFactor', 'miningDamageFactor'],
+    ['plantGrowthSpeedFactor', 'plantGrowthSpeedFactor'],
+    ['resourceDropStackAmountFactor', 'resourceDropStackAmountFactor'],
+    ['factoryProductionSpeedFactor', 'factoryProductionSpeedFactor'],
+    ['perkUpgradeRecyclingFactor', 'perkUpgradeRecyclingFactor'],
+    ['perkCostFactor', 'perkCostFactor'],
+    ['experienceCombatFactor', 'experienceCombatFactor'],
+    ['experienceMiningFactor', 'experienceMiningFactor'],
+    ['experienceExplorationQuestsFactor', 'experienceExplorationQuestsFactor'],
+    ['enemyDamageFactor', 'enemyDamageFactor'],
+    ['enemyHealthFactor', 'enemyHealthFactor'],
+    ['enemyStaminaFactor', 'enemyStaminaFactor'],
+    ['enemyPerceptionRangeFactor', 'enemyPerceptionRangeFactor'],
+    ['bossDamageFactor', 'bossDamageFactor'],
+    ['bossHealthFactor', 'bossHealthFactor'],
+    ['threatBonus', 'threatBonus'],
+  ] as const
+).map(([key, limitKey]) => ({
+  key,
+  step: 0.05,
+  min: ENSHROUDED_CONFIG_LIMITS[limitKey].min,
+  max: ENSHROUDED_CONFIG_LIMITS[limitKey].max,
+}));
+
+const BOOLEAN_FIELDS: readonly (keyof Pick<
+  EnshroudedGameSettings,
+  'enableDurability' | 'enableStarvingDebuff' | 'enableGliderTurbulences' | 'pacifyAllEnemies'
+>)[] = [
+  'enableDurability',
+  'enableStarvingDebuff',
+  'enableGliderTurbulences',
+  'pacifyAllEnemies',
+];
+
+const SELECT_FIELDS: readonly (
+  | {
+      key: 'weatherFrequency';
+      options: readonly EnshroudedWeatherFrequency[];
+    }
+  | {
+      key: 'randomSpawnerAmount';
+      options: readonly EnshroudedSpawnerAmount[];
+    }
+  | {
+      key: 'aggroPoolAmount';
+      options: readonly EnshroudedAggroPoolAmount[];
+    }
+  | {
+      key: 'tamingStartleRepercussion';
+      options: readonly EnshroudedTamingStartle[];
+    }
+  | {
+      key: 'curseModifier';
+      options: readonly EnshroudedCurseModifier[];
+    }
+)[] = [
+  { key: 'weatherFrequency', options: ENSHROUDED_WEATHER_OPTIONS },
+  { key: 'randomSpawnerAmount', options: ENSHROUDED_SPAWNER_AMOUNT_OPTIONS },
+  { key: 'aggroPoolAmount', options: ENSHROUDED_AGGRO_POOL_OPTIONS },
+  { key: 'tamingStartleRepercussion', options: ENSHROUDED_TAMING_STARTLE_OPTIONS },
+  { key: 'curseModifier', options: ENSHROUDED_CURSE_OPTIONS },
 ];
 
 function CopyIcon() {
@@ -669,6 +724,33 @@ export default function EnshroudedConfigGenerator({
                   </p>
                 </div>
               </div>
+
+              <FieldShell
+                id="enshrouded-config-tags"
+                label={t.fields.tags.label}
+                keyName="tags"
+                description={t.fields.tags.description}
+              >
+                <input
+                  id="enshrouded-config-tags"
+                  type="text"
+                  value={config.tags.join(', ')}
+                  placeholder={t.fields.tags.placeholder}
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-describedby="enshrouded-config-tags-description"
+                  onChange={(event) =>
+                    updateConfig(
+                      'tags',
+                      event.target.value
+                        .split(',')
+                        .map((tag) => tag.trim())
+                        .filter(Boolean),
+                    )
+                  }
+                  className={fieldControlClassName}
+                />
+              </FieldShell>
             </div>
           </section>
 
@@ -924,6 +1006,113 @@ export default function EnshroudedConfigGenerator({
                       {t.fields.tombstoneMode.description}
                     </p>
                   </div>
+
+                  <div>
+                    <label
+                      htmlFor="enshrouded-config-fromHungerToStarving"
+                      className="block font-mono text-xs font-medium text-gray-300"
+                    >
+                      {t.fields.fromHungerToStarving.label}
+                    </label>
+                    <div className="mt-1.5">
+                      <NumberInput
+                        id="enshrouded-config-fromHungerToStarving"
+                        value={config.fromHungerToStarving}
+                        min={ENSHROUDED_CONFIG_LIMITS.hungerMinutes.min}
+                        max={ENSHROUDED_CONFIG_LIMITS.hungerMinutes.max}
+                        step={1}
+                        describedBy="enshrouded-config-fromHungerToStarving-description"
+                        onChange={(value) => updateCustomSetting('fromHungerToStarving', value)}
+                      />
+                    </div>
+                    <p
+                      id="enshrouded-config-fromHungerToStarving-description"
+                      className="mt-1 text-[11px] leading-snug text-gray-500"
+                    >
+                      <code className="font-mono text-amber-300/70">fromHungerToStarving</code> —{' '}
+                      {t.fields.fromHungerToStarving.description}
+                    </p>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="enshrouded-config-flameLevelFogRemoval"
+                      className="block font-mono text-xs font-medium text-gray-300"
+                    >
+                      {t.fields.flameLevelFogRemoval.label}
+                    </label>
+                    <div className="mt-1.5">
+                      <NumberInput
+                        id="enshrouded-config-flameLevelFogRemoval"
+                        value={config.flameLevelFogRemoval}
+                        min={ENSHROUDED_CONFIG_LIMITS.flameLevelFogRemoval.min}
+                        max={ENSHROUDED_CONFIG_LIMITS.flameLevelFogRemoval.max}
+                        step={1}
+                        describedBy="enshrouded-config-flameLevelFogRemoval-description"
+                        onChange={(value) => updateCustomSetting('flameLevelFogRemoval', value)}
+                      />
+                    </div>
+                    <p
+                      id="enshrouded-config-flameLevelFogRemoval-description"
+                      className="mt-1 text-[11px] leading-snug text-gray-500"
+                    >
+                      <code className="font-mono text-amber-300/70">flameLevelFogRemoval</code> —{' '}
+                      {t.fields.flameLevelFogRemoval.description}
+                    </p>
+                  </div>
+
+                  {SELECT_FIELDS.map(({ key, options }) => {
+                    const field = t.fields[key];
+                    const inputId = `enshrouded-config-${key}`;
+                    return (
+                      <div key={key}>
+                        <label
+                          htmlFor={inputId}
+                          className="block font-mono text-xs font-medium text-gray-300"
+                        >
+                          {field.label}
+                        </label>
+                        <select
+                          id={inputId}
+                          value={config[key]}
+                          aria-describedby={`${inputId}-description`}
+                          onChange={(event) =>
+                            updateCustomSetting(
+                              key,
+                              event.target.value as EnshroudedGameSettings[typeof key],
+                            )
+                          }
+                          className={`mt-1.5 ${fieldControlClassName}`}
+                        >
+                          {options.map((option) => (
+                            <option key={option} value={option} className="bg-[#1e2128] text-gray-100">
+                              {option}
+                            </option>
+                          ))}
+                        </select>
+                        <p
+                          id={`${inputId}-description`}
+                          className="mt-1 text-[11px] leading-snug text-gray-500"
+                        >
+                          <code className="font-mono text-amber-300/70">{key}</code> —{' '}
+                          {field.description}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {BOOLEAN_FIELDS.map((key) => (
+                    <ToggleCard
+                      key={key}
+                      id={`enshrouded-config-${key}`}
+                      label={t.fields[key].label}
+                      hint={t.fields[key].description}
+                      checked={config[key]}
+                      onToggle={() => updateCustomSetting(key, !config[key])}
+                    />
+                  ))}
                 </div>
               </div>
             </div>
@@ -937,6 +1126,7 @@ export default function EnshroudedConfigGenerator({
               </h2>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-gray-400">{t.userGroupsHint}</p>
+            <p className="mt-2 text-xs leading-relaxed text-gray-400">{t.bannedAccountsNote}</p>
 
             <div className="mt-5 space-y-3">
               {ENSHROUDED_USER_GROUP_IDS.map((id) => {

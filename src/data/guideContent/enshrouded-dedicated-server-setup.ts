@@ -22,7 +22,7 @@ const steamCmdLinuxCode = [
   'mkdir -p ~/steamcmd ~/enshrouded-server',
   'cd ~/steamcmd',
   'curl -fsSL "https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz" | tar -xz',
-  './steamcmd.sh +force_install_dir ~/enshrouded-server +login anonymous +app_update 2278520 validate +quit',
+  './steamcmd.sh +@sSteamCmdForcePlatformType windows +force_install_dir ~/enshrouded-server +login anonymous +app_update 2278520 validate +quit',
 ].join('\n');
 
 const dockerComposeCode = [
@@ -44,16 +44,16 @@ const dockerComposeCode = [
   '      SERVER_LOG_DIR: "./logs"',
   '      PUID: "4711"',
   '      PGID: "4711"',
-  '      TZ: "UTC"',
   '      BACKUP_CRON: "0 4 * * *"',
   '      UPDATE_CRON: "*/30 * * * *"',
   '      UPDATE_CHECK_PLAYERS: "true"',
   '    volumes:',
   '      - ./game:/opt/enshrouded',
+  '    # Official recommended RAM is 16 GB (8-12 GB is below the recommendation).',
   '    deploy:',
   '      resources:',
   '        limits:',
-  '          memory: "8g"',
+  '          memory: "16g"',
 ].join('\n');
 
 const composeRunCode = [
@@ -155,7 +155,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The Enshrouded dedicated server ships as a Windows executable (`enshrouded_server.exe`) and has no native Linux binary — you cannot launch `./enshrouded_server.exe` directly on Linux. Run it through Proton/Wine, or use the Docker image below, which wraps Proton/Wine and the server process. You can still use SteamCMD on Linux to download app `2278520` into a Proton/Wine prefix as an unprivileged user:',
+      text: 'The Enshrouded dedicated server ships as a Windows executable (`enshrouded_server.exe`) and has no native Linux binary — you cannot launch `./enshrouded_server.exe` directly on Linux. Run it through Proton/Wine, or use the Docker image below, which wraps Proton/Wine and the server process. You can still use SteamCMD on Linux to download app `2278520` into a Proton/Wine prefix as an unprivileged user. Add `+@sSteamCmdForcePlatformType windows` because app `2278520` only has a Windows depot:',
     },
     {
       type: 'code',
@@ -184,7 +184,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Inside the container the game files live in `/opt/enshrouded/server`, so with `./game:/opt/enshrouded` the config is at `./game/server/enshrouded_server.json`, saves in `./game/server/savegame` and logs in `./game/server/logs`. `SERVER_NAME`, `SERVER_SLOT_COUNT` and `SERVER_QUERYPORT` in the environment override the values in `enshrouded_server.json`; `PUID` and `PGID` (default `4711/4711`) set file ownership, and `BACKUP_CRON` enables the image built-in save backups. `stop_grace_period: 90s` gives the server time to save on shutdown.',
+      text: 'Inside the container the game files live in `/opt/enshrouded/server`, so with `./game:/opt/enshrouded` the config is at `./game/server/enshrouded_server.json`, saves in `./game/server/savegame` and logs in `./game/server/logs`. `SERVER_NAME`, `SERVER_SLOT_COUNT` and `SERVER_QUERYPORT` in the environment override the values in `enshrouded_server.json`; `PUID` and `PGID` (default `4711/4711`) set file ownership, and `BACKUP_CRON` enables the image built-in save backups. The image README does not define a `TZ` variable, so none is set here. `stop_grace_period: 90s` gives the server time to save on shutdown, and the `16g` limit matches the official 16 GB RAM recommendation (8 GB is below it).',
     },
     {
       type: 'code',
@@ -332,7 +332,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Выделенный сервер Enshrouded поставляется как Windows-исполняемый файл (`enshrouded_server.exe`) и не имеет нативного Linux-бинарника — запустить `./enshrouded_server.exe` напрямую в Linux нельзя. Запускайте его через Proton/Wine или используйте Docker-образ ниже, который оборачивает Proton/Wine и процесс сервера. SteamCMD в Linux по-прежнему можно использовать, чтобы скачать app `2278520` в префикс Proton/Wine от непривилегированного пользователя:',
+      text: 'Выделенный сервер Enshrouded поставляется как Windows-исполняемый файл (`enshrouded_server.exe`) и не имеет нативного Linux-бинарника — запустить `./enshrouded_server.exe` напрямую в Linux нельзя. Запускайте его через Proton/Wine или используйте Docker-образ ниже, который оборачивает Proton/Wine и процесс сервера. SteamCMD в Linux по-прежнему можно использовать, чтобы скачать app `2278520` в префикс Proton/Wine от непривилегированного пользователя. Добавьте `+@sSteamCmdForcePlatformType windows`, потому что у app `2278520` есть только Windows-депо:',
     },
     {
       type: 'code',
@@ -361,7 +361,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Внутри контейнера файлы игры лежат в `/opt/enshrouded/server`, поэтому при `./game:/opt/enshrouded` конфиг находится в `./game/server/enshrouded_server.json`, сохранения — в `./game/server/savegame`, логи — в `./game/server/logs`. Переменные окружения `SERVER_NAME`, `SERVER_SLOT_COUNT` и `SERVER_QUERYPORT` перезаписывают значения из `enshrouded_server.json`; `PUID` и `PGID` (по умолчанию `4711/4711`) задают владельца файлов, а `BACKUP_CRON` включает встроенные бэкапы сохранений образа. `stop_grace_period: 90s` даёт серверу время сохраниться при остановке.',
+      text: 'Внутри контейнера файлы игры лежат в `/opt/enshrouded/server`, поэтому при `./game:/opt/enshrouded` конфиг находится в `./game/server/enshrouded_server.json`, сохранения — в `./game/server/savegame`, логи — в `./game/server/logs`. Переменные окружения `SERVER_NAME`, `SERVER_SLOT_COUNT` и `SERVER_QUERYPORT` перезаписывают значения из `enshrouded_server.json`; `PUID` и `PGID` (по умолчанию `4711/4711`) задают владельца файлов, а `BACKUP_CRON` включает встроенные бэкапы сохранений образа. В README образа переменная `TZ` не описана, поэтому здесь она не задаётся. `stop_grace_period: 90s` даёт серверу время сохраниться при остановке, а лимит `16g` соответствует официальной рекомендации 16 ГБ RAM (8 ГБ ниже неё).',
     },
     {
       type: 'code',

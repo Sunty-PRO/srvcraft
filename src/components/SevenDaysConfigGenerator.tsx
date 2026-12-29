@@ -4,7 +4,9 @@ import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
 import {
   SEVEN_DAYS_CONFIG_LIMITS,
+  SEVEN_DAYS_GAME_MODE_OPTIONS,
   SEVEN_DAYS_PLAYER_KILLING_OPTIONS,
+  SEVEN_DAYS_REGION_OPTIONS,
   SEVEN_DAYS_VISIBILITY_OPTIONS,
   SEVEN_DAYS_WORLD_OPTIONS,
   SEVEN_DAYS_WORLD_SIZE_OPTIONS,
@@ -544,6 +546,37 @@ export default function SevenDaysConfigGenerator({
               </FieldShell>
 
               <div className="grid gap-3 sm:grid-cols-2">
+                <SelectCard
+                  id="sdtd-Region"
+                  label={f.Region.label}
+                  keyName="Region"
+                  description={f.Region.description}
+                  value={config.Region}
+                  options={SEVEN_DAYS_REGION_OPTIONS}
+                  optionLabels={f.Region.options}
+                  onChange={(value) => update('Region', value)}
+                />
+                <FieldShell
+                  id="sdtd-Language"
+                  label={f.Language.label}
+                  keyName="Language"
+                  description={f.Language.description}
+                >
+                  <input
+                    id="sdtd-Language"
+                    type="text"
+                    value={config.Language}
+                    placeholder={f.Language.placeholder}
+                    autoComplete="off"
+                    spellCheck={false}
+                    aria-describedby="sdtd-Language-description"
+                    onChange={(event) => update('Language', event.target.value)}
+                    className={fieldControlClassName}
+                  />
+                </FieldShell>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
                 <NumberCard
                   id="sdtd-ServerPort"
                   label={f.ServerPort.label}
@@ -576,6 +609,25 @@ export default function SevenDaysConfigGenerator({
                 optionLabels={f.ServerVisibility.options}
                 onChange={(value) => update('ServerVisibility', value)}
               />
+
+              <FieldShell
+                id="sdtd-ServerDisabledNetworkProtocols"
+                label={f.ServerDisabledNetworkProtocols.label}
+                keyName="ServerDisabledNetworkProtocols"
+                description={f.ServerDisabledNetworkProtocols.description}
+              >
+                <input
+                  id="sdtd-ServerDisabledNetworkProtocols"
+                  type="text"
+                  value={config.ServerDisabledNetworkProtocols}
+                  placeholder={f.ServerDisabledNetworkProtocols.placeholder}
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-describedby="sdtd-ServerDisabledNetworkProtocols-description"
+                  onChange={(event) => update('ServerDisabledNetworkProtocols', event.target.value)}
+                  className={`${fieldControlClassName} font-mono`}
+                />
+              </FieldShell>
 
               <ToggleCard
                 id="sdtd-EACEnabled"
@@ -657,6 +709,17 @@ export default function SevenDaysConfigGenerator({
                   className={`${fieldControlClassName} font-mono`}
                 />
               </FieldShell>
+
+              <SelectCard
+                id="sdtd-GameMode"
+                label={f.GameMode.label}
+                keyName="GameMode"
+                description={f.GameMode.description}
+                value={config.GameMode}
+                options={SEVEN_DAYS_GAME_MODE_OPTIONS}
+                optionLabels={f.GameMode.options}
+                onChange={(value) => update('GameMode', value)}
+              />
             </div>
           </section>
 

@@ -2937,7 +2937,7 @@
   "enshroudedConfigGenerator": {
     "meta": {
       "title": "Генератор enshrouded_server.json для Enshrouded — SrvCraft",
-      "description": "Создайте валидный enshrouded_server.json для выделенного сервера Enshrouded: слоты, голосовой чат, пресеты сложности, кастомные множители, tombstoneMode и группы пользователей."
+      "description": "Создайте валидный enshrouded_server.json для Enshrouded 1.0: слоты, теги, чат, пресеты, все ключи gameSettings, flameLevelFogRemoval и группы."
     },
     "title": "Генератор enshrouded_server.json для Enshrouded",
     "description": "Настройте основные параметры сервера, связь, сложность, кастомные множители и группы пользователей. Строгий JSON обновляется на лету — скопируйте его или скачайте enshrouded_server.json.",
@@ -2952,8 +2952,8 @@
       "active": "Custom включён",
       "autoSwitch": "Правки включают Custom"
     },
-    "customHint": "Изменение любого множителя или режима надгробий автоматически переключает gameSettingsPreset на Custom.",
-    "schemaNote": "Генератор охватывает основные ключи gameSettings, а не всю схему 1.0 из 37 ключей. В патче #2 (1.0.2.0) fishingDifficulty перенесён во вкладку Accessibility на клиенте и больше не используется в enshrouded_server.json — в JSON он не добавляется.",
+    "customHint": "Изменение любого множителя, переключателя, перечисления или режима надгробий автоматически переключает gameSettingsPreset на Custom.",
+    "schemaNote": "Генератор охватывает подтверждённую схему Enshrouded 1.0: все ключи gameSettings, tags и bannedAccounts. В патче #2 (1.0.2.0) fishingDifficulty перенесён во вкладку Accessibility на клиенте; это больше не настройка сервера, и в JSON он не добавляется.",
     "userGroupsHint": "У каждой группы свой пароль, права (включая canEditWorld) и зарезервированные слоты. Нативные роли 1.0 — Admin, Friend, Guest и Visitor. Пароли хранятся в enshrouded_server.json в открытом виде — используйте уникальные значения.",
     "fields": {
       "name": {
@@ -3063,6 +3063,119 @@
       "reservedSlots": {
         "label": "Резерв слотов",
         "description": "Слоты, закреплённые за этой группой (0–16)."
+      },
+      "tags": {
+        "label": "Теги сервера",
+        "placeholder": "LookingForPlayers, English, BaseBuilding",
+        "description": "Теги для фильтрации в списке серверов через запятую. Документированные примеры: LookingForPlayers, English, German, French, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Thai, Turkish, Ukrainian, Chinese, Taiwanese, BaseBuilding, Exploration, Roleplay."
+      },
+      "playerBodyHeatFactor": {
+        "label": "Множитель тепла тела игрока",
+        "description": "Масштабирует запас тепла тела против холода (0.5–2, по умолчанию 1)."
+      },
+      "playerDivingTimeFactor": {
+        "label": "Множитель времени под водой",
+        "description": "Масштабирует запас кислорода и время под водой (0.5–2, по умолчанию 1)."
+      },
+      "enableDurability": {
+        "label": "Прочность оружия",
+        "description": "Если false, оружие не ломается от износа (по умолчанию true)."
+      },
+      "enableStarvingDebuff": {
+        "label": "Включить голодание",
+        "description": "Включает голод и урон от истощения без еды и питья (по умолчанию false)."
+      },
+      "foodBuffDurationFactor": {
+        "label": "Множитель длительности баффов еды",
+        "description": "Масштабирует длительность эффектов еды (0.5–2, по умолчанию 1)."
+      },
+      "fromHungerToStarving": {
+        "label": "От голода до истощения (минуты)",
+        "description": "Минут в состоянии голода до начала истощения (5–20, по умолчанию 10). В JSON хранится в наносекундах."
+      },
+      "shroudTimeFactor": {
+        "label": "Множитель времени в Тумане",
+        "description": "Масштабирует время нахождения игроков в Тумане (0.5–2, по умолчанию 1)."
+      },
+      "enableGliderTurbulences": {
+        "label": "Турбулентность планера",
+        "description": "Включает воздушные потоки при полёте на планере (по умолчанию true)."
+      },
+      "weatherFrequency": {
+        "label": "Частота погоды",
+        "description": "Как часто возникают погодные явления: Disabled, Rare, Normal или Often (по умолчанию Normal)."
+      },
+      "plantGrowthSpeedFactor": {
+        "label": "Множитель скорости роста растений",
+        "description": "Масштабирует скорость роста растений (0.25–2, по умолчанию 1)."
+      },
+      "factoryProductionSpeedFactor": {
+        "label": "Множитель скорости производства",
+        "description": "Масштабирует время производства на верстаках (0.25–2, по умолчанию 1)."
+      },
+      "perkUpgradeRecyclingFactor": {
+        "label": "Возврат рун при разборе",
+        "description": "Доля рун, возвращаемых при разборе улучшенного оружия (0–1, по умолчанию 0.5)."
+      },
+      "perkCostFactor": {
+        "label": "Множитель стоимости улучшений",
+        "description": "Масштабирует стоимость улучшения оружия (0.25–2, по умолчанию 1)."
+      },
+      "experienceCombatFactor": {
+        "label": "Множитель опыта за бой",
+        "description": "Масштабирует опыт за бой (0.25–2, по умолчанию 1)."
+      },
+      "experienceMiningFactor": {
+        "label": "Множитель опыта за добычу",
+        "description": "Масштабирует опыт за добычу ресурсов (0–2, по умолчанию 1)."
+      },
+      "experienceExplorationQuestsFactor": {
+        "label": "Множитель опыта за исследование и квесты",
+        "description": "Масштабирует опыт за исследование и квесты (0.25–2, по умолчанию 1)."
+      },
+      "randomSpawnerAmount": {
+        "label": "Количество спавнеров врагов",
+        "description": "Количество врагов в мире: Few, Normal, Automatic, Many или Extreme (по умолчанию Automatic в 1.0)."
+      },
+      "aggroPoolAmount": {
+        "label": "Пул агрессии врагов",
+        "description": "Сколько врагов могут атаковать одновременно: Few, Normal, Many или Extreme (по умолчанию Normal)."
+      },
+      "enemyStaminaFactor": {
+        "label": "Множитель выносливости врагов",
+        "description": "Масштабирует выносливость врагов и сопротивление оглушению (0.5–2, по умолчанию 1)."
+      },
+      "enemyPerceptionRangeFactor": {
+        "label": "Множитель восприятия врагов",
+        "description": "Масштабирует дальность зрения и слуха врагов (0.5–2, по умолчанию 1)."
+      },
+      "bossDamageFactor": {
+        "label": "Множитель урона боссов",
+        "description": "Масштабирует урон атак боссов (0.2–5, по умолчанию 1)."
+      },
+      "bossHealthFactor": {
+        "label": "Множитель здоровья боссов",
+        "description": "Масштабирует здоровье боссов (0.2–5, по умолчанию 1)."
+      },
+      "threatBonus": {
+        "label": "Частота атак врагов",
+        "description": "Масштабирует частоту атак врагов (0.25–4, по умолчанию 1)."
+      },
+      "pacifyAllEnemies": {
+        "label": "Умиротворить всех врагов",
+        "description": "Если true, враги не атакуют, пока их не ударят (по умолчанию false)."
+      },
+      "tamingStartleRepercussion": {
+        "label": "Последствия испуга при приручении",
+        "description": "Потеря прогресса приручения при испуге животного: KeepProgress, LoseSomeProgress или LoseAllProgress."
+      },
+      "curseModifier": {
+        "label": "Модификатор проклятия Тумана",
+        "description": "Модификатор шанса проклятия: Easy (отключает), Normal или Hard (по умолчанию Normal)."
+      },
+      "flameLevelFogRemoval": {
+        "label": "Уровень пламени для снятия Тумана",
+        "description": "Уровень пламени для установки алтарей пламени в Тумане, добавлен в 1.0 (0–20, по умолчанию 11)."
       }
     },
     "groups": {
@@ -3076,7 +3189,7 @@
       },
       "guest": {
         "label": "Guest",
-        "description": "Приглашённые игроки с ограниченным доступом к базам и инвентарям."
+        "description": "Приглашённые игроки: в стандартном конфиге Keen canEditWorld включён (мир вне баз), но редактирование и расширение баз, инвентари и кик/бан отключены."
       },
       "visitor": {
         "label": "Visitor",
@@ -3115,22 +3228,23 @@
       },
       {
         "q": "Что меняют пресеты сложности и кастомные множители Enshrouded?",
-        "a": "gameSettingsPreset задаёт быструю основу: Default, Relaxed, Hard или Survival. Режим Custom включает числа из gameSettings: playerHealthFactor, playerManaFactor, playerStaminaFactor, enemyDamageFactor (0.25–5), enemyHealthFactor, resourceDropStackAmountFactor (0.25–2), miningDamageFactor (0.5–2), dayTimeDuration, nightTimeDuration и tombstoneMode. Значение 1 сохраняет обычный баланс, больше или меньше — масштабирует параметр. Длительность дня и ночи хранится в наносекундах (по умолчанию 1800000000000 и 720000000000 для 30 и 12 минут). В патче #2 (1.0.2.0) fishingDifficulty перенесён во вкладку Accessibility на клиенте и больше не используется в enshrouded_server.json."
+        "a": "gameSettingsPreset задаёт быструю основу: Default, Relaxed, Hard, Survival или Custom. Выбор Custom активирует все отдельные ключи gameSettings, включая множители здоровья/тепла/подводного времени/еды/Тумана, прочность, голодание, погоду, перечисления спавнеров и агрессии, урон/здоровье врагов и боссов, множители опыта/лута/производства/улучшений, длительность дня и ночи в наносекундах, режимы приручения/проклятия/надгробий и flameLevelFogRemoval (0–20, по умолчанию 11; добавлен в 1.0). tags и bannedAccounts — ключи верхнего уровня сервера. В патче #2 (1.0.2.0) fishingDifficulty перенесён во вкладку Accessibility на клиенте и больше не выводится."
       },
       {
         "q": "Как работают userGroups, пароли и reservedSlots?",
-        "a": "userGroups — список ролей; нативные группы 1.0 — Admin, Friend, Guest и Visitor. У каждой записи есть пароль, переключатели прав (canKickBan, canAccessInventories, canEditWorld, canEditBase, canExtendBase) и reservedSlots, который держит слоты свободными для этой группы. Используйте уникальные пароли: они хранятся в enshrouded_server.json в открытом виде."
+        "a": "userGroups — список ролей; нативные группы 1.0 — Admin, Friend, Guest и Visitor. У каждой записи есть пароль, переключатели прав (canKickBan, canAccessInventories, canEditWorld, canEditBase, canExtendBase) и reservedSlots. В официальном конфиге Keen у всех ролей canEditWorld true для мира вне баз, включая Guest, но у Guest canEditBase, canExtendBase, canAccessInventories и canKickBan равны false. Баны хранятся в bannedAccounts, а не в устаревшем ключе bans. Используйте уникальные пароли: они хранятся в enshrouded_server.json в открытом виде."
       },
       {
         "q": "Почему сервер Enshrouded не принимает мой JSON-файл?",
         "a": "JSON не допускает комментариев, висячих запятых и одинарных кавычек. Проверьте файл командой jq . enshrouded_server.json или python -m json.tool enshrouded_server.json и используйте вывод этого генератора — он всегда создаёт строгий валидный JSON с двойными кавычками и числами."
       }
-    ]
+    ],
+    "bannedAccountsNote": "Баны хранятся в массиве bannedAccounts (по умолчанию пустом); устаревший ключ bans в 1.0 не используется. Управляйте банами во вкладке Social в игре или правьте массив при остановленном сервере."
   },
   "enshroudedStartGenerator": {
     "meta": {
       "title": "Генератор скрипта запуска и Docker для Enshrouded — SrvCraft",
-      "description": "Создайте .bat для Windows или docker-compose.yml для выделенного сервера Enshrouded: автообновление SteamCMD, query-порт, слоты, перезапуск при сбое и лимит памяти."
+      "description": "Создайте .bat для Windows или docker-compose.yml для сервера Enshrouded: обновление SteamCMD, UDP 15637, слоты, перезапуск и лимит памяти 16g."
     },
     "title": "Генератор скрипта запуска и Docker для Enshrouded",
     "description": "Задайте название сервера, query-порт, максимум слотов и параметры запуска, затем скопируйте или скачайте start_server.bat для Windows или docker-compose.yml. В Windows игра читает настройки из enshrouded_server.json; в Docker сгенерированные env-переменные перезаписывают его.",
@@ -3140,7 +3254,7 @@
       "docker": "Ресурсы Docker"
     },
     "jsonNotice": "Windows-скрипт start_server.bat не задаёт SERVER_NAME, QUERY_PORT и MAX_SLOTS — Enshrouded их игнорирует. Название сервера, query-порт и число слотов читаются из enshrouded_server.json рядом с enshrouded_server.exe.",
-    "dockerOverrideNotice": "В Docker переменные SERVER_NAME, SERVER_SLOT_COUNT и SERVER_QUERYPORT перезаписывают соответствующие значения из enshrouded_server.json. Сгенерированный образ использует stop_grace_period: 90s, PUID/PGID 4711, UPDATE_CRON/UPDATE_CHECK_PLAYERS и BACKUP_CRON.",
+    "dockerOverrideNotice": "В Docker переменные SERVER_NAME, SERVER_SLOT_COUNT и SERVER_QUERYPORT перезаписывают соответствующие значения из enshrouded_server.json. Сгенерированный образ использует stop_grace_period: 90s, PUID/PGID 4711, UPDATE_CRON/UPDATE_CHECK_PLAYERS и BACKUP_CRON, а также лимит памяти 16g по умолчанию (официальная рекомендация). В README образа переменная TZ не описана, поэтому она не выводится.",
     "fields": {
       "serverName": {
         "label": "Название сервера",
@@ -3165,13 +3279,8 @@
       },
       "memoryLimit": {
         "label": "Лимит памяти (Docker)",
-        "placeholder": "8g",
-        "hint": "Лимит памяти контейнера, например 4g, 8g или 12g. Enshrouded нужен запас по мере роста баз."
-      },
-      "timezone": {
-        "label": "Часовой пояс (Docker)",
-        "placeholder": "UTC",
-        "hint": "Значение TZ для логов и задач контейнера, например UTC или Europe/Moscow."
+        "placeholder": "16g",
+        "hint": "Лимит памяти контейнера, например 8g, 12g или 16g. Официальная рекомендуемая RAM для сервера — 16 ГБ; 8 ГБ ниже рекомендации и мало по мере роста баз."
       }
     },
     "output": {
@@ -3196,7 +3305,7 @@
       },
       {
         "q": "Как запустить сервер Enshrouded в Docker Compose?",
-        "a": "Сохраните сгенерированный docker-compose.yml, выполните mkdir -p game, затем docker compose up -d. Стек использует mornedhels/enshrouded-server, публикует ваш UDP query-порт (15637 по умолчанию), монтирует ./game:/opt/enshrouded, задаёт stop_grace_period: 90s, PUID/PGID 4711, TZ, UPDATE_CRON/UPDATE_CHECK_PLAYERS и BACKUP_CRON, а также лимит памяти. Конфиг лежит в ./game/server/enshrouded_server.json. SERVER_NAME, SERVER_SLOT_COUNT и SERVER_QUERYPORT перезаписывают значения из этого JSON. Обновление — docker compose pull && docker compose up -d."
+        "a": "Сохраните сгенерированный docker-compose.yml, выполните mkdir -p game, затем docker compose up -d. Стек использует mornedhels/enshrouded-server, публикует ваш UDP query-порт (15637 по умолчанию), монтирует ./game:/opt/enshrouded, задаёт stop_grace_period: 90s, PUID/PGID 4711, UPDATE_CRON/UPDATE_CHECK_PLAYERS, BACKUP_CRON и лимит памяти 16g по умолчанию. Переменная TZ не задаётся, потому что README образа её не описывает. Конфиг лежит в ./game/server/enshrouded_server.json. SERVER_NAME, SERVER_SLOT_COUNT и SERVER_QUERYPORT перезаписывают значения из этого JSON. Обновление — docker compose pull && docker compose up -d."
       },
       {
         "q": "Как работает автообновление SteamCMD в сгенерированных файлах?",
@@ -3315,7 +3424,7 @@
       },
       "ClanSize": {
         "label": "Размер клана",
-        "description": "Максимум участников в одном клане, от 1 до 10. По умолчанию 4."
+        "description": "Максимум участников в одном клане, от 1 до 50. По умолчанию 4."
       },
       "TeleportBoundItems": {
         "label": "Привязанные предметы при телепорте",
@@ -3355,7 +3464,7 @@
       },
       "DayDurationInSeconds": {
         "label": "Длительность дня (секунды)",
-        "description": "Длина полного цикла дня и ночи в секундах. По умолчанию 1080."
+        "description": "Длина полного цикла дня и ночи в секундах, хранится внутри GameTimeModifiers.DayDurationInSeconds. По умолчанию 1080, диапазон 60–86400."
       },
       "RconBindAddress": {
         "label": "Адрес привязки RCON",
@@ -3501,7 +3610,7 @@
       },
       {
         "q": "Как размер клана, сложность и множители влияют на баланс?",
-        "a": "ClanSize ограничивает число участников клана от 1 до 10. GameDifficulty задаётся числом: 0 Relaxed, 1 Normal, 2 Hard/Brutal (или пресеты Difficulty_Easy / Difficulty_Normal / Difficulty_Brutal через GameDifficultyPreset). MaxConnectedUsers поддерживает от 1 до 128 игроков. Множители InventoryStacksModifier, MaterialYieldModifier_Global, CraftRateModifier, DurabilityDrainModifier и BloodDrainModifier масштабируют отдельные системы; 1 сохраняет стандартный баланс."
+        "a": "ClanSize ограничивает число участников клана от 1 до 50. GameDifficulty задаётся числом: 0 Relaxed, 1 Normal, 2 Hard/Brutal (или пресеты Difficulty_Easy / Difficulty_Normal / Difficulty_Brutal через GameDifficultyPreset). MaxConnectedUsers поддерживает от 1 до 128 игроков. Множители InventoryStacksModifier, MaterialYieldModifier_Global, CraftRateModifier, DurabilityDrainModifier и BloodDrainModifier масштабируют отдельные системы; 1 сохраняет стандартный баланс."
       },
       {
         "q": "Почему сервер V Rising не принимает JSON-конфиг?",
@@ -3515,7 +3624,7 @@
       "description": "Сгенерируйте .bat для Windows или docker-compose.yml для сервера V Rising со SteamCMD 1829350, перезапуском при сбое, портами и лимитом памяти."
     },
     "title": "Генератор скрипта запуска и Docker для V Rising",
-    "description": "Укажите название сервера, имя сохранения, порты и параметры запуска, затем скопируйте или скачайте start_server.bat для Windows или docker-compose.yml.",
+    "description": "Укажите название сервера, порты и параметры запуска, затем скопируйте или скачайте start_server.bat для Windows или docker-compose.yml.",
     "sections": {
       "server": "Сервер и порты",
       "runtime": "Запуск и среда",
@@ -3525,28 +3634,19 @@
       "serverName": {
         "label": "Название сервера",
         "placeholder": "SrvCraft V Rising",
-        "hint": "Отображается в списке серверов и передаётся в скрипт запуска или окружение контейнера."
-      },
-      "saveName": {
-        "label": "Имя сохранения",
-        "placeholder": "world1",
-        "hint": "Имя папки сохранения мира. Должно совпадать с SaveName в ServerHostSettings.json."
+        "hint": "Задаётся как SERVERNAME в сгенерированном Docker Compose; образ требует эту переменную, и она перекрывает Name из ServerHostSettings.json. Windows .bat берёт название из JSON."
       },
       "gamePort": {
         "label": "Игровой порт",
-        "hint": "UDP 9876 по умолчанию. Передаётся через -gamePort и GAMEPORT; для прямого подключения достаточно игрового порта."
+        "hint": "UDP 9876 по умолчанию. Используется для проброса портов в Docker и подсказок файрвола; Port в ServerHostSettings.json должен совпадать. Не передаётся как -gamePort или GAMEPORT (они перекрыли бы JSON)."
       },
       "queryPort": {
         "label": "Query-порт",
-        "hint": "UDP 9877 по умолчанию для запросов сервера; передаётся через -queryPort и QUERYPORT. Для списка серверов нужны оба порта — Port и QueryPort."
-      },
-      "maxUsers": {
-        "label": "Максимум игроков",
-        "hint": "Максимум подключённых игроков от 1 до 128 (технический потолок 1.1). 40 — практический ориентир; передаётся через -maxUsers и HOST_SETTINGS_MaxConnectedUsers."
+        "hint": "UDP 9877 по умолчанию для запросов сервера. Используется для проброса портов в Docker и подсказок файрвола; QueryPort в ServerHostSettings.json должен совпадать. Не передаётся как -queryPort или QUERYPORT. Для списка серверов нужны оба порта — Port и QueryPort."
       },
       "autoUpdate": {
         "label": "Автообновление SteamCMD",
-        "hint": "Запускает +app_update 1829350 validate перед стартом в Windows или добавляет pull_policy: always для Docker."
+        "hint": "Запускает +app_update 1829350 validate перед стартом в Windows. Образ trueosiris/vrising обновляется через SteamCMD при каждом старте контейнера, поэтому pull_policy: always по умолчанию не выводится."
       },
       "restartOnCrash": {
         "label": "Перезапуск при сбое (Windows)",
@@ -3577,26 +3677,26 @@
     "faq": [
       {
         "q": "Как запустить выделенный сервер V Rising на Windows?",
-        "a": "Установите сервер через SteamCMD app 1829350 в отдельную папку, затем положите ServerHostSettings.json и ServerGameSettings.json в <persistentDataPath>/Settings (сгенерированный лаунчер использует <папка сервера>/save-data/Settings; путь Windows по умолчанию — %USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings). Не редактируйте дефолты в StreamingAssets/Settings. Запустите start_server.bat: он обновляется через SteamCMD, запускает VRisingServer.exe с -persistentDataPath, -gamePort, -queryPort и -maxUsers и перезапускает сервер после сбоя."
+        "a": "Установите сервер через SteamCMD app 1829350 в отдельную папку, затем положите ServerHostSettings.json и ServerGameSettings.json в <persistentDataPath>/Settings (сгенерированный лаунчер использует <папка сервера>/save-data/Settings; путь Windows по умолчанию — %USERPROFILE%\\AppData\\LocalLow\\Stunlock Studios\\VRisingServer\\Settings). Не редактируйте дефолты в StreamingAssets/Settings. Запустите start_server.bat: он обновляется через SteamCMD, запускает VRisingServer.exe только с -persistentDataPath (и -logFile для логов) и перезапускает сервер после сбоя; название, порты, лимит игроков и геймплей берутся из JSON. В официальной инструкции 1.1 нет флагов -batchmode и -nographics."
       },
       {
         "q": "Какие порты нужно открыть для сервера V Rising?",
-        "a": "Откройте UDP 9876 для игрового трафика и UDP 9877 для запросов к серверу по умолчанию. Оба порта, Port и QueryPort, нужны для появления в списке серверов; для прямого подключения достаточно Port. TCP 25575 открывайте только при Rcon.Enabled=true. Если вы меняете порты в генераторе или ServerHostSettings.json, откройте эти UDP-порты в файрволе хоста и роутера или security group облака."
+        "a": "Откройте UDP 9876 для игрового трафика и UDP 9877 для запросов к серверу по умолчанию. Оба порта, Port и QueryPort, нужны для появления в списке серверов; для прямого подключения достаточно Port. TCP 25575 открывайте только при Rcon.Enabled=true. Укажите те же порты в ServerHostSettings.json и в генераторе/пробросе Docker, затем откройте их в файрволе хоста и роутера или security group облака."
       },
       {
         "q": "Как запустить сервер V Rising через Docker Compose?",
-        "a": "Сохраните сгенерированный docker-compose.yml, создайте рядом папки ./server и ./persistentdata и выполните docker compose up -d. Официальный сервер выпускается только под Windows, поэтому стек использует community-образ trueosiris/vrising через Wine с entrypoint для CRLF, публикует оба UDP-порта, задаёт SERVERNAME, WORLDNAME, GAMEPORT, QUERYPORT, HOST_SETTINGS_MaxConnectedUsers и TZ и монтирует /mnt/vrising/server и /mnt/vrising/persistentdata (Settings и Saves лежат в ./persistentdata). Обновление: docker compose pull && docker compose up -d. Если на сервере стоит пароль, заходите через список серверов в игре, а не через Steam."
+        "a": "Сохраните сгенерированный docker-compose.yml, создайте рядом папки ./server и ./persistentdata и выполните docker compose up -d. Официальный сервер выпускается только под Windows, поэтому стек использует community-образ trueosiris/vrising через Wine с entrypoint для CRLF, публикует оба UDP-порта, задаёт stop_grace_period: 120s, SERVERNAME (перекрывает Name), TZ и WINEDEBUG и монтирует /mnt/vrising/server и /mnt/vrising/persistentdata (Settings и Saves лежат в ./persistentdata). Он намеренно не задаёт GAMEPORT, QUERYPORT, WORLDNAME, HOST_SETTINGS_* и pull_policy: always, чтобы JSON оставался главным; образ обновляется через SteamCMD при каждом старте. Если на сервере стоит пароль, заходите через список серверов в игре, а не через Steam."
       },
       {
         "q": "Как работает автообновление SteamCMD в сгенерированных файлах?",
-        "a": "В start_server.bat переключатель добавляет вызов steamcmd +force_install_dir ... +login anonymous +app_update 1829350 validate +quit перед запуском, поэтому steamcmd должен быть в PATH. В docker-compose.yml добавляется pull_policy: always, чтобы docker compose pull или up получал свежий образ."
+        "a": "В start_server.bat переключатель добавляет вызов steamcmd +force_install_dir ... +login anonymous +app_update 1829350 validate +quit перед запуском, поэтому steamcmd должен быть в PATH. Docker-образ trueosiris/vrising запускает обновление SteamCMD при каждом старте контейнера, поэтому Compose-файл оставляет pull_policy по умолчанию и не добавляет pull_policy: always."
       }
     ],
     "errors": {
       "portConflict": "Игровой порт и query-порт должны отличаться."
     },
     "notices": {
-      "precedence": "Приоритет настроек: флаги CLI / env Docker переопределяют <persistentDataPath>/Settings, а они переопределяют дефолты StreamingAssets/Settings (перезаписываются обновлениями).",
+      "precedence": "По умолчанию JSON-файлы в <persistentDataPath>/Settings — главный источник настроек. Флаги CLI и env Docker перекрывают их: сгенерированный .bat передаёт только -persistentDataPath, а Compose задаёт только SERVERNAME (обязателен для образа и перекрывает Name), TZ и WINEDEBUG. Не добавляйте -gamePort, -maxUsers, HOST_SETTINGS_*, GAMEPORT или WORLDNAME, если не хотите перекрыть JSON.",
       "rcon": "RCON настраивается в ServerHostSettings.json (Rcon.Enabled, Port, Password); в Docker нужно вручную пробросить TCP-порт RCON.",
       "platform": "Официальный выделенный сервер V Rising выпускается только под Windows. Docker-образ trueosiris/vrising — community-обёртка через Wine.",
       "dockerPassword": "Примечание README Docker: если на сервере стоит пароль, подключение через Steam может не работать — используйте список серверов в игре."
@@ -3655,13 +3755,14 @@
       },
       "GameWorld": {
         "label": "Игровой мир",
-        "description": "Navezgane — фиксированная созданная вручную карта; RWG генерирует случайный мир; PREGEN06kA, PREGEN08kA и PREGEN10kA используют заранее сгенерированные карты 6K, 8K и 10K.",
+        "description": "Navezgane — фиксированная созданная вручную карта; RWG генерирует случайный мир; Pregen06k01/Pregen06k02 (6K) и Pregen08k01/Pregen08k02 (8K) загружают предсгенерированные карты из поставки. Прегена на 10K нет, поэтому используйте RWG с WorldGenSize 10240.",
         "options": {
           "Navezgane": "Navezgane (фиксированная карта)",
           "RWG": "RWG (случайная генерация)",
-          "PREGEN06kA": "PREGEN06kA (6K предгенерация)",
-          "PREGEN08kA": "PREGEN08kA (8K предгенерация)",
-          "PREGEN10kA": "PREGEN10kA (10K предгенерация)"
+          "Pregen06k01": "Pregen06k01 (6K предгенерация 1)",
+          "Pregen06k02": "Pregen06k02 (6K предгенерация 2)",
+          "Pregen08k01": "Pregen08k01 (8K предгенерация 1)",
+          "Pregen08k02": "Pregen08k02 (8K предгенерация 2)"
         }
       },
       "WorldGenSeed": {
@@ -3736,6 +3837,39 @@
         "description": "Закодированная строка с правилами сложности, цикла дня и ночи, расписания Blood Moon и числа врагов, скорости зомби, опыта, лута и выпадения при смерти. Значение по умолчанию AAAJABJACJADJARFBNC соответствует старому пресету Adventurer / GameDifficulty=1.",
         "hint": "В игре откройте меню Sandbox Options, задайте нужные правила (сложность, длину дня и ночи, частоту, разброс и число врагов Blood Moon, скорость зомби, опыт, лут, выпадение при смерти), затем скопируйте показанный там Sandbox Code и вставьте его в это поле.",
         "encodingNote": "Кодировка SandboxCode изменилась в V3.1+. Если вы обновляетесь с V3.0, перегенерируйте код в меню Sandbox Options. Актуальная стабильная ветка — примерно V3.5.0."
+      },
+      "Region": {
+        "label": "Регион",
+        "description": "Географический регион, в котором показывается сервер. Выберите ближайший к хосту сервера.",
+        "options": {
+          "NorthAmericaEast": "NorthAmericaEast",
+          "NorthAmericaWest": "NorthAmericaWest",
+          "CentralAmerica": "CentralAmerica",
+          "SouthAmerica": "SouthAmerica",
+          "Europe": "Europe",
+          "Russia": "Russia",
+          "Asia": "Asia",
+          "MiddleEast": "MiddleEast",
+          "Africa": "Africa",
+          "Oceania": "Oceania"
+        }
+      },
+      "Language": {
+        "label": "Язык",
+        "placeholder": "English",
+        "description": "Основной язык сервера в поиске. Указывайте английское название языка (например, German, а не Deutsch)."
+      },
+      "ServerDisabledNetworkProtocols": {
+        "label": "Отключённые сетевые протоколы",
+        "placeholder": "SteamNetworking",
+        "description": "Протоколы через запятую, которые нужно отключить: LiteNetLib и/или SteamNetworking. По умолчанию SteamNetworking; оставьте пустым, чтобы ничего не отключать. Отключайте SteamNetworking, если между игроками и сервером нет NAT или настроен проброс портов."
+      },
+      "GameMode": {
+        "label": "Режим игры",
+        "description": "Единственное допустимое значение для выделенного сервера — GameModeSurvival.",
+        "options": {
+          "GameModeSurvival": "GameModeSurvival"
+        }
       }
     },
     "output": {
@@ -3752,8 +3886,8 @@
         "a": "Положите serverconfig.xml в корень выделенного сервера 7 Days to Die, рядом с 7DaysToDieServer.exe в Windows или Linux-бинарником сервера. В Docker-образе vinanrra/7dtd-server файл конфига — это ./serverfiles/sdtdserver.xml (монтируется как /home/sdtdserver/serverfiles/sdtdserver.xml). Остановите сервер перед заменой файла, сохраните резервную копию старой версии и держите его валидным XML с корнем ServerSettings и элементами property."
       },
       {
-        "q": "В чём разница между Navezgane, RWG и картами PREGEN?",
-        "a": "Navezgane — фиксированная созданная вручную карта, она игнорирует WorldGenSeed и WorldGenSize. RWG генерирует мир по WorldGenSeed и WorldGenSize (6144 для 6K, 8192 для 8K, 10240 для 10K). PREGEN06kA, PREGEN08kA и PREGEN10kA — заранее сгенерированные карты без стартового пика CPU. Смена GameWorld, WorldGenSeed, WorldGenSize или GameName может начать новый мир вместо загрузки текущего сохранения."
+        "q": "В чём разница между Navezgane, RWG и предсгенерированными картами?",
+        "a": "Navezgane — фиксированная созданная вручную карта, она игнорирует WorldGenSeed и WorldGenSize. RWG генерирует мир по WorldGenSeed и WorldGenSize (6144 для 6K, 8192 для 8K, 10240 для 10K). Pregen06k01, Pregen06k02, Pregen08k01 и Pregen08k02 — предсгенерированные карты из поставки без стартового пика CPU; прегена на 10K нет. Смена GameWorld, WorldGenSeed, WorldGenSize или GameName может начать новый мир вместо загрузки текущего сохранения."
       },
       {
         "q": "Как настроить Blood Moon, скорость зомби, сложность и лут в V3.x?",
@@ -3761,68 +3895,136 @@
       },
       {
         "q": "V2.6 → V3.x: что удалено и как перенести правила?",
-        "a": "В V3.0 из serverconfig.xml удалили 13 свойств: GameDifficulty, DayNightLength, DayLightLength, BloodMoonFrequency, BloodMoonRange, BloodMoonEnemyCount, ZombieMove, ZombieMoveNight, ZombieBMMove, XPMultiplier, LootAbundance, LootRespawnDays и DropOnDeath. Остановите сервер, сделайте бэкап Saves/, GeneratedWorlds/, serverconfig.xml (или sdtdserver.xml в Docker) и модов, зафиксируйте старые значения, воссоздайте их в Sandbox Options, вставьте новый SandboxCode в serverconfig.xml и запустите сервер. Старые ключи молча игнорируются, а существующие сохранения не откатываются к V2.6."
+        "a": "В V3.0 из serverconfig.xml удалили 30 свойств и перенесли их в Sandbox Options / SandboxCode: сложность, урон и прогресс (GameDifficulty, BlockDamagePlayer, BlockDamageAI, BlockDamageAIBM, XPMultiplier, BiomeProgression, QuestProgressionDailyLimit); день, погода и смерть (DayNightLength, DayLightLength, StormFreq, DeathPenalty, DropOnDeath, DropOnQuit, JarRefund); зомби и ИИ (EnemySpawnMode, EnemyDifficulty, ZombieFeralSense, ZombieMove, ZombieMoveNight, ZombieFeralMove, ZombieBMMove, AISmellMode); Blood Moon (BloodMoonFrequency, BloodMoonRange, BloodMoonWarning, BloodMoonEnemyCount); лут и аирдропы (LootAbundance, LootRespawnDays, AirDropFrequency, AirDropMarker). Остановите сервер, сделайте бэкап Saves/, GeneratedWorlds/, serverconfig.xml (или sdtdserver.xml в Docker) и модов, зафиксируйте старые значения, воссоздайте их в Sandbox Options, вставьте новый SandboxCode в serverconfig.xml и запустите сервер. Старые ключи молча игнорируются, а существующие сохранения не откатываются к V2.6."
       },
       {
         "q": "Какие порты нужно открыть для сервера 7 Days to Die?",
-        "a": "Откройте TCP и UDP 26900 для игрового трафика, а также UDP 26901–26903 для query-трафика, производного от ServerPort. Если включён Telnet, откройте TCP 8081 только для доверенных IP администраторов; при включённой веб-панели ограничьте и TCP 8080. Пробросьте те же порты в файрволе хоста и в файрволе или security group провайдера."
+        "a": "Откройте TCP и UDP 26900 для игрового трафика, а также UDP 26901–26903 для query-трафика, производного от ServerPort. В документации/EXPOSE образа указаны только 26901–26902, но игра всё равно использует 26901–26903, поэтому публикуйте все три. Если включён Telnet, откройте TCP 8081 только для доверенных IP администраторов; при включённой веб-панели ограничьте и TCP 8080. Пробросьте те же порты в файрволе хоста и в файрволе или security group провайдера."
       }
     ],
     "reference": {
-      "title": "Удалено из serverconfig.xml в V3.0 (только справка)",
-      "description": "Эти 13 свойств больше не читаются из serverconfig.xml. Настройте их в Sandbox Options в игре и вставьте полученный SandboxCode выше; в итоговый XML они не записываются.",
+      "title": "Удалено из serverconfig.xml в V3.0 (30 свойств, только справка)",
+      "description": "Эти 30 свойств больше не читаются из serverconfig.xml. Настройте их в Sandbox Options в игре и вставьте полученный SandboxCode выше; в итоговый XML они не записываются.",
       "items": [
         {
           "old": "GameDifficulty",
-          "option": "Sandbox Options → Сложность"
+          "option": "Sandbox Options → пресеты сложности"
         },
         {
-          "old": "DayNightLength",
-          "option": "Sandbox Options → Длина цикла дня и ночи"
+          "old": "BlockDamagePlayer",
+          "option": "Sandbox Options → урон по блокам игрока"
         },
         {
-          "old": "DayLightLength",
-          "option": "Sandbox Options → Светлое время суток"
+          "old": "BlockDamageAI",
+          "option": "Sandbox Options → урон врагов по блокам"
         },
         {
-          "old": "BloodMoonFrequency",
-          "option": "Sandbox Options → Частота Blood Moon"
-        },
-        {
-          "old": "BloodMoonRange",
-          "option": "Sandbox Options → Разброс Blood Moon"
-        },
-        {
-          "old": "BloodMoonEnemyCount",
-          "option": "Sandbox Options → Число врагов Blood Moon"
-        },
-        {
-          "old": "ZombieMove",
-          "option": "Sandbox Options → Скорость зомби (день)"
-        },
-        {
-          "old": "ZombieMoveNight",
-          "option": "Sandbox Options → Скорость зомби (ночь)"
-        },
-        {
-          "old": "ZombieBMMove",
-          "option": "Sandbox Options → Скорость зомби (Blood Moon)"
+          "old": "BlockDamageAIBM",
+          "option": "Sandbox Options → урон по блокам в Blood Moon"
         },
         {
           "old": "XPMultiplier",
-          "option": "Sandbox Options → Множитель опыта"
+          "option": "Sandbox Options → множитель опыта"
         },
         {
-          "old": "LootAbundance",
-          "option": "Sandbox Options → Обилие лута"
+          "old": "BiomeProgression",
+          "option": "Sandbox Options → прогрессия биомов"
         },
         {
-          "old": "LootRespawnDays",
-          "option": "Sandbox Options → Респавн лута (дни)"
+          "old": "QuestProgressionDailyLimit",
+          "option": "Sandbox Options → квестов в день"
+        },
+        {
+          "old": "DayNightLength",
+          "option": "Sandbox Options → цикл 24 часа"
+        },
+        {
+          "old": "DayLightLength",
+          "option": "Sandbox Options → длительность дня"
+        },
+        {
+          "old": "StormFreq",
+          "option": "Sandbox Options → частота штормов"
+        },
+        {
+          "old": "DeathPenalty",
+          "option": "Sandbox Options → штраф смерти"
         },
         {
           "old": "DropOnDeath",
-          "option": "Sandbox Options → Выпадение при смерти"
+          "option": "Sandbox Options → выпадение при смерти"
+        },
+        {
+          "old": "DropOnQuit",
+          "option": "Sandbox Options → выпадение при выходе"
+        },
+        {
+          "old": "JarRefund",
+          "option": "Sandbox Options → возврат банок"
+        },
+        {
+          "old": "EnemySpawnMode",
+          "option": "Sandbox Options → спавн врагов"
+        },
+        {
+          "old": "EnemyDifficulty",
+          "option": "Sandbox Options → урон врагов"
+        },
+        {
+          "old": "ZombieFeralSense",
+          "option": "Sandbox Options → чутьё зомби Feral"
+        },
+        {
+          "old": "ZombieMove",
+          "option": "Sandbox Options → скорость зомби днём"
+        },
+        {
+          "old": "ZombieMoveNight",
+          "option": "Sandbox Options → скорость зомби ночью"
+        },
+        {
+          "old": "ZombieFeralMove",
+          "option": "Sandbox Options → скорость зомби Feral"
+        },
+        {
+          "old": "ZombieBMMove",
+          "option": "Sandbox Options → скорость зомби в Blood Moon"
+        },
+        {
+          "old": "AISmellMode",
+          "option": "Sandbox Options → режим нюха ИИ"
+        },
+        {
+          "old": "BloodMoonFrequency",
+          "option": "Sandbox Options → частота Blood Moon"
+        },
+        {
+          "old": "BloodMoonRange",
+          "option": "Sandbox Options → разброс Blood Moon"
+        },
+        {
+          "old": "BloodMoonWarning",
+          "option": "Sandbox Options → предупреждение Blood Moon"
+        },
+        {
+          "old": "BloodMoonEnemyCount",
+          "option": "Sandbox Options → число врагов Blood Moon"
+        },
+        {
+          "old": "LootAbundance",
+          "option": "Sandbox Options → обилие лута"
+        },
+        {
+          "old": "LootRespawnDays",
+          "option": "Sandbox Options → дни респавна лута"
+        },
+        {
+          "old": "AirDropFrequency",
+          "option": "Sandbox Options → аирдропы"
+        },
+        {
+          "old": "AirDropMarker",
+          "option": "Sandbox Options → маркер аирдропов"
         }
       ]
     }
@@ -3856,15 +4058,15 @@
       },
       "queryPortStart": {
         "label": "Query-порты (начало)",
-        "hint": "Первый UDP query-порт, по умолчанию 26901. 7 Days to Die использует три последовательных порта (26901–26903), производных от ServerPort в serverconfig.xml. Используется для проброса портов в Docker и подсказки в .bat."
+        "hint": "Первый UDP query-порт, по умолчанию 26901. 7 Days to Die использует три последовательных порта (26901–26903), производных от ServerPort в serverconfig.xml. В README/EXPOSE образа указаны только 26901–26902, но публикуйте все три; значение используется для проброса портов в Docker и подсказки в .bat."
       },
       "telnetPort": {
         "label": "Порт Telnet",
-        "hint": "TCP 8081 по умолчанию. TelnetPort задаётся в serverconfig.xml (sdtdserver.xml для Docker); это значение используется только для проброса портов в Docker и подсказки в .bat."
+        "hint": "TCP 8081 по умолчанию. TelnetPort задаётся в serverconfig.xml (sdtdserver.xml для Docker); в Docker он по умолчанию не публикуется — используйте SSH-туннель или публикуйте только для доверенных IP при необходимости."
       },
       "autoUpdate": {
         "label": "Автообновление (SteamCMD / Docker)",
-        "hint": "В Windows запускает +app_update 294420 validate перед стартом. В Docker добавляет pull_policy: always и задаёт START_MODE \"3\" (обновить и запустить) с предупреждающим комментарием: после одного обновления верните START_MODE на \"1\", чтобы контейнер не обновлялся при каждом перезапуске."
+        "hint": "В Windows запускает +app_update 294420 validate перед стартом (validate может перезаписать serverconfig.xml, поэтому сохраните копию). В Docker добавляет pull_policy: always и задаёт START_MODE \"3\" (обновить и запустить) с предупреждающим комментарием: после одного обновления верните START_MODE на \"1\", чтобы контейнер не обновлялся при каждом перезапуске."
       },
       "restartOnCrash": {
         "label": "Перезапуск при сбое (Windows)",
@@ -3872,8 +4074,8 @@
       },
       "memoryLimit": {
         "label": "Лимит памяти (Docker)",
-        "placeholder": "8g",
-        "hint": "Лимит памяти контейнера, например 6g, 8g или 12g. 7 Days to Die нужен запас для миров 8K/10K и большего онлайна."
+        "placeholder": "16g",
+        "hint": "Лимит памяти контейнера, например 8g, 12g или 16g. Официальная рекомендуемая RAM для сервера — 16 ГБ; 8 ГБ — только минимум, его мало для карт 8K/10K и большего онлайна."
       },
       "timezone": {
         "label": "Часовой пояс (Docker)",
@@ -3895,24 +4097,24 @@
     "faq": [
       {
         "q": "Как запустить выделенный сервер 7 Days to Die на Windows?",
-        "a": "Установите выделенный сервер через SteamCMD app 294420 в отдельную папку, положите туда serverconfig.xml и сгенерированный start_server.bat и запустите start_server.bat. ServerName, ServerPort и TelnetPort читаются из serverconfig.xml; одноимённые переменные в .bat носят информационный характер. Скрипт может обновиться через SteamCMD, запускает 7DaysToDieServer.exe с -configfile, -logfile и -dedicated и может автоматически перезапустить его после сбоя."
+        "a": "Установите выделенный сервер через SteamCMD app 294420 в отдельную папку, положите туда serverconfig.xml и сгенерированный start_server.bat и запустите start_server.bat. ServerName, ServerPort и TelnetPort читаются из serverconfig.xml; одноимённые переменные в .bat носят информационный характер. Скрипт может обновиться через SteamCMD (validate может перезаписать serverconfig.xml, поэтому сделайте копию), запускает 7DaysToDieServer.exe с -logfile, -quit -batchmode -nographics, -configfile и -dedicated и может автоматически перезапустить его после сбоя."
       },
       {
         "q": "Какие порты нужно открыть для сервера 7 Days to Die?",
-        "a": "Откройте TCP и UDP 26900 для игрового трафика и UDP 26901–26903 для запросов сервера, производных от ServerPort. Если включён Telnet, откройте TCP 8081 только для доверенных IP администраторов; веб-панель на TCP 8080 опциональна. Синхронизируйте ServerPort и TelnetPort в serverconfig.xml (sdtdserver.xml в Docker), проброс портов в docker-compose.yml и файрвол или security group провайдера."
+        "a": "Откройте TCP и UDP 26900 для игрового трафика и UDP 26901–26903 для запросов сервера, производных от ServerPort; в README/EXPOSE образа указаны только 26901–26902, но используются все три. Telnet TCP 8081 по умолчанию не публикуется (опционально, только для доверенных IP администраторов); веб-панель на TCP 8080 тоже опциональна. Синхронизируйте ServerPort и TelnetPort в serverconfig.xml (sdtdserver.xml в Docker), проброс портов в docker-compose.yml и файрвол или security group провайдера."
       },
       {
         "q": "Как запустить сервер 7 Days to Die через Docker Compose?",
-        "a": "Сохраните сгенерированный docker-compose.yml, создайте рядом папки ./7DaysToDie, ./serverfiles и ./logs, положите sdtdserver.xml в ./serverfiles и выполните docker compose up -d. Стек использует vinanrra/7dtd-server и только поддерживаемые переменные окружения (START_MODE, VERSION, PUID, PGID, TimeZone, MONITOR). ServerName, ServerPort и TelnetPort задаются в ./serverfiles/sdtdserver.xml. Генератор публикует игровые, query- и Telnet-порты и задаёт лимит памяти."
+        "a": "Сохраните сгенерированный docker-compose.yml, создайте рядом папки ./7DaysToDie, ./serverfiles и ./logs, положите sdtdserver.xml в ./serverfiles и выполните docker compose up -d. Стек использует vinanrra/7dtd-server и только поддерживаемые переменные окружения (START_MODE, VERSION, PUID, PGID, TimeZone, MONITOR). ServerName, ServerPort и TelnetPort задаются в ./serverfiles/sdtdserver.xml. Генератор публикует только игровые и query-порты (без Telnet по умолчанию), задаёт stop_grace_period: 120s и лимит памяти 16g по умолчанию."
       },
       {
         "q": "Как работает автообновление в сгенерированных файлах?",
-        "a": "В start_server.bat переключатель добавляет перед запуском вызов steamcmd +force_install_dir ... +login anonymous +app_update 294420 validate +quit, поэтому steamcmd должен быть в PATH. В docker-compose.yml он добавляет pull_policy: always и START_MODE \"3\" (обновить и запустить) с комментарием в файле. START_MODE \"3\" — режим обновления: после одного обновления верните значение на \"1\". Неподдерживаемые образом переменные из старых шаблонов (SERVER_NAME, CONFIG_FILE, GAME_PORT, QUERY_PORT_START, QUERY_PORT_END, TELNET_PORT) не используются и не выводятся."
+        "a": "В start_server.bat переключатель добавляет перед запуском вызов steamcmd +force_install_dir ... +login anonymous +app_update 294420 validate +quit, поэтому steamcmd должен быть в PATH; validate может перезаписать serverconfig.xml, поэтому сохраните копию. В docker-compose.yml он добавляет pull_policy: always и START_MODE \"3\" (обновить и запустить) с комментарием в файле. START_MODE \"3\" — режим обновления: после одного обновления верните значение на \"1\". Неподдерживаемые образом переменные из старых шаблонов (SERVER_NAME, CONFIG_FILE, GAME_PORT, QUERY_PORT_START, QUERY_PORT_END, TELNET_PORT) не используются и не выводятся."
       }
     ],
     "notice": {
       "title": "Настройки сервера задаются в serverconfig.xml",
-      "text": "ServerName, ServerPort и TelnetPort задаются в serverconfig.xml (в Docker — в ./serverfiles/sdtdserver.xml, который монтируется в /home/sdtdserver/serverfiles/). Переменные SERVER_NAME, GAME_PORT, QUERY_PORT_* и TELNET_PORT в start_server.bat носят информационный характер. В docker-compose.yml они тоже не используются: образ поддерживает только переменные START_MODE, VERSION, PUID, PGID, TimeZone и MONITOR."
+      "text": "ServerName, ServerPort и TelnetPort задаются в serverconfig.xml (в Docker — в ./serverfiles/sdtdserver.xml, который монтируется в /home/sdtdserver/serverfiles/). Переменные SERVER_NAME, GAME_PORT, QUERY_PORT_* и TELNET_PORT в start_server.bat носят информационный характер. В docker-compose.yml они тоже не используются: образ поддерживает только переменные START_MODE, VERSION, PUID, PGID, TimeZone и MONITOR. SteamCMD validate может перезаписать serverconfig.xml; сохраните копию или используйте своё имя для -configfile."
     }
   },
   "universalRamCalculator": {
@@ -3978,7 +4180,7 @@
         },
         {
           "q": "Какой размер карты выбрать под число игроков?",
-          "a": "6K — самый лёгкий и подходит небольшим кооп-группам; 8K — сбалансированный выбор для 8–16 игроков; 10K требует больше RAM и NVMe для 16–32 игроков или долгих публичных миров. Предсгенерированные карты вроде PREGEN08kA избегают тяжёлого пика CPU при первой генерации RWG."
+          "a": "6K — самый лёгкий и подходит небольшим кооп-группам; 8K — сбалансированный выбор для 8–16 игроков; 10K требует больше RAM и NVMe для 16–32 игроков или долгих публичных миров. Предсгенерированные карты из поставки вроде Pregen08k01 и Pregen08k02 избегают тяжёлого пика CPU при первой генерации RWG."
         },
         {
           "q": "Почему орды Blood Moon и оверхол-моды требуют больше RAM?",
