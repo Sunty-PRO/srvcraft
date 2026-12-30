@@ -3,7 +3,7 @@ import type { GuideContent } from '../guides';
 const dockerComposeCode = [
   'services:',
   '  kenshi:',
-  '    image: ghcr.io/vlcekm/meitou-server:0.53.0',
+  '    image: ghcr.io/vlcekm/meitou-server:0.59.2',
   '    container_name: kenshi',
   '    restart: unless-stopped',
   '    ports:',
@@ -591,14 +591,14 @@ const updateLoopShCode = [
 
 const checkCode = [
   'sudo ss -lunp | grep 27015',
-  'docker compose logs -f kenshi | grep -E "listening on|cannot listen|listing"',
+  'docker compose logs -f kenshi | grep -E "config    |listening on|cannot listen|listing|Steam online"',
 ].join('\n');
 
 const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'Kenshi has no official multiplayer, so community servers run on `MeitouClient`, a community reimplementation of the Kenshi engine. You need your own legal Kenshi install plus the same MeitouClient release on the server and on every player PC. This guide is verified against release `v0.53.0`.',
+      text: 'Kenshi has no official multiplayer, so community servers run on `MeitouClient`, a community reimplementation of the Kenshi engine. You need your own legal Kenshi install plus the same MeitouClient release on the server and on every player PC. This guide is verified against release `v0.59.2`.',
     },
     {
       type: 'heading',
@@ -686,7 +686,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Every release publishes a headless Linux image as `ghcr.io/vlcekm/meitou-server:<version>`, plus `:latest` and `:nightly`. Pin a release tag such as `:0.53.0` so the server and clients match.',
+      text: 'Every release publishes a headless Linux image as `ghcr.io/vlcekm/meitou-server:<version>`. Full releases also move `:latest`; nightly prereleases push their version tag and move `:nightly` only (`:latest` never points to a nightly). Pin a release tag such as `:0.59.2` so the server and clients match.',
     },
     {
       type: 'paragraph',
@@ -773,7 +773,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The replication hub uses UDP `27015` by default; it switches to TCP only when you set `transport` to `"tcp"` (or pass `--transport tcp`), and then clients join via `tcp://host:port`. Public listing (`public` / `--public`) works only over UDP; when the external port differs from the listen port, set `publicPort` / `--public-port`.',
+      text: 'The replication hub uses UDP `27015` by default; it switches to TCP only when you set `transport` to `"tcp"` (or pass `--transport tcp`), and then clients join via `tcp://host:port`. The `"steam"` transport uses Steam Datagram Relay and needs a running Steam client plus Kenshi’s Steam App ID. Public listing (`public` / `--public`) works only over UDP; when the external port differs from the listen port, set `publicPort` / `--public-port`. To advertise a verified DNS name, set `publicHost` / `--public-host` to a DNS name without a port whose DNS-only A record points to the announcing server’s IPv4 (a missing or mismatched name falls back to the IP; browsers show and search the name and keep favorites across IP changes). The shield badge in the browser is only for the official Meitou Community Server and has no server setting.',
     },
     {
       type: 'paragraph',
@@ -798,7 +798,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Open the [meitou.server.json Generator](/en/kenshi/config-generator/) to build the config with valid camelCase keys: server name, transport, player mode, player limits, offline protection, ports, binds, plugins folder and file-only secrets. Command-line flags override matching JSON keys, and non-empty `MEITOU_ADMIN_PASSWORD`, `MEITOU_RCON_PASSWORD`, `MEITOU_SERVER_PASSWORD`, `MEITOU_HOST_TOKEN` and `MEITOU_CHAT_TRANSLATION_KEY` override file secrets. Never put CLI-only flags such as `--server`, `--no-gpu`, `--new-game`, `--load`, `--continue`, `--mods-cfg` or `--stop-with-host` into the JSON: unknown keys stop startup with exit code 2.',
+      text: 'Open the [meitou.server.json Generator](/en/kenshi/config-generator/) to build the config with valid camelCase keys: server name, transport, player mode, player limits, login queue, offline protection, upkeep and rent, public DNS name, ports, binds, plugins folder, Discord alerts and file-only secrets. Command-line flags override matching JSON keys, and non-empty `MEITOU_ADMIN_PASSWORD`, `MEITOU_RCON_PASSWORD`, `MEITOU_SERVER_PASSWORD`, `MEITOU_HOST_TOKEN` and `MEITOU_CHAT_TRANSLATION_KEY` override file secrets. Never put CLI-only flags such as `--server`, `--no-gpu`, `--new-game`, `--load`, `--continue`, `--mods-cfg` or `--stop-with-host` into the JSON: unknown keys stop startup with exit code 2.',
     },
     {
       type: 'paragraph',
@@ -831,7 +831,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Set `adminPort` (for example `8080`) together with `adminPassword` or `MEITOU_ADMIN_PASSWORD` to enable the web dashboard at `http://127.0.0.1:8080/` with username `admin`. It has seven tabs — Overview, Economy, Map, Chat, Players, History and Server — including save download/upload and a web console that runs the same commands as RCON. HTTP Basic sends credentials in clear text, so keep the default loopback bind and use an SSH tunnel; in Docker set `"adminBind": "0.0.0.0"` only when publishing to host loopback (`-p 127.0.0.1:8080:8080/tcp`).',
+      text: 'Set `adminPort` (for example `8080`) together with `adminPassword` or `MEITOU_ADMIN_PASSWORD` to enable the web dashboard at `http://127.0.0.1:8080/` with username `admin`. It has eight tabs — Overview, Economy, Map, Chat, Players, Tickets, History and Server — including save download/upload and a web console that runs the same commands as RCON. Players open private tickets with **Esc → Admin help**, and admins read them in game with **Esc → Tickets** or in the web Tickets tab; optional `ticketWebhook` and `moderationWebhook` keys mirror tickets and moderation actions to Discord (no `MEITOU_*` environment variable). After a successful F10 login the server remembers the player login and key across reconnects and restarts: protect `multiplayer/player.key`, use **F10 → Tools → Log out of admin** on shared machines, and note that changing or removing the admin password and restarting revokes all remembered logins. The **Blue admin name in chat** toggle defaults on and persists independently. Tickets, bans, mutes, warnings, rule acceptances, custom channels and Global opt-outs live in `multiplayer/server.sqlite3`. HTTP Basic sends credentials in clear text, so keep the default loopback bind and use an SSH tunnel; in Docker set `"adminBind": "0.0.0.0"` only when publishing to host loopback (`-p 127.0.0.1:8080:8080/tcp`).',
     },
     {
       type: 'code',
@@ -854,7 +854,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'MeitouClient changes its multiplayer protocol often, so the server and every player must run the same release; pin the server image to a tag such as `:0.53.0`. Mod parity is enforced as well: the server reads its load order from `/kenshi/data/mods.cfg` and refuses clients with a different mod list, while plugins marked `"serverOnly": true` are not checked against clients. Install and update game builds and mods through **Meitou Launcher** on clients and keep the server files identical.',
+      text: 'MeitouClient changes its multiplayer protocol often, so the server and every player must run the same release; pin the server image to a tag such as `:0.59.2`. Mod parity is enforced as well: the server reads its load order from `/kenshi/data/mods.cfg` and refuses clients with a different mod list, while plugins marked `"serverOnly": true` are not checked against clients. Code-mod data comparison ignores display names and translated texts, so players using different game languages can join together; mods, versions and load order must still match. Install and update game builds and mods through **Meitou Launcher** on clients and keep the server files identical.',
     },
     {
       type: 'heading',
@@ -872,7 +872,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: '**Docker (Linux).** Change the image tag in `docker-compose.yml` to the new release tag (for example from `:0.53.0` to the next release) and pull it. Do not stay on `:latest` if you need version control.',
+      text: '**Docker (Linux).** Change the image tag in `docker-compose.yml` to the new release tag (for example from `:0.59.2` to the next release) and pull it. Do not stay on `:latest` if you need version control; `:latest` only moves on full releases, not nightlies.',
     },
     {
       type: 'code',
@@ -951,9 +951,9 @@ const content: GuideContent = {
       type: 'list',
       ordered: true,
       items: [
-        'Search the logs for `listening on` (there are alignment spaces after `hub`) and make sure no `cannot listen` error appears. A port conflict exits with code 8.',
-        'Confirm the UDP listener is open on the host and reachable from outside on UDP `27015`.',
-        'Join in MeitouClient: use direct connect to `IP:27015`, or pick the server in the server list when `public` is enabled. Enter the join password if set and accept the rules from `rules.txt`; bots can be tested with `--connect <host:27015> --bots 3`.',
+        'When `meitou.server.json` is read, the server logs `config    <file>: X server options, Y overridden`. Then look for `hub       listening on ...` (there are alignment spaces after `hub`; the line may add `host token set`, `admin password set`, `server password set` or `at most N players`) and make sure no `cannot listen` error appears. A port conflict exits with code 8. `Steam online: not used (...)` is normal for a headless server without a Steam client or App ID and does not affect UDP/TCP play; for Steam transport or lobbies set `SteamAppId=233860` with a running Steam client or a `steam_appid.txt` in the working directory.',
+        'Confirm the UDP listener is open on the host and reachable from outside on UDP `27015` (or TCP `27015` when `transport` is `tcp`). Native logs are `log.txt` next to `MeitouClient`; in Docker the same log is `/data/logs/log.txt` and also goes to `docker logs`.',
+        'Join in MeitouClient: use direct connect to `IP:27015`, or pick the server in the server list when `public` is enabled (with `publicHost`, browsers show and remember its DNS name). Enter the join password if set and accept the rules from `rules.txt`; bots can be tested with `--connect <host:27015> --bots 3`. If the server is full, clients wait in the join queue; a separate `the login queue is full` error means only the queue (`maxQueue`, default 64) is full. Host and admins bypass both the queue and the player limit.',
         'Save once, restart the container or process and confirm the latest world loads from `/data/save/`. If the server is public, check for `listing   listed as` in the log.',
       ],
     },
@@ -971,20 +971,21 @@ const content: GuideContent = {
     {
       type: 'list',
       items: [
-        'Direct `--server` launches enable tiered compilation, dynamic PGO and a 32 MB Gen0 budget per heap, and restart once automatically if `DOTNET_TieredCompilation`, `DOTNET_TieredPGO` and `DOTNET_GCgen0MaxBudget` are unset. Set them yourself to skip that restart, or set them to `0` to opt out.',
-        'Each log is trimmed to its last 160 MiB after it passes 200 MiB; set `MEITOU_LOG_CAP_MB` to change the cap. Logs also go to `docker logs`.',
+        'Direct `--server` launches enable tiered compilation, dynamic PGO and a 32 MB Gen0 budget per heap, and restart once automatically if `DOTNET_TieredCompilation`, `DOTNET_TieredPGO` and `DOTNET_GCgen0MaxBudget` are unset. Set them yourself to skip that restart, or set them to `0` to opt out. The Docker image also sets `DOTNET_GCHeapCount=8`, `DOTNET_GCNoAffinitize=1` and `DOTNET_GCHighMemPercent=0x61`.',
+        'Each log is trimmed to its last 160 MiB after it passes 200 MiB; set `MEITOU_LOG_CAP_MB` to change the cap. The server writes `log.txt`, `log_actions.txt` and `log_dialogue.txt`; Docker links them into `/data/logs/` and also sends output to `docker logs`.',
         'Self-contained releases bundle ASP.NET Core 11, so the web dashboard works without installing .NET; only framework-dependent builds need the .NET 11 / ASP.NET Core 11 runtime.',
+        'The server database `multiplayer/server.sqlite3` (tickets, bans, mutes, warnings, rule acceptances, custom channels, Global opt-outs) and remembered admin logins in `multiplayer/player.key` live under the data folder; stop the server before copying or restoring them and keep backups private.',
       ],
     },
     {
       type: 'paragraph',
-      text: 'Primary source: the official MeitouClient wiki page “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), cross-checked with `docs/dedicated-server.md`, `server/Dockerfile`, `server/entrypoint.sh` and `ServerConfigFile.cs` in the `v0.53.0` tag. Related official docs are linked in the sidebar.',
+      text: 'Primary source: the official MeitouClient wiki page “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), cross-checked with `docs/dedicated-server.md`, `server/Dockerfile`, `server/entrypoint.sh` and `ServerConfigFile.cs` in the `v0.59.2` tag. Related official docs are linked in the sidebar.',
     },
   ],
   ru: [
     {
       type: 'paragraph',
-      text: 'У Kenshi нет официального мультиплеера, поэтому серверы сообщества работают на `MeitouClient` — открытой реализации движка Kenshi. Нужна своя легальная копия Kenshi и одинаковая версия MeitouClient на сервере и у всех игроков. Гайд проверен на релизе `v0.53.0`.',
+      text: 'У Kenshi нет официального мультиплеера, поэтому серверы сообщества работают на `MeitouClient` — открытой реализации движка Kenshi. Нужна своя легальная копия Kenshi и одинаковая версия MeitouClient на сервере и у всех игроков. Гайд проверен на релизе `v0.59.2`.',
     },
     {
       type: 'heading',
@@ -1072,7 +1073,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Каждый релиз публикует headless Linux-образ `ghcr.io/vlcekm/meitou-server:<версия>`, а также теги `:latest` и `:nightly`. Зафиксируйте релизный тег, например `:0.53.0`, чтобы сервер и клиенты совпадали.',
+      text: 'Каждый релиз публикует headless Linux-образ `ghcr.io/vlcekm/meitou-server:<версия>`. Полные релизы также двигают `:latest`, а ночные пререлизы пушат свой тег версии и двигают только `:nightly` (`:latest` никогда не указывает на nightly). Зафиксируйте релизный тег, например `:0.59.2`, чтобы сервер и клиенты совпадали.',
     },
     {
       type: 'paragraph',
@@ -1159,7 +1160,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Хаб репликации по умолчанию использует UDP `27015`; TCP включается только при `transport: "tcp"` (или `--transport tcp`), тогда клиенты подключаются через `tcp://host:port`. Публичный список (`public` / `--public`) работает только по UDP; если внешний порт отличается от порта прослушивания, задайте `publicPort` / `--public-port`.',
+      text: 'Хаб репликации по умолчанию использует UDP `27015`; TCP включается только при `transport: "tcp"` (или `--transport tcp`), тогда клиенты подключаются через `tcp://host:port`. Транспорт `"steam"` использует Steam Datagram Relay и требует запущенного клиента Steam и Steam App ID Kenshi. Публичный список (`public` / `--public`) работает только по UDP; если внешний порт отличается от порта прослушивания, задайте `publicPort` / `--public-port`. Чтобы опубликовать подтверждённое DNS-имя, задайте `publicHost` / `--public-host` — DNS-имя без порта, чья DNS-only A-запись указывает на публичный IPv4 объявляющего сервера (отсутствующее или несовпавшее имя откатывается на IP; браузеры показывают и ищут имя, а избранное сохраняют при смене IP). Значок щита в браузере есть только у официального Meitou Community Server, настройки для него нет.',
     },
     {
       type: 'paragraph',
@@ -1184,7 +1185,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Откройте [генератор meitou.server.json](/ru/kenshi/config-generator/), чтобы собрать конфиг с валидными camelCase-ключами: название сервера, транспорт, режим игроков, лимиты, оффлайн-защита, порты, адреса привязки, папка плагинов и секреты только из файла. Флаги командной строки перекрывают одноимённые ключи JSON, а непустые переменные `MEITOU_ADMIN_PASSWORD`, `MEITOU_RCON_PASSWORD`, `MEITOU_SERVER_PASSWORD`, `MEITOU_HOST_TOKEN` и `MEITOU_CHAT_TRANSLATION_KEY` перекрывают секреты из файла. Не записывайте в JSON CLI-only флаги `--server`, `--no-gpu`, `--new-game`, `--load`, `--continue`, `--mods-cfg` или `--stop-with-host`: неизвестные ключи останавливают запуск с кодом 2.',
+      text: 'Откройте [генератор meitou.server.json](/ru/kenshi/config-generator/), чтобы собрать конфиг с валидными camelCase-ключами: название сервера, транспорт, режим игроков, лимиты, очередь входа, оффлайн-защита, содержание и аренда, публичное DNS-имя, порты, адреса привязки, папка плагинов, Discord-уведомления и секреты только из файла. Флаги командной строки перекрывают одноимённые ключи JSON, а непустые переменные `MEITOU_ADMIN_PASSWORD`, `MEITOU_RCON_PASSWORD`, `MEITOU_SERVER_PASSWORD`, `MEITOU_HOST_TOKEN` и `MEITOU_CHAT_TRANSLATION_KEY` перекрывают секреты из файла. Не записывайте в JSON CLI-only флаги `--server`, `--no-gpu`, `--new-game`, `--load`, `--continue`, `--mods-cfg` или `--stop-with-host`: неизвестные ключи останавливают запуск с кодом 2.',
     },
     {
       type: 'paragraph',
@@ -1217,7 +1218,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Задайте `adminPort` (например, `8080`) вместе с `adminPassword` или `MEITOU_ADMIN_PASSWORD`, чтобы включить веб-дашборд на `http://127.0.0.1:8080/` с логином `admin`. В нём семь вкладок — Overview, Economy, Map, Chat, Players, History и Server — включая скачивание и загрузку сохранений и веб-консоль с теми же командами, что у RCON. HTTP Basic передаёт пароль открытым текстом, поэтому оставьте привязку к loopback и используйте SSH-туннель; в Docker задавайте `"adminBind": "0.0.0.0"` только при публикации на loopback хоста (`-p 127.0.0.1:8080:8080/tcp`).',
+      text: 'Задайте `adminPort` (например, `8080`) вместе с `adminPassword` или `MEITOU_ADMIN_PASSWORD`, чтобы включить веб-дашборд на `http://127.0.0.1:8080/` с логином `admin`. В нём восемь вкладок — Overview, Economy, Map, Chat, Players, Tickets, History и Server — включая скачивание и загрузку сохранений и веб-консоль с теми же командами, что у RCON. Игроки открывают приватные тикеты через **Esc → Admin help**, а админы читают их в игре через **Esc → Tickets** или во вкладке Tickets веб-админки; необязательные ключи `ticketWebhook` и `moderationWebhook` дублируют тикеты и действия модерации в Discord (переменной `MEITOU_*` для них нет). После успешного входа по F10 сервер запоминает логин и ключ игрока между переподключениями и перезапусками: берегите `multiplayer/player.key`, на общих машинах выходите через **F10 → Tools → Log out of admin**, а смена или удаление пароля админа с перезапуском отзывает все запомненные входы. Переключатель **Blue admin name in chat** включён по умолчанию и сохраняется независимо. Тикеты, баны, муты, предупреждения, принятие правил, кастомные каналы и отписки от Global лежат в `multiplayer/server.sqlite3`. HTTP Basic передаёт пароль открытым текстом, поэтому оставьте привязку к loopback и используйте SSH-туннель; в Docker задавайте `"adminBind": "0.0.0.0"` только при публикации на loopback хоста (`-p 127.0.0.1:8080:8080/tcp`).',
     },
     {
       type: 'code',
@@ -1240,7 +1241,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'MeitouClient часто меняет сетевой протокол, поэтому сервер и каждый игрок должны работать на одной версии; фиксируйте тег образа, например `:0.53.0`. Также проверяется совпадение модов: сервер берёт порядок загрузки из `/kenshi/data/mods.cfg` и отклоняет клиентов с другим списком модов, а плагины с `"serverOnly": true` не проверяются на совпадение у клиентов. Устанавливайте и обновляйте сборки игры и моды через **Meitou Launcher** на клиентах и держите файлы сервера идентичными.',
+      text: 'MeitouClient часто меняет сетевой протокол, поэтому сервер и каждый игрок должны работать на одной версии; фиксируйте тег образа, например `:0.59.2`. Также проверяется совпадение модов: сервер берёт порядок загрузки из `/kenshi/data/mods.cfg` и отклоняет клиентов с другим списком модов, а плагины с `"serverOnly": true` не проверяются на совпадение у клиентов. Сравнение данных код-модов игнорирует отображаемые имена и переводы, поэтому игроки с разными языками игры могут играть вместе; сами моды, версии и порядок загрузки всё равно должны совпадать. Устанавливайте и обновляйте сборки игры и моды через **Meitou Launcher** на клиентах и держите файлы сервера идентичными.',
     },
     {
       type: 'heading',
@@ -1258,7 +1259,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: '**Docker (Linux).** Смените тег образа в `docker-compose.yml` на новый релизный тег (например, с `:0.53.0` на следующий релиз) и скачайте образ. Не оставляйте `:latest`, если нужен контроль версии.',
+      text: '**Docker (Linux).** Смените тег образа в `docker-compose.yml` на новый релизный тег (например, с `:0.59.2` на следующий релиз) и скачайте образ. Не оставляйте `:latest`, если нужен контроль версии; `:latest` движется только на полных релизах, не на nightly.',
     },
     {
       type: 'code',
@@ -1337,9 +1338,9 @@ const content: GuideContent = {
       type: 'list',
       ordered: true,
       items: [
-        'Найдите в логах строку `listening on` (после `hub` идут пробелы выравнивания) и убедитесь, что нет ошибки `cannot listen`. Конфликт порта завершает запуск с кодом 8.',
-        'Убедитесь, что UDP-слушатель открыт на хосте и доступен извне по UDP `27015`.',
-        'Подключитесь в MeitouClient: напрямую по `IP:27015` или выберите сервер в списке серверов, если включён `public`. Введите пароль входа, если он задан, и примите правила из `rules.txt`; ботов можно проверить через `--connect <host:27015> --bots 3`.',
+        'Когда `meitou.server.json` прочитан, сервер пишет `config    <file>: X server options, Y overridden`. Затем ищите `hub       listening on ...` (после `hub` идут пробелы выравнивания; строка может добавить `host token set`, `admin password set`, `server password set` или `at most N players`) и убедитесь, что нет ошибки `cannot listen`. Конфликт порта завершает запуск с кодом 8. `Steam online: not used (...)` — норма для headless-сервера без клиента Steam или App ID и не мешает игре по UDP/TCP; для транспорта Steam или лобби задайте `SteamAppId=233860` с запущенным клиентом Steam или файлом `steam_appid.txt` в рабочей папке.',
+        'Убедитесь, что UDP-слушатель открыт на хосте и доступен извне по UDP `27015` (или TCP `27015`, если `transport` равен `tcp`). Нативные логи — `log.txt` рядом с `MeitouClient`; в Docker тот же лог лежит в `/data/logs/log.txt` и дублируется в `docker logs`.',
+        'Подключитесь в MeitouClient: напрямую по `IP:27015` или выберите сервер в списке серверов, если включён `public` (с `publicHost` браузеры показывают и запоминают его DNS-имя). Введите пароль входа, если он задан, и примите правила из `rules.txt`; ботов можно проверить через `--connect <host:27015> --bots 3`. Если сервер заполнен, клиенты ждут в очереди входа; отдельная ошибка `the login queue is full` значит, что заполнена только очередь (`maxQueue`, по умолчанию 64). Хост и админы обходят и очередь, и лимит игроков.',
         'Сделайте сохранение, перезапустите контейнер или процесс и убедитесь, что последний мир загружается из `/data/save/`. Если сервер публичный, найдите в логе строку `listing   listed as`.',
       ],
     },
@@ -1357,14 +1358,15 @@ const content: GuideContent = {
     {
       type: 'list',
       items: [
-        'Прямой запуск с `--server` включает tiered compilation, dynamic PGO и бюджет Gen0 32 МБ на кучу и один раз перезапускается, если переменные `DOTNET_TieredCompilation`, `DOTNET_TieredPGO` и `DOTNET_GCgen0MaxBudget` не заданы. Задайте их сами, чтобы пропустить перезапуск, или установите `0`, чтобы отключить.',
-        'Каждый лог обрезается до последних 160 МиБ после превышения 200 МиБ; лимит меняет `MEITOU_LOG_CAP_MB`. Логи также идут в `docker logs`.',
+        'Прямой запуск с `--server` включает tiered compilation, dynamic PGO и бюджет Gen0 32 МБ на кучу и один раз перезапускается, если переменные `DOTNET_TieredCompilation`, `DOTNET_TieredPGO` и `DOTNET_GCgen0MaxBudget` не заданы. Задайте их сами, чтобы пропустить перезапуск, или установите `0`, чтобы отключить. Docker-образ также задаёт `DOTNET_GCHeapCount=8`, `DOTNET_GCNoAffinitize=1` и `DOTNET_GCHighMemPercent=0x61`.',
+        'Каждый лог обрезается до последних 160 МиБ после превышения 200 МиБ; лимит меняет `MEITOU_LOG_CAP_MB`. Сервер пишет `log.txt`, `log_actions.txt` и `log_dialogue.txt`; Docker связывает их в `/data/logs/` и дублирует вывод в `docker logs`.',
         'Self-contained релизы включают ASP.NET Core 11, поэтому веб-админка работает без установки .NET; внешний runtime .NET 11 / ASP.NET Core 11 нужен только framework-dependent сборкам.',
+        'База сервера `multiplayer/server.sqlite3` (тикеты, баны, муты, предупреждения, принятие правил, кастомные каналы, отписки от Global) и запомненные входы админов в `multiplayer/player.key` лежат в папке данных; останавливайте сервер перед копированием или восстановлением и храните бэкапы приватно.',
       ],
     },
     {
       type: 'paragraph',
-      text: 'Первоисточник: официальная страница вики MeitouClient “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), сверенная с `docs/dedicated-server.md`, `server/Dockerfile`, `server/entrypoint.sh` и `ServerConfigFile.cs` в теге `v0.53.0`. Ссылки на связанную официальную документацию — в боковой панели.',
+      text: 'Первоисточник: официальная страница вики MeitouClient “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), сверенная с `docs/dedicated-server.md`, `server/Dockerfile`, `server/entrypoint.sh` и `ServerConfigFile.cs` в теге `v0.59.2`. Ссылки на связанную официальную документацию — в боковой панели.',
     },
   ],
 };

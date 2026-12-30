@@ -591,7 +591,7 @@ export default function KenshiStartGenerator({
                 onChange={(value) => updateConfig('dockerTag', value)}
               />
 
-              {config.dockerTag !== '0.53.0' && (
+              {config.dockerTag !== '0.59.2' && (
                 <p
                   role="status"
                   className="rounded-lg border border-amber-300/25 bg-amber-300/[0.06] px-4 py-3 text-xs leading-relaxed text-amber-200"

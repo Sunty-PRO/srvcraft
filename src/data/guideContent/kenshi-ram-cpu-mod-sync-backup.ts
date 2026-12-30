@@ -123,7 +123,7 @@ const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'Kenshi multiplayer servers live and die by how much of the world is simulated at once: MeitouClient runs factions, AI, pathing and economy for every loaded zone. Fast CPU cores, enough RAM, local NVMe saves and identical mods on every client keep the server stable. This guide is verified against `v0.53.0` and covers host sizing, performance flags, mods, server-only plugins and safe backups.',
+      text: 'Kenshi multiplayer servers live and die by how much of the world is simulated at once: MeitouClient runs factions, AI, pathing and economy for every loaded zone. Fast CPU cores, enough RAM, local NVMe saves and identical mods on every client keep the server stable. This guide is verified against `v0.59.2` and covers host sizing, performance flags, mods, server-only plugins and safe backups.',
     },
     {
       type: 'heading',
@@ -145,7 +145,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Use the [Kenshi RAM & CPU Calculator](/en/kenshi/ram-calculator/) with your own player count, zone spread, modpack size and OS to get RAM, vCPU and NVMe estimates. Keep 15–20% RAM headroom for save writes, logs and container overhead. The .NET optimization is enabled automatically on direct `--server` launches (and already set in the Docker image).',
+      text: 'Use the [Kenshi RAM & CPU Calculator](/en/kenshi/ram-calculator/) with your own player count, zone spread, modpack size and OS to get RAM, vCPU and NVMe estimates. Keep 15–20% RAM headroom for save writes, logs and container overhead. The .NET optimization is enabled automatically on direct `--server` launches (and already set in the Docker image, which also sets 8 unpinned GC heaps with a high-memory threshold). Dedicated UDP/TCP servers accept up to 500 seats, though this sizing table targets up to 64 players. On Linux, dedicated servers pin a physical tick core on AMD and hybrid CPUs by default (`pinCores`).',
     },
     {
       type: 'heading',
@@ -172,7 +172,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'All of these options can be passed on the command line or written as camelCase keys in `meitou.server.json` (`joinRate`, `maxQueue`, `slowshift`, `sendRate`, `adaptiveSendRate`, `simThreads`, `pinCores`, `hugePages`, `navPrebake`, `navPrebakeRadius`, `navBackgroundRebuild`, `ragdollProxy`, `animationProxy`). Defaults below are for dedicated servers in `v0.53.0`.',
+      text: 'All of these options can be passed on the command line or written as camelCase keys in `meitou.server.json` (`joinRate`, `maxQueue`, `slowshift`, `sendRate`, `adaptiveSendRate`, `simThreads`, `pinCores`, `hugePages`, `navPrebake`, `navPrebakeRadius`, `navZoneBudget`, `navBackgroundRebuild`, `ragdollProxy`, `animationProxy`). Defaults below are for dedicated servers in `v0.59.2`.',
     },
     {
       type: 'table',
@@ -181,12 +181,12 @@ const content: GuideContent = {
         [
           '`--join-rate <0-50>`',
           '`2`',
-          'Limits how many players enter per second from the login queue (under load the pace drops to 0.5/s; host and admins join without queuing; `0` disables pacing).',
+          'Limits how many players enter per second from the login queue (under load the pace drops to 0.5/s; host and admins bypass the queue and player limit; `0` disables pacing).',
         ],
         [
           '`--max-queue <0-500>`',
           '`64`',
-          'How many players can wait while the server is full or pacing (`0` rejects immediately instead of queuing).',
+          'How many players can wait while the server is full or pacing (`0` rejects immediately instead of queuing; `the login queue is full` appears when only the queue is full).',
         ],
         [
           '`--pause-when-empty`',
@@ -194,9 +194,9 @@ const content: GuideContent = {
           'Stops the world clock while nobody is connected and resumes when someone joins.',
         ],
         [
-          '`--slowshift on|off`',
+          '`--slowshift on|off|always`',
           '`on`',
-          'Drops simulation from 30 to 15 ticks per game second under load and returns to 30 when it recovers (switches after 3 s above 33.3 ms of smoothed work per tick, returns after 3 s below 26.7 ms).',
+          '`on` drops simulation from 30 to 15 ticks per game second under load and returns to 30 on recovery (3 s above 33.3 ms / below 26.7 ms of smoothed work per tick); `off` keeps 30 ticks; `always` keeps a fixed 15 ticks per game second.',
         ],
         [
           '`--send-rate <n>`',
@@ -206,17 +206,17 @@ const content: GuideContent = {
         [
           '`--adaptive-send-rate on|off`',
           '`on`',
-          'When simulation runs below 15 ticks per second, sends two updates every three ticks so movement still looks smooth (independent of Slowshift).',
+          'Under pressure on the 15 TPS budget, sends two updates every three ticks (about 10/s near 15 TPS and 8/s at 12 TPS); independent of Slowshift.',
         ],
         [
           '`--sim-threads <n>`',
           'auto',
-          'Number of simulation worker threads (auto uses physical P-cores when pinning is on, otherwise cores minus 2, up to 16).',
+          'Number of simulation worker threads (auto uses the physical P-core count on pinned hybrid CPUs, otherwise cores minus 2, up to 16).',
         ],
         [
           '`--pin-cores on|off`',
           '`on`',
-          'On Linux hybrid CPUs, keeps the main game threads on P-cores and background work on E-cores.',
+          'On Linux dedicated servers, reserves a physical tick core on AMD and hybrid CPUs; other server threads use the remaining cores and background work uses E-cores.',
         ],
         [
           '`--huge-pages on|off`',
@@ -232,6 +232,11 @@ const content: GuideContent = {
           '`--nav-prebake-radius <n>`',
           '`0`',
           'With `towns`, also prebuilds a ring of that many land zones around each town (`1` is about 1,900 zones instead of about 390).',
+        ],
+        [
+          '`--nav-zone-budget <n>`',
+          'auto',
+          'Starts evicting unused navmesh zones above this many loaded zones (`1`–`2147483646`); default is a third of available RAM at 3 MiB per zone. Zones needed by players or routes stay loaded.',
         ],
         [
           '`--nav-background-rebuild on|off`',
@@ -282,7 +287,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The server reads its load order from `/kenshi/data/mods.cfg` (`KENSHI_PATH/data/mods.cfg` outside Docker). A client whose MeitouClient build or mod manifest differs from the server is refused, and the difference is written to the client log. Keep exactly the same mod versions and load order on both sides and update them on the same day; `--mods-cfg <file>` can point a client at another load-order file, but it is a CLI-only flag and does not belong in `meitou.server.json`.',
+      text: 'The server reads its load order from `/kenshi/data/mods.cfg` (`KENSHI_PATH/data/mods.cfg` outside Docker). A client whose MeitouClient build or mod manifest differs from the server is refused, and the difference is written to the client log. Code-mod data comparison ignores display names and translated texts, so players using different game languages can join together; mod versions and load order must still match. Keep exactly the same mod versions and load order on both sides and update them on the same day; `--mods-cfg <file>` can point a client at another load-order file, but it is a CLI-only flag and does not belong in `meitou.server.json`.',
     },
     {
       type: 'paragraph',
@@ -301,7 +306,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The server autosaves every 10 minutes of active play (not paused) as `autosave0`–`autosave2` under `/data/save/`. A plain `docker stop` or `docker compose stop` sends SIGTERM and the process exits at once with code 143 without saving, so anything since the last autosave is lost. Before maintenance, run `save` and then `stop` through Source RCON or the web dashboard Server tab; `stop` saves the world as `shutdown` and exits cleanly (optionally `stop --in <minutes> [reason]` for a countdown). Back up the whole `/data` folder (`save/`, `meitou.server.json`, `plugins/`, caches and settings) so restores keep config and mods.',
+      text: 'The server autosaves every 10 minutes of active play (not paused) as `autosave0`–`autosave2` under `/data/save/`. A plain `docker stop` or `docker compose stop` sends SIGTERM and the process exits at once with code 143 without saving, so anything since the last autosave is lost. Before maintenance, run `save` and then `stop` through Source RCON or the web dashboard Server tab; `stop` saves the world as `shutdown` and exits cleanly (optionally `stop --in <minutes> [reason]` for a countdown). Back up the whole `/data` folder (`save/`, `meitou.server.json`, `plugins/`, caches and settings) so restores keep config and mods; on dedicated servers it also contains `multiplayer/server.sqlite3` (tickets, moderation, rules acceptances, custom channels, Global opt-outs) and `multiplayer/player.key` (remembered F10 admin logins), so stop the server before copying or restoring and keep backups private.',
     },
     {
       type: 'paragraph',
@@ -353,13 +358,13 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Primary source: the official MeitouClient wiki page “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), cross-checked with `docs/simulation.md`, `docs/replication.md`, `docs/launch-options.md` and `docs/dedicated-server.md` in the `v0.53.0` tag.',
+      text: 'Primary source: the official MeitouClient wiki page “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), cross-checked with `docs/simulation.md`, `docs/replication.md`, `docs/launch-options.md` and `docs/dedicated-server.md` in the `v0.59.2` tag.',
     },
   ],
   ru: [
     {
       type: 'paragraph',
-      text: 'Стабильность мультиплеерного сервера Kenshi зависит от того, какая часть мира симулируется одновременно: MeitouClient считает фракции, ИИ, пути и экономику для каждой загруженной зоны. Сервер держат стабильными быстрые ядра CPU, достаточный объём RAM, локальный NVMe для сохранений и одинаковые моды у всех клиентов. Гайд проверен на `v0.53.0` и покрывает расчёт хоста, флаги производительности, моды, серверные плагины и безопасные бэкапы.',
+      text: 'Стабильность мультиплеерного сервера Kenshi зависит от того, какая часть мира симулируется одновременно: MeitouClient считает фракции, ИИ, пути и экономику для каждой загруженной зоны. Сервер держат стабильными быстрые ядра CPU, достаточный объём RAM, локальный NVMe для сохранений и одинаковые моды у всех клиентов. Гайд проверен на `v0.59.2` и покрывает расчёт хоста, флаги производительности, моды, серверные плагины и безопасные бэкапы.',
     },
     {
       type: 'heading',
@@ -381,7 +386,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Откройте [калькулятор RAM и CPU для Kenshi](/ru/kenshi/ram-calculator/) со своими числом игроков, разбросом зон, размером модпака и ОС, чтобы получить оценку RAM, vCPU и NVMe. Оставляйте 15–20% запаса RAM на запись сохранений, логи и накладные расходы контейнера. Оптимизация .NET включается автоматически при прямом запуске с `--server` (и уже задана в Docker-образе).',
+      text: 'Откройте [калькулятор RAM и CPU для Kenshi](/ru/kenshi/ram-calculator/) со своими числом игроков, разбросом зон, размером модпака и ОС, чтобы получить оценку RAM, vCPU и NVMe. Оставляйте 15–20% запаса RAM на запись сохранений, логи и накладные расходы контейнера. Оптимизация .NET включается автоматически при прямом запуске с `--server` (и уже задана в Docker-образе, который также задаёт 8 непривязанных к ядрам куч GC с высоким порогом памяти). Выделенные UDP/TCP-серверы принимают до 500 мест, но эта таблица рассчитана на 64 игрока. На Linux выделенные серверы по умолчанию резервируют физическое ядро для тика на AMD и гибридных CPU (`pinCores`).',
     },
     {
       type: 'heading',
@@ -408,7 +413,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Все эти опции можно передать в командной строке или записать camelCase-ключами в `meitou.server.json` (`joinRate`, `maxQueue`, `slowshift`, `sendRate`, `adaptiveSendRate`, `simThreads`, `pinCores`, `hugePages`, `navPrebake`, `navPrebakeRadius`, `navBackgroundRebuild`, `ragdollProxy`, `animationProxy`). Значения по умолчанию ниже — для выделенных серверов в `v0.53.0`.',
+      text: 'Все эти опции можно передать в командной строке или записать camelCase-ключами в `meitou.server.json` (`joinRate`, `maxQueue`, `slowshift`, `sendRate`, `adaptiveSendRate`, `simThreads`, `pinCores`, `hugePages`, `navPrebake`, `navPrebakeRadius`, `navZoneBudget`, `navBackgroundRebuild`, `ragdollProxy`, `animationProxy`). Значения по умолчанию ниже — для выделенных серверов в `v0.59.2`.',
     },
     {
       type: 'table',
@@ -417,12 +422,12 @@ const content: GuideContent = {
         [
           '`--join-rate <0-50>`',
           '`2`',
-          'Ограничивает, сколько игроков в секунду заходит из очереди входа (под нагрузкой темп снижается до 0,5/с; хост и админы заходят без очереди; `0` отключает ограничение).',
+          'Ограничивает, сколько игроков в секунду заходит из очереди входа (под нагрузкой темп снижается до 0,5/с; хост и админы обходят очередь и лимит игроков; `0` отключает ограничение).',
         ],
         [
           '`--max-queue <0-500>`',
           '`64`',
-          'Сколько игроков может ждать, пока сервер заполнен или ограничивает темп (`0` сразу отклоняет вместо очереди).',
+          'Сколько игроков может ждать, пока сервер заполнен или ограничивает темп (`0` сразу отклоняет вместо очереди; `the login queue is full` приходит, когда заполнена только очередь).',
         ],
         [
           '`--pause-when-empty`',
@@ -430,9 +435,9 @@ const content: GuideContent = {
           'Останавливает игровые часы, пока нет подключённых игроков, и возобновляет при входе.',
         ],
         [
-          '`--slowshift on|off`',
+          '`--slowshift on|off|always`',
           '`on`',
-          'Снижает симуляцию с 30 до 15 тиков в игровую секунду под нагрузкой и возвращает 30 после восстановления (переключение после 3 с выше 33,3 мс сглаженной работы на тик, возврат после 3 с ниже 26,7 мс).',
+          '`on` снижает симуляцию с 30 до 15 тиков в игровую секунду под нагрузкой и возвращает 30 после восстановления (3 с выше 33,3 мс / ниже 26,7 мс сглаженной работы на тик); `off` держит 30 тиков; `always` — фиксированные 15 тиков в игровую секунду.',
         ],
         [
           '`--send-rate <n>`',
@@ -442,17 +447,17 @@ const content: GuideContent = {
         [
           '`--adaptive-send-rate on|off`',
           '`on`',
-          'Если симуляция идёт ниже 15 тиков в секунду, сервер отправляет два обновления каждые три тика, чтобы движение оставалось плавным (не зависит от Slowshift).',
+          'Под давлением на бюджет 15 TPS отправляет два обновления каждые три тика (около 10/с у 15 TPS и 8/с у 12 TPS); не зависит от Slowshift.',
         ],
         [
           '`--sim-threads <n>`',
           'авто',
-          'Число рабочих потоков симуляции (авто берёт физические P-ядра при привязке, иначе ядра минус 2, до 16).',
+          'Число рабочих потоков симуляции (авто берёт число физических P-ядер на привязанных гибридных CPU, иначе ядра минус 2, до 16).',
         ],
         [
           '`--pin-cores on|off`',
           '`on`',
-          'На Linux с гибридными CPU держит основные потоки игры на P-ядрах, а фоновые задачи — на E-ядрах.',
+          'На Linux выделенные серверы резервируют физическое ядро для тика на AMD и гибридных CPU; остальные потоки сервера используют оставшиеся ядра, а фоновые задачи — E-ядра.',
         ],
         [
           '`--huge-pages on|off`',
@@ -468,6 +473,11 @@ const content: GuideContent = {
           '`--nav-prebake-radius <n>`',
           '`0`',
           'С `towns` дополнительно строит кольцо из стольких наземных зон вокруг каждого города (`1` — около 1 900 зон вместо примерно 390).',
+        ],
+        [
+          '`--nav-zone-budget <n>`',
+          'авто',
+          'Начинает вытеснять неиспользуемые навмеши выше этого числа загруженных зон (`1`–`2147483646`); по умолчанию — треть доступной RAM из расчёта 3 МиБ на зону. Зоны, нужные игрокам или маршрутам, остаются загруженными.',
         ],
         [
           '`--nav-background-rebuild on|off`',
@@ -518,7 +528,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Сервер читает порядок загрузки из `/kenshi/data/mods.cfg` (`KENSHI_PATH/data/mods.cfg` вне Docker). Клиент с другой сборкой MeitouClient или другим манифестом модов отклоняется, а различия пишутся в лог клиента. Держите одинаковые версии модов и порядок загрузки на обеих сторонах и обновляйте их в один день; `--mods-cfg <file>` позволяет клиенту указать другой файл порядка загрузки, но это CLI-only флаг, и ему не место в `meitou.server.json`.',
+      text: 'Сервер читает порядок загрузки из `/kenshi/data/mods.cfg` (`KENSHI_PATH/data/mods.cfg` вне Docker). Клиент с другой сборкой MeitouClient или другим манифестом модов отклоняется, а различия пишутся в лог клиента. Сравнение данных код-модов игнорирует отображаемые имена и переводы, поэтому игроки с разными языками игры могут играть вместе; версии модов и порядок загрузки всё равно должны совпадать. Держите одинаковые версии модов и порядок загрузки на обеих сторонах и обновляйте их в один день; `--mods-cfg <file>` позволяет клиенту указать другой файл порядка загрузки, но это CLI-only флаг, и ему не место в `meitou.server.json`.',
     },
     {
       type: 'paragraph',
@@ -537,7 +547,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Сервер автосохраняется каждые 10 минут активной игры (не на паузе) в `autosave0`–`autosave2` в `/data/save/`. Обычный `docker stop` или `docker compose stop` посылает SIGTERM, и процесс завершается сразу с кодом 143 без сохранения, так что прогресс с последнего автосохранения теряется. Перед обслуживанием выполните `save`, затем `stop` через Source RCON или вкладку Server веб-дашборда; `stop` сохраняет мир как `shutdown` и корректно завершает работу (при желании `stop --in <minutes> [reason]` добавляет обратный отсчёт). Копируйте всю папку `/data` (`save/`, `meitou.server.json`, `plugins/`, кэши и настройки), чтобы при восстановлении сохранились конфиг и моды.',
+      text: 'Сервер автосохраняется каждые 10 минут активной игры (не на паузе) в `autosave0`–`autosave2` в `/data/save/`. Обычный `docker stop` или `docker compose stop` посылает SIGTERM, и процесс завершается сразу с кодом 143 без сохранения, так что прогресс с последнего автосохранения теряется. Перед обслуживанием выполните `save`, затем `stop` через Source RCON или вкладку Server веб-дашборда; `stop` сохраняет мир как `shutdown` и корректно завершает работу (при желании `stop --in <minutes> [reason]` добавляет обратный отсчёт). Копируйте всю папку `/data` (`save/`, `meitou.server.json`, `plugins/`, кэши и настройки), чтобы при восстановлении сохранились конфиг и моды; на выделенном сервере там также лежат `multiplayer/server.sqlite3` (тикеты, модерация, принятие правил, кастомные каналы, отписки от Global) и `multiplayer/player.key` (запомненные входы админов по F10), поэтому останавливайте сервер перед копированием или восстановлением и храните бэкапы приватно.',
     },
     {
       type: 'paragraph',
@@ -589,7 +599,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Первоисточник: официальная страница вики MeitouClient “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), сверенная с `docs/simulation.md`, `docs/replication.md`, `docs/launch-options.md` и `docs/dedicated-server.md` в теге `v0.53.0`.',
+      text: 'Первоисточник: официальная страница вики MeitouClient “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), сверенная с `docs/simulation.md`, `docs/replication.md`, `docs/launch-options.md` и `docs/dedicated-server.md` в теге `v0.59.2`.',
     },
   ],
 };

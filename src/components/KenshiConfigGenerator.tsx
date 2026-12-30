@@ -3,6 +3,7 @@ import type { Translations } from '../i18n';
 import { trackGoal } from '../utils/analytics';
 import {
   KENSHI_CONFIG_LIMITS,
+  KENSHI_OUTPOST_UPKEEP_DEFAULT_CLANS,
   KENSHI_PLAYER_MODE_OPTIONS,
   KENSHI_TRANSPORT_OPTIONS,
   getDefaultKenshiServerConfig,
@@ -442,6 +443,26 @@ export default function KenshiConfigGenerator({
     }));
   };
 
+  const updatePlayerMode = (value: KenshiPlayerMode) => {
+    setConfig((previous) => {
+      if (previous.playerMode === value) return { ...previous, playerMode: value };
+      const next = { ...previous, playerMode: value };
+      if (previous.bossAttackSlots === (previous.playerMode === 'clans' ? 1 : 0)) {
+        next.bossAttackSlots = value === 'clans' ? 1 : 0;
+      }
+      const outpostDefault =
+        previous.playerMode === 'clans' ? KENSHI_OUTPOST_UPKEEP_DEFAULT_CLANS : '0';
+      if (previous.outpostUpkeep.trim() === outpostDefault) {
+        next.outpostUpkeep = value === 'clans' ? KENSHI_OUTPOST_UPKEEP_DEFAULT_CLANS : '0';
+      }
+      const townDefault = previous.playerMode === 'clans' ? 2 : 0;
+      if (previous.townPropertyUpkeep === townDefault) {
+        next.townPropertyUpkeep = value === 'clans' ? 2 : 0;
+      }
+      return next;
+    });
+  };
+
   const output = useMemo(() => serializeKenshiServerConfig(config), [config]);
 
   const flashCopyStatus = useCallback((next: Exclude<CopyStatus, null>) => {
@@ -554,7 +575,7 @@ export default function KenshiConfigGenerator({
                   value={config.playerMode}
                   options={KENSHI_PLAYER_MODE_OPTIONS}
                   optionLabels={f.playerMode.options}
-                  onChange={(value) => update('playerMode', value)}
+                  onChange={updatePlayerMode}
                 />
                 <NumberCard
                   id="kenshi-maxPlayers"
@@ -564,6 +585,27 @@ export default function KenshiConfigGenerator({
                   min={KENSHI_CONFIG_LIMITS.maxPlayers.min}
                   max={KENSHI_CONFIG_LIMITS.maxPlayers.max}
                   onChange={(value) => update('maxPlayers', value)}
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <NumberCard
+                  id="kenshi-joinRate"
+                  label={f.joinRate.label}
+                  description={f.joinRate.description}
+                  value={config.joinRate}
+                  min={KENSHI_CONFIG_LIMITS.joinRate.min}
+                  max={KENSHI_CONFIG_LIMITS.joinRate.max}
+                  onChange={(value) => update('joinRate', value)}
+                />
+                <NumberCard
+                  id="kenshi-maxQueue"
+                  label={f.maxQueue.label}
+                  description={f.maxQueue.description}
+                  value={config.maxQueue}
+                  min={KENSHI_CONFIG_LIMITS.maxQueue.min}
+                  max={KENSHI_CONFIG_LIMITS.maxQueue.max}
+                  onChange={(value) => update('maxQueue', value)}
                 />
               </div>
 
@@ -579,15 +621,26 @@ export default function KenshiConfigGenerator({
               />
 
               {config.public && config.transport === 'udp' && (
-                <NumberCard
-                  id="kenshi-publicPort"
-                  label={f.publicPort.label}
-                  description={f.publicPort.description}
-                  value={config.publicPort}
-                  min={KENSHI_CONFIG_LIMITS.port.min}
-                  max={KENSHI_CONFIG_LIMITS.port.max}
-                  onChange={(value) => update('publicPort', value)}
-                />
+                <>
+                  <TextFieldCard
+                    id="kenshi-publicHost"
+                    label={f.publicHost.label}
+                    placeholder={f.publicHost.placeholder}
+                    description={f.publicHost.description}
+                    value={config.publicHost}
+                    mono
+                    onChange={(value) => update('publicHost', value)}
+                  />
+                  <NumberCard
+                    id="kenshi-publicPort"
+                    label={f.publicPort.label}
+                    description={f.publicPort.description}
+                    value={config.publicPort}
+                    min={KENSHI_CONFIG_LIMITS.port.min}
+                    max={KENSHI_CONFIG_LIMITS.port.max}
+                    onChange={(value) => update('publicPort', value)}
+                  />
+                </>
               )}
 
               <ToggleCard
@@ -618,15 +671,26 @@ export default function KenshiConfigGenerator({
                 onChange={(value) => update('motd', value)}
               />
 
-              <TextFieldCard
-                id="kenshi-spawnTowns"
-                label={f.spawnTowns.label}
-                mono
-                placeholder={f.spawnTowns.placeholder}
-                description={f.spawnTowns.description}
-                value={config.spawnTowns}
-                onChange={(value) => update('spawnTowns', value)}
-              />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <TextFieldCard
+                  id="kenshi-spawnTowns"
+                  label={f.spawnTowns.label}
+                  mono
+                  placeholder={f.spawnTowns.placeholder}
+                  description={f.spawnTowns.description}
+                  value={config.spawnTowns}
+                  onChange={(value) => update('spawnTowns', value)}
+                />
+                <TextFieldCard
+                  id="kenshi-startStats"
+                  label={f.startStats.label}
+                  mono
+                  placeholder={f.startStats.placeholder}
+                  description={f.startStats.description}
+                  value={config.startStats}
+                  onChange={(value) => update('startStats', value)}
+                />
+              </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <ToggleCard
@@ -681,36 +745,37 @@ export default function KenshiConfigGenerator({
                   />
                 </div>
               ) : (
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <NumberCard
-                    id="kenshi-coopFactionSize"
-                    label={f.coopFactionSize.label}
-                    description={f.coopFactionSize.description}
-                    value={config.coopFactionSize}
-                    min={KENSHI_CONFIG_LIMITS.coopFactionSize.min}
-                    max={KENSHI_CONFIG_LIMITS.coopFactionSize.max}
-                    onChange={(value) => update('coopFactionSize', value)}
-                  />
-                  <NumberCard
-                    id="kenshi-coopSquadSize"
-                    label={f.coopSquadSize.label}
-                    description={f.coopSquadSize.description}
-                    value={config.coopSquadSize}
-                    min={KENSHI_CONFIG_LIMITS.coopSquadSize.min}
-                    max={KENSHI_CONFIG_LIMITS.coopSquadSize.max}
-                    onChange={(value) => update('coopSquadSize', value)}
-                  />
-                  <NumberCard
-                    id="kenshi-coopMaxSquads"
-                    label={f.coopMaxSquads.label}
-                    description={f.coopMaxSquads.description}
-                    value={config.coopMaxSquads}
-                    min={KENSHI_CONFIG_LIMITS.coopMaxSquads.min}
-                    max={KENSHI_CONFIG_LIMITS.coopMaxSquads.max}
-                    onChange={(value) => update('coopMaxSquads', value)}
-                  />
-                </div>
+                <NumberCard
+                  id="kenshi-coopFactionSize"
+                  label={f.coopFactionSize.label}
+                  description={f.coopFactionSize.description}
+                  value={config.coopFactionSize}
+                  min={KENSHI_CONFIG_LIMITS.coopFactionSize.min}
+                  max={KENSHI_CONFIG_LIMITS.coopFactionSize.max}
+                  onChange={(value) => update('coopFactionSize', value)}
+                />
               )}
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <NumberCard
+                  id="kenshi-coopSquadSize"
+                  label={f.coopSquadSize.label}
+                  description={f.coopSquadSize.description}
+                  value={config.coopSquadSize}
+                  min={KENSHI_CONFIG_LIMITS.coopSquadSize.min}
+                  max={KENSHI_CONFIG_LIMITS.coopSquadSize.max}
+                  onChange={(value) => update('coopSquadSize', value)}
+                />
+                <NumberCard
+                  id="kenshi-coopMaxSquads"
+                  label={f.coopMaxSquads.label}
+                  description={f.coopMaxSquads.description}
+                  value={config.coopMaxSquads}
+                  min={KENSHI_CONFIG_LIMITS.coopMaxSquads.min}
+                  max={KENSHI_CONFIG_LIMITS.coopMaxSquads.max}
+                  onChange={(value) => update('coopMaxSquads', value)}
+                />
+              </div>
 
               <NumberCard
                 id="kenshi-bossAttackSlots"
@@ -721,6 +786,71 @@ export default function KenshiConfigGenerator({
                 max={KENSHI_CONFIG_LIMITS.bossAttackSlots.max}
                 onChange={(value) => update('bossAttackSlots', value)}
               />
+            </div>
+          </section>
+
+          <section aria-labelledby="kenshi-upkeep-heading" className={sectionCardClassName}>
+            <div className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
+              <h2 id="kenshi-upkeep-heading" className={sectionHeadingClassName}>
+                {t.sections.upkeep}
+              </h2>
+            </div>
+
+            <div className="mt-5 space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <TextFieldCard
+                  id="kenshi-outpostUpkeep"
+                  label={f.outpostUpkeep.label}
+                  placeholder={f.outpostUpkeep.placeholder}
+                  description={f.outpostUpkeep.description}
+                  value={config.outpostUpkeep}
+                  mono
+                  onChange={(value) => update('outpostUpkeep', value)}
+                />
+                <NumberCard
+                  id="kenshi-townPropertyUpkeep"
+                  label={f.townPropertyUpkeep.label}
+                  description={f.townPropertyUpkeep.description}
+                  value={config.townPropertyUpkeep}
+                  min={KENSHI_CONFIG_LIMITS.townPropertyUpkeep.min}
+                  max={KENSHI_CONFIG_LIMITS.townPropertyUpkeep.max}
+                  onChange={(value) => update('townPropertyUpkeep', value)}
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <ToggleCard
+                  id="kenshi-offlineUpkeep"
+                  label={f.offlineUpkeep.label}
+                  hint={f.offlineUpkeep.hint}
+                  checked={config.offlineUpkeep}
+                  onToggle={() => update('offlineUpkeep', !config.offlineUpkeep)}
+                />
+                <ToggleCard
+                  id="kenshi-noOfflineRent"
+                  label={f.noOfflineRent.label}
+                  hint={f.noOfflineRent.hint}
+                  checked={config.noOfflineRent}
+                  onToggle={() => update('noOfflineRent', !config.noOfflineRent)}
+                />
+                <ToggleCard
+                  id="kenshi-realDayBilling"
+                  label={f.realDayBilling.label}
+                  hint={f.realDayBilling.hint}
+                  checked={config.realDayBilling}
+                  onToggle={() => update('realDayBilling', !config.realDayBilling)}
+                />
+                <NumberCard
+                  id="kenshi-rentGraceHours"
+                  label={f.rentGraceHours.label}
+                  description={f.rentGraceHours.description}
+                  value={config.rentGraceHours}
+                  min={KENSHI_CONFIG_LIMITS.rentGraceHours.min}
+                  max={KENSHI_CONFIG_LIMITS.rentGraceHours.max}
+                  onChange={(value) => update('rentGraceHours', value)}
+                />
+              </div>
             </div>
           </section>
 
@@ -823,6 +953,41 @@ export default function KenshiConfigGenerator({
                 value={config.pluginsDir}
                 mono
                 onChange={(value) => update('pluginsDir', value)}
+              />
+            </div>
+          </section>
+
+          <section aria-labelledby="kenshi-alerts-heading" className={sectionCardClassName}>
+            <div className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
+              <h2 id="kenshi-alerts-heading" className={sectionHeadingClassName}>
+                {t.sections.alerts}
+              </h2>
+            </div>
+
+            <div className="mt-5 space-y-3">
+              <TextFieldCard
+                id="kenshi-ticketWebhook"
+                label={f.ticketWebhook.label}
+                placeholder={f.ticketWebhook.placeholder}
+                description={f.ticketWebhook.description}
+                value={config.ticketWebhook}
+                onChange={(value) => update('ticketWebhook', value)}
+              />
+              <TextFieldCard
+                id="kenshi-moderationWebhook"
+                label={f.moderationWebhook.label}
+                placeholder={f.moderationWebhook.placeholder}
+                description={f.moderationWebhook.description}
+                value={config.moderationWebhook}
+                onChange={(value) => update('moderationWebhook', value)}
+              />
+              <ToggleCard
+                id="kenshi-combatData"
+                label={f.combatData.label}
+                hint={f.combatData.hint}
+                checked={config.combatData}
+                onToggle={() => update('combatData', !config.combatData)}
               />
             </div>
           </section>

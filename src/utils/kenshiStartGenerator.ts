@@ -2,12 +2,12 @@ import { addBatchAttribution, addHashAttribution, addShellAttribution } from './
 
 export type KenshiStartLang = 'en' | 'ru';
 export type KenshiStartFormat = 'docker' | 'windows' | 'linux';
-export type KenshiDockerTag = '0.53.0' | 'latest' | 'nightly';
+export type KenshiDockerTag = '0.59.2' | 'latest' | 'nightly';
 export type KenshiDockerTransport = 'udp' | 'tcp';
 export type KenshiWorldMode = 'auto' | 'continue' | 'new' | 'load';
 export type KenshiRestartMode = 'crash' | 'always';
 
-export const KENSHI_DOCKER_TAGS: readonly KenshiDockerTag[] = ['0.53.0', 'latest', 'nightly'];
+export const KENSHI_DOCKER_TAGS: readonly KenshiDockerTag[] = ['0.59.2', 'latest', 'nightly'];
 export const KENSHI_DOCKER_TRANSPORT_OPTIONS: readonly KenshiDockerTransport[] = ['udp', 'tcp'];
 export const KENSHI_WORLD_MODE_OPTIONS: readonly KenshiWorldMode[] = [
   'auto',
@@ -56,7 +56,7 @@ export const KENSHI_LINUX_DEFAULT_DATA_DIR = '/opt/meitou/data';
 
 export function getDefaultKenshiStartConfig(lang: KenshiStartLang = 'en'): KenshiStartConfig {
   return {
-    dockerTag: '0.53.0',
+    dockerTag: '0.59.2',
     pullAlways: false,
     dockerTransport: 'udp',
     hostGamePort: 27015,
@@ -150,7 +150,7 @@ interface ResolvedStartConfig {
 }
 
 function resolveStartConfig(config: KenshiStartConfig): ResolvedStartConfig {
-  const dockerTag = KENSHI_DOCKER_TAGS.includes(config.dockerTag) ? config.dockerTag : '0.53.0';
+  const dockerTag = KENSHI_DOCKER_TAGS.includes(config.dockerTag) ? config.dockerTag : '0.59.2';
   const dockerTransport = KENSHI_DOCKER_TRANSPORT_OPTIONS.includes(config.dockerTransport)
     ? config.dockerTransport
     : 'udp';

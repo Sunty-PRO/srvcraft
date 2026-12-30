@@ -41,7 +41,7 @@ const dockerAdminCode = [
   '  -p 27015:27015/udp -p 127.0.0.1:8080:8080/tcp \\',
   '  -v /srv/kenshi:/kenshi:ro -v meitou-data:/data \\',
   '  -e MEITOU_ADMIN_PASSWORD="use-a-long-random-secret" \\',
-  '  ghcr.io/vlcekm/meitou-server:0.53.0 \\',
+  '  ghcr.io/vlcekm/meitou-server:0.59.2 \\',
   '  --admin-port 8080 --admin-bind 0.0.0.0',
 ].join('\n');
 
@@ -87,12 +87,17 @@ const content: GuideContent = {
         [
           '`transport`',
           '`"udp"`',
-          '`"udp"` or `"tcp"`; `"steam"` exists in the `0.53.0` source for Steam Datagram Relay.',
+          '`"udp"`, `"tcp"` or `"steam"`. `"steam"` uses Steam Datagram Relay and needs a running Steam client plus Kenshi’s Steam App ID; a headless server without an App ID logs `Steam online: not used (...)` and UDP/TCP still work.',
         ],
         [
           '`public`',
           '`false`',
-          'Publishes the server IP in the public server list. UDP only.',
+          'Publishes the server in the public server list. UDP only.',
+        ],
+        [
+          '`publicHost`',
+          'empty (server IPv4)',
+          'Optional DNS name without a port advertised with the public listing. A DNS-only A record must resolve to the announcing IPv4, otherwise the listing falls back to the IP; browsers show/search the name and keep favorites across IP changes.',
         ],
         [
           '`publicPort`',
@@ -107,22 +112,22 @@ const content: GuideContent = {
         [
           '`maxPlayers`',
           '`0` (unlimited)',
-          'Seated player limit, `0`–`200`. Extra players wait in the login queue.',
+          'Seated player limit: `0`–`500` on dedicated UDP/TCP servers, clamped to `0`–`200` on Steam and menu-hosted games. Extra players wait in the login queue.',
         ],
         [
           '`joinRate`',
           '`2` on dedicated servers',
-          'Players admitted from the queue per second, `0`–`50`; `0` disables pacing.',
+          'Players admitted from the queue per second, `0`–`50`; `0` disables pacing, and overload slows admission to `0.5`/s. Host and admins bypass the queue.',
         ],
         [
           '`maxQueue`',
           '`64` on dedicated servers',
-          'Queue size, `0`–`500`; `0` rejects immediately when the server is full.',
+          'Queue size, `0`–`500`; `0` rejects immediately when full. A separate `the login queue is full` error means only the queue is full; clients see a join queue UI with position and retry countdown. Host and admins bypass the queue and player limit.',
         ],
         [
           '`pauseWhenEmpty`',
           '`false`',
-          'Stops the world clock while no player is connected.',
+          'Plain JSON boolean `true`/`false` (not `on`/`off`): stops the world clock while no remote player is connected and resumes on join; the server keeps listening. Different from `freezeOffline`.',
         ],
         [
           '`motd`',
@@ -149,14 +154,24 @@ const content: GuideContent = {
           'Extra starting towns, comma-separated names or TOWN IDs, for example `"Heft,Shark"`.',
         ],
         [
+          '`startStats`',
+          'empty (start default)',
+          'Starting stat level for new players’ characters: `"15"` or a range like `"10-20"` (levels 1–100). Race, look, animals, recruits and existing characters are unchanged.',
+        ],
+        [
+          '`combatData`',
+          '`false`',
+          'Writes anonymous player combat CSV files under `combat-data/` (fights, knockouts, deaths, goods taken).',
+        ],
+        [
           '`freezeOffline`',
           '`false`',
-          'Pauses offline factions completely, including characters and bases in loaded zones.',
+          'Plain boolean `true`/`false` (not `on`/`off`): suspends offline factions’ characters (knockout timers still run), pauses their construction, machine work, farm growth, door damage and power use, and keeps frozen doors shut to outsiders (tenants and people inside may leave). Forced lock orders respect the freeze.',
         ],
         [
           '`noOfflineRaids`',
-          '`false`',
-          'Blocks hostile campaigns against offline factions and recalls active raids.',
+          '`true` (on)',
+          'Blocks hostile campaigns against offline factions and recalls active raids; on/off value (`true`/`false` or `"on"`/`"off"`). Set `false` to allow attacks on offline factions.',
         ],
         [
           '`noOfflineWar`',
@@ -165,8 +180,8 @@ const content: GuideContent = {
         ],
         [
           '`noOfflineBreakIns`',
-          '`true`',
-          'Stops NPCs from breaking into offline bases; players are not blocked.',
+          '`true` (on)',
+          'Stops NPCs from breaking into offline bases; players are not blocked (`--no-offline-break-ins on|off`).',
         ],
         [
           '`offlineCagesOpen`',
@@ -196,22 +211,22 @@ const content: GuideContent = {
         [
           '`charactersPerPlayer`',
           '`10`',
-          'Characters each player adds to the faction cap in Clans, `1`–`2048`.',
+          'Characters each human member adds to the faction character cap in Clans, `1`–`2048` (Clans only).',
         ],
         [
           '`coopFactionSize`',
           '`30`',
-          'Total character limit of the shared faction in Co-op, `1`–`2048`.',
+          'Total character limit of the shared faction in Co-op, `1`–`2048` (Co-op only).',
         ],
         [
           '`coopSquadSize`',
           '`20`',
-          'Maximum squad size in Co-op, `1`–`2048`.',
+          'Maximum members in one squad, `1`–`2048`; applies in both Clans and Co-op (the key keeps its older Co-op name).',
         ],
         [
           '`coopMaxSquads`',
           '`10`',
-          'Maximum squads in the shared Co-op faction, `1`–`2048`.',
+          'Maximum squads a human faction may create, `1`–`2048`; applies in both Clans and Co-op.',
         ],
         [
           '`maxHousesPerTown`',
@@ -220,20 +235,44 @@ const content: GuideContent = {
         ],
         [
           '`bossAttackSlots`',
-          '`1`',
-          'Melee attackers per NPC boss in `v0.53.0`, `1`–`5`.',
+          '`1` in Clans, `0` in Co-op',
+          'Maximum simultaneous melee attackers per NPC boss, `0`–`5`; `0` uses the normal game and race attack slots.',
         ],
         [
           '`townPropertyUpkeep`',
-          '`2`',
+          '`2` in Clans, `0` in Co-op',
           'Daily property upkeep in NPC towns, `0`–`100`%; `0` disables it.',
         ],
         [
           '`outpostUpkeep`',
-          '`"250,500,1000,2000"` in Clans',
-          'Four daily prices by outpost tier, or `0` to disable; `0` in Co-op.',
+          '`"250,500,1000,2000"` in Clans, `0` otherwise',
+          'Four daily cats prices in tier order `0`–`3` (string of four non-negative whole numbers) or `0` to disable.',
+        ],
+        [
+          '`offlineUpkeep`',
+          '`false`',
+          'Plain boolean: charges property and outpost upkeep at midnight even when the faction has no online member.',
+        ],
+        [
+          '`noOfflineRent`',
+          '`false`',
+          'Plain boolean: skips recurring house lease and inn rental charges while the tenant has no online member.',
+        ],
+        [
+          '`rentGraceHours`',
+          '`24`',
+          'Game hours an overdue house lease or inn rental is retried before ending, `0`–`2400`; `0` ends immediately.',
+        ],
+        [
+          '`realDayBilling`',
+          '`false`',
+          'Plain boolean: bills property upkeep, outpost upkeep, house leases and inn rentals once per real UTC day (24 h) instead of per in-game day.',
         ],
       ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Other recent server-rule keys: `adaptivePatrolSpawns` (on by default; `on`/`off`), `raidBudget` (default `20`, `0` queues new raids), `logoutNearEnemies` (`0`–`3600` game seconds, default `0`), `vendorLeash` (`0`–`500` m, default `30` in Clans / `0` in Co-op) and `vendorRespawn` (`0`–`2400` game hours; bare `true` means `12`, default `0`).',
     },
     {
       type: 'paragraph',
@@ -276,7 +315,7 @@ const content: GuideContent = {
         [
           '`serverPassword`',
           'empty',
-          'Join password; in `0.53.0` it replaced the old allowlist. `MEITOU_SERVER_PASSWORD` overrides it.',
+          'Join password; `MEITOU_SERVER_PASSWORD` overrides it.',
         ],
         [
           '`hostToken`',
@@ -287,6 +326,16 @@ const content: GuideContent = {
           '`pluginsDir`',
           '`<data>/plugins`',
           'Server-only plugins folder; `"off"` disables scanning.',
+        ],
+        [
+          '`ticketWebhook`',
+          'off',
+          'Discord incoming webhook URL (`https://discord.com/api/webhooks/...`) for staff-only new-ticket embeds with ticket number, player name, sanitized request, server name, timestamp and reply instructions. No `MEITOU_*` variable; keep it in the JSON file.',
+        ],
+        [
+          '`moderationWebhook`',
+          'off',
+          'Discord incoming webhook URL or `"outbox"` for bans and warnings (player, actor, reason, ban length); `"outbox"` writes notices to `multiplayer/moderation-outbox/` for the Tinfist relay. No `MEITOU_*` variable.',
         ],
         [
           '`chatTranslation`',
@@ -350,12 +399,12 @@ const content: GuideContent = {
       rows: [
         [
           'Plain switches',
-          '`public`, `pauseWhenEmpty`, `freezeOffline`, `noOfflineRaids`, `noOfflineWar`, `mutualWar`, `playerQuicksaves`, `noVoice`',
-          'Strictly `true` or `false`.',
+          '`public`, `pauseWhenEmpty`, `freezeOffline`, `noOfflineWar`, `offlineUpkeep`, `noOfflineRent`, `realDayBilling`, `combatData`, `mutualWar`, `playerQuicksaves`, `noVoice`',
+          'Strictly `true` or `false`; `"on"`/`"off"` is rejected.',
         ],
         [
           'Switches with on/off alias',
-          '`adminPauseKey`, `slowshift`, `adaptiveSendRate`, `noOfflineBreakIns`, `localRaidSpawns`, `freeOrphanedSlaves`, `npcDoorRepair`, `removeEmptyOutposts`, `navBackgroundRebuild`',
+          '`adminPauseKey`, `slowshift` (also `"always"`), `adaptiveSendRate`, `noOfflineRaids`, `noOfflineBreakIns`, `localRaidSpawns`, `adaptivePatrolSpawns`, `freeOrphanedSlaves`, `npcDoorRepair`, `removeEmptyOutposts`, `navBackgroundRebuild`, `clanProgression`, `hubRestoration`, `adminHubTier`, `chatTitles`',
           '`true`/`false` or `"on"`/`"off"`.',
         ],
         [
@@ -367,7 +416,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Ports and limits are numbers; names, messages, paths, modes and passwords are strings. Use `true`/`false` for switches when in doubt.',
+      text: 'Ports and limits are numbers; names, messages, paths, modes and passwords are strings. Use `true`/`false` for switches when in doubt. In particular, `pauseWhenEmpty` and `freezeOffline` accept only JSON booleans `true`/`false`, not `"on"`/`"off"`; `noOfflineRaids` is now an on/off option and defaults to `true`.',
     },
     {
       type: 'heading',
@@ -415,7 +464,7 @@ const content: GuideContent = {
         '**CLI-only flags:** `--server`, `--no-gpu`, `--new-game`, `--load`, `--continue`, `--mods-cfg` and `--stop-with-host` have no JSON key. Do not add them to the file — unknown keys stop startup with exit code 2. `--world-setting` is the exception: it maps to the JSON object `worldSetting` (alias `worldSettings`).',
         '**Command line wins:** MeitouClient turns every JSON key into its launch option and prepends those options ahead of your command-line flags, then skips any key whose option is already on the command line. For example, `--listen 27016` beats `"listen": 27015`.',
         '**Plain switches:** a `true`/`false` key set to `true` in the file (for example `public`, `freezeOffline` or `noOfflineRaids`) cannot be turned off from the command line by omitting a flag. Set it to `false` or remove the key in the file.',
-        '**On/off options:** `slowshift`, `adaptiveSendRate` and `noOfflineBreakIns` can be overridden from the command line with `--slowshift off` or `--no-offline-break-ins off` even when the JSON value is true.',
+        '**On/off options:** `slowshift`, `adaptiveSendRate`, `noOfflineRaids` and `noOfflineBreakIns` can be overridden from the command line with `--slowshift off`, `--no-offline-raids off` or `--no-offline-break-ins off` even when the JSON value is true (`slowshift` also accepts `always` for a fixed 15 Hz clock).',
         '**Docker listen override:** the image entrypoint always passes `--listen 27015`, so the `listen` key is skipped. Publish a different host port in Compose and add `--public-port` (or `publicPort` in JSON) when the server is listed publicly on a non-standard external UDP port.',
         '**Host menu servers:** a server started from the Host window with `--stop-with-host` does not read `meitou.server.json`; the file is used only by servers started separately with `--server`.',
       ],
@@ -441,7 +490,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Other environment variables such as `KENSHI_PATH`, `MEITOU_DATA_DIR`, `MEITOU_NO_GPU` and `MEITOU_LOG_CAP_MB` configure paths, headless mode and log trimming rather than `meitou.server.json` secrets.',
+      text: 'Other environment variables such as `KENSHI_PATH`, `MEITOU_DATA_DIR`, `MEITOU_NO_GPU` and `MEITOU_LOG_CAP_MB` configure paths, headless mode and log trimming rather than `meitou.server.json` secrets. `ticketWebhook` and `moderationWebhook` have no `MEITOU_*` environment variable: use the JSON keys (or the `--ticket-webhook` / `--moderation-webhook` flags, though command-line URLs appear in process lists; the log redacts their values).',
     },
     {
       type: 'heading',
@@ -454,7 +503,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The web dashboard needs `adminPort` plus `adminPassword` (or `MEITOU_ADMIN_PASSWORD`). Open `http://127.0.0.1:8080/` and sign in as `admin`: it has seven tabs — Overview, Economy, Map, Chat, Players, History and Server — with live statistics, player GDP, map and property filters, chat moderation, character history, save download/upload and a web console that runs the same commands as RCON. HTTP Basic sends credentials in clear text, so keep the loopback bind and use an SSH tunnel:',
+      text: 'The web dashboard needs `adminPort` plus `adminPassword` (or `MEITOU_ADMIN_PASSWORD`). Open `http://127.0.0.1:8080/` and sign in as `admin`: it has eight tabs — Overview, Economy, Map, Chat, Players, Tickets, History and Server — with live statistics, player GDP, map and property filters, chat moderation, admin tickets, character history, save download/upload and a web console that runs the same commands as RCON. Players open private tickets with **Esc → Admin help** and admins browse them in game with **Esc → Tickets** or in the web Tickets tab. Successful F10 admin logins are remembered across reconnects and restarts (`multiplayer/player.key`); log out with **F10 → Tools → Log out of admin**, and note that changing or removing the admin password and restarting revokes all remembered logins. The **Blue admin name in chat** toggle defaults on and persists independently. Tickets, bans, mutes, warnings, rule acceptances, custom channels and Global opt-outs live in `multiplayer/server.sqlite3`; legacy `tickets.json`, `moderation.json` and `channels.json` are imported on first start. HTTP Basic sends credentials in clear text, so keep the loopback bind and use an SSH tunnel:',
     },
     {
       type: 'code',
@@ -468,7 +517,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Ten most useful RCON commands with `mcrcon`:',
+      text: 'Useful RCON commands with `mcrcon`:',
     },
     {
       type: 'code',
@@ -490,11 +539,12 @@ const content: GuideContent = {
         ['`mute <player|identity>`', 'Mute a player in chat.'],
         ['`unstuck <player|identity> [character|--all] [--release]`', 'Move stuck characters to the nearest safe spot.'],
         ['`economy [--days <1-30>] [--json]`', 'Show economy statistics, wealth and trade volumes.'],
+        ['`grantadmin <player|identity>` / `revokeadmin <player|identity>`', 'Grant or remove remembered admin access without the password (the host and asking admin are protected).'],
       ],
     },
     {
       type: 'paragraph',
-      text: 'Compact reference for the rest: **Server, economy and saves:** `help [command]`, `economy gdp [--days <1-30>] [--faction <name|id>] [--json]`, `saves [--json]`, `load [name]`, `import [name] [--reset-positions] [--no-buildings] [--no-research] [--no-dead-npcs] [--no-relations]`, `stop cancel`. **Moderation and chat:** `tell`/`whisper`, `channels`, `unban`, `bans`, `warn`, `warnings`, `unmute`. **Clans, characters and world tools:** `clans`, `givefaction`, `recoverowner`, `clan rename`, `clan kick`, `restartclan`, `coalitions`, `coalition`, `characters`, `npcs`, `heal`, `resuscitate`, `kill`, `ko`, `wake`, `give`, `recruit`, `spawn`, `money`, `research`, `cheat`, `relation`, `time`, `speed`, `weather-sim`, `damagemult`, `towns`, `buildings`, `property`, `reclaim`, `ruin`, `respawnvendor`, `build`, `dismantle`, `unbuild`.',
+      text: 'Compact reference for the rest: **Server, economy and saves:** `help [command]`, `economy gdp [--days <1-30>] [--faction <name|id>] [--json]`, `saves [--json]`, `load [name]`, `import [name] [--reset-positions] [--no-buildings] [--no-research] [--no-dead-npcs] [--no-relations]`, `stop cancel`. **Moderation and chat:** `tell`/`whisper`, `channels`, `unban`, `bans`, `warn`, `warnings`, `unmute`. **Clans, characters and world tools:** `clans`, `givefaction`, `recoverowner`, `rebind`, `clan rename`, `clan add`, `clan kick`, `restartclan`, `coalitions`, `coalition`, `characters`, `npcs`, `heal`, `resuscitate`, `kill`, `ko`, `wake`, `give`, `recruit`, `spawn`, `money`, `research`, `cheat`, `relation`, `time`, `speed`, `weather-sim`, `damagemult`, `towns`, `buildings`, `property`, `reclaim`, `ruin`, `respawnvendor`, `build`, `dismantle`, `unbuild`.',
     },
     {
       type: 'heading',
@@ -503,7 +553,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: '`spawnTowns` adds towns to the start selection: `"Heft,Shark"` offers The Hub, Heft and Shark for the standard Wanderer start (names or TOWN record IDs; missing, ambiguous and duplicate placements are skipped). Omit the key to keep the scenario default. `noOfflineBreakIns` defaults to `true` and stops NPCs from bashing doors, gates and walls or picking locks to enter an offline faction’s base without blocking players, while `freezeOffline` blocks both players and NPCs. `noOfflineRaids` recalls hostile raids against offline clans, and `noOfflineWar` blocks war declarations and unprovoked attacks on offline human factions.',
+      text: '`spawnTowns` adds towns to the start selection: `"Heft,Shark"` offers The Hub, Heft and Shark for the standard Wanderer start (names or TOWN record IDs; missing, ambiguous and duplicate placements are skipped). Omit the key to keep the scenario default. `noOfflineBreakIns` defaults to `true` and stops NPCs from bashing doors, gates and walls or picking locks to enter an offline faction’s base without blocking players, while `freezeOffline` suspends offline factions’ characters and pauses their construction, machines, farms and doors even with another player nearby (forced lock orders respect the freeze; frozen doors stay shut to outsiders, though tenants and characters inside may leave). `freezeOffline` is a plain JSON `true`/`false` switch, unlike `pauseWhenEmpty`, which only stops the world clock while nobody is connected while the server keeps listening. `noOfflineRaids` now defaults to `true` and recalls hostile raids against offline factions; `noOfflineWar` blocks war declarations and unprovoked attacks on offline human factions. Only clan leadership may list or unlist rentals, and the shared clan treasury stays intact while offline members remain. Property and outpost upkeep are charged at midnight only to factions with an online member unless `offlineUpkeep` is on; `noOfflineRent` skips house lease and inn rental charges while the tenant is offline, `rentGraceHours` defaults to 24 game hours, and `realDayBilling` switches all of these bills to real UTC days.',
     },
     {
       type: 'heading',
@@ -528,7 +578,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Primary source: the official MeitouClient wiki page “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), verified against `docs/dedicated-server.md`, `docs/launch-options.md`, `ServerConfigFile.cs` and `GameOptions.cs` in the `v0.53.0` tag.',
+      text: 'Primary source: the official MeitouClient wiki page “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), verified against `docs/dedicated-server.md`, `docs/launch-options.md`, `ServerConfigFile.cs` and `GameOptions.cs` in the `v0.59.2` tag.',
     },
   ],
   ru: [
@@ -567,12 +617,17 @@ const content: GuideContent = {
         [
           '`transport`',
           '`"udp"`',
-          '`"udp"` или `"tcp"`; `"steam"` есть в исходниках `0.53.0` для Steam Datagram Relay.',
+          '`"udp"`, `"tcp"` или `"steam"`. `"steam"` использует Steam Datagram Relay и требует запущенного клиента Steam и Steam App ID Kenshi; headless-сервер без App ID пишет `Steam online: not used (...)` и не мешает UDP/TCP.',
         ],
         [
           '`public`',
           '`false`',
-          'Публикует IP сервера в публичном списке серверов. Только для UDP.',
+          'Публикует сервер в публичном списке серверов. Только для UDP.',
+        ],
+        [
+          '`publicHost`',
+          'пусто (IPv4 сервера)',
+          'Необязательное DNS-имя без порта для публичного списка. DNS-only A-запись должна указывать на публичный IPv4 объявляющего сервера, иначе список откатывается на IP; браузеры показывают и ищут имя, а избранное сохраняют при смене IP.',
         ],
         [
           '`publicPort`',
@@ -587,22 +642,22 @@ const content: GuideContent = {
         [
           '`maxPlayers`',
           '`0` (без лимита)',
-          'Лимит одновременно сидящих игроков, `0`–`200`. Лишние ждут в очереди входа.',
+          'Лимит одновременно сидящих игроков: `0`–`500` на выделенных UDP/TCP-серверах и `0`–`200` в Steam и серверах из меню Host. Лишние ждут в очереди входа.',
         ],
         [
           '`joinRate`',
           '`2` на выделенном сервере',
-          'Сколько игроков в секунду допускается из очереди, `0`–`50`; `0` отключает ограничение.',
+          'Сколько игроков в секунду допускается из очереди, `0`–`50`; `0` отключает ограничение, а под нагрузкой темп падает до `0,5`/с. Хост и админы обходят очередь.',
         ],
         [
           '`maxQueue`',
           '`64` на выделенном сервере',
-          'Размер очереди, `0`–`500`; `0` сразу отклоняет, когда сервер заполнен.',
+          'Размер очереди, `0`–`500`; `0` сразу отклоняет при заполнении. Отдельная ошибка `the login queue is full` значит, что заполнена только очередь; клиенты видят окно очереди с позицией и таймером повтора. Хост и админы обходят очередь и лимит игроков.',
         ],
         [
           '`pauseWhenEmpty`',
           '`false`',
-          'Останавливает игровые часы, пока нет подключённых игроков.',
+          'Обычный JSON-булевой флаг `true`/`false` (не `on`/`off`): останавливает игровые часы, пока нет удалённых игроков, и возобновляет при входе; сервер продолжает слушать порт. Это не `freezeOffline`.',
         ],
         [
           '`motd`',
@@ -629,14 +684,24 @@ const content: GuideContent = {
           'Дополнительные стартовые города через запятую: названия или ID TOWN, например `"Heft,Shark"`.',
         ],
         [
+          '`startStats`',
+          'пусто (как в старте)',
+          'Стартовый уровень характеристик новых персонажей игрока: `"15"` или диапазон вроде `"10-20"` (уровни 1–100). Раса, внешность, животные, рекруты и уже созданные персонажи не меняются.',
+        ],
+        [
+          '`combatData`',
+          '`false`',
+          'Пишет анонимные CSV боевых событий игроков в `combat-data/` (бои, нокауты, смерти, взятые предметы).',
+        ],
+        [
           '`freezeOffline`',
           '`false`',
-          'Полностью замораживает оффлайн-фракции, включая персонажей и базы в загруженных зонах.',
+          'Обычный булевой флаг `true`/`false` (не `on`/`off`): приостанавливает персонажей оффлайн-фракций (таймеры нокаута идут), останавливает стройку, станки, рост ферм, урон дверям и энергопотребление, а замороженные двери не открываются чужим (арендаторы и люди внутри могут выйти). Принудительные приказы на замки учитывают заморозку.',
         ],
         [
           '`noOfflineRaids`',
-          '`false`',
-          'Блокирует враждебные рейды против оффлайн-фракций и отзывает активные.',
+          '`true` (вкл.)',
+          'Блокирует враждебные рейды против оффлайн-фракций и отзывает активные; значение on/off (`true`/`false` или `"on"`/`"off"`). Поставьте `false`, чтобы разрешить атаки на оффлайн-фракции.',
         ],
         [
           '`noOfflineWar`',
@@ -645,8 +710,8 @@ const content: GuideContent = {
         ],
         [
           '`noOfflineBreakIns`',
-          '`true`',
-          'Не даёт NPC взламывать оффлайн-базы; игроков не блокирует.',
+          '`true` (вкл.)',
+          'Не даёт NPC взламывать оффлайн-базы; игроков не блокирует (`--no-offline-break-ins on|off`).',
         ],
         [
           '`offlineCagesOpen`',
@@ -676,22 +741,22 @@ const content: GuideContent = {
         [
           '`charactersPerPlayer`',
           '`10`',
-          'Сколько персонажей игрок добавляет к лимиту фракции в Clans, `1`–`2048`.',
+          'Сколько персонажей каждый участник добавляет к лимиту фракции в Clans, `1`–`2048` (только Clans).',
         ],
         [
           '`coopFactionSize`',
           '`30`',
-          'Общий лимит персонажей фракции в Co-op, `1`–`2048`.',
+          'Общий лимит персонажей фракции в Co-op, `1`–`2048` (только Co-op).',
         ],
         [
           '`coopSquadSize`',
           '`20`',
-          'Максимум участников одного отряда в Co-op, `1`–`2048`.',
+          'Максимум участников одного отряда, `1`–`2048`; работает и в Clans, и в Co-op (имя ключа осталось от Co-op).',
         ],
         [
           '`coopMaxSquads`',
           '`10`',
-          'Максимум отрядов общей фракции в Co-op, `1`–`2048`.',
+          'Максимум отрядов, которые может создать фракция игроков, `1`–`2048`; работает и в Clans, и в Co-op.',
         ],
         [
           '`maxHousesPerTown`',
@@ -700,20 +765,44 @@ const content: GuideContent = {
         ],
         [
           '`bossAttackSlots`',
-          '`1`',
-          'Сколько бойцов могут атаковать NPC-босса в `v0.53.0`, `1`–`5`.',
+          '`1` в Clans, `0` в Co-op',
+          'Максимум одновременных бойцов ближнего боя на NPC-босса, `0`–`5`; `0` — обычные слоты атаки игры и расы.',
         ],
         [
           '`townPropertyUpkeep`',
-          '`2`',
+          '`2` в Clans, `0` в Co-op',
           'Ежедневное содержание недвижимости в городах NPC, `0`–`100`%; `0` отключает.',
         ],
         [
           '`outpostUpkeep`',
-          '`"250,500,1000,2000"` в Clans',
-          'Четыре ежедневные цены по уровню аванпоста или `0`, чтобы отключить; в Co-op — `0`.',
+          '`"250,500,1000,2000"` в Clans, иначе `0`',
+          'Четыре ежедневные цены в котах по уровням `0`–`3` (строка из четырёх неотрицательных целых) или `0`, чтобы отключить.',
+        ],
+        [
+          '`offlineUpkeep`',
+          '`false`',
+          'Обычный булевой флаг: брать содержание недвижимости и аванпостов в полночь, даже если у фракции нет онлайн-участников.',
+        ],
+        [
+          '`noOfflineRent`',
+          '`false`',
+          'Обычный булевой флаг: пропускать регулярную аренду домов и комнат, пока у арендатора нет онлайн-участников.',
+        ],
+        [
+          '`rentGraceHours`',
+          '`24`',
+          'Сколько игровых часов просроченная аренда дома или комнаты повторяется до прекращения, `0`–`2400`; `0` завершает сразу.',
+        ],
+        [
+          '`realDayBilling`',
+          '`false`',
+          'Обычный булевой флаг: списывать содержание недвижимости и аванпостов, аренду домов и комнат раз в реальные сутки UTC (24 ч), а не за игровой день.',
         ],
       ],
+    },
+    {
+      type: 'paragraph',
+      text: 'Другие новые ключи правил сервера: `adaptivePatrolSpawns` (вкл. по умолчанию; `on`/`off`), `raidBudget` (по умолчанию `20`, `0` ставит новые рейды в очередь), `logoutNearEnemies` (`0`–`3600` игровых секунд, по умолчанию `0`), `vendorLeash` (`0`–`500` м, по умолчанию `30` в Clans / `0` в Co-op) и `vendorRespawn` (`0`–`2400` игровых часов; голый `true` означает `12`, по умолчанию `0`).',
     },
     {
       type: 'paragraph',
@@ -756,7 +845,7 @@ const content: GuideContent = {
         [
           '`serverPassword`',
           'пусто',
-          'Пароль входа; в `0.53.0` заменил старый allowlist. `MEITOU_SERVER_PASSWORD` его перекрывает.',
+          'Пароль входа; `MEITOU_SERVER_PASSWORD` его перекрывает.',
         ],
         [
           '`hostToken`',
@@ -767,6 +856,16 @@ const content: GuideContent = {
           '`pluginsDir`',
           '`<data>/plugins`',
           'Папка серверных плагинов; `"off"` отключает сканирование.',
+        ],
+        [
+          '`ticketWebhook`',
+          'выкл.',
+          'Входящий Discord-вебхук (`https://discord.com/api/webhooks/...`) для закрытых уведомлений о новых тикетах: номер, имя игрока, очищенный текст, имя сервера, время и инструкция по ответу. Переменной `MEITOU_*` нет; храните в JSON.',
+        ],
+        [
+          '`moderationWebhook`',
+          'выкл.',
+          'Входящий Discord-вебхук или `"outbox"` для банов и предупреждений (игрок, автор, причина, срок бана); `"outbox"` пишет уведомления в `multiplayer/moderation-outbox/` для релея Tinfist. Переменной `MEITOU_*` нет.',
         ],
         [
           '`chatTranslation`',
@@ -830,12 +929,12 @@ const content: GuideContent = {
       rows: [
         [
           'Обычные переключатели',
-          '`public`, `pauseWhenEmpty`, `freezeOffline`, `noOfflineRaids`, `noOfflineWar`, `mutualWar`, `playerQuicksaves`, `noVoice`',
-          'Строго `true` или `false`.',
+          '`public`, `pauseWhenEmpty`, `freezeOffline`, `noOfflineWar`, `offlineUpkeep`, `noOfflineRent`, `realDayBilling`, `combatData`, `mutualWar`, `playerQuicksaves`, `noVoice`',
+          'Строго `true` или `false`; `"on"`/`"off"` отклоняется.',
         ],
         [
           'Переключатели с `on`/`off`',
-          '`adminPauseKey`, `slowshift`, `adaptiveSendRate`, `noOfflineBreakIns`, `localRaidSpawns`, `freeOrphanedSlaves`, `npcDoorRepair`, `removeEmptyOutposts`, `navBackgroundRebuild`',
+          '`adminPauseKey`, `slowshift` (ещё `"always"`), `adaptiveSendRate`, `noOfflineRaids`, `noOfflineBreakIns`, `localRaidSpawns`, `adaptivePatrolSpawns`, `freeOrphanedSlaves`, `npcDoorRepair`, `removeEmptyOutposts`, `navBackgroundRebuild`, `clanProgression`, `hubRestoration`, `adminHubTier`, `chatTitles`',
           '`true`/`false` или `"on"`/`"off"`.',
         ],
         [
@@ -847,7 +946,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Порты и лимиты — числа; названия, сообщения, пути, режимы и пароли — строки. Если сомневаетесь, для переключателей используйте `true`/`false`.',
+      text: 'Порты и лимиты — числа; названия, сообщения, пути, режимы и пароли — строки. Если сомневаетесь, для переключателей используйте `true`/`false`. В частности, `pauseWhenEmpty` и `freezeOffline` принимают только JSON-булевы `true`/`false`, но не `"on"`/`"off"`; `noOfflineRaids` теперь on/off-опция и по умолчанию равна `true`.',
     },
     {
       type: 'heading',
@@ -895,7 +994,7 @@ const content: GuideContent = {
         '**CLI-only флаги:** `--server`, `--no-gpu`, `--new-game`, `--load`, `--continue`, `--mods-cfg` и `--stop-with-host` не имеют ключа JSON. Не добавляйте их в файл — неизвестные ключи останавливают запуск с кодом 2. Исключение — `--world-setting`: он соответствует объекту `worldSetting` (алиас `worldSettings`).',
         '**Побеждает командная строка:** MeitouClient превращает каждый ключ JSON в опцию запуска и ставит эти опции перед вашими флагами, затем пропускает ключ, чья опция уже указана в командной строке. Например, `--listen 27016` важнее `"listen": 27015`.',
         '**Обычные `true`/`false`-ключи:** переключатель со значением `true` в файле (например, `public`, `freezeOffline` или `noOfflineRaids`) нельзя выключить из командной строки отсутствием флага. Задайте `false` или удалите ключ в файле.',
-        '**Опции с `on`/`off`:** `slowshift`, `adaptiveSendRate` и `noOfflineBreakIns` можно перекрыть из командной строки через `--slowshift off` или `--no-offline-break-ins off`, даже если в JSON стоит true.',
+        '**Опции с `on`/`off`:** `slowshift`, `adaptiveSendRate`, `noOfflineRaids` и `noOfflineBreakIns` можно перекрыть из командной строки через `--slowshift off`, `--no-offline-raids off` или `--no-offline-break-ins off`, даже если в JSON стоит true (`slowshift` также принимает `always` для фиксированных 15 Гц).',
         '**Перекрытие `listen` в Docker:** entrypoint образа всегда передаёт `--listen 27015`, поэтому ключ `listen` пропускается. Пробрасывайте другой порт хоста в Compose и добавьте `--public-port` (или `publicPort` в JSON), если сервер публично указан на нестандартном внешнем UDP-порту.',
         '**Серверы из меню Host:** сервер, запущенный из окна Host с `--stop-with-host`, вообще не читает `meitou.server.json`; файл используют только серверы, запущенные отдельно с `--server`.',
       ],
@@ -921,7 +1020,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Другие переменные окружения — `KENSHI_PATH`, `MEITOU_DATA_DIR`, `MEITOU_NO_GPU`, `MEITOU_LOG_CAP_MB` — настраивают пути, headless-режим и обрезку логов, а не секреты `meitou.server.json`.',
+      text: 'Другие переменные окружения — `KENSHI_PATH`, `MEITOU_DATA_DIR`, `MEITOU_NO_GPU`, `MEITOU_LOG_CAP_MB` — настраивают пути, headless-режим и обрезку логов, а не секреты `meitou.server.json`. Для `ticketWebhook` и `moderationWebhook` переменных `MEITOU_*` нет: используйте ключи JSON (или флаги `--ticket-webhook` / `--moderation-webhook`, но URL в командной строке видны в списке процессов; в логе их значения скрываются).',
     },
     {
       type: 'heading',
@@ -934,7 +1033,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Веб-админке нужны `adminPort` и `adminPassword` (или `MEITOU_ADMIN_PASSWORD`). Откройте `http://127.0.0.1:8080/` и войдите как `admin`: в ней семь вкладок — Overview, Economy, Map, Chat, Players, History и Server — с живой статистикой, Player GDP, картой и фильтрами имущества, модерацией чата, историей персонажей, скачиванием и загрузкой сохранений и веб-консолью с теми же командами, что у RCON. HTTP Basic передаёт пароль открытым текстом, поэтому оставьте привязку к loopback и используйте SSH-туннель:',
+      text: 'Веб-админке нужны `adminPort` и `adminPassword` (или `MEITOU_ADMIN_PASSWORD`). Откройте `http://127.0.0.1:8080/` и войдите как `admin`: в ней восемь вкладок — Overview, Economy, Map, Chat, Players, Tickets, History и Server — с живой статистикой, Player GDP, картой и фильтрами имущества, модерацией чата, тикетами админов, историей персонажей, скачиванием и загрузкой сохранений и веб-консолью с теми же командами, что у RCON. Игроки открывают приватные тикеты через **Esc → Admin help**, а админы смотрят их в игре через **Esc → Tickets** или во вкладке Tickets веб-админки. Успешные входы админа по F10 запоминаются между переподключениями и перезапусками (`multiplayer/player.key`); выходите через **F10 → Tools → Log out of admin**, а смена или удаление пароля админа с перезапуском отзывает все запомненные входы. Переключатель **Blue admin name in chat** включён по умолчанию и сохраняется независимо. Тикеты, баны, муты, предупреждения, принятие правил, кастомные каналы и отписки от Global лежат в `multiplayer/server.sqlite3`; старые `tickets.json`, `moderation.json` и `channels.json` импортируются при первом запуске. HTTP Basic передаёт пароль открытым текстом, поэтому оставьте привязку к loopback и используйте SSH-туннель:',
     },
     {
       type: 'code',
@@ -948,7 +1047,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Десять самых нужных RCON-команд с примером `mcrcon`:',
+      text: 'Полезные RCON-команды с примером `mcrcon`:',
     },
     {
       type: 'code',
@@ -970,11 +1069,12 @@ const content: GuideContent = {
         ['`mute <player|identity>`', 'Заглушить игрока в чате.'],
         ['`unstuck <player|identity> [character|--all] [--release]`', 'Переместить застрявших персонажей в ближайшее безопасное место.'],
         ['`economy [--days <1-30>] [--json]`', 'Показать экономику, распределение богатства и объёмы торговли.'],
+        ['`grantadmin <player|identity>` / `revokeadmin <player|identity>`', 'Выдать или отобрать запомненный доступ админа без пароля (хост и сам админ защищены).'],
       ],
     },
     {
       type: 'paragraph',
-      text: 'Кратко об остальных: **сервер, экономика и сохранения:** `help [command]`, `economy gdp [--days <1-30>] [--faction <name|id>] [--json]`, `saves [--json]`, `load [name]`, `import [name] [--reset-positions] [--no-buildings] [--no-research] [--no-dead-npcs] [--no-relations]`, `stop cancel`. **Модерация и чат:** `tell`/`whisper`, `channels`, `unban`, `bans`, `warn`, `warnings`, `unmute`. **Кланы, персонажи и инструменты мира:** `clans`, `givefaction`, `recoverowner`, `clan rename`, `clan kick`, `restartclan`, `coalitions`, `coalition`, `characters`, `npcs`, `heal`, `resuscitate`, `kill`, `ko`, `wake`, `give`, `recruit`, `spawn`, `money`, `research`, `cheat`, `relation`, `time`, `speed`, `weather-sim`, `damagemult`, `towns`, `buildings`, `property`, `reclaim`, `ruin`, `respawnvendor`, `build`, `dismantle`, `unbuild`.',
+      text: 'Кратко об остальных: **сервер, экономика и сохранения:** `help [command]`, `economy gdp [--days <1-30>] [--faction <name|id>] [--json]`, `saves [--json]`, `load [name]`, `import [name] [--reset-positions] [--no-buildings] [--no-research] [--no-dead-npcs] [--no-relations]`, `stop cancel`. **Модерация и чат:** `tell`/`whisper`, `channels`, `unban`, `bans`, `warn`, `warnings`, `unmute`. **Кланы, персонажи и инструменты мира:** `clans`, `givefaction`, `recoverowner`, `rebind`, `clan rename`, `clan add`, `clan kick`, `restartclan`, `coalitions`, `coalition`, `characters`, `npcs`, `heal`, `resuscitate`, `kill`, `ko`, `wake`, `give`, `recruit`, `spawn`, `money`, `research`, `cheat`, `relation`, `time`, `speed`, `weather-sim`, `damagemult`, `towns`, `buildings`, `property`, `reclaim`, `ruin`, `respawnvendor`, `build`, `dismantle`, `unbuild`.',
     },
     {
       type: 'heading',
@@ -983,7 +1083,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: '`spawnTowns` добавляет города к выбору при старте: `"Heft,Shark"` предлагает The Hub, Heft и Shark для стандартного старта Wanderer (названия или ID записей TOWN; отсутствующие, неоднозначные и дублирующиеся позиции пропускаются). Опустите ключ, чтобы оставить список сценария. `noOfflineBreakIns` по умолчанию включён и не даёт NPC ломать двери, ворота и стены или взламывать замки оффлайн-баз, но не блокирует игроков; `freezeOffline` блокирует и игроков, и NPC. `noOfflineRaids` отзывает враждебные рейды против оффлайн-кланов, а `noOfflineWar` запрещает объявления войны и неспровоцированные атаки на оффлайн-фракции игроков.',
+      text: '`spawnTowns` добавляет города к выбору при старте: `"Heft,Shark"` предлагает The Hub, Heft и Shark для стандартного старта Wanderer (названия или ID записей TOWN; отсутствующие, неоднозначные и дублирующиеся позиции пропускаются). Опустите ключ, чтобы оставить список сценария. `noOfflineBreakIns` по умолчанию включён и не даёт NPC ломать двери, ворота и стены или взламывать замки оффлайн-баз, но не блокирует игроков; `freezeOffline` приостанавливает персонажей оффлайн-фракций и останавливает стройку, станки, фермы и двери даже при других игроках рядом (принудительные приказы на замки учитывают заморозку; замороженные двери закрыты для чужих, но арендаторы и люди внутри могут выйти). `freezeOffline` — обычный JSON-флаг `true`/`false`, в отличие от `pauseWhenEmpty`, который лишь останавливает игровые часы без игроков, пока сервер продолжает слушать. `noOfflineRaids` теперь по умолчанию `true` и отзывает враждебные рейды против оффлайн-фракций; `noOfflineWar` запрещает объявления войны и неспровоцированные атаки на оффлайн-фракции игроков. Выставлять и снимать аренду может только руководство клана, а общая казна клана сохраняется, пока остаются оффлайн-участники. Содержание недвижимости и аванпостов списывается в полночь только с фракций с онлайн-участником, если не включён `offlineUpkeep`; `noOfflineRent` пропускает аренду дома и комнаты, пока арендатор оффлайн, `rentGraceHours` по умолчанию равен 24 игровым часам, а `realDayBilling` переводит все эти счета на реальные сутки UTC.',
     },
     {
       type: 'heading',
@@ -1008,7 +1108,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Первоисточник: официальная страница вики MeitouClient “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), сверенная с `docs/dedicated-server.md`, `docs/launch-options.md`, `ServerConfigFile.cs` и `GameOptions.cs` в теге `v0.53.0`.',
+      text: 'Первоисточник: официальная страница вики MeitouClient “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), сверенная с `docs/dedicated-server.md`, `docs/launch-options.md`, `ServerConfigFile.cs` и `GameOptions.cs` в теге `v0.59.2`.',
     },
   ],
 };

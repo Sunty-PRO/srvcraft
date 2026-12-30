@@ -22,7 +22,7 @@ export interface GuideMeta {
   isQuickstart?: boolean;
   status: GuideStatus;
   readTimeMin: number;
-  updatedAt: '2026-12-25' | '2026-12-28' | '2026-12-29';
+  updatedAt: '2026-12-25' | '2026-12-28' | '2026-12-29' | '2026-12-30';
   title: LocalizedText;
   summary: LocalizedText;
   tag: LocalizedText;
@@ -2557,7 +2557,7 @@ export const GUIDES: GuideMeta[] = [
     isQuickstart: true,
     status: 'published',
     readTimeMin: 10,
-    updatedAt: '2026-12-29',
+    updatedAt: '2026-12-30',
     title: {
       en: 'Kenshi Multiplayer Quick Start for Beginners: Ready Files for Windows, Docker & Linux',
       ru: 'Быстрый старт сервера Kenshi для новичков: готовые файлы для Windows, Docker и Linux',
@@ -2630,14 +2630,14 @@ export const GUIDES: GuideMeta[] = [
     stage: 1,
     status: 'published',
     readTimeMin: 11,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-30',
     title: {
       en: 'How to Host a Kenshi Multiplayer Dedicated Server with MeitouClient on Linux & Windows',
       ru: 'Как запустить выделенный сервер Kenshi на MeitouClient на Linux и Windows',
     },
     summary: {
-      en: 'Set up a Kenshi server with MeitouClient 0.53.0 on Docker, Windows or Linux: copy Kenshi, open UDP 27015, configure meitou.server.json and update safely.',
-      ru: 'Запустите сервер Kenshi на MeitouClient 0.53.0 в Docker, Windows или Linux: откройте UDP 27015, настройте meitou.server.json и обновляйте без потери сохранений.',
+      en: 'Set up a Kenshi server with MeitouClient 0.59.2 on Docker, Windows or Linux: copy Kenshi, open UDP 27015, configure meitou.server.json and update safely.',
+      ru: 'Запустите сервер Kenshi на MeitouClient 0.59.2 в Docker, Windows или Linux: откройте UDP 27015, настройте meitou.server.json и обновляйте без потери сохранений.',
     },
     tag: { en: 'Launch', ru: 'Запуск' },
     keywords: [
@@ -2707,14 +2707,14 @@ export const GUIDES: GuideMeta[] = [
     stage: 2,
     status: 'published',
     readTimeMin: 12,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-30',
     title: {
       en: 'Kenshi meitou.server.json Settings Explained: Ports, RCON & Admin',
       ru: 'Настройка meitou.server.json для сервера Kenshi: порты, RCON и админка',
     },
     summary: {
-      en: 'Configure meitou.server.json for Kenshi 0.53.0: network, world and Clans/Co-op keys, switch types, secrets, RCON commands and the web admin dashboard.',
-      ru: 'Настройте meitou.server.json для Kenshi 0.53.0: сеть, мир и лимиты Clans/Co-op, типы переключателей, секреты, RCON-команды и веб-админку.',
+      en: 'Configure meitou.server.json for Kenshi 0.59.2: network, world and Clans/Co-op keys, switch types, secrets, RCON commands and the web admin dashboard.',
+      ru: 'Настройте meitou.server.json для Kenshi 0.59.2: сеть, мир и лимиты Clans/Co-op, типы переключателей, секреты, RCON-команды и веб-админку.',
     },
     tag: { en: 'Config', ru: 'Конфиг' },
     keywords: [
@@ -2782,7 +2782,7 @@ export const GUIDES: GuideMeta[] = [
     stage: 3,
     status: 'published',
     readTimeMin: 12,
-    updatedAt: UPDATED_AT,
+    updatedAt: '2026-12-30',
     title: {
       en: 'Kenshi Dedicated Server RAM, CPU & Mod Sync Guide',
       ru: 'RAM, CPU и синхронизация модов для выделенного сервера Kenshi',
