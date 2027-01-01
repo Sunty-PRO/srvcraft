@@ -123,7 +123,7 @@ const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'Kenshi multiplayer servers live and die by how much of the world is simulated at once: MeitouClient runs factions, AI, pathing and economy for every loaded zone. Fast CPU cores, enough RAM, local NVMe saves and identical mods on every client keep the server stable. This guide is verified against `v0.59.2` and covers host sizing, performance flags, mods, server-only plugins and safe backups.',
+      text: 'Kenshi multiplayer servers live and die by how much of the world is simulated at once: MeitouClient runs factions, AI, pathing and economy for every loaded zone. Fast CPU cores, enough RAM, local NVMe saves and identical mods on every client keep the server stable. This guide is verified against `v0.61.0` (multiplayer protocol `166`; server and client versions must match) and covers host sizing, performance flags, mods, server-only plugins and safe backups.',
     },
     {
       type: 'heading',
@@ -172,7 +172,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'All of these options can be passed on the command line or written as camelCase keys in `meitou.server.json` (`joinRate`, `maxQueue`, `slowshift`, `sendRate`, `adaptiveSendRate`, `simThreads`, `pinCores`, `hugePages`, `navPrebake`, `navPrebakeRadius`, `navZoneBudget`, `navBackgroundRebuild`, `ragdollProxy`, `animationProxy`). Defaults below are for dedicated servers in `v0.59.2`.',
+      text: 'All of these options can be passed on the command line or written as camelCase keys in `meitou.server.json` (`joinRate`, `maxQueue`, `slowshift`, `sendRate`, `adaptiveSendRate`, `simThreads`, `pinCores`, `hugePages`, `navPrebake`, `navPrebakeRadius`, `navZoneBudget`, `navBackgroundRebuild`, `ragdollProxy`, `animationProxy`). Defaults below are for dedicated servers in `v0.61.0`.',
     },
     {
       type: 'table',
@@ -358,13 +358,13 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Primary source: the official MeitouClient wiki page “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), cross-checked with `docs/simulation.md`, `docs/replication.md`, `docs/launch-options.md` and `docs/dedicated-server.md` in the `v0.59.2` tag.',
+      text: 'Primary source: the official MeitouClient wiki page “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), cross-checked with `docs/simulation.md`, `docs/replication.md`, `docs/launch-options.md` and `docs/dedicated-server.md` in the `v0.61.0` tag.',
     },
   ],
   ru: [
     {
       type: 'paragraph',
-      text: 'Стабильность мультиплеерного сервера Kenshi зависит от того, какая часть мира симулируется одновременно: MeitouClient считает фракции, ИИ, пути и экономику для каждой загруженной зоны. Сервер держат стабильными быстрые ядра CPU, достаточный объём RAM, локальный NVMe для сохранений и одинаковые моды у всех клиентов. Гайд проверен на `v0.59.2` и покрывает расчёт хоста, флаги производительности, моды, серверные плагины и безопасные бэкапы.',
+      text: 'Стабильность мультиплеерного сервера Kenshi зависит от того, какая часть мира симулируется одновременно: MeitouClient считает фракции, ИИ, пути и экономику для каждой загруженной зоны. Сервер держат стабильными быстрые ядра CPU, достаточный объём RAM, локальный NVMe для сохранений и одинаковые моды у всех клиентов. Гайд проверен на `v0.61.0` (сетевой протокол `166`, версии клиентов и сервера должны совпадать) и покрывает расчёт хоста, флаги производительности, моды, серверные плагины и безопасные бэкапы.',
     },
     {
       type: 'heading',
@@ -413,7 +413,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Все эти опции можно передать в командной строке или записать camelCase-ключами в `meitou.server.json` (`joinRate`, `maxQueue`, `slowshift`, `sendRate`, `adaptiveSendRate`, `simThreads`, `pinCores`, `hugePages`, `navPrebake`, `navPrebakeRadius`, `navZoneBudget`, `navBackgroundRebuild`, `ragdollProxy`, `animationProxy`). Значения по умолчанию ниже — для выделенных серверов в `v0.59.2`.',
+      text: 'Все эти опции можно передать в командной строке или записать camelCase-ключами в `meitou.server.json` (`joinRate`, `maxQueue`, `slowshift`, `sendRate`, `adaptiveSendRate`, `simThreads`, `pinCores`, `hugePages`, `navPrebake`, `navPrebakeRadius`, `navZoneBudget`, `navBackgroundRebuild`, `ragdollProxy`, `animationProxy`). Значения по умолчанию ниже — для выделенных серверов в `v0.61.0`.',
     },
     {
       type: 'table',
@@ -599,7 +599,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Первоисточник: официальная страница вики MeitouClient “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), сверенная с `docs/simulation.md`, `docs/replication.md`, `docs/launch-options.md` и `docs/dedicated-server.md` в теге `v0.59.2`.',
+      text: 'Первоисточник: официальная страница вики MeitouClient “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), сверенная с `docs/simulation.md`, `docs/replication.md`, `docs/launch-options.md` и `docs/dedicated-server.md` в теге `v0.61.0`.',
     },
   ],
 };

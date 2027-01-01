@@ -307,7 +307,7 @@
         "badge": "Startup Generator",
         "title": "Start Script & Docker Generator",
         "output": "docker-compose.yml / start.bat / .sh",
-        "description": "Generate a Docker Compose stack with ghcr.io/vlcekm/meitou-server:0.59.2 or Windows and Linux launchers with ports, restart mode and memory limits."
+        "description": "Generate a Docker Compose stack with ghcr.io/vlcekm/meitou-server:0.61.0 or Windows and Linux launchers with ports, restart mode and memory limits."
       },
       "ramCalculator": {
         "badge": "RAM / CPU",
@@ -4511,10 +4511,32 @@
         "label": "Pause when empty",
         "hint": "Stop the world clock while no player is connected and resume when someone joins (--pause-when-empty). In JSON use strictly true or false, not on/off; this is different from freezeOffline, which suspends offline factions while the server keeps running."
       },
+      "releaseNormalSeconds": {
+        "label": "Release 1x speed vote timeout (seconds)",
+        "description": "releaseNormalSeconds / --release-normal-seconds (1–3600, default 30). Unpaused seconds out of combat before a non-forced 1x speed vote is withdrawn; takes effect only with releaseNormalSpeed set to \"on\" in meitou.server.json and requires --listen. Omitted at default 30."
+      },
+      "hideSpeedVoters": {
+        "label": "Hide speed voters from players (Clans)",
+        "hint": "hideSpeedVoters / --hide-speed-voters: in Clans only admins see who votes for which speed; others see only the counts and their own vote. Requires --listen (startup argument error without it). Off by default."
+      },
       "motd": {
         "label": "Message of the day",
         "placeholder": "Welcome to SrvCraft Kenshi!",
         "description": "Text shown to players when they join (--motd). Join rules live in <MEITOU_DATA_DIR>/multiplayer/rules.txt and players can list them in chat with /rules."
+      },
+      "discordUrl": {
+        "label": "Discord invite button in MOTD (optional)",
+        "placeholder": "https://discord.gg/your-invite",
+        "description": "discordUrl / --discord-url: adds a Discord invite button to the join MOTD window (protocol 165+). Strictly https://discord.gg/... or https://discord.com/invite/... (also discordapp.com/www hosts), HTTPS only, no port or credentials, up to 256 chars, non-empty invite path. Invalid or empty values are omitted."
+      },
+      "kofiUrl": {
+        "label": "Ko-fi button in MOTD (optional)",
+        "placeholder": "https://ko-fi.com/your-page",
+        "description": "kofiUrl / --kofi-url: adds a Ko-fi link button to the join MOTD window. Strictly https://ko-fi.com/... (or www.ko-fi.com), HTTPS only, no port or credentials, up to 256 chars, non-empty page path. Invalid or empty values are omitted."
+      },
+      "localPatrols": {
+        "label": "Local wild patrols",
+        "hint": "localPatrols / --local-patrols on|off: wild squads favour patrol destinations within two sectors of their spawn (traders and raids unchanged). On by default in both Clans and Co-op; written as a JSON boolean."
       },
       "spawnTowns": {
         "label": "Extra spawn towns",
@@ -4638,7 +4660,7 @@
       "ticketWebhook": {
         "label": "Ticket Discord webhook",
         "placeholder": "https://discord.com/api/webhooks/...",
-        "description": "Optional staff-only Discord incoming webhook for new admin tickets (ticketWebhook / --ticket-webhook). Sends an embed with the ticket number, player name, sanitized request and reply instructions. No MEITOU_* env override; prefer the JSON file so the secret URL stays out of process arguments."
+        "description": "Optional staff-only Discord incoming webhook for admin tickets (ticketWebhook / --ticket-webhook). Sends an embed for a new ticket and PATCHes that same message green on resolve with the admin name and reply (?wait=true is added automatically). No MEITOU_* env override; prefer the JSON file."
       },
       "moderationWebhook": {
         "label": "Moderation webhook or outbox",
@@ -4693,10 +4715,10 @@
   "kenshiStartGenerator": {
     "meta": {
       "title": "Kenshi Start Script & Docker Compose Generator (MeitouClient) — SrvCraft",
-      "description": "Generate a docker-compose.yml with ghcr.io/vlcekm/meitou-server:0.59.2 or Windows .bat and Linux .sh launch scripts for a Kenshi MeitouClient server."
+      "description": "Generate a docker-compose.yml with ghcr.io/vlcekm/meitou-server:0.61.0 or Windows .bat and Linux .sh launch scripts for a Kenshi MeitouClient server."
     },
     "title": "Kenshi Start Script & Docker Generator",
-    "description": "Generate the launch wrapper for a MeitouClient dedicated server: docker-compose.yml pinned to ghcr.io/vlcekm/meitou-server:0.59.2 or Windows .bat and Linux .sh scripts. Server name, slots, rules, passwords, ports and binds live in meitou.server.json.",
+    "description": "Generate the launch wrapper for a MeitouClient dedicated server: docker-compose.yml pinned to ghcr.io/vlcekm/meitou-server:0.61.0 or Windows .bat and Linux .sh scripts. Server name, slots, rules, passwords, ports and binds live in meitou.server.json.",
     "configNotice": {
       "prefix": "Server name, player mode (coop/clans), player limit, public listing, world rules, passwords and RCON/admin ports and binds are configured in",
       "linkLabel": "meitou.server.json",
@@ -4727,17 +4749,17 @@
     "fields": {
       "dockerTag": {
         "label": "Docker image tag",
-        "hint": "Pin 0.59.2 (recommended) so the server protocol matches your clients. latest moves with each full release (not nightlies); nightly moves with nightly prereleases; both can change the multiplayer protocol without warning.",
+        "hint": "Pin 0.61.0 (recommended) so the server protocol matches your clients. latest moves with each full release (not nightlies); nightly moves with nightly prereleases; both can change the multiplayer protocol without warning.",
         "options": {
-          "0.59.2": "0.59.2 — pinned (recommended)",
+          "0.61.0": "0.61.0 — pinned (recommended)",
           "latest": "latest — newest full release",
           "nightly": "nightly — newest nightly prerelease"
         },
-        "warning": "Warning: latest and nightly can change the multiplayer protocol at any time. Update every client to the same release or pin 0.59.2 to avoid protocol mismatch on join."
+        "warning": "Warning: latest and nightly can change the multiplayer protocol at any time. Update every client to the same release or pin 0.61.0 to avoid protocol mismatch on join."
       },
       "pullAlways": {
         "label": "Pull image on every start (pull_policy: always)",
-        "hint": "Adds pull_policy: always to docker-compose.yml so docker compose up always pulls the image. Off by default with the fixed 0.59.2 tag to keep server and clients in sync."
+        "hint": "Adds pull_policy: always to docker-compose.yml so docker compose up always pulls the image. Off by default with the fixed 0.61.0 tag to keep server and clients in sync."
       },
       "dockerTransport": {
         "label": "Protocol from meitou.server.json",
@@ -4860,7 +4882,7 @@
     "faq": [
       {
         "q": "How do I run the Kenshi Docker server?",
-        "a": "Save docker-compose.yml, create ./kenshi with your own Kenshi install (mounted read-only on /kenshi) and ./data for saves, logs and meitou.server.json (run sudo chown -R 1000:1000 ./data because the container runs as ubuntu). The generator pins ghcr.io/vlcekm/meitou-server:0.59.2 by default so server and clients match; run docker compose up -d and watch docker compose logs -f kenshi. entrypoint.sh already starts the server with --server --no-gpu --listen 27015 and adds --continue when /data/save has a save, otherwise --new-game; logs also live in /data/logs/."
+        "a": "Save docker-compose.yml, create ./kenshi with your own Kenshi install (mounted read-only on /kenshi) and ./data for saves, logs and meitou.server.json (run sudo chown -R 1000:1000 ./data because the container runs as ubuntu). The generator pins ghcr.io/vlcekm/meitou-server:0.61.0 by default so server and clients match; run docker compose up -d and watch docker compose logs -f kenshi. entrypoint.sh already starts the server with --server --no-gpu --listen 27015 and adds --continue when /data/save has a save, otherwise --new-game; logs also live in /data/logs/."
       },
       {
         "q": "Which ports must be open for Kenshi?",
@@ -4872,7 +4894,7 @@
       },
       {
         "q": "How do clients connect and stay in sync?",
-        "a": "Run the matching MeitouClient release on the client and server: multiplayer protocol updates often require both to update, so pin the server image to :0.59.2 until clients are updated. Both sides must load the same mods from data/mods.cfg; server-only plugins are not checked against clients, and code-mod data comparison ignores display names and translated texts so players using different game languages can join. On Windows the script sets KENSHI_PATH to the default Steam path when unset and stores data in ./data."
+        "a": "Run the matching MeitouClient release on the client and server: multiplayer protocol updates often require both to update, so pin the server image to :0.61.0 until clients are updated. Both sides must load the same mods from data/mods.cfg; server-only plugins are not checked against clients, and code-mod data comparison ignores display names and translated texts so players using different game languages can join. On Windows the script sets KENSHI_PATH to the default Steam path when unset and stores data in ./data."
       },
       {
         "q": "Which script restart mode should I choose?",

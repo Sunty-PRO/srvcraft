@@ -41,7 +41,7 @@ const dockerAdminCode = [
   '  -p 27015:27015/udp -p 127.0.0.1:8080:8080/tcp \\',
   '  -v /srv/kenshi:/kenshi:ro -v meitou-data:/data \\',
   '  -e MEITOU_ADMIN_PASSWORD="use-a-long-random-secret" \\',
-  '  ghcr.io/vlcekm/meitou-server:0.59.2 \\',
+  '  ghcr.io/vlcekm/meitou-server:0.61.0 \\',
   '  --admin-port 8080 --admin-bind 0.0.0.0',
 ].join('\n');
 
@@ -54,7 +54,7 @@ const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'A dedicated MeitouClient server reads its options from `meitou.server.json`. Keys are camelCase versions of server launch options (`--no-offline-break-ins` becomes `noOfflineBreakIns`), and unknown keys, wrong types or invalid JSON stop startup with exit code 2. Put the file in `MEITOU_DATA_DIR`, the working directory or next to the executable.',
+      text: 'A dedicated MeitouClient server reads its options from `meitou.server.json`. Keys are camelCase versions of server launch options (`--no-offline-break-ins` becomes `noOfflineBreakIns`), and unknown keys, wrong types or invalid JSON stop startup with exit code 2. Put the file in `MEITOU_DATA_DIR`, the working directory or next to the executable. Verified on MeitouClient `v0.61.0` (multiplayer protocol `166`); the server and every client must run matching MeitouClient releases.',
     },
     {
       type: 'heading',
@@ -130,9 +130,29 @@ const content: GuideContent = {
           'Plain JSON boolean `true`/`false` (not `on`/`off`): stops the world clock while no remote player is connected and resumes on join; the server keeps listening. Different from `freezeOffline`.',
         ],
         [
+          '`releaseNormalSeconds`',
+          '`30`',
+          "Number (`1`–`3600`, `--release-normal-seconds`): unpaused seconds out of combat before a non-forced 1x speed vote is withdrawn. Takes effect only when `releaseNormalSpeed` is set to `\"on\"` and requires `--listen` (argument error without `--listen`).",
+        ],
+        [
+          '`hideSpeedVoters`',
+          '`false`',
+          'Plain JSON boolean (`--hide-speed-voters`), Clans only: only admins see who votes for which speed; others see the vote counts and their own vote. Requires `--listen`, otherwise startup fails with an argument error.',
+        ],
+        [
           '`motd`',
           '—',
           'Message shown to players when they join.',
+        ],
+        [
+          '`discordUrl`',
+          'empty (off)',
+          'Discord invite button in the MOTD window (`--discord-url`, protocol `165`). Strictly `https://discord.gg/...` or `https://discord.com/invite/...` (also `discordapp.com` and `www.` hosts), HTTPS on the default port, no credentials, at most 256 characters, non-empty invite path. Invalid values stop startup.',
+        ],
+        [
+          '`kofiUrl`',
+          'empty (off)',
+          'Ko-fi page button in the MOTD window (`--kofi-url`). Strictly `https://ko-fi.com/...` (or `www.ko-fi.com`), HTTPS on the default port, no credentials, at most 256 characters, non-empty page path. Invalid values stop startup.',
         ],
       ],
     },
@@ -192,6 +212,11 @@ const content: GuideContent = {
           '`localRaidSpawns`',
           'on in Clans, off in Co-op',
           'Spawns hostile raids outside player outposts after the countdown.',
+        ],
+        [
+          '`localPatrols`',
+          '`true` (on)',
+          'On/off value (`true`/`false` or `"on"`/`"off"`, `--local-patrols on|off`), on by default in both Clans and Co-op: wild squads favour patrol destinations within two sectors of their spawn. Set `false` to restore original destination rules (trader routes and raids unchanged).',
         ],
         [
           '`raidScaling`',
@@ -330,7 +355,7 @@ const content: GuideContent = {
         [
           '`ticketWebhook`',
           'off',
-          'Discord incoming webhook URL (`https://discord.com/api/webhooks/...`) for staff-only new-ticket embeds with ticket number, player name, sanitized request, server name, timestamp and reply instructions. No `MEITOU_*` variable; keep it in the JSON file.',
+          'Discord incoming webhook URL (`https://discord.com/api/webhooks/...`) for staff-only ticket embeds with ticket number, player name, sanitized request, server name, timestamp and reply instructions. Resolving a ticket in game or in web admin PATCHes the original Discord message green with the answering admin name and reply (`?wait=true` is appended automatically; message IDs persist in `server.sqlite3`). Mentions are disabled. No `MEITOU_*` variable; keep it in the JSON file.',
         ],
         [
           '`moderationWebhook`',
@@ -399,12 +424,12 @@ const content: GuideContent = {
       rows: [
         [
           'Plain switches',
-          '`public`, `pauseWhenEmpty`, `freezeOffline`, `noOfflineWar`, `offlineUpkeep`, `noOfflineRent`, `realDayBilling`, `combatData`, `mutualWar`, `playerQuicksaves`, `noVoice`',
+          '`public`, `pauseWhenEmpty`, `freezeOffline`, `noOfflineWar`, `offlineUpkeep`, `noOfflineRent`, `realDayBilling`, `combatData`, `mutualWar`, `playerQuicksaves`, `noVoice`, `hideSpeedVoters`',
           'Strictly `true` or `false`; `"on"`/`"off"` is rejected.',
         ],
         [
           'Switches with on/off alias',
-          '`adminPauseKey`, `slowshift` (also `"always"`), `adaptiveSendRate`, `noOfflineRaids`, `noOfflineBreakIns`, `localRaidSpawns`, `adaptivePatrolSpawns`, `freeOrphanedSlaves`, `npcDoorRepair`, `removeEmptyOutposts`, `navBackgroundRebuild`, `clanProgression`, `hubRestoration`, `adminHubTier`, `chatTitles`',
+          '`adminPauseKey`, `slowshift` (also `"always"`), `adaptiveSendRate`, `noOfflineRaids`, `noOfflineBreakIns`, `localRaidSpawns`, `localPatrols`, `adaptivePatrolSpawns`, `freeOrphanedSlaves`, `npcDoorRepair`, `removeEmptyOutposts`, `navBackgroundRebuild`, `clanProgression`, `hubRestoration`, `adminHubTier`, `chatTitles`',
           '`true`/`false` or `"on"`/`"off"`.',
         ],
         [
@@ -503,7 +528,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'The web dashboard needs `adminPort` plus `adminPassword` (or `MEITOU_ADMIN_PASSWORD`). Open `http://127.0.0.1:8080/` and sign in as `admin`: it has eight tabs — Overview, Economy, Map, Chat, Players, Tickets, History and Server — with live statistics, player GDP, map and property filters, chat moderation, admin tickets, character history, save download/upload and a web console that runs the same commands as RCON. Players open private tickets with **Esc → Admin help** and admins browse them in game with **Esc → Tickets** or in the web Tickets tab. Successful F10 admin logins are remembered across reconnects and restarts (`multiplayer/player.key`); log out with **F10 → Tools → Log out of admin**, and note that changing or removing the admin password and restarting revokes all remembered logins. The **Blue admin name in chat** toggle defaults on and persists independently. Tickets, bans, mutes, warnings, rule acceptances, custom channels and Global opt-outs live in `multiplayer/server.sqlite3`; legacy `tickets.json`, `moderation.json` and `channels.json` are imported on first start. HTTP Basic sends credentials in clear text, so keep the loopback bind and use an SSH tunnel:',
+      text: 'The web dashboard needs `adminPort` plus `adminPassword` (or `MEITOU_ADMIN_PASSWORD`). Open `http://127.0.0.1:8080/` and sign in as `admin`: it has eight base tabs — Overview, Economy, Map, Chat, Players, Tickets, History and Server — plus a ninth **Hub** tab (`GET /api/hub`) when `clanProgression` and `hubRestoration` are enabled, with live statistics, player GDP, map and property filters, chat moderation, admin tickets, character history, save download/upload and a web console that runs the same commands as RCON. Players open private tickets with **Esc → Admin help** and admins browse them in game with **Esc → Tickets** or in the web Tickets tab. Successful F10 admin logins are remembered across reconnects and restarts (`multiplayer/player.key`); log out with **F10 → Tools → Log out of admin**, and note that changing or removing the admin password and restarting revokes all remembered logins. The **Blue admin name in chat** toggle defaults on and persists independently. Tickets, bans, mutes, warnings, rule acceptances, custom channels and Global opt-outs live in `multiplayer/server.sqlite3`; legacy `tickets.json`, `moderation.json` and `channels.json` are imported on first start. HTTP Basic sends credentials in clear text, so keep the loopback bind and use an SSH tunnel:',
     },
     {
       type: 'code',
@@ -536,7 +561,7 @@ const content: GuideContent = {
         ['`stop --in 5`', 'Announce a 5-minute countdown, save as `shutdown` and exit cleanly.'],
         ['`kick <player|identity>`', 'Remove a connected player.'],
         ['`ban <player|identity> <minutes|0> [reason]`', 'Ban a player by identity and IP (`0` = permanent).'],
-        ['`mute <player|identity>`', 'Mute a player in chat.'],
+        ['`mute <player|identity> [duration|0]`', 'Mute in text and proximity voice chat (minutes or `Nm`/`Nh`/`Nd`; `0` or omitted = permanent).'],
         ['`unstuck <player|identity> [character|--all] [--release]`', 'Move stuck characters to the nearest safe spot.'],
         ['`economy [--days <1-30>] [--json]`', 'Show economy statistics, wealth and trade volumes.'],
         ['`grantadmin <player|identity>` / `revokeadmin <player|identity>`', 'Grant or remove remembered admin access without the password (the host and asking admin are protected).'],
@@ -578,13 +603,13 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Primary source: the official MeitouClient wiki page “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), verified against `docs/dedicated-server.md`, `docs/launch-options.md`, `ServerConfigFile.cs` and `GameOptions.cs` in the `v0.59.2` tag.',
+      text: 'Primary source: the official MeitouClient wiki page “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), verified against `docs/dedicated-server.md`, `docs/launch-options.md`, `ServerConfigFile.cs` and `GameOptions.cs` in the `v0.61.0` tag.',
     },
   ],
   ru: [
     {
       type: 'paragraph',
-      text: 'Выделенный сервер MeitouClient читает параметры из `meitou.server.json`. Ключи совпадают с опциями запуска в camelCase (флаг `--no-offline-break-ins` превращается в `noOfflineBreakIns`), а неизвестный ключ, неверный тип значения или невалидный JSON останавливают запуск с кодом 2. Положите файл в `MEITOU_DATA_DIR`, рабочую папку или рядом с исполняемым файлом.',
+      text: 'Выделенный сервер MeitouClient читает параметры из `meitou.server.json`. Ключи совпадают с опциями запуска в camelCase (флаг `--no-offline-break-ins` превращается в `noOfflineBreakIns`), а неизвестный ключ, неверный тип значения или невалидный JSON останавливают запуск с кодом 2. Положите файл в `MEITOU_DATA_DIR`, рабочую папку или рядом с исполняемым файлом. Гайд проверен на MeitouClient `v0.61.0` (протокол `166`); сервер и все клиенты должны работать на совпадающих версиях MeitouClient.',
     },
     {
       type: 'heading',
@@ -660,9 +685,29 @@ const content: GuideContent = {
           'Обычный JSON-булевой флаг `true`/`false` (не `on`/`off`): останавливает игровые часы, пока нет удалённых игроков, и возобновляет при входе; сервер продолжает слушать порт. Это не `freezeOffline`.',
         ],
         [
+          '`releaseNormalSeconds`',
+          '`30`',
+          'Число (`1`–`3600`, `--release-normal-seconds`): секунды без паузы вне боя до отзыва непринудительного 1x-голоса за скорость. Действует только при `releaseNormalSpeed` равном `"on"` и требует `--listen` (без него ошибка аргументов).',
+        ],
+        [
+          '`hideSpeedVoters`',
+          '`false`',
+          'Обычный JSON-булевой флаг (`--hide-speed-voters`), только Clans: лишь админы видят, кто за какую скорость голосует; остальные видят число голосов и свой голос. Требует `--listen`, иначе ошибка аргументов при запуске.',
+        ],
+        [
           '`motd`',
           '—',
           'Сообщение, которое видят игроки при входе.',
+        ],
+        [
+          '`discordUrl`',
+          'пусто (выкл.)',
+          'Кнопка Discord-инвайта в окне MOTD (`--discord-url`, протокол `165`). Строго `https://discord.gg/...` или `https://discord.com/invite/...` (также хосты `discordapp.com` и `www.`), только HTTPS на стандартном порту, без логина/пароля, до 256 символов, непустой путь инвайта. Неверный URL останавливает запуск.',
+        ],
+        [
+          '`kofiUrl`',
+          'пусто (выкл.)',
+          'Кнопка Ko-fi в окне MOTD (`--kofi-url`). Строго `https://ko-fi.com/...` (или `www.ko-fi.com`), только HTTPS на стандартном порту, без логина/пароля, до 256 символов, непустой путь страницы. Неверный URL останавливает запуск.',
         ],
       ],
     },
@@ -722,6 +767,11 @@ const content: GuideContent = {
           '`localRaidSpawns`',
           'вкл. в Clans, выкл. в Co-op',
           'Спавнит враждебные рейды вне аванпостов игроков после обратного отсчёта.',
+        ],
+        [
+          '`localPatrols`',
+          '`true` (вкл.)',
+          'Значение on/off (`true`/`false` или `"on"`/`"off"`, `--local-patrols on|off`), по умолчанию включено и в Clans, и в Co-op: дикие отряды предпочитают цели патрулирования в пределах двух секторов от спавна. Поставьте `false` для прежних правил (маршруты торговцев и рейды не меняются).',
         ],
         [
           '`raidScaling`',
@@ -860,7 +910,7 @@ const content: GuideContent = {
         [
           '`ticketWebhook`',
           'выкл.',
-          'Входящий Discord-вебхук (`https://discord.com/api/webhooks/...`) для закрытых уведомлений о новых тикетах: номер, имя игрока, очищенный текст, имя сервера, время и инструкция по ответу. Переменной `MEITOU_*` нет; храните в JSON.',
+          'Входящий Discord-вебхук (`https://discord.com/api/webhooks/...`) для закрытых уведомлений о тикетах: номер, имя игрока, очищенный текст, имя сервера, время и инструкция по ответу. Закрытие тикета в игре или веб-админке редактирует (PATCH) исходное сообщение в зелёный цвет с именем ответившего админа и текстом ответа (`?wait=true` добавляется автоматически, ID сообщений хранятся в `server.sqlite3`). Упоминания отключены. Переменной `MEITOU_*` нет; храните в JSON.',
         ],
         [
           '`moderationWebhook`',
@@ -929,12 +979,12 @@ const content: GuideContent = {
       rows: [
         [
           'Обычные переключатели',
-          '`public`, `pauseWhenEmpty`, `freezeOffline`, `noOfflineWar`, `offlineUpkeep`, `noOfflineRent`, `realDayBilling`, `combatData`, `mutualWar`, `playerQuicksaves`, `noVoice`',
+          '`public`, `pauseWhenEmpty`, `freezeOffline`, `noOfflineWar`, `offlineUpkeep`, `noOfflineRent`, `realDayBilling`, `combatData`, `mutualWar`, `playerQuicksaves`, `noVoice`, `hideSpeedVoters`',
           'Строго `true` или `false`; `"on"`/`"off"` отклоняется.',
         ],
         [
           'Переключатели с `on`/`off`',
-          '`adminPauseKey`, `slowshift` (ещё `"always"`), `adaptiveSendRate`, `noOfflineRaids`, `noOfflineBreakIns`, `localRaidSpawns`, `adaptivePatrolSpawns`, `freeOrphanedSlaves`, `npcDoorRepair`, `removeEmptyOutposts`, `navBackgroundRebuild`, `clanProgression`, `hubRestoration`, `adminHubTier`, `chatTitles`',
+          '`adminPauseKey`, `slowshift` (ещё `"always"`), `adaptiveSendRate`, `noOfflineRaids`, `noOfflineBreakIns`, `localRaidSpawns`, `localPatrols`, `adaptivePatrolSpawns`, `freeOrphanedSlaves`, `npcDoorRepair`, `removeEmptyOutposts`, `navBackgroundRebuild`, `clanProgression`, `hubRestoration`, `adminHubTier`, `chatTitles`',
           '`true`/`false` или `"on"`/`"off"`.',
         ],
         [
@@ -1033,7 +1083,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Веб-админке нужны `adminPort` и `adminPassword` (или `MEITOU_ADMIN_PASSWORD`). Откройте `http://127.0.0.1:8080/` и войдите как `admin`: в ней восемь вкладок — Overview, Economy, Map, Chat, Players, Tickets, History и Server — с живой статистикой, Player GDP, картой и фильтрами имущества, модерацией чата, тикетами админов, историей персонажей, скачиванием и загрузкой сохранений и веб-консолью с теми же командами, что у RCON. Игроки открывают приватные тикеты через **Esc → Admin help**, а админы смотрят их в игре через **Esc → Tickets** или во вкладке Tickets веб-админки. Успешные входы админа по F10 запоминаются между переподключениями и перезапусками (`multiplayer/player.key`); выходите через **F10 → Tools → Log out of admin**, а смена или удаление пароля админа с перезапуском отзывает все запомненные входы. Переключатель **Blue admin name in chat** включён по умолчанию и сохраняется независимо. Тикеты, баны, муты, предупреждения, принятие правил, кастомные каналы и отписки от Global лежат в `multiplayer/server.sqlite3`; старые `tickets.json`, `moderation.json` и `channels.json` импортируются при первом запуске. HTTP Basic передаёт пароль открытым текстом, поэтому оставьте привязку к loopback и используйте SSH-туннель:',
+      text: 'Веб-админке нужны `adminPort` и `adminPassword` (или `MEITOU_ADMIN_PASSWORD`). Откройте `http://127.0.0.1:8080/` и войдите как `admin`: в ней восемь базовых вкладок — Overview, Economy, Map, Chat, Players, Tickets, History и Server — плюс девятая вкладка **Hub** (`GET /api/hub`) при включённых `clanProgression` и `hubRestoration`, с живой статистикой, Player GDP, картой и фильтрами имущества, модерацией чата, тикетами админов, историей персонажей, скачиванием и загрузкой сохранений и веб-консолью с теми же командами, что у RCON. Игроки открывают приватные тикеты через **Esc → Admin help**, а админы смотрят их в игре через **Esc → Tickets** или во вкладке Tickets веб-админки. Успешные входы админа по F10 запоминаются между переподключениями и перезапусками (`multiplayer/player.key`); выходите через **F10 → Tools → Log out of admin**, а смена или удаление пароля админа с перезапуском отзывает все запомненные входы. Переключатель **Blue admin name in chat** включён по умолчанию и сохраняется независимо. Тикеты, баны, муты, предупреждения, принятие правил, кастомные каналы и отписки от Global лежат в `multiplayer/server.sqlite3`; старые `tickets.json`, `moderation.json` и `channels.json` импортируются при первом запуске. HTTP Basic передаёт пароль открытым текстом, поэтому оставьте привязку к loopback и используйте SSH-туннель:',
     },
     {
       type: 'code',
@@ -1066,7 +1116,7 @@ const content: GuideContent = {
         ['`stop --in 5`', 'Объявить обратный отсчёт на 5 минут, сохранить мир как `shutdown` и выйти.'],
         ['`kick <player|identity>`', 'Отключить игрока от сервера.'],
         ['`ban <player|identity> <minutes|0> [reason]`', 'Забанить игрока по identity и IP (`0` = навсегда).'],
-        ['`mute <player|identity>`', 'Заглушить игрока в чате.'],
+        ['`mute <player|identity> [duration|0]`', 'Мут в текстовом и голосовом чате рядом (минуты или `Nm`/`Nh`/`Nd`; `0` или пусто = навсегда).'],
         ['`unstuck <player|identity> [character|--all] [--release]`', 'Переместить застрявших персонажей в ближайшее безопасное место.'],
         ['`economy [--days <1-30>] [--json]`', 'Показать экономику, распределение богатства и объёмы торговли.'],
         ['`grantadmin <player|identity>` / `revokeadmin <player|identity>`', 'Выдать или отобрать запомненный доступ админа без пароля (хост и сам админ защищены).'],
@@ -1108,7 +1158,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Первоисточник: официальная страница вики MeitouClient “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), сверенная с `docs/dedicated-server.md`, `docs/launch-options.md`, `ServerConfigFile.cs` и `GameOptions.cs` в теге `v0.59.2`.',
+      text: 'Первоисточник: официальная страница вики MeitouClient “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), сверенная с `docs/dedicated-server.md`, `docs/launch-options.md`, `ServerConfigFile.cs` и `GameOptions.cs` в теге `v0.61.0`.',
     },
   ],
 };

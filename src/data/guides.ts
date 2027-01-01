@@ -2636,8 +2636,8 @@ export const GUIDES: GuideMeta[] = [
       ru: 'Как запустить выделенный сервер Kenshi на MeitouClient на Linux и Windows',
     },
     summary: {
-      en: 'Set up a Kenshi server with MeitouClient 0.59.2 on Docker, Windows or Linux: copy Kenshi, open UDP 27015, configure meitou.server.json and update safely.',
-      ru: 'Запустите сервер Kenshi на MeitouClient 0.59.2 в Docker, Windows или Linux: откройте UDP 27015, настройте meitou.server.json и обновляйте без потери сохранений.',
+      en: 'Set up a Kenshi server with MeitouClient 0.61.0 on Docker, Windows or Linux: copy Kenshi, open UDP 27015, configure meitou.server.json and update safely.',
+      ru: 'Запустите сервер Kenshi на MeitouClient 0.61.0 в Docker, Windows или Linux: откройте UDP 27015, настройте meitou.server.json и обновляйте без потери сохранений.',
     },
     tag: { en: 'Launch', ru: 'Запуск' },
     keywords: [
@@ -2713,8 +2713,8 @@ export const GUIDES: GuideMeta[] = [
       ru: 'Настройка meitou.server.json для сервера Kenshi: порты, RCON и админка',
     },
     summary: {
-      en: 'Configure meitou.server.json for Kenshi 0.59.2: network, world and Clans/Co-op keys, switch types, secrets, RCON commands and the web admin dashboard.',
-      ru: 'Настройте meitou.server.json для Kenshi 0.59.2: сеть, мир и лимиты Clans/Co-op, типы переключателей, секреты, RCON-команды и веб-админку.',
+      en: 'Configure meitou.server.json for Kenshi 0.61.0: network, world and Clans/Co-op keys, switch types, secrets, RCON commands and the web admin dashboard.',
+      ru: 'Настройте meitou.server.json для Kenshi 0.61.0: сеть, мир и лимиты Clans/Co-op, типы переключателей, секреты, RCON-команды и веб-админку.',
     },
     tag: { en: 'Config', ru: 'Конфиг' },
     keywords: [

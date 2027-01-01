@@ -650,6 +650,26 @@ export default function KenshiConfigGenerator({
                 checked={config.pauseWhenEmpty}
                 onToggle={() => update('pauseWhenEmpty', !config.pauseWhenEmpty)}
               />
+
+              <NumberCard
+                id="kenshi-releaseNormalSeconds"
+                label={f.releaseNormalSeconds.label}
+                description={f.releaseNormalSeconds.description}
+                value={config.releaseNormalSeconds}
+                min={KENSHI_CONFIG_LIMITS.releaseNormalSeconds.min}
+                max={KENSHI_CONFIG_LIMITS.releaseNormalSeconds.max}
+                onChange={(value) => update('releaseNormalSeconds', value)}
+              />
+
+              {config.playerMode === 'clans' && (
+                <ToggleCard
+                  id="kenshi-hideSpeedVoters"
+                  label={f.hideSpeedVoters.label}
+                  hint={f.hideSpeedVoters.hint}
+                  checked={config.hideSpeedVoters}
+                  onToggle={() => update('hideSpeedVoters', !config.hideSpeedVoters)}
+                />
+              )}
             </div>
           </section>
 
@@ -670,6 +690,27 @@ export default function KenshiConfigGenerator({
                 value={config.motd}
                 onChange={(value) => update('motd', value)}
               />
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <TextFieldCard
+                  id="kenshi-discordUrl"
+                  label={f.discordUrl.label}
+                  placeholder={f.discordUrl.placeholder}
+                  description={f.discordUrl.description}
+                  value={config.discordUrl}
+                  mono
+                  onChange={(value) => update('discordUrl', value)}
+                />
+                <TextFieldCard
+                  id="kenshi-kofiUrl"
+                  label={f.kofiUrl.label}
+                  placeholder={f.kofiUrl.placeholder}
+                  description={f.kofiUrl.description}
+                  value={config.kofiUrl}
+                  mono
+                  onChange={(value) => update('kofiUrl', value)}
+                />
+              </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <TextFieldCard
@@ -720,6 +761,13 @@ export default function KenshiConfigGenerator({
                   hint={f.noOfflineWar.hint}
                   checked={config.noOfflineWar}
                   onToggle={() => update('noOfflineWar', !config.noOfflineWar)}
+                />
+                <ToggleCard
+                  id="kenshi-localPatrols"
+                  label={f.localPatrols.label}
+                  hint={f.localPatrols.hint}
+                  checked={config.localPatrols}
+                  onToggle={() => update('localPatrols', !config.localPatrols)}
                 />
               </div>
 

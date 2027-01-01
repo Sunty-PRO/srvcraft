@@ -15,9 +15,14 @@ export interface KenshiServerConfig {
   publicHost: string;
   publicPort: number;
   pauseWhenEmpty: boolean;
+  releaseNormalSeconds: number;
+  hideSpeedVoters: boolean;
 
   /* Gameplay & World */
   motd: string;
+  discordUrl: string;
+  kofiUrl: string;
+  localPatrols: boolean;
   spawnTowns: string;
   startStats: string;
   noOfflineBreakIns: boolean;
@@ -67,6 +72,7 @@ export const KENSHI_CONFIG_LIMITS = {
   bossAttackSlots: { min: 0, max: 5 },
   townPropertyUpkeep: { min: 0, max: 100 },
   rentGraceHours: { min: 0, max: 2400 },
+  releaseNormalSeconds: { min: 1, max: 3600 },
 } as const;
 
 export const KENSHI_TRANSPORT_OPTIONS: readonly KenshiTransport[] = ['udp', 'tcp'];
@@ -89,7 +95,12 @@ export function getDefaultKenshiServerConfig(): KenshiServerConfig {
     publicHost: '',
     publicPort: 27015,
     pauseWhenEmpty: false,
+    releaseNormalSeconds: 30,
+    hideSpeedVoters: false,
     motd: 'Welcome to SrvCraft Kenshi!',
+    discordUrl: '',
+    kofiUrl: '',
+    localPatrols: true,
     spawnTowns: '',
     startStats: '',
     noOfflineBreakIns: true,
@@ -169,6 +180,50 @@ function isDiscordWebhook(value: string): boolean {
   return /^https:\/\/discord\.com\/api\/webhooks\/\d{1,20}\/[A-Za-z0-9_-]{1,256}$/.test(value);
 }
 
+/* Mirrors MotdLinks.TryParseHttps in MeitouClient v0.61.0 (HTTPS, default port, no credentials, <=256 chars). */
+function parseMotdHttpsUrl(value: string): URL | null {
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 256 || /[\u0000-\u001F\u007F\s]/.test(trimmed)) return null;
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== 'https:' || url.port || url.username || url.password) return null;
+    return url;
+  } catch {
+    return null;
+  }
+}
+
+function hasNonEmptySegment(pathname: string, prefix: string): boolean {
+  if (!pathname.toLowerCase().startsWith(prefix.toLowerCase())) return false;
+  return pathname.slice(prefix.length).replace(/^\/+|\/+$/g, '').length > 0;
+}
+
+/* Mirrors MotdLinks.TryNormalizeDiscord in MeitouClient v0.61.0. */
+function sanitizeDiscordInviteUrl(value: string): string {
+  const url = parseMotdHttpsUrl(value);
+  if (!url) return '';
+  const host = url.hostname.toLowerCase();
+  const isDiscordGg = host === 'discord.gg' || host === 'www.discord.gg';
+  const isDiscordInviteHost =
+    host === 'discord.com' ||
+    host === 'www.discord.com' ||
+    host === 'discordapp.com' ||
+    host === 'www.discordapp.com';
+  const valid = isDiscordGg
+    ? hasNonEmptySegment(url.pathname, '/')
+    : isDiscordInviteHost && hasNonEmptySegment(url.pathname, '/invite/');
+  return valid ? url.href : '';
+}
+
+/* Mirrors MotdLinks.TryNormalizeKofi in MeitouClient v0.61.0. */
+function sanitizeKofiUrl(value: string): string {
+  const url = parseMotdHttpsUrl(value);
+  if (!url) return '';
+  const host = url.hostname.toLowerCase();
+  if (host !== 'ko-fi.com' && host !== 'www.ko-fi.com') return '';
+  return hasNonEmptySegment(url.pathname, '/') ? url.href : '';
+}
+
 /**
  * Serializes a strict `meitou.server.json` using only keys accepted by
  * `ServerConfigFile.Options` (camelCase of the server launch options) and the
@@ -236,7 +291,21 @@ export function serializeKenshiServerConfig(config: KenshiServerConfig): string 
   }
 
   output.pauseWhenEmpty = Boolean(config.pauseWhenEmpty);
+  const releaseNormalSeconds = clampInt(
+    config.releaseNormalSeconds,
+    KENSHI_CONFIG_LIMITS.releaseNormalSeconds.min,
+    KENSHI_CONFIG_LIMITS.releaseNormalSeconds.max,
+    30,
+  );
+  if (releaseNormalSeconds !== 30) output.releaseNormalSeconds = releaseNormalSeconds;
+  if (playerMode === 'clans' && config.hideSpeedVoters) output.hideSpeedVoters = true;
+
   output.motd = sanitizeText(config.motd);
+  const discordUrl = sanitizeDiscordInviteUrl(sanitizeSecret(config.discordUrl));
+  if (discordUrl) output.discordUrl = discordUrl;
+  const kofiUrl = sanitizeKofiUrl(sanitizeSecret(config.kofiUrl));
+  if (kofiUrl) output.kofiUrl = kofiUrl;
+  output.localPatrols = Boolean(config.localPatrols);
 
   const spawnTowns = sanitizeText(config.spawnTowns);
   if (spawnTowns) output.spawnTowns = spawnTowns;

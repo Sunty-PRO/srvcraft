@@ -3,7 +3,7 @@ import type { GuideContent } from '../guides';
 const dockerComposeCode = [
   'services:',
   '  kenshi:',
-  '    image: ghcr.io/vlcekm/meitou-server:0.59.2',
+  '    image: ghcr.io/vlcekm/meitou-server:0.61.0',
   '    container_name: kenshi',
   '    restart: unless-stopped',
   '    ports:',
@@ -598,7 +598,7 @@ const content: GuideContent = {
   en: [
     {
       type: 'paragraph',
-      text: 'Kenshi has no official multiplayer, so community servers run on `MeitouClient`, a community reimplementation of the Kenshi engine. You need your own legal Kenshi install plus the same MeitouClient release on the server and on every player PC. This guide is verified against release `v0.59.2`.',
+      text: 'Kenshi has no official multiplayer, so community servers run on `MeitouClient`, a community reimplementation of the Kenshi engine. You need your own legal Kenshi install plus the same MeitouClient release on the server and on every player PC. This guide is verified against release `v0.61.0`.',
     },
     {
       type: 'heading',
@@ -686,7 +686,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Every release publishes a headless Linux image as `ghcr.io/vlcekm/meitou-server:<version>`. Full releases also move `:latest`; nightly prereleases push their version tag and move `:nightly` only (`:latest` never points to a nightly). Pin a release tag such as `:0.59.2` so the server and clients match.',
+      text: 'Every release publishes a headless Linux image as `ghcr.io/vlcekm/meitou-server:<version>`. Full releases also move `:latest`; nightly prereleases push their version tag and move `:nightly` only (`:latest` never points to a nightly). Pin a release tag such as `:0.61.0` so the server and clients match.',
     },
     {
       type: 'paragraph',
@@ -831,7 +831,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Set `adminPort` (for example `8080`) together with `adminPassword` or `MEITOU_ADMIN_PASSWORD` to enable the web dashboard at `http://127.0.0.1:8080/` with username `admin`. It has eight tabs — Overview, Economy, Map, Chat, Players, Tickets, History and Server — including save download/upload and a web console that runs the same commands as RCON. Players open private tickets with **Esc → Admin help**, and admins read them in game with **Esc → Tickets** or in the web Tickets tab; optional `ticketWebhook` and `moderationWebhook` keys mirror tickets and moderation actions to Discord (no `MEITOU_*` environment variable). After a successful F10 login the server remembers the player login and key across reconnects and restarts: protect `multiplayer/player.key`, use **F10 → Tools → Log out of admin** on shared machines, and note that changing or removing the admin password and restarting revokes all remembered logins. The **Blue admin name in chat** toggle defaults on and persists independently. Tickets, bans, mutes, warnings, rule acceptances, custom channels and Global opt-outs live in `multiplayer/server.sqlite3`. HTTP Basic sends credentials in clear text, so keep the default loopback bind and use an SSH tunnel; in Docker set `"adminBind": "0.0.0.0"` only when publishing to host loopback (`-p 127.0.0.1:8080:8080/tcp`).',
+      text: 'Set `adminPort` (for example `8080`) together with `adminPassword` or `MEITOU_ADMIN_PASSWORD` to enable the web dashboard at `http://127.0.0.1:8080/` with username `admin`. There are nine tabs when `clanProgression` and `hubRestoration` are enabled — Overview, Economy, Map, Chat, Players, Tickets, History, Server and the **Hub** tab (`GET /api/hub`, restoration progress and contributors) — and eight otherwise, including save download/upload and a web console that runs the same commands as RCON. Players open private tickets with **Esc → Admin help**, and admins read them in game with **Esc → Tickets** or in the web Tickets tab; optional `ticketWebhook` and `moderationWebhook` keys mirror tickets and moderation actions to Discord (no `MEITOU_*` environment variable); with `ticketWebhook` a new ticket posts an embed and resolving it in game or in web admin PATCHes that same message green with the answering admin name and reply (`?wait=true` is added automatically, mentions disabled). After a successful F10 login the server remembers the player login and key across reconnects and restarts: protect `multiplayer/player.key`, use **F10 → Tools → Log out of admin** on shared machines, and note that changing or removing the admin password and restarting revokes all remembered logins. The **Blue admin name in chat** toggle defaults on and persists independently. Tickets, bans, mutes, warnings, rule acceptances, custom channels and Global opt-outs live in `multiplayer/server.sqlite3` (schema v4 also stores `tickets.discord_message` IDs and last-seen names and routable IPs in `players_seen`). Removing a player-built building in the F10 level editor (`DebugRemovePlayerBuilding`) writes an `Admin` entry to History and an `admin` line to the server log with the admin, owner faction, coordinates, removed children and stored item stack count. HTTP Basic sends credentials in clear text, so keep the default loopback bind and use an SSH tunnel; in Docker set `"adminBind": "0.0.0.0"` only when publishing to host loopback (`-p 127.0.0.1:8080:8080/tcp`).',
     },
     {
       type: 'code',
@@ -854,7 +854,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'MeitouClient changes its multiplayer protocol often, so the server and every player must run the same release; pin the server image to a tag such as `:0.59.2`. Mod parity is enforced as well: the server reads its load order from `/kenshi/data/mods.cfg` and refuses clients with a different mod list, while plugins marked `"serverOnly": true` are not checked against clients. Code-mod data comparison ignores display names and translated texts, so players using different game languages can join together; mods, versions and load order must still match. Install and update game builds and mods through **Meitou Launcher** on clients and keep the server files identical.',
+      text: 'MeitouClient changes its multiplayer protocol often, so the server and every player must run the same release (`v0.61.0` uses protocol `166`); pin the server image to a tag such as `:0.61.0`. Mod parity is enforced as well: the server reads its load order from `/kenshi/data/mods.cfg` and refuses clients with a different mod list, while plugins marked `"serverOnly": true` are not checked against clients. Code-mod data comparison ignores display names and translated texts, so players using different game languages can join together; mods, versions and load order must still match. Install and update game builds and mods through **Meitou Launcher** on clients and keep the server files identical.',
     },
     {
       type: 'heading',
@@ -872,7 +872,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: '**Docker (Linux).** Change the image tag in `docker-compose.yml` to the new release tag (for example from `:0.59.2` to the next release) and pull it. Do not stay on `:latest` if you need version control; `:latest` only moves on full releases, not nightlies.',
+      text: '**Docker (Linux).** Change the image tag in `docker-compose.yml` to the new release tag (for example from `:0.61.0` to the next release) and pull it. Do not stay on `:latest` if you need version control; `:latest` only moves on full releases, not nightlies.',
     },
     {
       type: 'code',
@@ -974,18 +974,18 @@ const content: GuideContent = {
         'Direct `--server` launches enable tiered compilation, dynamic PGO and a 32 MB Gen0 budget per heap, and restart once automatically if `DOTNET_TieredCompilation`, `DOTNET_TieredPGO` and `DOTNET_GCgen0MaxBudget` are unset. Set them yourself to skip that restart, or set them to `0` to opt out. The Docker image also sets `DOTNET_GCHeapCount=8`, `DOTNET_GCNoAffinitize=1` and `DOTNET_GCHighMemPercent=0x61`.',
         'Each log is trimmed to its last 160 MiB after it passes 200 MiB; set `MEITOU_LOG_CAP_MB` to change the cap. The server writes `log.txt`, `log_actions.txt` and `log_dialogue.txt`; Docker links them into `/data/logs/` and also sends output to `docker logs`.',
         'Self-contained releases bundle ASP.NET Core 11, so the web dashboard works without installing .NET; only framework-dependent builds need the .NET 11 / ASP.NET Core 11 runtime.',
-        'The server database `multiplayer/server.sqlite3` (tickets, bans, mutes, warnings, rule acceptances, custom channels, Global opt-outs) and remembered admin logins in `multiplayer/player.key` live under the data folder; stop the server before copying or restoring them and keep backups private.',
+        'The server database `multiplayer/server.sqlite3` (tickets, bans, mutes, warnings, rule acceptances, custom channels, Global opt-outs, last-seen `players_seen`) and remembered admin logins in `multiplayer/player.key` live under the data folder; stop the server before copying or restoring them and keep backups private.',
       ],
     },
     {
       type: 'paragraph',
-      text: 'Primary source: the official MeitouClient wiki page “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), cross-checked with `docs/dedicated-server.md`, `server/Dockerfile`, `server/entrypoint.sh` and `ServerConfigFile.cs` in the `v0.59.2` tag. Related official docs are linked in the sidebar.',
+      text: 'Primary source: the official MeitouClient wiki page “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), cross-checked with `docs/dedicated-server.md`, `server/Dockerfile`, `server/entrypoint.sh` and `ServerConfigFile.cs` in the `v0.61.0` tag. Related official docs are linked in the sidebar.',
     },
   ],
   ru: [
     {
       type: 'paragraph',
-      text: 'У Kenshi нет официального мультиплеера, поэтому серверы сообщества работают на `MeitouClient` — открытой реализации движка Kenshi. Нужна своя легальная копия Kenshi и одинаковая версия MeitouClient на сервере и у всех игроков. Гайд проверен на релизе `v0.59.2`.',
+      text: 'У Kenshi нет официального мультиплеера, поэтому серверы сообщества работают на `MeitouClient` — открытой реализации движка Kenshi. Нужна своя легальная копия Kenshi и одинаковая версия MeitouClient на сервере и у всех игроков. Гайд проверен на релизе `v0.61.0`.',
     },
     {
       type: 'heading',
@@ -1073,7 +1073,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Каждый релиз публикует headless Linux-образ `ghcr.io/vlcekm/meitou-server:<версия>`. Полные релизы также двигают `:latest`, а ночные пререлизы пушат свой тег версии и двигают только `:nightly` (`:latest` никогда не указывает на nightly). Зафиксируйте релизный тег, например `:0.59.2`, чтобы сервер и клиенты совпадали.',
+      text: 'Каждый релиз публикует headless Linux-образ `ghcr.io/vlcekm/meitou-server:<версия>`. Полные релизы также двигают `:latest`, а ночные пререлизы пушат свой тег версии и двигают только `:nightly` (`:latest` никогда не указывает на nightly). Зафиксируйте релизный тег, например `:0.61.0`, чтобы сервер и клиенты совпадали.',
     },
     {
       type: 'paragraph',
@@ -1218,7 +1218,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'Задайте `adminPort` (например, `8080`) вместе с `adminPassword` или `MEITOU_ADMIN_PASSWORD`, чтобы включить веб-дашборд на `http://127.0.0.1:8080/` с логином `admin`. В нём восемь вкладок — Overview, Economy, Map, Chat, Players, Tickets, History и Server — включая скачивание и загрузку сохранений и веб-консоль с теми же командами, что у RCON. Игроки открывают приватные тикеты через **Esc → Admin help**, а админы читают их в игре через **Esc → Tickets** или во вкладке Tickets веб-админки; необязательные ключи `ticketWebhook` и `moderationWebhook` дублируют тикеты и действия модерации в Discord (переменной `MEITOU_*` для них нет). После успешного входа по F10 сервер запоминает логин и ключ игрока между переподключениями и перезапусками: берегите `multiplayer/player.key`, на общих машинах выходите через **F10 → Tools → Log out of admin**, а смена или удаление пароля админа с перезапуском отзывает все запомненные входы. Переключатель **Blue admin name in chat** включён по умолчанию и сохраняется независимо. Тикеты, баны, муты, предупреждения, принятие правил, кастомные каналы и отписки от Global лежат в `multiplayer/server.sqlite3`. HTTP Basic передаёт пароль открытым текстом, поэтому оставьте привязку к loopback и используйте SSH-туннель; в Docker задавайте `"adminBind": "0.0.0.0"` только при публикации на loopback хоста (`-p 127.0.0.1:8080:8080/tcp`).',
+      text: 'Задайте `adminPort` (например, `8080`) вместе с `adminPassword` или `MEITOU_ADMIN_PASSWORD`, чтобы включить веб-дашборд на `http://127.0.0.1:8080/` с логином `admin`. При включённых `clanProgression` и `hubRestoration` в ней девять вкладок — Overview, Economy, Map, Chat, Players, Tickets, History, Server и вкладка **Hub** (`GET /api/hub`, прогресс восстановления и вкладчики) — иначе восемь, включая скачивание и загрузку сохранений и веб-консоль с теми же командами, что у RCON. Игроки открывают приватные тикеты через **Esc → Admin help**, а админы читают их в игре через **Esc → Tickets** или во вкладке Tickets веб-админки; необязательные ключи `ticketWebhook` и `moderationWebhook` дублируют тикеты и действия модерации в Discord (переменной `MEITOU_*` для них нет); при включённом `ticketWebhook` новый тикет отправляет embed, а его закрытие в игре или веб-админке редактирует (PATCH) это же сообщение в зелёный цвет с именем админа и текстом ответа (`?wait=true` добавляется автоматически, упоминания отключены). После успешного входа по F10 сервер запоминает логин и ключ игрока между переподключениями и перезапусками: берегите `multiplayer/player.key`, на общих машинах выходите через **F10 → Tools → Log out of admin**, а смена или удаление пароля админа с перезапуском отзывает все запомненные входы. Переключатель **Blue admin name in chat** включён по умолчанию и сохраняется независимо. Тикеты, баны, муты, предупреждения, принятие правил, кастомные каналы и отписки от Global лежат в `multiplayer/server.sqlite3` (схема v4 хранит также `tickets.discord_message` — ID сообщений Discord — и последние имена и маршрутизируемые IP игроков в `players_seen`). Удаление постройки игрока в F10-редакторе (`DebugRemovePlayerBuilding`) пишет запись `Admin` в History и строку `admin` в серверный лог с админом, фракцией-владельцем, координатами, удалёнными дочерними объектами и числом стопок предметов. HTTP Basic передаёт пароль открытым текстом, поэтому оставьте привязку к loopback и используйте SSH-туннель; в Docker задавайте `"adminBind": "0.0.0.0"` только при публикации на loopback хоста (`-p 127.0.0.1:8080:8080/tcp`).',
     },
     {
       type: 'code',
@@ -1241,7 +1241,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: 'MeitouClient часто меняет сетевой протокол, поэтому сервер и каждый игрок должны работать на одной версии; фиксируйте тег образа, например `:0.59.2`. Также проверяется совпадение модов: сервер берёт порядок загрузки из `/kenshi/data/mods.cfg` и отклоняет клиентов с другим списком модов, а плагины с `"serverOnly": true` не проверяются на совпадение у клиентов. Сравнение данных код-модов игнорирует отображаемые имена и переводы, поэтому игроки с разными языками игры могут играть вместе; сами моды, версии и порядок загрузки всё равно должны совпадать. Устанавливайте и обновляйте сборки игры и моды через **Meitou Launcher** на клиентах и держите файлы сервера идентичными.',
+      text: 'MeitouClient часто меняет сетевой протокол, поэтому сервер и каждый игрок должны работать на одной версии (в `v0.61.0` — протокол `166`); фиксируйте тег образа, например `:0.61.0`. Также проверяется совпадение модов: сервер берёт порядок загрузки из `/kenshi/data/mods.cfg` и отклоняет клиентов с другим списком модов, а плагины с `"serverOnly": true` не проверяются на совпадение у клиентов. Сравнение данных код-модов игнорирует отображаемые имена и переводы, поэтому игроки с разными языками игры могут играть вместе; сами моды, версии и порядок загрузки всё равно должны совпадать. Устанавливайте и обновляйте сборки игры и моды через **Meitou Launcher** на клиентах и держите файлы сервера идентичными.',
     },
     {
       type: 'heading',
@@ -1259,7 +1259,7 @@ const content: GuideContent = {
     },
     {
       type: 'paragraph',
-      text: '**Docker (Linux).** Смените тег образа в `docker-compose.yml` на новый релизный тег (например, с `:0.59.2` на следующий релиз) и скачайте образ. Не оставляйте `:latest`, если нужен контроль версии; `:latest` движется только на полных релизах, не на nightly.',
+      text: '**Docker (Linux).** Смените тег образа в `docker-compose.yml` на новый релизный тег (например, с `:0.61.0` на следующий релиз) и скачайте образ. Не оставляйте `:latest`, если нужен контроль версии; `:latest` движется только на полных релизах, не на nightly.',
     },
     {
       type: 'code',
@@ -1361,12 +1361,12 @@ const content: GuideContent = {
         'Прямой запуск с `--server` включает tiered compilation, dynamic PGO и бюджет Gen0 32 МБ на кучу и один раз перезапускается, если переменные `DOTNET_TieredCompilation`, `DOTNET_TieredPGO` и `DOTNET_GCgen0MaxBudget` не заданы. Задайте их сами, чтобы пропустить перезапуск, или установите `0`, чтобы отключить. Docker-образ также задаёт `DOTNET_GCHeapCount=8`, `DOTNET_GCNoAffinitize=1` и `DOTNET_GCHighMemPercent=0x61`.',
         'Каждый лог обрезается до последних 160 МиБ после превышения 200 МиБ; лимит меняет `MEITOU_LOG_CAP_MB`. Сервер пишет `log.txt`, `log_actions.txt` и `log_dialogue.txt`; Docker связывает их в `/data/logs/` и дублирует вывод в `docker logs`.',
         'Self-contained релизы включают ASP.NET Core 11, поэтому веб-админка работает без установки .NET; внешний runtime .NET 11 / ASP.NET Core 11 нужен только framework-dependent сборкам.',
-        'База сервера `multiplayer/server.sqlite3` (тикеты, баны, муты, предупреждения, принятие правил, кастомные каналы, отписки от Global) и запомненные входы админов в `multiplayer/player.key` лежат в папке данных; останавливайте сервер перед копированием или восстановлением и храните бэкапы приватно.',
+        'База сервера `multiplayer/server.sqlite3` (тикеты, баны, муты, предупреждения, принятие правил, кастомные каналы, отписки от Global, последние имена в `players_seen`) и запомненные входы админов в `multiplayer/player.key` лежат в папке данных; останавливайте сервер перед копированием или восстановлением и храните бэкапы приватно.',
       ],
     },
     {
       type: 'paragraph',
-      text: 'Первоисточник: официальная страница вики MeitouClient “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), сверенная с `docs/dedicated-server.md`, `server/Dockerfile`, `server/entrypoint.sh` и `ServerConfigFile.cs` в теге `v0.59.2`. Ссылки на связанную официальную документацию — в боковой панели.',
+      text: 'Первоисточник: официальная страница вики MeitouClient “Hosting a dedicated server” (github.com/VlcekM/MeitouClient/wiki/Hosting-a-dedicated-server), сверенная с `docs/dedicated-server.md`, `server/Dockerfile`, `server/entrypoint.sh` и `ServerConfigFile.cs` в теге `v0.61.0`. Ссылки на связанную официальную документацию — в боковой панели.',
     },
   ],
 };
