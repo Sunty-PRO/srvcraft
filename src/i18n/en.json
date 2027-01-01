@@ -5,14 +5,14 @@
   },
   "rootPage": {
     "title": "SrvCraft — Redirecting to Game Server Tools",
-    "description": "SrvCraft game server tools and config generators. Redirecting to the English home page at /en/.",
+    "description": "SrvCraft offers free game server tools, config generators and startup scripts. Redirecting to the English home page at /en/.",
     "heading": "SrvCraft",
     "body": "Game server tools and config generators. Redirecting to the English version…",
     "linkLabel": "Continue to SrvCraft"
   },
   "notFoundPage": {
     "title": "Page Not Found — SrvCraft",
-    "description": "The page you requested does not exist or has moved. Return to SrvCraft to browse game server tools and guides.",
+    "description": "The page you requested does not exist or has moved. Return to SrvCraft to browse free game server tools, config generators and guides.",
     "heading": "404 — Page Not Found",
     "bilingualHeading": "404 — Page Not Found / Страница не найдена",
     "body": "The page you requested does not exist or has moved. Choose a language to continue.",
@@ -424,7 +424,7 @@
   "startGenerator": {
     "meta": {
       "title": "Minecraft JVM Flags & docker-compose.yml Generator — SrvCraft",
-      "description": "Generate a Minecraft startup script with current Aikar's flags for Paper 26.1+ (Java 25) or legacy 1.20–1.21.11 (Java 21), or a docker-compose.yml for itzg/minecraft-server."
+      "description": "Generate a Minecraft startup script with Aikar flags for Paper 26.1+ (Java 25) or 1.20–1.21.11 (Java 21), plus docker-compose.yml for itzg/minecraft-server."
     },
     "title": "JVM Flags & Docker Compose Generator",
     "description": "Build a startup script with current Aikar's G1GC flags for Paper 26.1+ (Java 25) or legacy Paper 1.20–1.21.11 (Java 21), or a docker-compose.yml for itzg/minecraft-server. The output updates live — copy it, download it, or share your setup via URL.",
@@ -503,7 +503,7 @@
   "statusChecker": {
     "meta": {
       "title": "Minecraft Server Status & Port Checker — SrvCraft",
-      "description": "Check if a Minecraft Java server is online, see its ping, players, version, and MOTD, or verify whether a TCP port is open — protected against private IPs and rate-limited."
+      "description": "Check if a Minecraft Java server is online: view ping, players, version and MOTD, or test a TCP port with private-IP protection and rate limits."
     },
     "title": "Minecraft Server Status & Port Checker",
     "description": "Check whether a Minecraft Java server is online and inspect its ping, players, version and MOTD, or simply test if a port is open.",
@@ -746,7 +746,7 @@
   "motdGenerator": {
     "meta": {
       "title": "Minecraft MOTD Generator — Live Server List Preview — SrvCraft",
-      "description": "Create a colorful Minecraft server MOTD with a live server list preview. Copy it for server.properties (\\u00A7), Bungee/plugins (&), or Paper/Velocity MiniMessage."
+      "description": "Create a colorful Minecraft server MOTD with a live server list preview. Copy it for server.properties, Bungee/plugins (&) or Paper/Velocity MiniMessage."
     },
     "title": "Minecraft MOTD Generator",
     "description": "Design both MOTD lines with live color and style previews, then copy them for server.properties, Bungee/plugins, or MiniMessage.",
@@ -926,7 +926,7 @@
   "whitelistGenerator": {
     "meta": {
       "title": "Minecraft whitelist.json & ops.json Generator (Online & Offline UUIDs) — SrvCraft",
-      "description": "Generate a ready-to-use Minecraft Java whitelist.json or ops.json file. Paste nicknames, resolve Mojang online UUIDs or compute offline-mode UUIDs locally, then copy or download the JSON."
+      "description": "Generate a Minecraft Java whitelist.json or ops.json file. Paste nicknames, resolve Mojang UUIDs or compute offline UUIDs locally, then copy or download."
     },
     "title": "Minecraft whitelist.json & ops.json Generator",
     "description": "Paste player nicknames to build a valid whitelist.json or ops.json for your Minecraft Java server. Use Online Mode for real Mojang UUIDs, or Offline Mode to compute offline UUIDs locally for online-mode=false servers.",
@@ -1012,7 +1012,7 @@
   "paperOptimizer": {
     "meta": {
       "title": "Minecraft Paper / Spigot / Bukkit Config Optimizer — SrvCraft",
-      "description": "Generate optimized bukkit.yml, spigot.yml and config/paper-world-defaults.yml for Paper 1.20–1.21.11 & 26.1+ with player-count presets, fine-tuning controls, and a live YAML preview. Copy or download each file."
+      "description": "Generate optimized bukkit.yml, spigot.yml and config/paper-world-defaults.yml for Paper 1.20–1.21.11 and 26.1+ with presets and YAML preview."
     },
     "title": "Paper / Spigot / Bukkit Config Optimizer",
     "description": "Pick a preset for your player count, fine-tune spawn limits, activation ranges, item merging and Paper optimizations, then copy or download a ready-to-merge bukkit.yml, spigot.yml and config/paper-world-defaults.yml.",
@@ -1143,7 +1143,7 @@
   "tellrawGenerator": {
     "meta": {
       "title": "Minecraft /tellraw & /title Command Generator — SrvCraft",
-      "description": "Generate Minecraft /tellraw chat announcements and /title screen titles with colors, clickable links, hover tooltips and timing. Supports 1.16–1.21.4 and 1.21.5+ syntax."
+      "description": "Generate Minecraft /tellraw announcements and /title titles with colors, clickable links, hover tooltips and timing. Supports 1.16–1.21.4 and 1.21.5+."
     },
     "title": "Minecraft /tellraw & /title Generator",
     "description": "Build chat announcements, clickable links, hover tooltips and on-screen titles for your Minecraft server. The command updates live for 1.16–1.21.4 or 1.21.5+ syntax.",
@@ -4121,7 +4121,7 @@
     "meta": {
       "enshrouded": {
         "title": "Enshrouded RAM & CPU Calculator — SrvCraft",
-        "description": "Calculate Enshrouded dedicated server RAM, vCPU cores and NVMe disk space by player count, base size, world load and OS overhead, aligned with official 1.0 requirements."
+        "description": "Calculate Enshrouded server RAM, vCPU cores and NVMe disk space by player count, base size, world load and OS overhead, based on 1.0 requirements."
       },
       "vRising": {
         "title": "V Rising RAM & CPU Calculator — SrvCraft",

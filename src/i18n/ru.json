@@ -424,7 +424,7 @@
   "startGenerator": {
     "meta": {
       "title": "Генератор JVM-флагов и docker-compose.yml для Minecraft — SrvCraft",
-      "description": "Создайте скрипт запуска Minecraft с актуальными флагами Aikar для Paper 26.1+ (Java 25) или legacy 1.20–1.21.11 (Java 21), либо docker-compose.yml для itzg/minecraft-server."
+      "description": "Создайте скрипт запуска Minecraft с флагами Aikar для Paper 26.1+ (Java 25) или 1.20–1.21.11 (Java 21), а также docker-compose.yml для itzg/minecraft-server."
     },
     "title": "Генератор JVM-флагов и Docker Compose",
     "description": "Соберите скрипт запуска с актуальными G1GC-флагами Aikar для Paper 26.1+ (Java 25) или legacy Paper 1.20–1.21.11 (Java 21), либо docker-compose.yml для itzg/minecraft-server. Результат обновляется в реальном времени — скопируйте его, скачайте или поделитесь настройками по ссылке.",
@@ -503,7 +503,7 @@
   "statusChecker": {
     "meta": {
       "title": "Статус сервера Minecraft и проверка портов — SrvCraft",
-      "description": "Проверьте, онлайн ли сервер Minecraft Java, узнайте пинг, число игроков, версию и MOTD, или проверьте, открыт ли TCP-порт — с защитой от приватных IP и ограничением частоты запросов."
+      "description": "Проверьте, онлайн ли сервер Minecraft Java: узнайте пинг, число игроков, версию и MOTD или проверьте открытие TCP-порта с защитой от приватных IP."
     },
     "title": "Статус сервера Minecraft и проверка портов",
     "description": "Проверьте, онлайн ли сервер Minecraft Java, посмотрите пинг, игроков, версию и MOTD, или просто узнайте, открыт ли порт.",
@@ -632,7 +632,7 @@
   "rustStartGenerator": {
     "meta": {
       "title": "Генератор скрипта запуска и SteamCMD для Rust — SrvCraft",
-      "description": "Создайте start.sh, start.bat и rust.service для сервера Rust: WebRCON, порт запросов 28017, RCON только на localhost, ориентир 12 ГБ свободной RAM и автообновление SteamCMD."
+      "description": "Создайте start.sh, start.bat и rust.service для Rust: WebRCON, порт запросов 28017, RCON на localhost, ориентир 12 ГБ свободной RAM и автообновление SteamCMD."
     },
     "title": "Генератор скрипта запуска и SteamCMD для Rust",
     "description": "Настройте worldsize, seed, порты, WebRCON и автообновление, затем скопируйте или скачайте start.sh, start.bat и systemd-юнит rust.service.",
@@ -746,7 +746,7 @@
   "motdGenerator": {
     "meta": {
       "title": "Генератор MOTD для Minecraft — предпросмотр в списке серверов — SrvCraft",
-      "description": "Создайте красочный MOTD для сервера Minecraft с живым предпросмотром в списке серверов. Копируйте для server.properties (\\u00A7), Bungee/плагинов (&) или MiniMessage (Paper/Velocity)."
+      "description": "Создайте красочный MOTD для Minecraft с живым предпросмотром. Скопируйте его для server.properties, плагинов (&) или MiniMessage (Paper/Velocity)."
     },
     "title": "Генератор MOTD для Minecraft",
     "description": "Оформите обе строки MOTD с живым предпросмотром цветов и стилей, затем скопируйте результат для server.properties, Bungee/плагинов или MiniMessage.",
@@ -926,7 +926,7 @@
   "whitelistGenerator": {
     "meta": {
       "title": "Генератор whitelist.json и ops.json для Minecraft (онлайн и офлайн UUID) — SrvCraft",
-      "description": "Создайте готовый whitelist.json или ops.json для Minecraft Java. Вставьте ники, получите настоящие UUID Mojang или вычислите офлайн-UUID локально и скопируйте или скачайте JSON."
+      "description": "Создайте готовый whitelist.json или ops.json для Minecraft Java. Вставьте ники, получите UUID Mojang или вычислите офлайн-UUID локально и скачайте JSON."
     },
     "title": "Генератор whitelist.json и ops.json для Minecraft",
     "description": "Вставьте ники игроков, чтобы собрать корректный whitelist.json или ops.json для сервера Minecraft Java. Онлайн-режим получает настоящие UUID Mojang, а офлайн-режим вычисляет UUID прямо в браузере для серверов с online-mode=false.",
@@ -1012,7 +1012,7 @@
   "paperOptimizer": {
     "meta": {
       "title": "Оптимизатор конфигов Minecraft Paper / Spigot / Bukkit — SrvCraft",
-      "description": "Создайте оптимизированные bukkit.yml, spigot.yml и config/paper-world-defaults.yml для Paper 1.20–1.21.11 & 26.1+ с пресетами по онлайну, тонкой настройкой и живым предпросмотром YAML. Копируйте или скачивайте каждый файл."
+      "description": "Создайте bukkit.yml, spigot.yml и config/paper-world-defaults.yml для Paper 1.20–1.21.11 и 26.1+ с пресетами и предпросмотром YAML."
     },
     "title": "Оптимизатор конфигов Paper / Spigot / Bukkit",
     "description": "Выберите пресет под число игроков, настройте лимиты спавна, радиусы активации, слияние предметов и оптимизации Paper, затем скопируйте или скачайте готовые bukkit.yml, spigot.yml и config/paper-world-defaults.yml.",
@@ -1143,7 +1143,7 @@
   "tellrawGenerator": {
     "meta": {
       "title": "Генератор команд /tellraw и /title для Minecraft — SrvCraft",
-      "description": "Создавайте объявления в чате Minecraft через /tellraw и экранные заголовки /title с цветами, кликабельными ссылками, подсказками при наведении и таймингом. Поддержка синтаксиса 1.16–1.21.4 и 1.21.5+."
+      "description": "Создавайте объявления в чате Minecraft через /tellraw и заголовки /title с цветами, ссылками, подсказками и таймингом. Поддержка 1.16–1.21.4 и 1.21.5+."
     },
     "title": "Генератор /tellraw и /title для Minecraft",
     "description": "Создавайте объявления в чате, кликабельные ссылки, подсказки при наведении и экранные заголовки для вашего сервера Minecraft. Команда обновляется на лету для синтаксиса 1.16–1.21.4 или 1.21.5+.",
@@ -1865,7 +1865,7 @@
         "short": "Расчёт железа, генерация конфигов и утилиты для сервера Minecraft Java.",
         "description": "Рассчитайте железо, создайте server.properties и скрипты запуска, оформите MOTD и оптимизируйте Paper — все инструменты для Minecraft Java в одном месте.",
         "metaTitle": "Инструменты и генераторы конфигов для сервера Minecraft — SrvCraft",
-        "metaDescription": "Бесплатные инструменты для сервера Minecraft Java: калькулятор RAM и CPU, генератор server.properties, JVM-флаги, MOTD, вайтлист, коды цветов, tellraw и оптимизатор Paper.",
+        "metaDescription": "Бесплатные инструменты для сервера Minecraft Java: расчёт RAM и CPU, генераторы server.properties, JVM-флагов, MOTD, вайтлиста, tellraw и оптимизатор Paper.",
         "toolsMetaDescription": "Инструменты Minecraft Java: калькулятор RAM и CPU, server.properties, скрипты запуска, статус, MOTD, коды цветов, whitelist, tellraw и оптимизатор Paper.",
         "guidesMetaDescription": "Гайды по серверу Minecraft: запуск на Linux через systemd и Docker, оптимизация Paper 26.1+ и legacy 1.21, требования Java 25, MOTD, whitelist и /tellraw."
       },
